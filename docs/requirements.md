@@ -11,11 +11,11 @@ App iOS hiển thị thông tin Pokémon, **cùng tính năng và hành vi** v�
 | Tính năng (giống Android) | Simulator, không tài khoản trả phí | Ghi chú |
 |---|---|---|
 | Onboarding lần đầu | ✅ | |
-| Đăng nhập Google → session backend | ✅ | GoogleSignIn-iOS; cần iOS OAuth client (bundle ID) trong Google Cloud, miễn phí. `serverClientID` = Web client ID nên ID token có `aud` = Web client ID, backend không đổi (api.md §8) |
+| Đăng nhập Google → session backend | ✅ | GoogleSignIn-iOS 10.1.0; cần iOS OAuth client (bundle ID) trong Google Cloud, miễn phí (task I10). `serverClientID` = Web client ID nên ID token có `aud` = Web client ID, backend không đổi (api.md §8) |
 | Tab Home: danh sách phân trang 20, tìm kiếm gần đúng | ✅ | |
 | Details: thông tin, ảnh, kỹ năng, chỉ số, tiến hóa, nút favourite | ✅ | |
-| Tab Favourite: đồng bộ server + cache offline | ✅ | |
-| Tab Me: tài khoản, danh sách phiên + đăng xuất từ xa, phiên bản, đăng xuất, đổi ngôn ngữ en / vi không restart | ✅ | |
+| Tab Favourite: đồng bộ server + cache offline (SwiftData) | ✅ | Vuốt để xoá |
+| Tab Me: tài khoản, danh sách phiên + đăng xuất từ xa, phiên bản, đăng xuất, ngôn ngữ en / vi | ✅ | Đổi ngôn ngữ ở Settings của iOS (Settings → PokePoke → Language), không đổi trong app |
 | Quy tắc đăng nhập (Home không bắt buộc; Details / phiên cần đăng nhập; Favourite / Me hiện nút đăng nhập) | ✅ | |
 | Deeplink custom scheme (`pokepoke-dev://pokemon/25`...) | ✅ | Mở bằng `xcrun simctl openurl booted <uri>` |
 | Link https (universal link) | ❌ | Cần Associated Domains → tài khoản trả phí. Android cũng chưa verify được |
@@ -38,7 +38,22 @@ Cả ba cài song song được trên cùng simulator.
 
 ## 4. Yêu cầu kỹ thuật
 
-- SwiftUI, multi-module (Swift Package), kiến trúc như Android (`docs/plan.md`).
-- Test cho mọi module (Swift Testing); test UI chính bằng XCUITest.
-- Đa ngôn ngữ en (mặc định) + vi, theo ngôn ngữ máy, đổi trong app không restart; không hardcode chuỗi.
-- Hỗ trợ iPhone và iPad (bố cục thích ứng, tương ứng hỗ trợ foldable bên Android).
+- SwiftUI, multi-module (một Swift Package nhiều target), layer như Android (`docs/plan.md` §3).
+- Test cho mọi target (Swift Testing); luồng chính không cần mạng bằng XCUITest.
+- Đa ngôn ngữ en (mặc định) + vi theo ngôn ngữ iOS chọn cho app (đổi ở Settings, iOS tự khởi động lại app); không hardcode chuỗi.
+- Hỗ trợ iPhone và iPad: tab bar nổi / sidebar trên iPad, Home và Favourite dạng 2 cột (`NavigationSplitView`: danh sách trái, Details phải), lưới tự đổi số cột, màn dạng form giới hạn bề rộng.
+- Light / dark theo hệ thống.
+
+## 5. Tài liệu
+
+| File | Nội dung |
+|---|---|
+| [plan.md](plan.md) | Công cụ, kiến trúc, target, cấu hình, mạng, lưu trữ, đa ngôn ngữ, test, checklist |
+| [scaffold.md](scaffold.md) | File khung (I01) đã chạy thử + lỗi đã gặp |
+| [contracts.md](contracts.md) | Code nền đã chạy thử: Core, Localization, DesignSystem, Networking, Domain (repository + store), AppData (SwiftData), Router, AppContainer |
+| [navigation.md](navigation.md) | Router, luật đăng nhập, iPad split view, deeplink, notification, RootView mẫu |
+| [screens.md](screens.md) | Từng màn: state, action, logic, layout, test |
+| [debugtool.md](debugtool.md) | Debug tool (con bọ) Dev / QA, code đã chạy thử |
+| [tasks.md](tasks.md) | Thứ tự làm I00–I16 |
+| [decisions.md](decisions.md) | Quyết định |
+| [resources/Localizable.xcstrings](resources/Localizable.xcstrings) | Toàn bộ chuỗi en + vi |
