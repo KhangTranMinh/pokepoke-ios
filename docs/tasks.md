@@ -2,7 +2,7 @@
 
 > Làm **tuần tự** từ I00. Quy trình (branch, 1 commit, PR, user merge): `CLAUDE.md`. Điểm chưa rõ: chọn phương án đơn giản nhất, nhất quán với app Android, ghi [`decisions.md`](decisions.md).
 >
-> DoD chung (từ I01): `make check` xanh (build Dev / QA / Prod cho simulator + toàn bộ test); không string hardcode; module mới có test; CI xanh. Hành vi UI đối chiếu app Android (`../pokepoke/docs/design/screens.md`) và API (`../pokepoke-backend/docs/api.md`), không đoán.
+> DoD chung (từ I01): `make check` xanh (build Dev / QA / Prod cho simulator + toàn bộ test); không string hardcode; module mới có test; CI xanh. Hành vi UI đối chiếu app Android (`../pokepoke-android/docs/design/screens.md`) và API (`../pokepoke-backend/docs/api.md`), không đoán.
 
 ## Giai đoạn 0 — Chuẩn bị
 
