@@ -1,0 +1,16 @@
+# Secrets (token GitHub, ...): không bao giờ commit
+configs/credentials/
+
+# Xcode / SwiftPM
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+.swiftpm/
+.build/
+*.xcresult
+
+# XcodeGen sinh ra từ project.yml (không commit .xcodeproj)
+*.xcodeproj/
+
+.DS_Store
