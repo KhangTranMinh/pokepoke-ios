@@ -2,7 +2,7 @@
 
 ## 1. Tổng quan
 
-App iOS hiển thị thông tin Pokémon, **cùng tính năng và hành vi** với app Android (`../pokepoke/docs/requirements.md`), dữ liệu từ backend `pokepoke-backend` (hợp đồng: `../pokepoke-backend/docs/api.md`). Viết bằng **SwiftUI**.
+App iOS hiển thị thông tin Pokémon, **cùng tính năng và hành vi** với app Android (`../pokepoke-android/docs/requirements.md`), dữ liệu từ backend `pokepoke-backend` (hợp đồng: `../pokepoke-backend/docs/api.md`). Viết bằng **SwiftUI**.
 
 **Ràng buộc: chỉ chạy trên iOS Simulator**, không có tài khoản Apple Developer trả phí (chỉ cần Xcode trên Mac, không cần Apple ID để chạy simulator).
 

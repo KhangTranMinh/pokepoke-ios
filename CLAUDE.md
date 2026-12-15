@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-App iOS (SwiftUI) của Poke Poke. Tài liệu: [`docs/`](docs/). App Android: `../pokepoke` (repo `KhangTranMinh/pokepoke-android`), backend: `../pokepoke-backend` (repo `KhangTranMinh/pokepoke-backend`, hợp đồng API ở `docs/api.md`).
+App iOS (SwiftUI) của Poke Poke. Tài liệu: [`docs/`](docs/). App Android: `../pokepoke-android` (repo `KhangTranMinh/pokepoke-android`), backend: `../pokepoke-backend` (repo `KhangTranMinh/pokepoke-backend`, hợp đồng API ở `docs/api.md`).
 
 ## Git / GitHub authentication (BẮT BUỘC)
 
