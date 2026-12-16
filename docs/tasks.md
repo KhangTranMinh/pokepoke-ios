@@ -27,7 +27,7 @@
   - Làm: `Core/AppError.swift`, `Core/AppSettings.swift`, `Core/Stores.swift`, `Localization/L10n.swift` (copy contracts.md). Xóa file giữ chỗ của hai target.
   - Test: copy `CoreTests/AppErrorTests.swift`, `LocalizationTests/L10nTests.swift` (Phụ lục A); thêm: `InMemorySecureStore` nhánh `fail`; `AppError.message` cho `.storage`, `.invalidData`, `.server(500, nil)`.
 
-- [ ] **I03: DesignSystem.**
+- [x] **I03: DesignSystem.**
   - Đọc: contracts.md §3.
   - Làm: 4 file đã chạy thử (§3.1); `PokeColor` + helper hex + `prefersWhiteText` (§3.2); `TypeChip`, `PokeballIcon`, `RemoteImage` (§3.3), rồi đổi `PokemonCard` dùng `RemoteImage`. Mỗi view một `#Preview` (thêm bản `.preferredColorScheme(.dark)`).
   - Test: copy `DesignSystemTests/DesignSystemTests.swift` (Phụ lục A); thêm hex → thành phần màu, `prefersWhiteText` (≥ 4 màu type).
