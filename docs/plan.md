@@ -109,7 +109,13 @@ Luật bắt buộc (checklist §10):
 | `Prod Debug`, `Prod Release` | `com.khangtm.pokepoke` | PokePoke | `prod` | `https://pokepoke-prod.duckdns.org/` | `pokepoke` | `pokepoke2026-prod` |
 
 - Scheme Xcode: `PokePoke-Dev`, `PokePoke-QA`, `PokePoke-Prod` (run = `X Debug`). Ba app cài song song trên một simulator.
-- Google: `GOOGLE_SERVER_CLIENT_ID` = **Web client ID** (cùng giá trị app Android, không bí mật): dev + qa `477109968891-l27b8p3qsflh5tjtehs2jpmvqashm6up.apps.googleusercontent.com`, prod `702504399810-migqersqv7ipiuv8hc9a6mhhp8ff9tkv.apps.googleusercontent.com`. `GOOGLE_IOS_CLIENT_ID` và `GOOGLE_REVERSED_CLIENT_ID` do user tạo ở task **I10** (trước đó để trống; nút đăng nhập báo lỗi `auth_google_failed`).
+- Google: `GOOGLE_SERVER_CLIENT_ID` = **Web client ID** (cùng giá trị app Android, không bí mật): dev + qa `477109968891-l27b8p3qsflh5tjtehs2jpmvqashm6up.apps.googleusercontent.com`, prod `702504399810-migqersqv7ipiuv8hc9a6mhhp8ff9tkv.apps.googleusercontent.com`. `GOOGLE_IOS_CLIENT_ID` (iOS OAuth client, user tạo ở I10, 2026-12-16) và `GOOGLE_REVERSED_CLIENT_ID` (URL scheme callback = client ID đảo ngược) — điền vào xcconfig ở **I11** (trước đó để trống; nút đăng nhập báo lỗi `auth_google_failed`). Không phải bí mật:
+
+  | Cấu hình | `GOOGLE_IOS_CLIENT_ID` | `GOOGLE_REVERSED_CLIENT_ID` |
+  |---|---|---|
+  | Dev | `477109968891-ocoiocckhcmdia4urljekkgphe2r4urg.apps.googleusercontent.com` | `com.googleusercontent.apps.477109968891-ocoiocckhcmdia4urljekkgphe2r4urg` |
+  | QA | `477109968891-4ueg27c2ft9t1gmrurn7tudiq3b1ultb.apps.googleusercontent.com` | `com.googleusercontent.apps.477109968891-4ueg27c2ft9t1gmrurn7tudiq3b1ultb` |
+  | Prod | `702504399810-vq090l2k1v9d0ja6a4hj2aduccirbda8.apps.googleusercontent.com` | `com.googleusercontent.apps.702504399810-vq090l2k1v9d0ja6a4hj2aduccirbda8` |
 - Ký: chỉ simulator, `CODE_SIGN_IDENTITY = "-"`, không team. **Đã thử: Keychain chạy được trên simulator với cấu hình này** (không cần entitlement).
 - Version: `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` trong `project.yml` (bắt đầu `0.1.0` / `1`). Không phát hành nên không có quy trình bump.
 
