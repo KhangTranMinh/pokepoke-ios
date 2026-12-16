@@ -22,7 +22,7 @@
   - Kiểm tay: `make check`; lệnh `plutil` ở scaffold.md §4; cài cả 3 app thấy 3 icon "PokePoke Dev", "PokePoke QA", "PokePoke".
   - Không commit `PokePoke.xcodeproj` và `build/`.
 
-- [ ] **I02: Core + Localization.**
+- [x] **I02: Core + Localization.**
   - Đọc: contracts.md §0, §1, §2; plan.md §6 (bảng lỗi), §7, §8.
   - Làm: `Core/AppError.swift`, `Core/AppSettings.swift`, `Core/Stores.swift`, `Localization/L10n.swift` (copy contracts.md). Xóa file giữ chỗ của hai target.
   - Test: copy `CoreTests/AppErrorTests.swift`, `LocalizationTests/L10nTests.swift` (Phụ lục A); thêm: `InMemorySecureStore` nhánh `fail`; `AppError.message` cho `.storage`, `.invalidData`, `.server(500, nil)`.
