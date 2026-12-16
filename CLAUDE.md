@@ -16,21 +16,54 @@ App iOS (SwiftUI) của Poke Poke. Tài liệu: [`docs/`](docs/). App Android: `
 
 ## Implement project (dành cho agent)
 
-- **Bắt đầu từ [`docs/tasks.md`](docs/tasks.md)**: làm task đầu tiên chưa tick, theo đúng thứ tự, đủ DoD rồi mới sang task sau. Task gắn **(user)** do user làm; agent chỉ kiểm tra kết quả (vd. `xcodebuild -version`), thiếu thì dừng và báo.
+### Đọc gì, theo thứ tự
+
+1. `docs/tasks.md` → task đầu tiên chưa tick. **Chỉ làm task đó.**
+2. Mục "Đọc" của task (đường dẫn tới `docs/plan.md`, `scaffold.md`, `contracts.md`, `navigation.md`, `screens.md`, `debugtool.md`).
+3. `docs/plan.md` §3 (luật layer) và §10 (checklist trước commit) — mọi task.
+4. API backend: `../pokepoke-backend/docs/api.md`. App Android (`../pokepoke-android`) **không cần đọc**: hành vi đã chép đủ vào `docs/screens.md`; chỉ mở khi docs iOS thật sự thiếu, và ghi phần đã bổ sung vào `decisions.md`.
+
+Code đánh dấu **"(đã chạy thử)"** trong docs đã compile + test xanh trên Xcode 27.3: copy nguyên văn, đừng "cải tiến". Phần đặc tả (bảng) thì viết theo đúng tên / chữ ký.
+
+### Quy trình mỗi task
+
+- Task gắn **(user)** do user làm; agent chỉ kiểm tra kết quả, thiếu thì dừng và báo.
 - **Mỗi lần chỉ làm 1 task**, mỗi task một branch + một PR:
-  1. `git switch main && git pull --ff-only`, rồi `git switch -c task/Ixx-<slug>` (vd. `task/I03-home`). Commit docs-only: branch `docs/<slug>`.
-  2. Implement → DoD xanh ở local (`make check`, từ I01) → tick `[x]` trong `docs/tasks.md` → commit.
-  3. `git push -u origin <branch>` → `gh pr create` vào `main` (token theo mục trên). Tiêu đề PR = dòng đầu commit; body: tóm tắt, kết quả DoD, quyết định đã ghi vào `decisions.md`, cuối body có dòng attribution theo quy định của harness.
-  4. Chờ CI (khi đã có workflow, từ I01): `gh pr checks <số PR> --watch`. Đỏ → sửa trên branch (quy tắc fixup bên dưới).
+  1. `git switch main && git pull --ff-only`, rồi `git switch -c task/Ixx-<slug>` (vd. `task/I06-app-shell`). Commit docs-only: branch `docs/<slug>`.
+  2. Implement → `make check` in `make check: OK` → rà checklist `docs/plan.md` §10 → tick `[x]` trong `docs/tasks.md` → commit.
+  3. `git push -u origin <branch>` → `gh pr create` vào `main` (token theo mục trên). Tiêu đề PR = dòng đầu commit; body: tóm tắt, **output cuối của `make check`**, kiểm tay đã làm, quyết định đã ghi vào `decisions.md`, cuối body có dòng attribution theo quy định của harness.
+  4. Chờ CI: `gh pr checks <số PR> --watch`. Đỏ → sửa trên branch (quy tắc fixup bên dưới). CI đỏ vì runner (không phải code) → xem `docs/scaffold.md` §7.
   5. **Dừng lại**: báo user link PR + tóm tắt + DoD / CI + quyết định. **Không merge.**
 - **Mỗi task = đúng 1 commit**: dòng đầu `Ixx: <tóm tắt>` (2 chữ số); body liệt kê ý chính + quyết định; cuối có `Co-Authored-By` theo harness. Lỗi của task trước phát hiện khi làm task sau: sửa trong commit hiện tại, ghi `Fix Iyy: <mô tả>`. Branch chưa merge cần sửa: `git commit --fixup=<commit>` → `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash main` → `git push --force-with-lease`.
-- Tài liệu (ưu tiên khi mâu thuẫn): backend `api.md` > `docs/plan.md` > `docs/requirements.md` > tài liệu Android (chỉ để tham khảo hành vi). Chỗ chưa rõ: chọn phương án đơn giản nhất, nhất quán với app Android, ghi `docs/decisions.md`. **Không dừng lại để hỏi.**
-- API Apple / thư viện không chắc (SwiftUI mới, Observation, Swift Testing, GoogleSignIn): đọc header / doc trong Xcode SDK hoặc source của package đã pin, không đoán.
+- Không commit `PokePoke.xcodeproj`, `build/`, `configs/credentials/`.
+- Tài liệu (ưu tiên khi mâu thuẫn): backend `api.md` > `docs/contracts.md` > `docs/navigation.md` > `docs/screens.md` > `docs/plan.md` > `docs/requirements.md` > tài liệu Android. Chỗ chưa rõ: chọn phương án đơn giản nhất, nhất quán với docs, ghi `docs/decisions.md`. **Không dừng lại để hỏi.**
+- Bị kẹt cùng một lỗi > 3 lần: xem bảng lỗi `docs/scaffold.md` §9 và mục "Bẫy Swift 6" bên dưới; vẫn kẹt thì chọn cách đơn giản hơn, ghi `decisions.md` + body PR. Không tắt test / xóa luật để cho xanh.
+- API Apple / GoogleSignIn không chắc: đọc header trong Xcode SDK (`xcrun --show-sdk-path --sdk iphonesimulator`) hoặc source package đã tải trong `build/DerivedData/SourcePackages/checkouts/`, không đoán.
 
 ## Quy ước code
 
-- Kiến trúc và module: `docs/plan.md` §2–§3. View → ViewModel (`@Observable @MainActor`) → UseCase → Repository protocol (Domain); cài đặt Repository, DTO, API ở Data (`internal`/`package`). ViewModel chỉ biết UseCase + Router; không `try`/`catch` trong ViewModel / UseCase: Repository là chỗ duy nhất bắt lỗi, trả `DataResult`, UseCase trả `AppResult` (giống Android `layers.md`).
-- Swift 6 strict concurrency; không `!` force unwrap / `try!` (trừ test); không `DispatchQueue.main.async` trong code mới (dùng `@MainActor` / `async`).
-- Không hardcode string: mọi text nằm trong String Catalog `Localizable.xcstrings` của module `Localization` (en + vi), key có tiền tố màn (`home_`, `details_`...).
-- Giá trị theo môi trường (base URL, scheme, client ID) chỉ ở `Configs/*.xcconfig`, đọc qua `Info.plist` → `AppConfig`; không hardcode trong code.
-- Test: Swift Testing (`@Test("offline with cache emits content once")`), fake thay cho mock framework; không gọi mạng thật.
+> Theo cách làm chuẩn của iOS (Swift 6, SwiftUI, Observation, SwiftData), **không** cố giống bản Android. Chi tiết: `docs/plan.md` §3 (10 luật), §3.1 (vì sao).
+
+- Tầng: View → ViewModel (`@MainActor @Observable`) → protocol repository / store dùng chung (Domain) ← cài đặt (AppData). ViewModel nhận protocol / store / `Router` qua `init`; không use case chỉ để chuyển tiếp.
+- Lỗi: hàm có thể lỗi là `async throws(AppError)`. Ở chỗ gọi luôn viết `do throws(AppError) { … } catch .cancelled { } catch { self.error = error }` (Swift 6 **không** tự suy ra kiểu lỗi của `do`). Lỗi hệ thống (URLSession, JSON, SwiftData) đổi sang `AppError` bằng `appErrorOf { }` ở tầng Data. Lỗi một lần trên màn → `public var error: AppError?` + `.errorAlert($viewModel.error)`.
+- Không `XxxUiState` / `XxxUiAction`: ViewModel có thuộc tính (`public private(set) var`) + hàm. Trạng thái màn là enum nhỏ (`Phase`). Mỗi màn: `XxxViewModel.swift` + `XxxView.swift` (view con stateless có `#Preview`) — `docs/screens.md` §0.
+- Kết quả nghiệp vụ không phải lỗi (search không có) là enum trả về (`SearchOutcome`).
+- Swift 6 strict concurrency; không `!` / `try!` / `as!` (trừ test và `TestSupport`); không `DispatchQueue`; không `print` (dùng `Logger`); khóa chỉ dùng `Mutex` (Synchronization) hoặc `actor`. `@Model` của SwiftData chỉ dùng trong `@ModelActor`.
+- Không hardcode string: `L10n.string("key", args...)`; **cấm `Text("...")` với chuỗi literal** (dùng `Text(verbatim:)` cho dữ liệu). Ngôn ngữ app = ngôn ngữ iOS chọn cho app (Settings → PokePoke → Language), không đổi trong app. Key mới thêm vào `Localizable.xcstrings` cả en + vi, tiền tố theo màn.
+- Giá trị theo môi trường chỉ ở `Configs/*.xcconfig` → `Info.plist` → `AppConfig`.
+- Test: Swift Testing (`@Test("offline with cache returns cached items")`), fake trong `TestSupport` (`FakePokemonRepository`…), không mock framework, không gọi mạng thật. UI test chỉ luồng không cần mạng.
+
+### Bẫy Swift 6 / SwiftUI đã gặp
+
+| Lỗi | Cách đúng |
+|---|---|
+| `cannot convert value of type 'any Error' to 'AppError'` trong `catch` | Viết `do throws(AppError) {` thay vì `do {` |
+| `main actor-isolated ... cannot be called from outside of the actor` trong closure `@Sendable` của test | Class helper khai báo trong test target có `defaultIsolation(MainActor)` bị cô lập MainActor → đặt helper ở `TestSupport` (`CallCounter`, `CallRecorder`) hoặc dùng `actor` |
+| `subscript index of type ... in a key path must be Hashable` khi bind `$router.paths[tab]` | Mỗi tab một thuộc tính path (`homePath`…) |
+| `converting function value ... loses global actor 'MainActor'` | Khai báo closure `@MainActor (…) -> …` |
+| SwiftData: `insert` model trùng `@Attribute(.unique)` xoá mất field cũ | Upsert: fetch theo id, có thì sửa field, không có mới insert (mẫu `PokemonCache`) |
+| Test "huỷ giữa chừng" chập chờn với `async let` | Dùng `Task { }` + chờ trạng thái trung gian rồi mới thao tác (mẫu `FavouritesStoreTests`) |
+| `Capture of non-Sendable` khi truyền closure vào actor | Closure phải `@Sendable`; giá trị đi qua phải `Sendable` (struct / enum) |
+| Truy cập `userInfo` (không Sendable) trong `nonisolated` delegate | Lọc ra `[String: String]` trước rồi mới `await MainActor.run` (mẫu contracts.md §10.1) |
+| Ghi thuộc tính của actor từ test | Viết hàm `set...` trong actor fake, gọi `await fake.set...(...)` |
+| `Clock` trùng protocol của Swift | Dùng `AppClock` |

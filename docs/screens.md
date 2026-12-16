@@ -1,0 +1,799 @@
+# Màn hình
+
+> Hành vi bám app Android nhưng theo cách iOS (plan.md §3.1). **Tài liệu này là nguồn chuẩn cho iOS** — không cần đọc bản Android. Kiểu dùng chung: [contracts.md](contracts.md). Điều hướng: [navigation.md](navigation.md). Key chuỗi trong bảng đều có trong `Localizable.xcstrings` (en + vi).
+
+## 0. Quy ước cho mỗi màn
+
+```
+Packages/PokePokeKit/Sources/Feature<X>/
+  <Screen>ViewModel.swift   ← @MainActor @Observable final class: thuộc tính + hàm, init nhận repository / store / Router
+  <Screen>View.swift        ← View nhận ViewModel (`@Bindable var viewModel`) + các view con stateless có #Preview
+Packages/PokePokeKit/Tests/Feature<X>Tests/<Screen>ViewModelTests.swift
+```
+
+- Mẫu đầy đủ, **đã chạy thử**: Onboarding (§2), Login (§3), Home (§4). Màn khác viết **giống hệt cách** của Home.
+- ViewModel: dữ liệu `public private(set) var`; thứ View bind / đóng alert `public var` (`query`, `error`). Trạng thái màn là enum nhỏ (`Phase`) thay vì nhiều Bool. Lỗi một lần → `public var error: AppError?` + `.errorAlert($viewModel.error)`.
+- View: `.task { await viewModel.loadIfNeeded() }` tải lần đầu; nút gọi `Task { await viewModel.x() }`; `.refreshable { await viewModel.refresh() }`.
+- Test: `@MainActor struct XxxViewModelTests`, fake ở `TestSupport` (contracts.md §8.2), `Router(isLoggedIn: { true }, isOnboardingCompleted: { true })`. Mỗi gạch đầu dòng logic dưới đây là ít nhất một `@Test`.
+- `accessibilityIdentifier` ghi trong từng màn là bắt buộc (UI test dùng).
+- Màn dạng form (Login, Me, Sessions) dùng `List` / `Form` chuẩn, tự đẹp trên iPad; nội dung tự vẽ giới hạn `.frame(maxWidth: 600)`.
+
+## 1. Khung app — `AppShell` (I06)
+
+- `RootView` theo navigation.md §5. Tab: Home (`home_tab`, `house`), Favourite (`favourite_tab`, `heart`), Me (`profile_tab`, `person`); `accessibilityIdentifier` `tab_home`, `tab_favourite`, `tab_me`; `.tint(PokeColor.primary)` trên `TabView` (I06).
+- Launch screen: `UILaunchScreen` rỗng — không splash riêng.
+
+## 2. Onboarding — `FeatureOnboarding` (I06, đã chạy thử)
+
+`fullScreenCover` khi `!settings.onboardingCompleted`. 3 trang (icon / title / body): `PokeballIcon` (tạm `circle.circle` trước I03) / `onboarding_page1_*`; `magnifyingglass` / `onboarding_page2_*`; `heart.fill` / `onboarding_page3_*`. Nút `onboarding_skip` (ẩn ở trang cuối, id `onboarding_skip`), `onboarding_next` / trang cuối `onboarding_get_started` (id `onboarding_next`).
+
+```swift
+// FeatureOnboarding/OnboardingViewModel.swift
+import Core
+import Navigation
+import Observation
+
+@MainActor @Observable
+public final class OnboardingViewModel {
+    public static let pageCount = 3
+    public var page = 0                       // TabView(.page) bind trực tiếp
+    public var isLastPage: Bool { page == Self.pageCount - 1 }
+
+    @ObservationIgnored private let settings: AppSettings
+    @ObservationIgnored private let router: Router
+
+    public init(settings: AppSettings, router: Router) {
+        self.settings = settings
+        self.router = router
+    }
+
+    /// Nút Next: trang cuối → xong.
+    public func next() {
+        if isLastPage { finish() } else { page += 1 }
+    }
+
+    /// Nút Skip / Get started. RootView đóng cover khi `onboardingCompleted` thành true.
+    public func finish() {
+        guard !settings.onboardingCompleted else { return }
+        settings.onboardingCompleted = true
+        router.onboardingFinished()
+    }
+}
+```
+
+```swift
+// FeatureOnboarding/OnboardingView.swift
+import DesignSystem
+import Localization
+import SwiftUI
+
+public struct OnboardingView: View {
+    @Bindable var viewModel: OnboardingViewModel
+
+    public init(viewModel: OnboardingViewModel) { self.viewModel = viewModel }
+
+    public var body: some View {
+        VStack(spacing: 16) {
+            HStack {
+                Spacer()
+                Button(L10n.string("onboarding_skip")) { viewModel.finish() }
+                    .opacity(viewModel.isLastPage ? 0 : 1)
+                    .accessibilityIdentifier("onboarding_skip")
+            }
+            TabView(selection: $viewModel.page) {
+                ForEach(OnboardingPage.all.indices, id: \.self) { index in
+                    OnboardingPageView(page: OnboardingPage.all[index]).tag(index)
+                }
+            }
+            .tabViewStyle(.page(indexDisplayMode: .always))
+            .indexViewStyle(.page(backgroundDisplayMode: .always))
+            Button(L10n.string(viewModel.isLastPage ? "onboarding_get_started" : "onboarding_next")) { viewModel.next() }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .accessibilityIdentifier("onboarding_next")
+        }
+        .padding()
+    }
+}
+
+struct OnboardingPage {
+    let icon: String
+    let titleKey: String
+    let bodyKey: String
+
+    static let all = [
+        OnboardingPage(icon: "circle.circle", titleKey: "onboarding_page1_title", bodyKey: "onboarding_page1_body"),
+        OnboardingPage(icon: "magnifyingglass", titleKey: "onboarding_page2_title", bodyKey: "onboarding_page2_body"),
+        OnboardingPage(icon: "heart.fill", titleKey: "onboarding_page3_title", bodyKey: "onboarding_page3_body"),
+    ]
+}
+
+/// View con không có ViewModel → preview được với dữ liệu tĩnh.
+struct OnboardingPageView: View {
+    let page: OnboardingPage
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Image(systemName: page.icon).font(.system(size: 80)).foregroundStyle(.tint)
+            Text(L10n.string(page.titleKey)).font(.title.bold()).multilineTextAlignment(.center)
+            Text(L10n.string(page.bodyKey)).multilineTextAlignment(.center).foregroundStyle(.secondary)
+        }
+        .padding()
+    }
+}
+
+#Preview("Page") { OnboardingPageView(page: OnboardingPage.all[0]) }
+```
+
+```swift
+// Tests/FeatureOnboardingTests/OnboardingViewModelTests.swift
+import Core
+import Navigation
+import Testing
+@testable import FeatureOnboarding
+
+@Test("next walks the pages, last page finishes and opens the waiting deeplink")
+func finish() {
+    let settings = AppSettings(store: InMemoryKeyValueStore())
+    let router = Router(isLoggedIn: { true }, isOnboardingCompleted: { settings.onboardingCompleted })
+    router.open(.init(tab: .me))                 // tới trước khi xong onboarding → chờ
+    let viewModel = OnboardingViewModel(settings: settings, router: router)
+    viewModel.next()
+    viewModel.next()
+    #expect(viewModel.isLastPage)
+    #expect(!settings.onboardingCompleted)
+    viewModel.next()
+    #expect(settings.onboardingCompleted)
+    #expect(router.selectedTab == .me)
+}
+```
+
+UI test (`UITests/LaunchTests.swift`, đã chạy thử):
+
+```swift
+import XCTest
+
+final class OnboardingUITests: XCTestCase {
+    override func setUp() { continueAfterFailure = false }
+
+    @MainActor
+    func testOnboardingOnlyOnFirstLaunch() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uitest-reset", "-AppleLanguages", "(en)"]
+        app.launch()
+        XCTAssertTrue(app.buttons["onboarding_skip"].waitForExistence(timeout: 10))
+        app.buttons["onboarding_skip"].tap()
+        XCTAssertTrue(app.navigationBars["Home"].waitForExistence(timeout: 10))
+
+        app.terminate()
+        app.launchArguments = ["-AppleLanguages", "(en)"]
+        app.launch()
+        XCTAssertTrue(app.navigationBars["Home"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["onboarding_skip"].exists)
+    }
+}
+```
+
+## 3. Login — `FeatureAuth` (I06, đã chạy thử; Google thật ở I11)
+
+Sheet. Nút đóng `xmark` (id `auth_close`), `PokeballIcon` 72pt, `auth_title`, `auth_subtitle`, nút `auth_continue_with_google` (id `auth_google`, xoay khi đang đăng nhập). Google huỷ → im lặng; SDK lỗi / chưa cấu hình → alert `auth_google_failed`; backend từ chối → `.errorAlert` (text `error_invalid_google_token_*`). Thành công → `router.loginSucceeded()`.
+
+```swift
+// FeatureAuth/GoogleSignInProviding.swift
+import Foundation
+
+/// Lấy Google ID token. App target cài đặt bằng GoogleSignIn SDK (contracts.md §10.2); test dùng fake.
+public protocol GoogleSignInProviding: Sendable {
+    @MainActor func idToken() async -> GoogleIdTokenResult
+    /// URL callback của Google (mở lại app sau khi đăng nhập trên web). true = đã xử lý, không phải deeplink.
+    @MainActor func handle(_ url: URL) -> Bool
+}
+
+public enum GoogleIdTokenResult: Equatable, Sendable {
+    case token(String)
+    case cancelled         // người dùng đóng màn Google: không báo lỗi
+    case failed            // chưa cấu hình client ID, lỗi SDK, không có token
+}
+```
+
+```swift
+// FeatureAuth/LoginViewModel.swift
+import Core
+import Domain
+import Navigation
+import Observation
+
+@MainActor @Observable
+public final class LoginViewModel {
+    public private(set) var isSigningIn = false
+    /// Lỗi backend (vd. token Google bị từ chối có text riêng `error_invalid_google_token_*`).
+    public var error: AppError?
+    /// Google SDK thất bại → alert `auth_google_failed`.
+    public var googleFailed = false
+
+    @ObservationIgnored private let session: SessionStore
+    @ObservationIgnored private let google: any GoogleSignInProviding
+    @ObservationIgnored private let router: Router
+
+    public init(session: SessionStore, google: any GoogleSignInProviding, router: Router) {
+        self.session = session
+        self.google = google
+        self.router = router
+    }
+
+    public func signInWithGoogle() async {
+        guard !isSigningIn else { return }
+        isSigningIn = true
+        defer { isSigningIn = false }
+        switch await google.idToken() {
+        case .cancelled:
+            return
+        case .failed:
+            googleFailed = true
+        case .token(let token):
+            do throws(AppError) {
+                try await session.login(googleIdToken: token)
+                router.loginSucceeded()          // đóng sheet, mở màn đang chờ (nếu có)
+            } catch .cancelled {
+            } catch {
+                self.error = error
+            }
+        }
+    }
+
+    public func close() { router.loginDismissed() }
+}
+```
+
+```swift
+// FeatureAuth/LoginView.swift
+import DesignSystem
+import Localization
+import SwiftUI
+
+/// Nội dung sheet Login (RootView `.sheet(isPresented: $router.isLoginPresented)`).
+public struct LoginView: View {
+    @Bindable var viewModel: LoginViewModel
+
+    public init(viewModel: LoginViewModel) { self.viewModel = viewModel }
+
+    public var body: some View {
+        NavigationStack {
+            VStack(spacing: 16) {
+                Spacer()
+                Image(systemName: "circle.circle").font(.system(size: 72)).foregroundStyle(.tint)
+                Text(L10n.string("auth_title")).font(.title.bold()).multilineTextAlignment(.center)
+                Text(L10n.string("auth_subtitle")).multilineTextAlignment(.center).foregroundStyle(.secondary)
+                Spacer()
+                Button {
+                    Task { await viewModel.signInWithGoogle() }
+                } label: {
+                    if viewModel.isSigningIn {
+                        ProgressView().frame(maxWidth: .infinity)
+                    } else {
+                        Text(L10n.string("auth_continue_with_google")).frame(maxWidth: .infinity)
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .disabled(viewModel.isSigningIn)
+                .accessibilityIdentifier("auth_google")
+            }
+            .padding()
+            .frame(maxWidth: 480)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button { viewModel.close() } label: { Image(systemName: "xmark") }
+                        .accessibilityLabel(L10n.string("auth_close"))
+                        .accessibilityIdentifier("auth_close")
+                }
+            }
+        }
+        .errorAlert($viewModel.error)
+        .alert(L10n.string("auth_google_failed"), isPresented: $viewModel.googleFailed) {
+            Button(L10n.string("designsystem_ok"), role: .cancel) {}
+        }
+    }
+}
+```
+
+```swift
+// Tests/FeatureAuthTests/LoginViewModelTests.swift
+import Foundation
+import Core
+import Domain
+import Navigation
+import Testing
+import TestSupport
+@testable import FeatureAuth
+
+struct FakeGoogle: GoogleSignInProviding {
+    let result: GoogleIdTokenResult
+    func idToken() async -> GoogleIdTokenResult { result }
+    func handle(_ url: URL) -> Bool { false }
+}
+
+@MainActor
+struct LoginViewModelTests {
+    let auth = FakeAuthRepository()
+    var session: SessionStore { SessionStore(auth: auth, favourites: FavouritesStore(repository: FakeFavouritesRepository())) }
+
+    @Test("success opens the waiting destination")
+    func success() async {
+        auth.loginResult = .success(Fixtures.session())
+        let session = session
+        let router = Router(isLoggedIn: { session.isLoggedIn }, isOnboardingCompleted: { true })
+        router.show(.details(pokemonId: 25), in: .home)
+        let viewModel = LoginViewModel(session: session, google: FakeGoogle(result: .token("g")), router: router)
+        await viewModel.signInWithGoogle()
+        #expect(!router.isLoginPresented)
+        #expect(router.homePath == [.details(pokemonId: 25)])
+    }
+
+    @Test("cancel is silent, SDK failure and backend rejection show alerts")
+    func failures() async {
+        let router = Router(isLoggedIn: { false }, isOnboardingCompleted: { true })
+        let cancelled = LoginViewModel(session: session, google: FakeGoogle(result: .cancelled), router: router)
+        await cancelled.signInWithGoogle()
+        #expect(!cancelled.googleFailed && cancelled.error == nil)
+
+        let failed = LoginViewModel(session: session, google: FakeGoogle(result: .failed), router: router)
+        await failed.signInWithGoogle()
+        #expect(failed.googleFailed)
+
+        auth.loginResult = .failure(.server(status: 401, code: "invalid_google_token"))
+        let rejected = LoginViewModel(session: session, google: FakeGoogle(result: .token("g")), router: router)
+        await rejected.signInWithGoogle()
+        #expect(rejected.error == .server(status: 401, code: "invalid_google_token"))
+        #expect(!rejected.isSigningIn)
+    }
+}
+```
+
+## 4. Home — `FeatureHome` (I06, đã chạy thử)
+
+Lưới Pokémon phân trang 20, kéo để làm mới, tìm bằng `.searchable` (gõ xong bấm Search), offline banner. ViewModel giữ trong `AppContainer.home`. Card id `pokemon_card_<id>`. Tải trang sau khi card thuộc 6 item cuối hiện ra. Làm mới lỗi → alert, list giữ nguyên. Search: `.results` / `.notFound(query)` (`home_search_not_found`) / `.failed` (ErrorView + Retry); xóa hết chữ → quay lại list.
+
+```swift
+// FeatureHome/HomeViewModel.swift
+import Core
+import Domain
+import Navigation
+import Observation
+
+@MainActor @Observable
+public final class HomeViewModel {
+    public enum Phase: Equatable { case loading, loaded, failed(AppError) }
+    public enum SearchState: Equatable {
+        case idle                                          // không tìm: hiện list
+        case searching
+        case results([PokemonSummary], isOffline: Bool)
+        case notFound(query: String)
+        case failed(AppError)
+    }
+
+    public private(set) var items: [PokemonSummary] = []
+    public private(set) var phase: Phase = .loading
+    public private(set) var isOffline = false
+    public private(set) var isLoadingMore = false
+    public private(set) var loadMoreError: AppError?
+    public private(set) var endReached = false
+    public private(set) var search: SearchState = .idle
+    /// Bind với `.searchable`. Xóa hết chữ → quay lại list.
+    public var query = "" {
+        didSet { if query.trimmingCharacters(in: .whitespaces).isEmpty { search = .idle } }
+    }
+    /// Lỗi một lần (làm mới thất bại) → `.errorAlert`.
+    public var error: AppError?
+
+    @ObservationIgnored private let repository: any PokemonRepository
+    @ObservationIgnored private let router: Router
+
+    public init(repository: any PokemonRepository, router: Router) {
+        self.repository = repository
+        self.router = router
+    }
+
+    /// `.task` của view: chỉ tải lần đầu (quay lại tab không tải lại).
+    public func loadIfNeeded() async {
+        guard phase != .loaded, items.isEmpty else { return }
+        await reload()
+    }
+
+    /// Tải lại từ đầu (lần đầu, nút Retry khi lỗi).
+    public func reload() async {
+        phase = .loading
+        do throws(AppError) {
+            apply(try await repository.page(offset: 0), replacing: true)
+            phase = .loaded
+        } catch .cancelled {
+            // rời màn khi đang tải: lần sau .task gọi lại
+        } catch {
+            phase = .failed(error)
+        }
+    }
+
+    /// Kéo để làm mới: lỗi → alert, list giữ nguyên.
+    public func refresh() async {
+        do throws(AppError) {
+            apply(try await repository.page(offset: 0), replacing: true)
+            phase = .loaded
+        } catch .cancelled {
+        } catch {
+            self.error = error
+        }
+    }
+
+    /// Gọi khi một card hiện ra (`.onAppear`): gần cuối list (6 item cuối) → tải trang sau.
+    public func itemAppeared(_ item: PokemonSummary) async {
+        guard phase == .loaded, !isLoadingMore, !endReached, loadMoreError == nil,
+              let index = items.firstIndex(where: { $0.id == item.id }), index >= items.count - 6 else { return }
+        await loadNextPage()
+    }
+
+    public func retryLoadMore() async {
+        loadMoreError = nil
+        await loadNextPage()
+    }
+
+    public func submitSearch() async {
+        let text = query.trimmingCharacters(in: .whitespaces)
+        guard !text.isEmpty else { search = .idle; return }
+        search = .searching
+        do throws(AppError) {
+            switch try await repository.search(text) {
+            case .found(let results, let offline): search = .results(results, isOffline: offline)
+            case .notFound: search = .notFound(query: text)
+            }
+        } catch .cancelled {
+            search = .idle
+        } catch {
+            search = .failed(error)
+        }
+    }
+
+    public func open(_ pokemon: PokemonSummary) {
+        router.show(.details(pokemonId: pokemon.id), in: .home)
+    }
+
+    private func loadNextPage() async {
+        isLoadingMore = true
+        defer { isLoadingMore = false }
+        do throws(AppError) {
+            apply(try await repository.page(offset: items.count), replacing: false)
+        } catch .cancelled {
+        } catch {
+            loadMoreError = error
+        }
+    }
+
+    private func apply(_ page: PokemonPage, replacing: Bool) {
+        if replacing {
+            items = page.items
+        } else {
+            let known = Set(items.map(\.id))
+            items += page.items.filter { !known.contains($0.id) }
+        }
+        isOffline = page.isOffline
+        endReached = page.endReached
+    }
+}
+```
+
+```swift
+// FeatureHome/HomeView.swift
+import DesignSystem
+import Domain
+import Localization
+import SwiftUI
+
+public struct HomeView: View {
+    @Bindable var viewModel: HomeViewModel
+
+    public init(viewModel: HomeViewModel) { self.viewModel = viewModel }
+
+    public var body: some View {
+        content
+            .navigationTitle(L10n.string("home_tab"))
+            .searchable(text: $viewModel.query, prompt: L10n.string("home_search_hint"))
+            .onSubmit(of: .search) { Task { await viewModel.submitSearch() } }
+            .task { await viewModel.loadIfNeeded() }
+            .errorAlert($viewModel.error)
+    }
+
+    @ViewBuilder private var content: some View {
+        switch viewModel.search {
+        case .idle:
+            list
+        case .searching:
+            ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+        case .results(let results, let offline):
+            ScrollView {
+                if offline { OfflineBanner().padding(.horizontal) }
+                PokemonGrid(items: results, onSelect: viewModel.open)
+            }
+        case .notFound(let query):
+            ContentUnavailableView(L10n.string("home_search_not_found", query), systemImage: "magnifyingglass")
+        case .failed(let error):
+            ErrorView(error: error) { Task { await viewModel.submitSearch() } }
+        }
+    }
+
+    @ViewBuilder private var list: some View {
+        switch viewModel.phase {
+        case .loading where viewModel.items.isEmpty:
+            ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+        case .failed(let error) where viewModel.items.isEmpty:
+            ErrorView(error: error) { Task { await viewModel.reload() } }
+        default:
+            ScrollView {
+                if viewModel.isOffline { OfflineBanner().padding(.horizontal) }
+                PokemonGrid(items: viewModel.items, onSelect: viewModel.open) { item in
+                    Task { await viewModel.itemAppeared(item) }
+                }
+                LoadMoreFooter(isLoading: viewModel.isLoadingMore, error: viewModel.loadMoreError) {
+                    Task { await viewModel.retryLoadMore() }
+                }
+            }
+            .refreshable { await viewModel.refresh() }
+        }
+    }
+}
+
+/// Lưới card, không biết ViewModel → preview được.
+struct PokemonGrid: View {
+    let items: [PokemonSummary]
+    let onSelect: (PokemonSummary) -> Void
+    var onAppear: (PokemonSummary) -> Void = { _ in }
+
+    var body: some View {
+        LazyVGrid(columns: pokemonGridColumns, spacing: 12) {
+            ForEach(items, id: \.id) { item in
+                Button { onSelect(item) } label: {
+                    PokemonCard(title: PokemonFormat.displayName(item.name), overline: PokemonFormat.displayId(item.id),
+                                imageURL: item.thumbnailURL)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("pokemon_card_\(item.id)")
+                .onAppear { onAppear(item) }
+            }
+        }
+        .padding()
+    }
+}
+
+#Preview("Grid") {
+    PokemonGrid(items: (1...6).map {
+        PokemonSummary(id: $0, name: "pokemon-\($0)",
+                       imageURL: URL(fileURLWithPath: "/"),
+                       thumbnailURL: URL(string: "https://pokepoke-dev.duckdns.org/images/thumb/\($0).png") ?? URL(fileURLWithPath: "/"))
+    }, onSelect: { _ in })
+}
+```
+
+```swift
+// Tests/FeatureHomeTests/HomeViewModelTests.swift
+import Core
+import Domain
+import Navigation
+import Testing
+import TestSupport
+@testable import FeatureHome
+
+@MainActor
+struct HomeViewModelTests {
+    let repository = FakePokemonRepository()
+    let router = Router(isLoggedIn: { true }, isOnboardingCompleted: { true })
+
+    func page(_ ids: ClosedRange<Int>, end: Bool = false, offline: Bool = false) -> Result<PokemonPage, AppError> {
+        .success(PokemonPage(items: Fixtures.summaries(ids), isOffline: offline, endReached: end))
+    }
+
+    @Test("first load, error then retry")
+    func firstLoad() async {
+        let viewModel = HomeViewModel(repository: repository, router: router)
+        repository.pages[0] = .failure(.noConnection)
+        await viewModel.loadIfNeeded()
+        #expect(viewModel.phase == .failed(.noConnection))
+        repository.pages[0] = page(1...20)
+        await viewModel.reload()
+        #expect(viewModel.phase == .loaded)
+        #expect(viewModel.items.count == 20)
+        await viewModel.loadIfNeeded()
+        #expect(repository.pageCalls == [0, 0])          // đã có dữ liệu: không tải lại
+    }
+
+    @Test("reaching the last items loads the next page once, until the end")
+    func loadMore() async throws {
+        let viewModel = HomeViewModel(repository: repository, router: router)
+        repository.pages[0] = page(1...20)
+        repository.pages[20] = page(21...25, end: true)
+        await viewModel.loadIfNeeded()
+        await viewModel.itemAppeared(Fixtures.summary(5))          // chưa gần cuối
+        #expect(repository.pageCalls == [0])
+        await viewModel.itemAppeared(Fixtures.summary(16))
+        #expect(viewModel.items.count == 25)
+        #expect(viewModel.endReached)
+        await viewModel.itemAppeared(Fixtures.summary(25))
+        #expect(repository.pageCalls == [0, 20])
+    }
+
+    @Test("load more error shows retry")
+    func loadMoreError() async {
+        let viewModel = HomeViewModel(repository: repository, router: router)
+        repository.pages[0] = page(1...20)
+        repository.pages[20] = .failure(.noConnection)
+        await viewModel.loadIfNeeded()
+        await viewModel.itemAppeared(Fixtures.summary(20))
+        #expect(viewModel.loadMoreError == .noConnection)
+        repository.pages[20] = page(21...22, end: true)
+        await viewModel.retryLoadMore()
+        #expect(viewModel.items.count == 22)
+        #expect(viewModel.loadMoreError == nil)
+    }
+
+    @Test("refresh failure keeps the list and raises an alert")
+    func refreshFails() async {
+        let viewModel = HomeViewModel(repository: repository, router: router)
+        repository.pages[0] = page(1...20)
+        await viewModel.loadIfNeeded()
+        repository.pages[0] = .failure(.server(status: 503, code: "upstream_unavailable"))
+        await viewModel.refresh()
+        #expect(viewModel.items.count == 20)
+        #expect(viewModel.error == .server(status: 503, code: "upstream_unavailable"))
+    }
+
+    @Test("search found, not found, and clearing the query")
+    func search() async {
+        let viewModel = HomeViewModel(repository: repository, router: router)
+        viewModel.query = " pika "
+        repository.searchResult = .success(.found([Fixtures.summary(25)], isOffline: false))
+        await viewModel.submitSearch()
+        #expect(viewModel.search == .results([Fixtures.summary(25)], isOffline: false))
+        #expect(repository.searchCalls == ["pika"])
+        repository.searchResult = .success(.notFound)
+        await viewModel.submitSearch()
+        #expect(viewModel.search == .notFound(query: "pika"))
+        viewModel.query = ""
+        #expect(viewModel.search == .idle)
+    }
+
+    @Test("opening a Pokémon shows details in the home tab")
+    func open() {
+        let viewModel = HomeViewModel(repository: repository, router: router)
+        viewModel.open(Fixtures.summary(25))
+        #expect(router.homePath == [.details(pokemonId: 25)])
+    }
+}
+```
+
+## 5. Details — `FeatureDetails` (I07; nút tim ở I08)
+
+`Route.details(pokemonId:)`, ViewModel tạo mới mỗi lần (`AppContainer.makeDetailsViewModel(pokemonId:)`).
+
+```swift
+@MainActor @Observable
+public final class DetailsViewModel {
+    public enum Phase: Equatable { case loading, loaded(PokemonDetail), failed(AppError) }
+    public private(set) var phase: Phase = .loading
+    public private(set) var isOffline = false
+    public private(set) var isTogglingFavourite = false
+    public var error: AppError?                       // toggle lỗi → alert
+    public var toast: String?                         // "Đã thêm / bỏ yêu thích" → hiện 2 giây (xem dưới)
+    public let pokemonId: Int
+    public init(pokemonId: Int, repository: any PokemonRepository, favourites: FavouritesStore?, router: Router)
+    public var isFavourite: Bool                      // favourites?.isFavourite(pokemonId) ?? false (tính, không lưu)
+    public var showsFavouriteButton: Bool             // favourites != nil
+    public func loadIfNeeded() async                  // chỉ khi .loading và chưa tải
+    public func reload() async                        // Retry
+    public func toggleFavourite() async
+    public func openEvolution(_ pokemonId: Int)
+}
+```
+
+- `loadIfNeeded` / `reload`: `phase = .loading` → `repository.detail(id:)` → `.loaded(snapshot.value)`, `isOffline = snapshot.isOffline`; `.cancelled` bỏ qua; lỗi → `.failed(error)`.
+- `toggleFavourite` (chỉ khi `.loaded`, bỏ qua nếu đang toggle): `try await favourites.toggle(detail.summary)` → `true` → `toast = details_added_favourite`, `false` → `details_removed_favourite`; lỗi → `error` (409 `favourite_limit_reached` có text riêng). I07 truyền `favourites: nil` (ẩn nút); I08 truyền store thật.
+- `openEvolution(id)`: `id == pokemonId` → bỏ qua; khác → `router.push(.details(pokemonId: id))`.
+- Toast: view hiện `Text(toast)` dạng capsule ở đáy (`.overlay(alignment: .bottom)`, `.transition(.move(edge: .bottom))`), `.task(id: toast) { try? await Task.sleep(for: .seconds(2)); viewModel.toast = nil }`, id `details_toast`. Có `.sensoryFeedback(.success, trigger: viewModel.isFavourite)`.
+
+Layout (`.navigationTitle(displayName)`, `.navigationBarTitleDisplayMode(.inline)`):
+
+- Toolbar: nút `heart.fill` / `heart` (`accessibilityLabel` `details_remove_favourite` / `details_add_favourite`, id `details_favourite`).
+- `.loading` → `ProgressView`; `.failed` → `ErrorView(retry)`; `.loaded` → `ScrollView` (`OfflineBanner` đầu nếu offline):
+  1. **Header**: nền màu type đầu tiên opacity 0.2, bo góc dưới 28; `RemoteImage(imageURL, size: 220)`; `displayId` (`.subheadline`, `.secondary`); tên (`.title.bold()`); hàng `TypeChip` mỗi type: text `details_type_<rawValue>`, nền màu type, chữ trắng / đen theo `prefersWhiteText`.
+  2. **About** (`details_section_about`): 3 cột — `details_height` + `details_height_value` (`Double(dm) / 10`), `details_weight` + `details_weight_value` (`hg / 10`), `details_base_exp` + số hoặc `details_value_none`.
+  3. **Abilities** (`details_section_abilities`): mỗi dòng `PokemonFormat.displayName(name)`; ẩn → thêm `TypeChip(details_hidden_ability)` màu `.secondary`.
+  4. **Base stats** (`details_section_stats`): nhãn `details_stat_<key>` (key `hp`, `attack`, `defense`, `special_attack`, `special_defense`, `speed`, `unknown` — gạch dưới trong key chuỗi, gạch ngang trong `StatType.rawValue`), giá trị, `ProgressView(value: min(Double(v), 255), total: 255)`.
+  5. **Evolution** (`details_section_evolution`): cây đệ quy — mỗi stage là nút nhỏ (`RemoteImage(thumbnailURL, size: 64)` + tên), stage đang xem viền `.tint` 2pt; con nối bằng `arrow.right` + text điều kiện; nhiều nhánh xếp dọc. Bấm → `openEvolution`. Chỉ có gốc → `details_no_evolution`. Điều kiện: `levelUp` + `minLevel` → `details_evo_level`(%ld); `useItem` + `item` → `details_evo_item`(%@ = `displayName(item)`); `trade` → `details_evo_trade`; còn lại → `details_evo_other`. Viết hàm thuần `evolutionText(_ c: EvolutionCondition) -> String` (có test).
+- Rộng (`horizontalSizeClass == .regular`): About / Abilities / Stats trong `ViewThatFits` hoặc `Grid` 2 cột dưới header.
+- Màu type: `FeatureDetails/TypeColors.swift` (contracts.md §3.2).
+
+Test: tải thành công / offline / lỗi / retry; `.cancelled` không thành lỗi; toggle thêm / bỏ → toast; lỗi 409 → error; openEvolution cùng id bỏ qua, khác id push; `evolutionText` mỗi nhánh; text height / weight.
+
+## 6. Favourite — `FeatureFavourite` (I08)
+
+Tab `.favourite`, `.navigationTitle(favourite_title)`. ViewModel giữ trong `AppContainer.favourite`.
+
+```swift
+@MainActor @Observable
+public final class FavouriteViewModel {
+    public enum Content: Equatable { case loggedOut, loading, empty, items([PokemonSummary]), failed(AppError) }
+    public var content: Content { get }              // TÍNH từ session + favourites (không lưu)
+    public var isOffline: Bool { get }               // favourites.syncState == .failed(.noConnection) && có item
+    public var error: AppError?                       // xóa lỗi → alert
+    public init(session: SessionStore, favourites: FavouritesStore, router: Router)
+    public func refresh() async                       // = favourites.sync()
+    public func remove(_ pokemon: PokemonSummary) async
+    public func login()                               // router.presentLogin()
+    public func open(_ pokemon: PokemonSummary)       // router.show(.details(pokemonId:), in: .favourite)
+}
+```
+
+- `content`: chưa đăng nhập → `.loggedOut`; có item → `.items(favourites.items.map(\.pokemon))` (lỗi sync khi có item: vẫn hiện item, `isOffline` hoặc bỏ qua); rỗng + `syncState` `.idle` / `.syncing` → `.loading`; rỗng + `.failed(e)` → `.failed(e)`; rỗng + `.synced` → `.empty`.
+- Không tự sync khi mở tab: `SessionStore` đã sync lúc khởi động và sau đăng nhập. `.refreshable` và nút Retry gọi `refresh()`.
+- `remove`: `try await favourites.remove(pokemonId:)`; lỗi → `error`. Thành công không cần thông báo (item biến mất có animation của `List`).
+
+Layout:
+- `.loggedOut` → `ContentUnavailableView` (icon `lock`, title `favourite_login_title`, nút `favourite_login_action` → `login()`, id `favourite_login`).
+- `.loading` → `ProgressView`; `.failed` → `ErrorView(retry: refresh)`; `.empty` → `ContentUnavailableView(favourite_empty_title, systemImage: "heart", description: favourite_empty_message)`.
+- `.items` → **`List`** (không lưới: để có vuốt xóa chuẩn iOS): mỗi hàng `RemoteImage(thumbnailURL, size: 56)` + `displayName` + `displayId`, bấm → `open`; `.swipeActions { Button(role: .destructive) { remove } label: { Label(favourite_remove, systemImage: "trash") } }`; `.contextMenu` có cùng nút. Hàng id `favourite_row_<id>`.
+- `OfflineBanner` trên cùng khi `isOffline`. `.refreshable` cho `.items` và `.empty`. `.errorAlert($viewModel.error)`.
+- iPad: `AdaptiveSplit` sẵn có — bấm hàng mở Details ở cột phải.
+
+Test (fake repository + store thật): chưa đăng nhập; đăng nhập + đang sync → loading; sync xong rỗng → empty; có item → items; sync lỗi mạng khi rỗng → failed, retry → items; remove lỗi → error, item quay lại; open → `favouritePath`.
+
+## 7. Tab Me — `FeatureProfile` (I09)
+
+Tab `.me`, `.navigationTitle(profile_title)`. ViewModel giữ trong `AppContainer.profile`.
+
+```swift
+@MainActor @Observable
+public final class ProfileViewModel {
+    public var session: Session? { get }               // = sessionStore.session
+    public let appVersion: String                      // "0.1.0 (1)"
+    public let languageName: String                    // L10n.language == "vi" ? profile_language_vi : profile_language_en
+    public var isConfirmingLogout = false
+    public private(set) var isLoggingOut = false
+    public init(session: SessionStore, router: Router, appVersion: String, openSettings: @escaping @MainActor () -> Void)
+    public func login()                                // router.presentLogin()
+    public func openSessions()                         // router.push(.sessions)
+    public func openLanguageSettings()                 // openSettings() — AppContainer truyền UIApplication.open(openSettingsURLString)
+    public func logout() async                         // isLoggingOut → await session.logout() → router.open(.init(tab: .me))
+}
+```
+
+`.task` của view: `await session.refreshAccount()` khi đã đăng nhập (làm mới tên / email, lỗi bỏ qua).
+
+Layout — `List` (`.insetGrouped`):
+- Section tài khoản: đã đăng nhập → hàng lớn: vòng tròn 56pt nền `PokeColor.primaryContainer` chữ cái đầu `displayName` in hoa, `displayName` (`.headline`), `email` (`.secondary`), `profile_logged_in_at`(%@ = ngày giờ theo `L10n.language`). Hàng `NavigationLink`-style `profile_sessions_title` icon `lock` → `openSessions` (id `profile_sessions`). Chưa đăng nhập → hàng `profile_login_title` + nút `profile_login_action` (id `profile_login`).
+- Section ngôn ngữ: hàng `profile_language` (icon `globe`) giá trị `languageName` (id `profile_language`), bấm → `openLanguageSettings()`; footer `profile_language_footer`.
+- Section thông tin: `profile_version` = `appVersion`.
+- Đã đăng nhập: section cuối nút `profile_logout` `role: .destructive` (id `profile_logout`) → `isConfirmingLogout = true` → `.confirmationDialog(profile_logout_confirm_title, message: profile_logout_confirm_message)` nút `profile_logout` (destructive) + `designsystem_cancel`.
+
+Test: tên ngôn ngữ theo `L10n.language`; logout gọi store + về tab Me; openSessions push (chưa đăng nhập → sheet Login); openLanguageSettings gọi closure. UI test: chưa đăng nhập thấy `profile_login`.
+
+### 7a. Sessions (`FeatureProfile`, I09)
+
+`Route.sessions` (push trên tab Me, cần đăng nhập). ViewModel mới mỗi lần (`AppContainer.makeSessionsViewModel()`).
+
+```swift
+@MainActor @Observable
+public final class SessionsViewModel {
+    public enum Phase: Equatable { case loading, loaded([DeviceSession]), failed(AppError) }
+    public private(set) var phase: Phase = .loading
+    public private(set) var revokingId: String?
+    public var confirming: DeviceSession?              // alert xác nhận
+    public var error: AppError?
+    public init(session: SessionStore)
+    public func load() async                           // .task + Retry + .refreshable
+    public func revoke(_ device: DeviceSession) async  // gọi sau khi xác nhận
+}
+```
+
+- `load`: `try await session.sessions()` → sắp `isCurrent` trước rồi `lastUsedAt` giảm dần → `.loaded`; lỗi → `.failed` (đã có dữ liệu thì giữ, đặt `error`).
+- `revoke` (bỏ qua `isCurrent`): `revokingId = id` → `session.revokeSession(id:)` → thành công bỏ khỏi list ngay; `.notFound` coi như thành công; lỗi khác → `error`. Cuối `revokingId = nil`.
+- Đăng xuất trong lúc đang ở màn này (401) → `RootView` tự đưa về Me vì route cần đăng nhập: `AppShell` `.onChange(of: session.isLoggedIn)` → false → `router.open(.init(tab: router.selectedTab))` (xóa path).
+
+Layout: `List`; mỗi phiên: `deviceName` (rỗng → `profile_sessions_unknown_device`), phụ `profile_sessions_last_active`(%@ = ngày giờ); phiên hiện tại → nhãn `profile_sessions_this_device` màu tint; phiên khác → `.swipeActions` nút destructive `profile_logout` và nút `profile_logout` dạng `.borderless` ở cuối hàng (hoặc `ProgressView` khi `revokingId == id`) → đặt `confirming` → `.alert(profile_sessions_revoke_title(%@ = tên), message: profile_sessions_revoke_message(%@))` nút `profile_logout` + `designsystem_cancel`. Rỗng → `ContentUnavailableView(profile_sessions_empty)`.
+
+Test: tải / lỗi / sắp xếp; revoke phiên hiện tại bị bỏ qua; revoke thành công bỏ khỏi list; 404 coi như thành công; lỗi giữ list + error.
