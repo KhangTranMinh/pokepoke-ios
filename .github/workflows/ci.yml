@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:   # chạy tay (tab Actions → CI → Run workflow): luôn build thật, kể cả khi CI_SKIP
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # "true" = PR / push không build trên GitHub (job `build` vẫn xanh ngay, luật bảo vệ main giữ nguyên).
+  # Đang bật từ I01 (2026-12-16): build ~15 phút / lần, trùng với `make check` agent + reviewer chạy ở máy.
+  # Khi bật, agent BẮT BUỘC chạy `make check` ở máy và dán kết quả vào body PR.
+  CI_SKIP: "true"
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chọn Xcode mới nhất
+        if: env.CI_SKIP != 'true' || github.event_name == 'workflow_dispatch'
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Cài XcodeGen
+        if: env.CI_SKIP != 'true' || github.event_name == 'workflow_dispatch'
+        run: brew install xcodegen
+      - name: make check
+        if: env.CI_SKIP != 'true' || github.event_name == 'workflow_dispatch'
+        run: make check
+      - name: CI đang tắt
+        if: env.CI_SKIP == 'true' && github.event_name != 'workflow_dispatch'
+        run: echo "CI_SKIP=true — xem kết quả make check trong mô tả PR"

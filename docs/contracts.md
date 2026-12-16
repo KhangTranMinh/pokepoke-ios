@@ -208,7 +208,7 @@ public struct SystemClock: AppClock {
 ```swift
 import Foundation
 
-/// Giá trị theo môi trường, đọc từ Info.plist (giá trị gốc ở Configs/*.xcconfig).
+/// Giá trị theo môi trường, đọc từ Info.plist (giá trị gốc ở configs/*.xcconfig).
 public struct AppConfig: Sendable, Equatable {
     public let envName: String            // "dev" | "qa" | "prod"
     public let baseURL: URL               // có "/" cuối

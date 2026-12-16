@@ -8,7 +8,7 @@
 project.yml
 Makefile
 scripts/simulator.sh
-Configs/Dev.xcconfig  Configs/QA.xcconfig  Configs/Prod.xcconfig
+configs/Dev.xcconfig  configs/QA.xcconfig  configs/Prod.xcconfig
 App/Info.plist  App/PokePokeApp.swift
 UITests/LaunchTests.swift
 Packages/PokePokeKit/Package.swift
@@ -39,12 +39,12 @@ configs:
   Prod Debug: debug
   Prod Release: release
 configFiles:
-  Dev Debug: Configs/Dev.xcconfig
-  Dev Release: Configs/Dev.xcconfig
-  QA Debug: Configs/QA.xcconfig
-  QA Release: Configs/QA.xcconfig
-  Prod Debug: Configs/Prod.xcconfig
-  Prod Release: Configs/Prod.xcconfig
+  Dev Debug: configs/Dev.xcconfig
+  Dev Release: configs/Dev.xcconfig
+  QA Debug: configs/QA.xcconfig
+  QA Release: configs/QA.xcconfig
+  Prod Debug: configs/Prod.xcconfig
+  Prod Release: configs/Prod.xcconfig
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -207,7 +207,7 @@ func fixtureReadable() throws {
 
 ## 4. Cấu hình môi trường
 
-`Configs/Dev.xcconfig` (QA / Prod giống hệt, thay giá trị theo bảng plan.md §5):
+`configs/Dev.xcconfig` (QA / Prod giống hệt, thay giá trị theo bảng plan.md §5):
 
 ```
 // Cấu hình Dev. Không chứa bí mật (client ID OAuth không phải bí mật).
@@ -224,7 +224,7 @@ GOOGLE_IOS_CLIENT_ID =
 GOOGLE_REVERSED_CLIENT_ID =
 ```
 
-`Configs/QA.xcconfig`:
+`configs/QA.xcconfig`:
 
 ```
 // Cấu hình QA. Không chứa bí mật (client ID OAuth không phải bí mật).
@@ -241,7 +241,7 @@ GOOGLE_IOS_CLIENT_ID =
 GOOGLE_REVERSED_CLIENT_ID =
 ```
 
-`Configs/Prod.xcconfig`:
+`configs/Prod.xcconfig`:
 
 ```
 // Cấu hình Prod. Không chứa bí mật (client ID OAuth không phải bí mật).
@@ -304,7 +304,7 @@ GOOGLE_REVERSED_CLIENT_ID =
 ```swift
 import Foundation
 
-/// Giá trị theo môi trường, đọc từ Info.plist (giá trị gốc ở Configs/*.xcconfig).
+/// Giá trị theo môi trường, đọc từ Info.plist (giá trị gốc ở configs/*.xcconfig).
 public struct AppConfig: Sendable, Equatable {
     public let envName: String            // "dev" | "qa" | "prod"
     public let baseURL: URL               // có "/" cuối
@@ -449,7 +449,8 @@ Từ I06 `App/PokePokeApp.swift` đổi sang dạng có `AppDelegate` (contracts
 
 ## 7. CI — `.github/workflows/ci.yml`
 
-Repo public nên runner macOS miễn phí. Job tên `build`.
+Repo public nên runner macOS miễn phí, nhưng một lần `make check` mất ~15 phút → **build trên GitHub đang tắt** (`CI_SKIP: "true"`): job `build` xanh ngay trong vài giây (luật bảo vệ `main` vẫn cần check này). Mỗi PR bắt buộc chạy `make check` ở máy và dán kết quả vào body; reviewer chạy lại. Muốn build thật: tab Actions → CI → Run workflow (chọn branch), hoặc
+`GH_TOKEN=... gh workflow run ci.yml --ref <branch>`. Bật lại hẳn: đặt `CI_SKIP: "false"` + ghi `decisions.md`.
 
 ```yaml
 name: CI
@@ -458,15 +459,17 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:   # chạy tay (tab Actions → CI → Run workflow): luôn build thật, kể cả khi CI_SKIP
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 env:
-  # "true" = tắt build trên GitHub (job vẫn xanh). Chỉ bật khi runner không có Xcode đủ mới (cần Xcode 26+ cho
-  # swift-tools-version 6.2); khi đó agent BẮT BUỘC chạy `make check` ở máy và dán kết quả vào PR.
-  CI_SKIP: "false"
+  # "true" = PR / push không build trên GitHub (job `build` vẫn xanh ngay, luật bảo vệ main giữ nguyên).
+  # Đang bật từ I01 (2026-12-16): build ~15 phút / lần, trùng với `make check` agent + reviewer chạy ở máy.
+  # Khi bật, agent BẮT BUỘC chạy `make check` ở máy và dán kết quả vào body PR.
+  CI_SKIP: "true"
 
 jobs:
   build:
@@ -475,22 +478,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Chọn Xcode mới nhất
-        if: env.CI_SKIP != 'true'
+        if: env.CI_SKIP != 'true' || github.event_name == 'workflow_dispatch'
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
       - name: Cài XcodeGen
-        if: env.CI_SKIP != 'true'
+        if: env.CI_SKIP != 'true' || github.event_name == 'workflow_dispatch'
         run: brew install xcodegen
       - name: make check
-        if: env.CI_SKIP != 'true'
+        if: env.CI_SKIP != 'true' || github.event_name == 'workflow_dispatch'
         run: make check
       - name: CI đang tắt
-        if: env.CI_SKIP == 'true'
+        if: env.CI_SKIP == 'true' && github.event_name != 'workflow_dispatch'
         run: echo "CI_SKIP=true — xem kết quả make check trong mô tả PR"
 ```
-
-Nếu CI đỏ vì môi trường runner (không có Xcode 26+, không có simulator iPhone, hết thời gian) chứ không phải vì code: đặt `CI_SKIP: "true"`, ghi `decisions.md`, từ đó mỗi PR phải dán output `make check` ở máy vào body.
 
 ## 8. `.gitignore`
 

@@ -1,0 +1,83 @@
+name: PokePoke
+options:
+  bundleIdPrefix: com.khangtm
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+configs:
+  Dev Debug: debug
+  Dev Release: release
+  QA Debug: debug
+  QA Release: release
+  Prod Debug: debug
+  Prod Release: release
+configFiles:
+  Dev Debug: configs/Dev.xcconfig
+  Dev Release: configs/Dev.xcconfig
+  QA Debug: configs/QA.xcconfig
+  QA Release: configs/QA.xcconfig
+  Prod Debug: configs/Prod.xcconfig
+  Prod Release: configs/Prod.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_TEAM: ""
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+packages:
+  PokePokeKit:
+    path: Packages/PokePokeKit
+  GoogleSignIn:
+    url: https://github.com/google/GoogleSignIn-iOS
+    exactVersion: 10.1.0
+targets:
+  PokePoke:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      base:
+        INFOPLIST_FILE: App/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+    dependencies:
+      - package: PokePokeKit
+        product: AppShell
+      - package: GoogleSignIn
+        product: GoogleSignIn
+  PokePokeUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.khangtm.pokepoke.uitests
+    dependencies:
+      - target: PokePoke
+    # UI test chạy với cấu hình Dev Debug của scheme PokePoke-Dev.
+schemes:
+  PokePoke-Dev:
+    build: { targets: { PokePoke: all, PokePokeUITests: [test] } }
+    run: { config: Dev Debug }
+    test: { config: Dev Debug, targets: [PokePokeUITests] }
+    profile: { config: Dev Release }
+    analyze: { config: Dev Debug }
+    archive: { config: Dev Release }
+  PokePoke-QA:
+    build: { targets: { PokePoke: all } }
+    run: { config: QA Debug }
+    test: { config: QA Debug }
+    profile: { config: QA Release }
+    analyze: { config: QA Debug }
+    archive: { config: QA Release }
+  PokePoke-Prod:
+    build: { targets: { PokePoke: all } }
+    run: { config: Prod Debug }
+    test: { config: Prod Debug }
+    profile: { config: Prod Release }
+    analyze: { config: Prod Debug }
+    archive: { config: Prod Release }

@@ -18,7 +18,7 @@ Không làm (khác Android): xem / query database (iOS không có DB, cache là 
 ## 1. Loại khỏi Prod (quan trọng nhất)
 
 - Code debug tool nằm trong **App target**, thư mục `App/DebugTool/`, **không** nằm trong Swift Package.
-- `Configs/Prod.xcconfig` có `EXCLUDED_SOURCE_FILE_NAMES = */App/DebugTool/*` → Prod (Debug + Release) không biên dịch thư mục đó.
+- `configs/Prod.xcconfig` có `EXCLUDED_SOURCE_FILE_NAMES = */App/DebugTool/*` → Prod (Debug + Release) không biên dịch thư mục đó.
 - Hai chỗ App gọi debug tool (§3) bọc `#if DEBUGTOOL`; cờ `DEBUGTOOL` chỉ bật ở Dev + QA qua biến `DEBUGTOOL_CONDITION`. Quên `#if` → Prod **báo lỗi biên dịch** (không tìm thấy `DebugTool`) chứ không lọt code.
 - **Đừng** làm debug tool thành target / product của `PokePokeKit`: đã thử — App link product đó ở mọi cấu hình (Xcode không cho link package theo cấu hình) và **Prod Release vẫn chứa nguyên code** dù không ai gọi (linker không bỏ).
 - Kiểm tự động trong `make check` (đã chạy thử: `debugtool symbols: Dev Debug=193, Prod Debug=0, Prod Release=0`). `scripts/check-prod-clean.sh` (`chmod +x`):
@@ -54,14 +54,14 @@ check: build check-prod-clean test
 
 ## 2. Build
 
-`Configs/Dev.xcconfig` và `Configs/QA.xcconfig` thêm cuối file:
+`configs/Dev.xcconfig` và `configs/QA.xcconfig` thêm cuối file:
 
 ```
 // Debug tool (con bọ): có ở Dev + QA (docs/debugtool.md §1).
 DEBUGTOOL_CONDITION = DEBUGTOOL
 ```
 
-`Configs/Prod.xcconfig` thêm cuối file:
+`configs/Prod.xcconfig` thêm cuối file:
 
 ```
 // Không debug tool ở Prod: thư mục App/DebugTool không được biên dịch (docs/debugtool.md §1).
