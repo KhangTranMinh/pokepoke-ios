@@ -32,7 +32,7 @@ Code đánh dấu **"(đã chạy thử)"** trong docs đã compile + test xanh 
   1. `git switch main && git pull --ff-only`, rồi `git switch -c task/Ixx-<slug>` (vd. `task/I06-app-shell`). Commit docs-only: branch `docs/<slug>`.
   2. Implement → `make check` in `make check: OK` → rà checklist `docs/plan.md` §10 → tick `[x]` trong `docs/tasks.md` → commit.
   3. `git push -u origin <branch>` → `gh pr create` vào `main` (token theo mục trên). Tiêu đề PR = dòng đầu commit; body: tóm tắt, **output cuối của `make check`**, kiểm tay đã làm, quyết định đã ghi vào `decisions.md`, cuối body có dòng attribution theo quy định của harness.
-  4. Chờ CI: `gh pr checks <số PR> --watch`. Đỏ → sửa trên branch (quy tắc fixup bên dưới). CI đỏ vì runner (không phải code) → xem `docs/scaffold.md` §7.
+  4. ⏸ CI đang **tắt build** (`CI_SKIP: "true"` trong `ci.yml`, `docs/scaffold.md` §7): check `build` xanh ngay, nên **bắt buộc** chạy `make check` ở máy trước khi push và dán phần cuối output (dòng `make check: OK`) vào body PR. Vẫn chờ `gh pr checks <số PR> --watch` cho tới khi xanh. Muốn build thật trên GitHub: `gh workflow run ci.yml --ref <branch>` (token theo mục trên).
   5. **Dừng lại**: báo user link PR + tóm tắt + DoD / CI + quyết định. **Không merge.**
 - **Mỗi task = đúng 1 commit**: dòng đầu `Ixx: <tóm tắt>` (2 chữ số); body liệt kê ý chính + quyết định; cuối có `Co-Authored-By` theo harness. Lỗi của task trước phát hiện khi làm task sau: sửa trong commit hiện tại, ghi `Fix Iyy: <mô tả>`. Branch chưa merge cần sửa: `git commit --fixup=<commit>` → `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash main` → `git push --force-with-lease`.
 - Không commit `PokePoke.xcodeproj`, `build/`, `configs/credentials/`.
@@ -50,7 +50,7 @@ Code đánh dấu **"(đã chạy thử)"** trong docs đã compile + test xanh 
 - Kết quả nghiệp vụ không phải lỗi (search không có) là enum trả về (`SearchOutcome`).
 - Swift 6 strict concurrency; không `!` / `try!` / `as!` (trừ test và `TestSupport`); không `DispatchQueue`; không `print` (dùng `Logger`); khóa chỉ dùng `Mutex` (Synchronization) hoặc `actor`. `@Model` của SwiftData chỉ dùng trong `@ModelActor`.
 - Không hardcode string: `L10n.string("key", args...)`; **cấm `Text("...")` với chuỗi literal** (dùng `Text(verbatim:)` cho dữ liệu). Ngôn ngữ app = ngôn ngữ iOS chọn cho app (Settings → PokePoke → Language), không đổi trong app. Key mới thêm vào `Localizable.xcstrings` cả en + vi, tiền tố theo màn.
-- Giá trị theo môi trường chỉ ở `Configs/*.xcconfig` → `Info.plist` → `AppConfig`.
+- Giá trị theo môi trường chỉ ở `configs/*.xcconfig` → `Info.plist` → `AppConfig`.
 - Test: Swift Testing (`@Test("offline with cache returns cached items")`), fake trong `TestSupport` (`FakePokemonRepository`…), không mock framework, không gọi mạng thật. UI test chỉ luồng không cần mạng.
 
 ### Bẫy Swift 6 / SwiftUI đã gặp

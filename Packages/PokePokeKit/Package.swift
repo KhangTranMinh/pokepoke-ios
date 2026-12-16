@@ -1,0 +1,56 @@
+// swift-tools-version: 6.2
+import PackageDescription
+
+/// Target có UI / ViewModel: mặc định chạy trên MainActor.
+let mainActor: [SwiftSetting] = [.defaultIsolation(MainActor.self)]
+
+let featureDeps: [Target.Dependency] = ["Core", "Localization", "DesignSystem", "Domain", "Navigation"]
+// Domain, Core, Networking, AppData KHÔNG dùng defaultIsolation: model / repository chạy ở mọi luồng;
+// store của Domain (SessionStore, FavouritesStore) tự ghi @MainActor.
+
+let package = Package(
+    name: "PokePokeKit",
+    defaultLocalization: "en",
+    platforms: [.iOS(.v18)],
+    products: [
+        // Chỉ MỘT product, để scheme của package tên "PokePokeKit" (Makefile dùng tên này).
+        .library(name: "AppShell", targets: ["AppShell"]),
+    ],
+    targets: [
+        .target(name: "Core"),
+        .target(name: "Localization", dependencies: ["Core"], resources: [.process("Resources")]),
+        .target(name: "DesignSystem", dependencies: ["Core", "Localization"], swiftSettings: mainActor),
+        .target(name: "Networking", dependencies: ["Core"]),
+        .target(name: "Domain", dependencies: ["Core"]),
+        .target(name: "AppData", dependencies: ["Core", "Networking", "Domain"]),
+        .target(name: "Navigation", dependencies: ["Core"], swiftSettings: mainActor),
+        .target(name: "FeatureOnboarding", dependencies: featureDeps, swiftSettings: mainActor),
+        .target(name: "FeatureAuth", dependencies: featureDeps, swiftSettings: mainActor),
+        .target(name: "FeatureHome", dependencies: featureDeps, swiftSettings: mainActor),
+        .target(name: "FeatureDetails", dependencies: featureDeps, swiftSettings: mainActor),
+        .target(name: "FeatureFavourite", dependencies: featureDeps, swiftSettings: mainActor),
+        .target(name: "FeatureProfile", dependencies: featureDeps, swiftSettings: mainActor),
+        .target(
+            name: "AppShell",
+            dependencies: featureDeps + ["Networking", "AppData", "FeatureOnboarding", "FeatureAuth", "FeatureHome",
+                                         "FeatureDetails", "FeatureFavourite", "FeatureProfile"],
+            swiftSettings: mainActor
+        ),
+        .target(name: "TestSupport", dependencies: ["Core", "Domain", "Networking", "Navigation"]),
+
+        .testTarget(name: "CoreTests", dependencies: ["Core"]),
+        .testTarget(name: "LocalizationTests", dependencies: ["Localization"]),
+        .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem"], swiftSettings: mainActor),
+        .testTarget(name: "NetworkingTests", dependencies: ["Networking", "TestSupport"]),
+        .testTarget(name: "DomainTests", dependencies: ["Domain", "TestSupport"]),
+        .testTarget(name: "AppDataTests", dependencies: ["AppData", "TestSupport"], resources: [.copy("Fixtures")]),
+        .testTarget(name: "NavigationTests", dependencies: ["Navigation"], swiftSettings: mainActor),
+        .testTarget(name: "FeatureOnboardingTests", dependencies: ["FeatureOnboarding", "TestSupport"], swiftSettings: mainActor),
+        .testTarget(name: "FeatureAuthTests", dependencies: ["FeatureAuth", "TestSupport"], swiftSettings: mainActor),
+        .testTarget(name: "FeatureHomeTests", dependencies: ["FeatureHome", "TestSupport"], swiftSettings: mainActor),
+        .testTarget(name: "FeatureDetailsTests", dependencies: ["FeatureDetails", "TestSupport"], swiftSettings: mainActor),
+        .testTarget(name: "FeatureFavouriteTests", dependencies: ["FeatureFavourite", "TestSupport"], swiftSettings: mainActor),
+        .testTarget(name: "FeatureProfileTests", dependencies: ["FeatureProfile", "TestSupport"], swiftSettings: mainActor),
+        .testTarget(name: "AppShellTests", dependencies: ["AppShell", "TestSupport"], swiftSettings: mainActor),
+    ]
+)

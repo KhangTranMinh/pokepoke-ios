@@ -6,7 +6,7 @@
 >
 > **Code "(đã chạy thử)" trong docs: copy nguyên văn**, kể cả test. I01–I06 gần như chỉ là chép code mẫu theo đúng đường dẫn; từ I07 viết code mới theo cùng mẫu.
 >
-> **DoD chung (mọi task từ I01):** `make check` in `make check: OK`; checklist plan.md §10 sạch; code mới có test (Swift Testing) theo mục "Test"; không chuỗi hiển thị hardcode; task được tick `[x]`; quyết định mới ghi `decisions.md`; CI xanh (hoặc `CI_SKIP` + output `make check` trong PR).
+> **DoD chung (mọi task từ I01):** `make check` in `make check: OK`; checklist plan.md §10 sạch; code mới có test (Swift Testing) theo mục "Test"; không chuỗi hiển thị hardcode; task được tick `[x]`; quyết định mới ghi `decisions.md`; check CI `build` xanh; đang `CI_SKIP` (scaffold.md §7) nên body PR phải có output `make check` ở máy.
 >
 > Bị kẹt > 3 lần sửa cùng một lỗi compile / test: xem bảng lỗi scaffold.md §9, "Bẫy Swift 6" trong `CLAUDE.md`, navigation.md §6; vẫn kẹt thì ghi lỗi và cách đã thử vào body PR, chọn phương án đơn giản hơn nhất quán với docs, ghi `decisions.md`. Không tắt test, không xóa luật để cho xanh.
 
@@ -16,7 +16,7 @@
 
 ## Giai đoạn 1 — Nền (chép code mẫu)
 
-- [ ] **I01: Khung project.**
+- [x] **I01: Khung project.**
   - Đọc: [scaffold.md](scaffold.md) (toàn bộ), plan.md §2, §4, §5.
   - Làm: tạo đúng các file ở scaffold.md §1–§8 (copy nguyên văn): `project.yml`, `Makefile`, `scripts/simulator.sh` (`chmod +x`), 3 xcconfig, `App/Info.plist`, `App/PokePokeApp.swift` (bản I01), `Packages/PokePokeKit/Package.swift`, file giữ chỗ cho 15 target + 1 test cho 14 test target, `Core/AppConfig.swift`, `AppShell/RootView.swift` (màn tạm), `Localization/Resources/Localizable.xcstrings` (copy `docs/resources/Localizable.xcstrings`), `AppDataTests/Fixtures/placeholder.json`, `UITests/LaunchTests.swift`, `.github/workflows/ci.yml`, thêm `build/` vào `.gitignore`.
   - Kiểm tay: `make check`; lệnh `plutil` ở scaffold.md §4; cài cả 3 app thấy 3 icon "PokePoke Dev", "PokePoke QA", "PokePoke".

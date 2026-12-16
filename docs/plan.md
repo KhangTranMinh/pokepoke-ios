@@ -21,7 +21,7 @@
 pokepoke-ios/
   project.yml                 ← XcodeGen: app target, UI test target, 6 cấu hình, 3 scheme
   Makefile, scripts/simulator.sh
-  Configs/Dev.xcconfig, QA.xcconfig, Prod.xcconfig
+  configs/Dev.xcconfig, QA.xcconfig, Prod.xcconfig
   App/                        ← App target (mỏng): @main, AppDelegate, GoogleSignIn adapter, Info.plist
   App/DebugTool/              ← debug tool (Dev + QA, Prod không biên dịch)
   AppTests/                   ← unit test của App target (debug tool)
@@ -60,7 +60,7 @@ Luật bắt buộc (checklist §10):
 7. Text hiển thị: `L10n.string("key", args...)` (contracts.md §2). Không `Text("literal")` (Xcode sẽ tra trong bundle app — không có chuỗi), không `NSLocalizedString`. Dữ liệu: `Text(verbatim:)` hoặc `Text(stringVariable)`.
 8. Không `!`, `try!`, `as!` (trừ test). Không `DispatchQueue`, không `@unchecked Sendable`, không `print` (dùng `Logger` của `os`). Khóa: `Mutex` hoặc `actor`.
 9. Model `Domain` không `Codable`: API đọc bằng DTO, cache ghi bằng `@Model` / record ở `AppData`.
-10. Giá trị môi trường (URL, scheme, client ID) chỉ ở `Configs/*.xcconfig` → `Info.plist` → `AppConfig`.
+10. Giá trị môi trường (URL, scheme, client ID) chỉ ở `configs/*.xcconfig` → `Info.plist` → `AppConfig`.
 
 ### 3.1. Lựa chọn đã chốt (không làm lại)
 

@@ -1,0 +1,12 @@
+// Cấu hình QA. Không chứa bí mật (client ID OAuth không phải bí mật).
+// URL viết "https:/$()/..." vì "//" mở đầu comment trong xcconfig.
+PRODUCT_BUNDLE_IDENTIFIER = com.khangtm.pokepoke.qa
+APP_DISPLAY_NAME = PokePoke QA
+ENV_NAME = qa
+BASE_URL = https:/$()/pokepoke-qa.duckdns.org/
+DEEPLINK_SCHEME = pokepoke-qa
+// Web client ID của Google Cloud project (giống app Android): làm serverClientID.
+GOOGLE_SERVER_CLIENT_ID = 477109968891-l27b8p3qsflh5tjtehs2jpmvqashm6up.apps.googleusercontent.com
+// iOS client ID + reversed (URL scheme callback): user tạo ở task I10. Để trống tới lúc đó.
+GOOGLE_IOS_CLIENT_ID =
+GOOGLE_REVERSED_CLIENT_ID =
