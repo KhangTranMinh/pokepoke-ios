@@ -35,3 +35,4 @@
 | 2026-12-16 | – | iPad: `NavigationSplitView` cho Home / Favourite (cột phải = `path[0]`), cùng path với iPhone | Chuẩn iPad; xoay máy không mất màn |
 | 2026-12-16 | – | Favourite dạng `List` với vuốt để xoá + context menu (thay lưới + nút xoá) | Thao tác quen thuộc trên iOS |
 | 2026-12-16 | – | Gộp task: I00–I16 (Core + Localization; DesignSystem; Networking; Domain + AppData; app chạy được với Onboarding / Login / Home; rồi từng tính năng) | Phần nền đã có code chạy thử nên chép nhanh; mỗi task vẫn một PR |
+| 2026-12-16 | I10 | iOS OAuth client: Dev, QA (project `pokepoke2026`), Prod (`pokepoke2026-prod`); client `stg` đã tạo nhưng không dùng (iOS chỉ có Dev / QA / Prod). Client ID ghi ở plan.md §5, điền xcconfig ở I11 | Không phải bí mật (nằm trong Info.plist của app) |

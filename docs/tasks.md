@@ -57,12 +57,12 @@
 
 - [ ] **I09: Tab Me + Sessions.** Đọc: screens.md §7, §7a. Làm: `FeatureProfile` (`ProfileViewModel`, `ProfileView`, `SessionsViewModel`, `SessionsView`); `AppContainer.profile` (lazy; `openSettings` mở `UIApplication.openSettingsURLString` bằng `UIApplication.shared.open`), `makeSessionsViewModel()`; thay tab Me + `destination(.sessions)`; `RootView` `.onChange(of: container.session.isLoggedIn)` → false thì `router.open(.init(tab: router.selectedTab))`. Test: screens.md §7, §7a. UI test: tab Me chưa đăng nhập thấy `profile_login`, hàng `profile_language` hiện "English".
 
-- [ ] **I10 (user): iOS OAuth client.**
+- [x] **I10 (user): iOS OAuth client.** Xong 2026-12-16 — giá trị ở plan.md §5 (client `stg` user tạo thêm không dùng: iOS không có cấu hình stg).
   - Google Cloud Console → APIs & Services → Credentials → Create credentials → OAuth client ID → **iOS**: project `pokepoke2026` cho bundle ID `com.khangtm.pokepoke.dev` và `com.khangtm.pokepoke.qa` (2 client); project `pokepoke2026-prod` cho `com.khangtm.pokepoke`. Không cần App Store ID / Team ID.
   - Gửi agent 3 cặp (client ID, iOS URL scheme = reversed client ID dạng `com.googleusercontent.apps.<số>-<chuỗi>`). Không phải bí mật.
 
 - [ ] **I11: Đăng nhập Google thật.**
-  - Cần I10. Làm: điền `GOOGLE_IOS_CLIENT_ID` + `GOOGLE_REVERSED_CLIENT_ID` vào 3 xcconfig (Info.plist đã có `CFBundleURLTypes` dùng `$(GOOGLE_REVERSED_CLIENT_ID)`, scaffold.md §4). Không đổi code trừ khi kiểm tay lỗi.
+  - Làm: điền `GOOGLE_IOS_CLIENT_ID` + `GOOGLE_REVERSED_CLIENT_ID` vào 3 xcconfig theo bảng plan.md §5 (Info.plist đã có `CFBundleURLTypes` dùng `$(GOOGLE_REVERSED_CLIENT_ID)`, scaffold.md §4). Không đổi code trừ khi kiểm tay lỗi.
   - Backend không cần đổi: ID token có `aud` = Web client ID vì GoogleSignIn gửi `serverClientID` làm `audience`. Nếu thực tế bị `invalid_google_token`: user thêm iOS client ID vào `GOOGLE_CLIENT_IDS` của env backend (ngăn cách bằng dấu phẩy, restart service).
   - DoD (user kiểm tay bản Dev): bấm một Pokémon → sheet Login → đăng nhập Google → Details mở; tab Me hiện tên / email; tim một Pokémon → tab Favourite có; Me → Sessions thấy "iPhone 18 Pro (Simulator)"; đăng xuất → Favourite về nút đăng nhập.
 
