@@ -1,0 +1,54 @@
+import Core
+import Foundation
+
+// Protocol của tầng Data. Cài đặt ở AppData (actor), fake ở TestSupport.
+// Mọi lỗi là AppError (typed throws). Luật offline nằm trong repository (offline-first).
+
+public protocol PokemonRepository: Sendable {
+    /// GET v1/pokemon?offset&limit=pokemonPageSize → lưu cache → trả trang.
+    /// Mất mạng: trả trang từ cache (vị trí liên tục từ offset, `isOffline = true`); cache không có → throw `.noConnection`.
+    func page(offset: Int) async throws(AppError) -> PokemonPage
+    /// GET v1/pokemon/search?q&limit. 400 `invalid_parameter` → `.notFound`.
+    /// Mất mạng: tìm trong cache (tên chứa query, hoặc query là số = id); rỗng → `.notFound`.
+    func search(_ query: String) async throws(AppError) -> SearchOutcome
+    /// GET v1/pokemon/{id} → lưu cache. Mất mạng: cache (`isOffline = true`), không có → throw `.noConnection`.
+    func detail(id: Int) async throws(AppError) -> Snapshot<PokemonDetail>
+}
+
+/// Favourite: server là nguồn chuẩn, SwiftData là cache. Logic lạc quan / hoàn tác nằm ở FavouritesStore.
+public protocol FavouritesRepository: Sendable {
+    /// Cache, mới thêm trước.
+    func cached() async throws(AppError) -> [FavouritePokemon]
+    /// GET v1/me/favourites → thay cả cache → trả list mới.
+    func fetch() async throws(AppError) -> [FavouritePokemon]
+    /// PUT v1/me/favourites/{id} rồi ghi cache.
+    func add(_ pokemon: PokemonSummary, addedAt: Date) async throws(AppError)
+    /// DELETE v1/me/favourites/{id} rồi xóa khỏi cache.
+    func remove(pokemonId: Int) async throws(AppError)
+    /// Chỉ xóa cache (logout / 401).
+    func clearCache() async
+}
+
+public protocol AuthRepository: Sendable {
+    /// Đọc Keychain đồng bộ (gọi lúc khởi động). nil = chưa đăng nhập.
+    func storedSession() -> Session?
+    /// Token cho HTTPClient.
+    func token() async -> String?
+    /// POST v1/auth/google → lưu Keychain. Token Google bị từ chối → `.server(401, "invalid_google_token")`.
+    func login(googleIdToken: String) async throws(AppError) -> Session
+    /// POST v1/auth/logout. Không đụng dữ liệu cục bộ.
+    func logout() async throws(AppError)
+    /// Xóa Keychain + token trong bộ nhớ. Lỗi Keychain chỉ ghi log.
+    func clearLocal() async
+    /// GET v1/me → Session mới (giữ loggedInAt), lưu Keychain.
+    func refreshAccount() async throws(AppError) -> Session
+    func sessions() async throws(AppError) -> [DeviceSession]
+    func revokeSession(id: String) async throws(AppError)
+}
+
+public protocol HeartbeatRepository: Sendable {
+    func installationId() async -> String
+    func lastSent() async -> HeartbeatRecord?
+    func send(_ info: HeartbeatDeviceInfo, installationId: String) async throws(AppError)
+    func saveLastSent(_ record: HeartbeatRecord) async
+}

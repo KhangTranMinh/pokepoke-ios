@@ -44,7 +44,7 @@ Code đánh dấu **"(đã chạy thử)"** trong docs đã compile + test xanh 
 
 > Theo cách làm chuẩn của iOS (Swift 6, SwiftUI, Observation, SwiftData), **không** cố giống bản Android. Chi tiết: `docs/plan.md` §3 (10 luật), §3.1 (vì sao).
 
-- Tầng: View → ViewModel (`@MainActor @Observable`) → protocol repository / store dùng chung (Domain) ← cài đặt (AppData). ViewModel nhận protocol / store / `Router` qua `init`; không use case chỉ để chuyển tiếp.
+- Tầng: View → ViewModel (`@MainActor @Observable`) → store dùng chung (`AppState`) / protocol repository (`Domain`) ← cài đặt (`AppData`). `Domain` là Swift thuần (không `@MainActor`, không `Observation`). ViewModel nhận protocol / store / `Router` qua `init`; không use case chỉ để chuyển tiếp.
 - Lỗi: hàm có thể lỗi là `async throws(AppError)`. Ở chỗ gọi luôn viết `do throws(AppError) { … } catch .cancelled { } catch { self.error = error }` (Swift 6 **không** tự suy ra kiểu lỗi của `do`). Lỗi hệ thống (URLSession, JSON, SwiftData) đổi sang `AppError` bằng `appErrorOf { }` ở tầng Data. Lỗi một lần trên màn → `public var error: AppError?` + `.errorAlert($viewModel.error)`.
 - Không `XxxUiState` / `XxxUiAction`: ViewModel có thuộc tính (`public private(set) var`) + hàm. Trạng thái màn là enum nhỏ (`Phase`). Mỗi màn: `XxxViewModel.swift` + `XxxView.swift` (view con stateless có `#Preview`) — `docs/screens.md` §0.
 - Kết quả nghiệp vụ không phải lỗi (search không có) là enum trả về (`SearchOutcome`).
