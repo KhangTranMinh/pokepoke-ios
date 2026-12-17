@@ -1,0 +1,64 @@
+import Core
+import Foundation
+import Navigation
+import Testing
+import TestSupport
+@testable import AppShell
+import FeatureAuth
+
+struct NoGoogle: GoogleSignInProviding {
+    func idToken() async -> GoogleIdTokenResult { .failed }
+    func handle(_ url: URL) -> Bool { url.scheme == "com.googleusercontent.apps.test" }
+}
+
+@MainActor
+func makeContainer(onboarded: Bool, loggedIn: Bool, google: any GoogleSignInProviding = NoGoogle()) throws -> AppContainer {
+    let store = InMemoryKeyValueStore(onboarded ? ["onboarding.completed": "true"] : [:])
+    let config = AppConfig(envName: "dev", baseURL: try #require(URL(string: "https://pokepoke-dev.duckdns.org/")),
+                           deeplinkScheme: "pokepoke-dev", googleIOSClientID: nil, googleServerClientID: "web",
+                           appVersion: "0.1.0", buildNumber: 1)
+    return AppContainer(config: config, settings: AppSettings(store: store), pokemon: FakePokemonRepository(),
+                        favouritesRepository: FakeFavouritesRepository(),
+                        auth: FakeAuthRepository(session: loggedIn ? Fixtures.session() : nil), google: google)
+}
+
+@Test("cold-start deeplink to a Pokémon: onboarding, then login, then details")
+@MainActor func coldStart() throws {
+    let container = try makeContainer(onboarded: false, loggedIn: false)
+    container.open(try #require(URL(string: "pokepoke-dev://pokemon/25")))
+    #expect(!container.router.isLoginPresented)                // chờ onboarding
+    container.makeOnboardingViewModel().finish()
+    #expect(container.router.isLoginPresented)
+    #expect(container.router.homePath.isEmpty)
+}
+
+@Test("notification payload opens details when logged in, wrong type is ignored")
+@MainActor func notification() throws {
+    let container = try makeContainer(onboarded: true, loggedIn: true)
+    container.openNotification(["type": "other", "pokemonId": "25"])
+    #expect(container.router.homePath.isEmpty)
+    container.openNotification(["type": "random_pokemon", "pokemonId": "25"])
+    #expect(container.router.homePath == [.details(pokemonId: 25)])
+}
+
+/// Google nhận mọi URL: chứng minh `open` hỏi Google trước, rồi mới tới deeplink.
+struct HandlesEverything: GoogleSignInProviding {
+    func idToken() async -> GoogleIdTokenResult { .failed }
+    func handle(_ url: URL) -> Bool { true }
+}
+
+@Test("a URL handled by Google sign-in does not navigate")
+@MainActor func googleCallbackIsNotADeeplink() throws {
+    let container = try makeContainer(onboarded: true, loggedIn: true, google: HandlesEverything())
+    container.open(try #require(URL(string: "pokepoke-dev://pokemon/25")))
+    #expect(container.router.homePath.isEmpty)
+    #expect(container.router.selectedTab == .home)
+    #expect(!container.router.isLoginPresented)
+}
+
+@Test("a URL not handled by Google navigates through the deeplink table")
+@MainActor func deeplinkNavigates() throws {
+    let container = try makeContainer(onboarded: true, loggedIn: true)
+    container.open(try #require(URL(string: "pokepoke-dev://pokemon/25")))
+    #expect(container.router.homePath == [.details(pokemonId: 25)])
+}

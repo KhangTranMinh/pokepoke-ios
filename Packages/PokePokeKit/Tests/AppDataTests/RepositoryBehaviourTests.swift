@@ -78,7 +78,9 @@ struct RepositoryBehaviourTests {
              "user":{"id":"u1","email":"ash@example.com","displayName":"Ash"}}
             """))
         let secure = InMemorySecureStore()
-        let repository = AuthRepositoryImpl(client: try makeClient(transport), secure: secure, tokens: TokenStore(secure: secure))
+        // `now` cố định: Date.now đi qua chuỗi timeIntervalSince1970 có thể lệch 1 ulp → so sánh == chập chờn.
+        let repository = AuthRepositoryImpl(client: try makeClient(transport), secure: secure, tokens: TokenStore(secure: secure),
+                                            now: { Date(timeIntervalSince1970: 1_700_000_000) })
         let session = try await repository.login(googleIdToken: "g")
 
         transport.on("GET v1/me", .json(status: 200, body: #"{"id":"u2","email":"b@example.com","displayName":"Misty"}"#))
