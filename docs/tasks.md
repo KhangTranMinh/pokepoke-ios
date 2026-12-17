@@ -37,10 +37,10 @@
   - Làm: `Networking/HTTPClient.swift`, `TestSupport/FakeTransport.swift`, `TestSupport/Recorders.swift` (copy).
   - Test: copy `NetworkingTests/HTTPClientTests.swift` (Phụ lục A); thêm: header `Accept`, `Content-Type` khi có body, query; không token → không `Authorization`; 401 không token / path `v1/heartbeat` → không gọi `onUnauthorized`; 429 có body → `.server(429, "rate_limited")`; body lỗi không phải JSON → `code nil`; ngày ISO có / không phần thập phân; `deviceName` cắt 64 ký tự.
 
-- [ ] **I05: Domain + AppData (SwiftData).**
+- [x] **I05: Domain + AppData (SwiftData).**
   - Đọc: contracts.md §0, §5, §6, §8.2; plan.md §3 (luật 1, 6, 9), §7; api.md §2–§6.
-  - Làm: Domain — `PokemonModels.swift`, `AccountModels.swift`, `Repositories.swift`, `FavouritesStore.swift`, `SessionStore.swift`. AppData — `DTO.swift`, `CacheModels.swift`, `CacheRecords.swift`, `PokemonCache.swift`, `PokemonRepositoryImpl.swift`, `FavouritesRepositoryImpl.swift`, `AuthRepositoryImpl.swift`. TestSupport — `Fakes.swift`. Fixture JSON (lệnh `curl` ở contracts.md §6.9); xóa `placeholder.json` và test đọc nó.
-  - Test: copy `AppDataTests/PokemonRepositoryTests.swift`, `AccountRepositoryTests.swift` (contracts.md §6.9), `CacheRecordsTests.swift`, `DomainTests/FavouritesStoreTests.swift`, `SessionStoreTests.swift` (Phụ lục A). Thêm: page offset 20 lưu đúng vị trí; detail 404 → `.notFound`; favourites `add` / `remove` cập nhật cache; `refreshAccount` khác `user_id` → `.notFound`; `SessionStore.start()` khi chưa đăng nhập không gọi repository.
+  - Làm: Domain — `PokemonModels.swift`, `AccountModels.swift`, `Repositories.swift`. AppState (target mới, `Package.swift` theo scaffold.md §3) — `FavouritesStore.swift`, `SessionStore.swift`. AppData — `DTO.swift`, `CacheModels.swift`, `CacheRecords.swift`, `PokemonCache.swift`, `PokemonRepositoryImpl.swift`, `FavouritesRepositoryImpl.swift`, `AuthRepositoryImpl.swift`. TestSupport — `Fakes.swift`. Fixture JSON (lệnh `curl` ở contracts.md §6.9); xóa `placeholder.json` và test đọc nó.
+  - Test: copy `AppDataTests/PokemonRepositoryTests.swift`, `AccountRepositoryTests.swift` (contracts.md §6.9), `CacheRecordsTests.swift`, `AppStateTests/FavouritesStoreTests.swift`, `SessionStoreTests.swift` (Phụ lục A). Thêm: page offset 20 lưu đúng vị trí; detail 404 → `.notFound`; favourites `add` / `remove` cập nhật cache; `refreshAccount` khác `user_id` → `.notFound`; `SessionStore.start()` khi chưa đăng nhập không gọi repository.
   - Bẫy: luôn `do throws(AppError)` (contracts.md §0); `#Predicate` với `Optional` khó dùng → `position` là `Int`, `-1` = chưa biết (đã làm sẵn).
 
 - [ ] **I06: App chạy được — điều hướng, Onboarding, Login, Home.**
@@ -72,7 +72,7 @@
 
 - [ ] **I13: Notification giả lập.** Đọc: navigation.md §3. Làm: protocol `NotificationPermission` trong AppShell (`func request() async`, `func isAuthorized() async -> Bool`; bản thật bọc `UNUserNotificationCenter`), xin quyền một lần theo navigation.md §3; `Tools/push/random-pokemon-{dev,qa,prod}.apns`; README mục "Thử notification". Test: chỉ hỏi một lần; không hỏi khi chưa xong onboarding; `openNotification` payload đúng / `type` lạ / id sai. Kiểm tay: cấp quyền → `simctl push` → bấm banner → Details (chưa đăng nhập → Login trước).
 
-- [ ] **I14: Heartbeat.** Đọc: contracts.md §5.6, §6.8; api.md §11. Làm: `HeartbeatScheduler` (Domain), `HeartbeatRepositoryImpl` (AppData), `FakeHeartbeatRepository` (TestSupport), `AppContainer.heartbeat`. `RootView`: `.onChange(of: scenePhase)` → `.active` gọi trigger; `.onChange(of: container.session.session?.userId)` gọi trigger. `HeartbeatDeviceInfo`: `flavor = config.envName`, `appVersion`, `buildNumber`, `osVersion = UIDevice.current.systemVersion`, `deviceModel = ClientHeaders.deviceName(model: UIDevice.current.model)`, `locale = L10n.language`, `pushEnabled = await NotificationPermission.isAuthorized()`. (Đổi ngôn ngữ ở Settings → iOS khởi động lại app → `.active` gửi.) Test: contracts.md §5.6; repository (body đúng field, `platform = "ios"`, installation id ổn định, lastSent lưu / đọc). DoD thêm (user): mở app Dev → thấy thiết bị iOS ở `https://pokepoke-dev.duckdns.org/admin/devices`.
+- [ ] **I14: Heartbeat.** Đọc: contracts.md §5.6, §6.8; api.md §11. Làm: `HeartbeatScheduler` (AppState), `HeartbeatRepositoryImpl` (AppData), `FakeHeartbeatRepository` (TestSupport), `AppContainer.heartbeat`. `RootView`: `.onChange(of: scenePhase)` → `.active` gọi trigger; `.onChange(of: container.session.session?.userId)` gọi trigger. `HeartbeatDeviceInfo`: `flavor = config.envName`, `appVersion`, `buildNumber`, `osVersion = UIDevice.current.systemVersion`, `deviceModel = ClientHeaders.deviceName(model: UIDevice.current.model)`, `locale = L10n.language`, `pushEnabled = await NotificationPermission.isAuthorized()`. (Đổi ngôn ngữ ở Settings → iOS khởi động lại app → `.active` gửi.) Test: contracts.md §5.6; repository (body đúng field, `platform = "ios"`, installation id ổn định, lastSent lưu / đọc). DoD thêm (user): mở app Dev → thấy thiết bị iOS ở `https://pokepoke-dev.duckdns.org/admin/devices`.
 
 - [ ] **I15: Debug tool (con bọ).**
   - Đọc: [debugtool.md](debugtool.md) (toàn bộ).
@@ -231,9 +231,10 @@ func detailRoundTrip() throws {
 }
 ```
 
-### `Tests/DomainTests/FavouritesStoreTests.swift`
+### `Tests/AppStateTests/FavouritesStoreTests.swift`
 
 ```swift
+import AppState
 import Core
 import Domain
 import Testing
@@ -300,9 +301,10 @@ struct FavouritesStoreTests {
 }
 ```
 
-### `Tests/DomainTests/SessionStoreTests.swift`
+### `Tests/AppStateTests/SessionStoreTests.swift`
 
 ```swift
+import AppState
 import Core
 import Domain
 import Testing

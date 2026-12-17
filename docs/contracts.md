@@ -653,9 +653,9 @@ public enum ClientHeaders {
 }
 ```
 
-## 5. `Domain`
+## 5. `Domain` (§5.1–§5.3) và `AppState` (§5.4–§5.6)
 
-Model là `struct` `Sendable` **không `Codable`**. Protocol repository trả `throws(AppError)`. Store `@MainActor @Observable` dùng chung toàn app.
+`Domain` là Swift thuần, không biết luồng UI: model là `struct` `Sendable` **không `Codable`**, protocol repository trả `throws(AppError)`. Store `@MainActor @Observable` dùng chung toàn app (trạng thái đăng nhập, favourite, heartbeat) nằm ở target riêng **`AppState`** (phụ thuộc Core + Domain); Feature và `AppShell` import `AppState` khi cần store.
 
 ### 5.1. `Domain/PokemonModels.swift` (đã chạy thử)
 
@@ -894,12 +894,13 @@ public protocol HeartbeatRepository: Sendable {
 }
 ```
 
-### 5.4. `Domain/FavouritesStore.swift` (đã chạy thử)
+### 5.4. `AppState/FavouritesStore.swift` (đã chạy thử)
 
 Tab Favourite đọc `items` / `syncState`; Details đọc `isFavourite(id)` và gọi `toggle`. Thứ tự `items`: mới thêm trước.
 
 ```swift
 import Core
+import Domain
 import Foundation
 import Observation
 
@@ -989,10 +990,11 @@ public final class FavouritesStore {
 }
 ```
 
-### 5.5. `Domain/SessionStore.swift` (đã chạy thử)
+### 5.5. `AppState/SessionStore.swift` (đã chạy thử)
 
 ```swift
 import Core
+import Domain
 import Foundation
 import Observation
 
@@ -1053,7 +1055,7 @@ public final class SessionStore {
 }
 ```
 
-### 5.6. `Domain/HeartbeatScheduler.swift` (đặc tả, I14)
+### 5.6. `AppState/HeartbeatScheduler.swift` (đặc tả, I14)
 
 ```swift
 @MainActor @Observable   // không cần quan sát, nhưng giữ @MainActor cho đơn giản
@@ -2195,6 +2197,7 @@ public final class CallRecorder<Value: Sendable>: Sendable {
 
 ```swift
 import AppData
+import AppState
 import Core
 import Domain
 import FeatureAuth

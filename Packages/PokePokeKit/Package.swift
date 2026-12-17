@@ -4,9 +4,9 @@ import PackageDescription
 /// Target có UI / ViewModel: mặc định chạy trên MainActor.
 let mainActor: [SwiftSetting] = [.defaultIsolation(MainActor.self)]
 
-let featureDeps: [Target.Dependency] = ["Core", "Localization", "DesignSystem", "Domain", "Navigation"]
-// Domain, Core, Networking, AppData KHÔNG dùng defaultIsolation: model / repository chạy ở mọi luồng;
-// store của Domain (SessionStore, FavouritesStore) tự ghi @MainActor.
+let featureDeps: [Target.Dependency] = ["Core", "Localization", "DesignSystem", "Domain", "AppState", "Navigation"]
+// Domain, Core, Networking, AppData KHÔNG dùng defaultIsolation: model / repository chạy ở mọi luồng.
+// AppState cũng không: store (SessionStore, FavouritesStore) tự ghi @MainActor, enum lồng bên trong vẫn nonisolated.
 
 let package = Package(
     name: "PokePokeKit",
@@ -23,6 +23,7 @@ let package = Package(
         .target(name: "Networking", dependencies: ["Core"]),
         .target(name: "Domain", dependencies: ["Core"]),
         .target(name: "AppData", dependencies: ["Core", "Networking", "Domain"]),
+        .target(name: "AppState", dependencies: ["Core", "Domain"]),
         .target(name: "Navigation", dependencies: ["Core"], swiftSettings: mainActor),
         .target(name: "FeatureOnboarding", dependencies: featureDeps, swiftSettings: mainActor),
         .target(name: "FeatureAuth", dependencies: featureDeps, swiftSettings: mainActor),
@@ -42,7 +43,7 @@ let package = Package(
         .testTarget(name: "LocalizationTests", dependencies: ["Localization"]),
         .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem"], swiftSettings: mainActor),
         .testTarget(name: "NetworkingTests", dependencies: ["Networking", "TestSupport"]),
-        .testTarget(name: "DomainTests", dependencies: ["Domain", "TestSupport"]),
+        .testTarget(name: "AppStateTests", dependencies: ["AppState", "TestSupport"]),
         .testTarget(name: "AppDataTests", dependencies: ["AppData", "TestSupport"], resources: [.copy("Fixtures")]),
         .testTarget(name: "NavigationTests", dependencies: ["Navigation"], swiftSettings: mainActor),
         .testTarget(name: "FeatureOnboardingTests", dependencies: ["FeatureOnboarding", "TestSupport"], swiftSettings: mainActor),

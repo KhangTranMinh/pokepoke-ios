@@ -1,0 +1,113 @@
+import Core
+import Domain
+import Foundation
+
+// Fake repository cho test ViewModel / store. MainActor: test (@MainActor) đặt kết quả rồi gọi, không cần await.
+// Method async của class MainActor thỏa được requirement async của protocol Sendable.
+
+@MainActor
+public final class FakePokemonRepository: PokemonRepository {
+    public var pages: [Int: Result<PokemonPage, AppError>] = [:]      // theo offset; thiếu → .notFound
+    public var searchResult: Result<SearchOutcome, AppError> = .success(.notFound)
+    public var detailResult: Result<Snapshot<PokemonDetail>, AppError> = .failure(.notFound)
+    public private(set) var pageCalls: [Int] = []
+    public private(set) var searchCalls: [String] = []
+
+    public nonisolated init() {}
+
+    public func page(offset: Int) async throws(AppError) -> PokemonPage {
+        pageCalls.append(offset)
+        return try (pages[offset] ?? .failure(.notFound)).get()
+    }
+
+    public func search(_ query: String) async throws(AppError) -> SearchOutcome {
+        searchCalls.append(query)
+        return try searchResult.get()
+    }
+
+    public func detail(id: Int) async throws(AppError) -> Snapshot<PokemonDetail> { try detailResult.get() }
+}
+
+@MainActor
+public final class FakeFavouritesRepository: FavouritesRepository {
+    public var cachedItems: [FavouritePokemon] = []
+    public var fetchResult: Result<[FavouritePokemon], AppError> = .success([])
+    public var addError: AppError?
+    public var removeError: AppError?
+    public private(set) var fetchCount = 0
+    public private(set) var added: [Int] = []
+    public private(set) var removed: [Int] = []
+    public private(set) var clearCount = 0
+
+    public nonisolated init() {}
+
+    public func cached() async throws(AppError) -> [FavouritePokemon] { cachedItems }
+
+    public func fetch() async throws(AppError) -> [FavouritePokemon] {
+        fetchCount += 1
+        await Task.yield()                  // để test thấy được trạng thái "đang sync"
+        return try fetchResult.get()
+    }
+
+    public func add(_ pokemon: PokemonSummary, addedAt: Date) async throws(AppError) {
+        added.append(pokemon.id)
+        if let addError { throw addError }
+    }
+
+    public func remove(pokemonId: Int) async throws(AppError) {
+        removed.append(pokemonId)
+        if let removeError { throw removeError }
+    }
+
+    public func clearCache() async { clearCount += 1 }
+}
+
+@MainActor
+public final class FakeAuthRepository: AuthRepository {
+    public nonisolated let initialSession: Session?
+    public var currentToken: String?
+    public var loginResult: Result<Session, AppError> = .failure(.unknown)
+    public var sessionsResult: Result<[DeviceSession], AppError> = .success([])
+    public var accountResult: Result<Session, AppError> = .failure(.unknown)
+    public private(set) var logoutCount = 0
+    public private(set) var clearCount = 0
+
+    public nonisolated init(session: Session? = nil, token: String? = nil) {
+        initialSession = session
+        currentToken = token
+    }
+
+    public nonisolated func storedSession() -> Session? { initialSession }
+    public func token() async -> String? { currentToken }
+
+    public func login(googleIdToken: String) async throws(AppError) -> Session {
+        let session = try loginResult.get()
+        currentToken = "token-\(googleIdToken)"
+        return session
+    }
+
+    public func logout() async throws(AppError) { logoutCount += 1 }
+    public func clearLocal() async { clearCount += 1; currentToken = nil }
+    public func refreshAccount() async throws(AppError) -> Session { try accountResult.get() }
+    public func sessions() async throws(AppError) -> [DeviceSession] { try sessionsResult.get() }
+    public func revokeSession(id: String) async throws(AppError) {}
+}
+
+public enum Fixtures {
+    public static func summary(_ id: Int, name: String? = nil) -> PokemonSummary {
+        let base = "https://pokepoke-dev.duckdns.org/images"
+        return PokemonSummary(id: id, name: name ?? "pokemon-\(id)",
+                              imageURL: URL(string: "\(base)/artwork/\(id).png") ?? URL(fileURLWithPath: "/"),
+                              thumbnailURL: URL(string: "\(base)/thumb/\(id).png") ?? URL(fileURLWithPath: "/"))
+    }
+
+    public static func summaries(_ ids: ClosedRange<Int>) -> [PokemonSummary] { ids.map { summary($0) } }
+
+    public static func session(_ userId: String = "u1") -> Session {
+        Session(userId: userId, email: "ash@example.com", displayName: "Ash", loggedInAt: Date(timeIntervalSince1970: 0))
+    }
+
+    public static func favourite(_ id: Int, at seconds: TimeInterval = 0) -> FavouritePokemon {
+        FavouritePokemon(pokemon: summary(id), addedAt: Date(timeIntervalSince1970: seconds))
+    }
+}

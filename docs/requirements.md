@@ -50,7 +50,7 @@ Cả ba cài song song được trên cùng simulator.
 |---|---|
 | [plan.md](plan.md) | Công cụ, kiến trúc, target, cấu hình, mạng, lưu trữ, đa ngôn ngữ, test, checklist |
 | [scaffold.md](scaffold.md) | File khung (I01) đã chạy thử + lỗi đã gặp |
-| [contracts.md](contracts.md) | Code nền đã chạy thử: Core, Localization, DesignSystem, Networking, Domain (repository + store), AppData (SwiftData), Router, AppContainer |
+| [contracts.md](contracts.md) | Code nền đã chạy thử: Core, Localization, DesignSystem, Networking, Domain (model + protocol repository), AppState (store), AppData (SwiftData), Router, AppContainer |
 | [navigation.md](navigation.md) | Router, luật đăng nhập, iPad split view, deeplink, notification, RootView mẫu |
 | [screens.md](screens.md) | Từng màn: state, action, logic, layout, test |
 | [debugtool.md](debugtool.md) | Debug tool (con bọ) Dev / QA, code đã chạy thử |
