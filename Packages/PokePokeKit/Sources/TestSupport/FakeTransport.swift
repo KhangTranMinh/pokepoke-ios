@@ -1,0 +1,37 @@
+import Foundation
+import Networking
+import Synchronization
+
+/// Transport giả: trả response định sẵn theo "METHOD path" (path không có "/" đầu, không query), ghi lại mọi request.
+public final class FakeTransport: HTTPTransport {
+    public enum Reply: Sendable {
+        case json(status: Int, body: String)
+        case data(status: Int, body: Data)
+        case failure(URLError.Code)
+    }
+
+    private let replies = Mutex<[String: Reply]>([:])
+    private let recorded = Mutex<[URLRequest]>([])
+
+    public init() {}
+
+    /// vd. `on("GET v1/pokemon", .json(status: 200, body: fixture("backend_list.json")))`
+    public func on(_ key: String, _ reply: Reply) { replies.withLock { $0[key] = reply } }
+    public var requests: [URLRequest] { recorded.withLock { $0 } }
+
+    public func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        recorded.withLock { $0.append(request) }
+        let path = request.url.map { String($0.path.drop(while: { $0 == "/" })) } ?? ""
+        let key = "\(request.httpMethod ?? "GET") \(path)"
+        guard let reply = replies.withLock({ $0[key] }) else { throw URLError(.cannotFindHost) }
+        let url = request.url ?? URL(fileURLWithPath: "/")
+        switch reply {
+        case .json(let status, let body):
+            return (Data(body.utf8), HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)!)
+        case .data(let status, let body):
+            return (body, HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)!)
+        case .failure(let code):
+            throw URLError(code)
+        }
+    }
+}

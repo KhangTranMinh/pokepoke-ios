@@ -32,7 +32,7 @@
   - Làm: 4 file đã chạy thử (§3.1); `PokeColor` + helper hex + `prefersWhiteText` (§3.2); `TypeChip`, `PokeballIcon`, `RemoteImage` (§3.3), rồi đổi `PokemonCard` dùng `RemoteImage`. Mỗi view một `#Preview` (thêm bản `.preferredColorScheme(.dark)`).
   - Test: copy `DesignSystemTests/DesignSystemTests.swift` (Phụ lục A); thêm hex → thành phần màu, `prefersWhiteText` (≥ 4 màu type).
 
-- [ ] **I04: Networking.**
+- [x] **I04: Networking.**
   - Đọc: contracts.md §4, §8.1, §8.3; plan.md §6; api.md đầu file + §7.
   - Làm: `Networking/HTTPClient.swift`, `TestSupport/FakeTransport.swift`, `TestSupport/Recorders.swift` (copy).
   - Test: copy `NetworkingTests/HTTPClientTests.swift` (Phụ lục A); thêm: header `Accept`, `Content-Type` khi có body, query; không token → không `Authorization`; 401 không token / path `v1/heartbeat` → không gọi `onUnauthorized`; 429 có body → `.server(429, "rate_limited")`; body lỗi không phải JSON → `code nil`; ngày ISO có / không phần thập phân; `deviceName` cắt 64 ký tự.
