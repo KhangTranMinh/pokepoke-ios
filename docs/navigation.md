@@ -121,7 +121,7 @@ public struct RootView: View {
             .accessibilityIdentifier("tab_favourite")
             Tab(L10n.string("profile_tab"), systemImage: "person", value: AppTab.me) {
                 NavigationStack(path: $router.mePath) {
-                    Text(verbatim: "me").accessibilityIdentifier("tab_root_me")                  // I09: ProfileView
+                    Text(verbatim: "me").accessibilityIdentifier("tab_root_me")                  // I11a: ProfileView
                         .navigationDestination(for: Route.self) { destination($0) }
                 }
             }
@@ -141,7 +141,7 @@ public struct RootView: View {
     @ViewBuilder private func destination(_ route: Route) -> some View {
         switch route {
         case .details(let id): Text(verbatim: "details \(id)").accessibilityIdentifier("details_\(id)")   // I07: DetailsView
-        case .sessions: Text(verbatim: "sessions")                                                          // I09: SessionsView
+        case .sessions: Text(verbatim: "sessions")                                                          // I11a: SessionsView
         }
     }
 }
@@ -197,6 +197,6 @@ struct AdaptiveSplit<Root: View, Destination: View>: View {
 | Lần đầu (`-uitest-reset`) thấy onboarding; Skip → `navigationBars["Home"]`; mở lại (không reset) → không thấy onboarding | I06 (đã có, đã chạy thử) |
 | Backend giả (`-uitest-stub-network`): Next qua 3 trang onboarding → lưới; cuộn tải trang 2; tìm "pikahcu" → Pikachu, xóa chữ → list; không kết quả → `home_search_not_found`; bấm card chưa đăng nhập → sheet Login, `auth_close` đóng; tiếng Việt → `navigationBars["Trang chủ"]` (contracts.md §10.4) | I06a |
 | Đổi tab Favourite → thấy nút đăng nhập (`favourite_login`) | I08 |
-| Tab Me chưa đăng nhập → thấy `profile_login`; hàng ngôn ngữ hiện "English" | I09 |
+| Tab Me chưa đăng nhập → thấy `profile_login`; hàng ngôn ngữ hiện "English" | I11a |
 | `XCUIApplication().open(URL(string: "pokepoke-dev://pokemon/25")!)` khi đã qua onboarding, chưa đăng nhập → thấy `auth_google`; bấm `auth_close` → sheet đóng, vẫn tab Home | I12 (hộp thoại "Open in" chặn → bấm "Open" trong `XCUIApplication(bundleIdentifier: "com.apple.springboard")`) |
 | Con bọ (debugtool.md §5) | I15 |

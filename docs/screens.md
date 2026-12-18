@@ -745,7 +745,7 @@ Layout:
 
 Test (fake repository + store thật): chưa đăng nhập; đăng nhập + đang sync → loading; sync xong rỗng → empty; có item → items; sync lỗi mạng khi rỗng → failed, retry → items; remove lỗi → error, item quay lại; open → `favouritePath`.
 
-## 7. Tab Me — `FeatureProfile` (I09)
+## 7. Tab Me — `FeatureProfile` (I11a)
 
 Tab `.me`, `.navigationTitle(profile_title)`. ViewModel giữ trong `AppContainer.profile`.
 
@@ -775,7 +775,7 @@ Layout — `List` (`.insetGrouped`):
 
 Test: tên ngôn ngữ theo `L10n.language`; logout gọi store + về tab Me; openSessions push (chưa đăng nhập → sheet Login); openLanguageSettings gọi closure. UI test: chưa đăng nhập thấy `profile_login`.
 
-### 7a. Sessions (`FeatureProfile`, I09)
+### 7a. Sessions (`FeatureProfile`, I11a)
 
 `Route.sessions` (push trên tab Me, cần đăng nhập). ViewModel mới mỗi lần (`AppContainer.makeSessionsViewModel()`).
 
