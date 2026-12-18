@@ -4,6 +4,7 @@ import Core
 import Domain
 import FeatureAuth
 import FeatureDetails
+import FeatureFavourite
 import FeatureHome
 import FeatureOnboarding
 import Foundation
@@ -27,6 +28,7 @@ public final class AppContainer {
 
     /// ViewModel của tab gốc: tạo một lần, giữ vị trí cuộn / dữ liệu khi đổi tab.
     public private(set) lazy var home = HomeViewModel(repository: pokemon, router: router)
+    public private(set) lazy var favourite = FavouriteViewModel(session: session, favourites: favourites, router: router)
 
     /// Test dựng container với fake.
     public init(config: AppConfig, settings: AppSettings, pokemon: any PokemonRepository,
@@ -97,9 +99,9 @@ public final class AppContainer {
     func makeOnboardingViewModel() -> OnboardingViewModel { OnboardingViewModel(settings: settings, router: router) }
     func makeLoginViewModel() -> LoginViewModel { LoginViewModel(session: session, google: google, router: router) }
 
-    /// Tạo mới mỗi lần mở Details. I07: chưa có nút tim (`favourites: nil`); I08 truyền `favourites`.
+    /// Tạo mới mỗi lần mở Details (có nút tim vì truyền `favourites`).
     func makeDetailsViewModel(pokemonId: Int) -> DetailsViewModel {
-        DetailsViewModel(pokemonId: pokemonId, repository: pokemon, favourites: nil, router: router)
+        DetailsViewModel(pokemonId: pokemonId, repository: pokemon, favourites: favourites, router: router)
     }
 
     /// URL từ `.onOpenURL` (deeplink) hoặc notification.

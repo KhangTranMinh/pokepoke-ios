@@ -80,6 +80,16 @@ final class HomeFlowUITests: XCTestCase {
     }
 
     @MainActor
+    func testFavouriteTabWhileLoggedOutShowsLoginPrompt() {
+        let app = launch()
+        XCTAssertTrue(app.navigationBars["Home"].waitForExistence(timeout: 10))
+        app.tabBars.buttons["Favourites"].tap()
+        XCTAssertTrue(app.buttons["favourite_login"].waitForExistence(timeout: 5))
+        app.buttons["favourite_login"].tap()
+        XCTAssertTrue(app.buttons["auth_google"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     func testVietnameseTitle() {
         let app = launch(language: "vi")
         XCTAssertTrue(app.navigationBars["Trang chủ"].waitForExistence(timeout: 10))
