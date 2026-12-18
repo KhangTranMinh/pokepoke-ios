@@ -34,7 +34,7 @@ public struct RootView: View {
             .accessibilityIdentifier("tab_favourite")
             Tab(L10n.string("profile_tab"), systemImage: "person", value: AppTab.me) {
                 NavigationStack(path: $router.mePath) {
-                    Text(verbatim: "me").accessibilityIdentifier("tab_root_me")                  // I09: ProfileView
+                    Text(verbatim: "me").accessibilityIdentifier("tab_root_me")                  // I11a: ProfileView
                         .navigationDestination(for: Route.self) { destination($0) }
                 }
             }
@@ -57,7 +57,7 @@ public struct RootView: View {
     @ViewBuilder private func destination(_ route: Route) -> some View {
         switch route {
         case .details(let id): DetailsScreen(container: container, pokemonId: id)
-        case .sessions: Text(verbatim: "sessions")                                                          // I09: SessionsView
+        case .sessions: Text(verbatim: "sessions")                                                          // I11a: SessionsView
         }
     }
 }
