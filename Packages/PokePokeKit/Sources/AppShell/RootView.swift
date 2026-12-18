@@ -1,6 +1,7 @@
 import DesignSystem
 import FeatureAuth
 import FeatureDetails
+import FeatureFavourite
 import FeatureHome
 import FeatureOnboarding
 import Localization
@@ -25,7 +26,7 @@ public struct RootView: View {
             .accessibilityIdentifier("tab_home")
             Tab(L10n.string("favourite_tab"), systemImage: "heart", value: AppTab.favourite) {
                 AdaptiveSplit(path: $router.favouritePath, placeholderKey: "home_select_pokemon") {
-                    Text(verbatim: "favourite").accessibilityIdentifier("tab_root_favourite")   // I08: FavouriteView
+                    FavouriteView(viewModel: container.favourite)
                 } destination: { route in
                     destination(route)
                 }
