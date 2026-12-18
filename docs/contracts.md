@@ -481,7 +481,7 @@ public let pokemonGridColumns = [GridItem(.adaptive(minimum: 150), spacing: 12)]
 
 ### 3.2. Màu — `DesignSystem/PokeColor.swift` (đặc tả, I03)
 
-`public enum PokeColor` với `static let <role>: Color`, mỗi màu tạo bằng `Color(UIColor { $0.userInterfaceStyle == .dark ? dark : light })` từ hex (viết helper `UIColor(hex: 0xB8401F)`):
+`public enum PokeColor` với `static let <role>: Color`, mỗi màu tạo bằng `Color(UIColor { $0.userInterfaceStyle == .dark ? dark : light })` từ hex (viết helper `UIColor(hex: 0xB8401F)`). **Bắt buộc:** hàm tạo màu động là `nonisolated` và closure ghi `@Sendable` (`private nonisolated static func adaptive(light:dark:)`, `UIColor { @Sendable trait in … }`) — DesignSystem có default isolation MainActor, closure mặc định thành `@MainActor` nhưng UIKit gọi nó ở render thread → crash `_dispatch_assert_queue_fail` (đã gặp ở I06a):
 
 | Role | Light | Dark |
 |---|---|---|

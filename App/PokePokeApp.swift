@@ -22,9 +22,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         let config = AppConfig.fromInfoPlist()
         let google = GoogleSignInTokenSource(clientID: config.googleIOSClientID, serverClientID: config.googleServerClientID)
         #if DEBUGTOOL
-        return AppContainer.live(google: google, wrapTransport: DebugTool.wrap)   // ghi network log (Dev / QA)
+        // UI test: backend giả (chỉ khi có -uitest-stub-network), rồi debug tool ghi network log (Dev / QA).
+        return AppContainer.live(google: google, wrapTransport: { DebugTool.wrap(UITestNetworkStub.wrap($0)) })
         #else
-        return AppContainer.live(google: google)
+        return AppContainer.live(google: google, wrapTransport: UITestNetworkStub.wrap)
         #endif
     }()
 
