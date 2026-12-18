@@ -20,8 +20,10 @@ public enum PokeColor {
         (Double((hex >> 16) & 0xFF) / 255, Double((hex >> 8) & 0xFF) / 255, Double(hex & 0xFF) / 255)
     }
 
-    private static func adaptive(light: UInt32, dark: UInt32) -> Color {
-        Color(UIColor { trait in
+    /// `nonisolated` + `@Sendable`: UIKit resolve màu động ngoài main thread (render thread của SwiftUI);
+    /// closure mặc định `@MainActor` sẽ trap `dispatch_assert_queue` (xem decisions.md, I06a).
+    private nonisolated static func adaptive(light: UInt32, dark: UInt32) -> Color {
+        Color(UIColor { @Sendable trait in
             trait.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light)
         })
     }

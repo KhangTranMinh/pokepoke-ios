@@ -49,7 +49,7 @@
   - Test: copy `NavigationTests/RouterTests.swift` (Phụ lục A), `FeatureOnboardingTests`, `FeatureAuthTests`, `FeatureHomeTests` (screens.md), `AppShellTests/AppContainerTests.swift` (contracts.md §9). Thêm: `Router.push` route cần đăng nhập khi chưa đăng nhập → sheet; `AppContainer.open` với URL mà fake Google `handle` trả true → không điều hướng.
   - Kiểm tay (bản Dev, simulator có mạng): lần đầu thấy Onboarding → Skip → lưới Pokémon; cuộn tải thêm; kéo làm mới; tìm "pikahcu" ra Pikachu, xóa chữ quay lại list; bấm một Pokémon → sheet Login (chưa có client ID → bấm Google báo `auth_google_failed`); iPad `iPad Pro 11-inch (M5)`: split view + placeholder; chạy với `-AppleLanguages (vi)` thấy tiếng Việt.
 
-- [ ] **I06a: UI test luồng chính (backend giả).** Thay phần "Kiểm tay" của I06 bằng UI test tự động; không gọi mạng thật.
+- [x] **I06a: UI test luồng chính (backend giả).** Thay phần "Kiểm tay" của I06 bằng UI test tự động; không gọi mạng thật.
   - Đọc: plan.md §9 (UI test); contracts.md §10.1, §10.3, §10.4; navigation.md §7.
   - Làm (copy): `App/UITestNetworkStub.swift` (contracts.md §10.3); trong `App/PokePokeApp.swift` thay khối tạo `container` bằng bản ở §10.1 (`wrapTransport` có `UITestNetworkStub.wrap`); `UITests/HomeFlowUITests.swift` (§10.4). Không sửa package.
   - Test: `make check` chạy cả `HomeFlowUITests` (UI test: 6 mới + 1 của `LaunchTests` = 7, ghi số đếm vào body PR). Chạy `make test-ui` 2 lần liền đều xanh (UI test không được chập chờn).
