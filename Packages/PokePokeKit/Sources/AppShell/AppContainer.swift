@@ -3,6 +3,7 @@ import AppState
 import Core
 import Domain
 import FeatureAuth
+import FeatureDetails
 import FeatureHome
 import FeatureOnboarding
 import Foundation
@@ -95,6 +96,11 @@ public final class AppContainer {
 
     func makeOnboardingViewModel() -> OnboardingViewModel { OnboardingViewModel(settings: settings, router: router) }
     func makeLoginViewModel() -> LoginViewModel { LoginViewModel(session: session, google: google, router: router) }
+
+    /// Tạo mới mỗi lần mở Details. I07: chưa có nút tim (`favourites: nil`); I08 truyền `favourites`.
+    func makeDetailsViewModel(pokemonId: Int) -> DetailsViewModel {
+        DetailsViewModel(pokemonId: pokemonId, repository: pokemon, favourites: nil, router: router)
+    }
 
     /// URL từ `.onOpenURL` (deeplink) hoặc notification.
     public func open(_ url: URL) {

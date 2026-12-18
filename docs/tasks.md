@@ -57,7 +57,7 @@
 
 ## Giai đoạn 2 — Tính năng (viết theo mẫu Home)
 
-- [ ] **I07: Details.** Đọc: screens.md §5; contracts.md §3.2 (màu type). Làm: `FeatureDetails` (`DetailsViewModel`, `DetailsView`, `TypeColors.swift`, `evolutionText`), `AppContainer.makeDetailsViewModel(pokemonId:)` truyền `favourites: nil`, thay `destination(.details)` trong `RootView`. Details cần đăng nhập nên chỉ xem thật được sau I11 — trước đó kiểm bằng test + `#Preview` với `PokemonDetail` dựng tại chỗ. Test: screens.md §5.
+- [x] **I07: Details.** Đọc: screens.md §5; contracts.md §3.2 (màu type). Làm: `FeatureDetails` (`DetailsViewModel`, `DetailsView`, `TypeColors.swift`, `evolutionText`), `AppContainer.makeDetailsViewModel(pokemonId:)` truyền `favourites: nil`, thay `destination(.details)` trong `RootView`. Details cần đăng nhập nên chỉ xem thật được sau I11 — trước đó kiểm bằng test + `#Preview` với `PokemonDetail` dựng tại chỗ. Test: screens.md §5.
 
 - [ ] **I08: Favourite.** Đọc: screens.md §5 (nút tim), §6. Làm: `FeatureFavourite` (`FavouriteViewModel`, `FavouriteView`), `AppContainer.favourite` (lazy), thay tab Favourite trong `RootView`; `makeDetailsViewModel` truyền `favourites: favourites` (hiện nút tim). Test: screens.md §6 + toggle ở Details. UI test: tab Favourite chưa đăng nhập thấy `favourite_login`.
 

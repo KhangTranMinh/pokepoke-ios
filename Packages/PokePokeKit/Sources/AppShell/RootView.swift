@@ -1,5 +1,6 @@
 import DesignSystem
 import FeatureAuth
+import FeatureDetails
 import FeatureHome
 import FeatureOnboarding
 import Localization
@@ -54,7 +55,7 @@ public struct RootView: View {
 
     @ViewBuilder private func destination(_ route: Route) -> some View {
         switch route {
-        case .details(let id): Text(verbatim: "details \(id)").accessibilityIdentifier("details_\(id)")   // I07: DetailsView
+        case .details(let id): DetailsScreen(container: container, pokemonId: id)
         case .sessions: Text(verbatim: "sessions")                                                          // I09: SessionsView
         }
     }
@@ -90,4 +91,15 @@ struct AdaptiveSplit<Root: View, Destination: View>: View {
             }
         }
     }
+}
+
+/// Giữ ViewModel của Details suốt đời màn (`destination` được gọi lại mỗi lần body của RootView chạy).
+struct DetailsScreen: View {
+    @State private var viewModel: DetailsViewModel
+
+    init(container: AppContainer, pokemonId: Int) {
+        _viewModel = State(initialValue: container.makeDetailsViewModel(pokemonId: pokemonId))
+    }
+
+    var body: some View { DetailsView(viewModel: viewModel) }
 }
