@@ -450,8 +450,8 @@ Từ I06 `App/PokePokeApp.swift` đổi sang dạng có `AppDelegate` (contracts
 
 ## 7. CI — `.github/workflows/ci.yml`
 
-Repo public nên runner macOS miễn phí, nhưng một lần `make check` mất ~15 phút → **build trên GitHub đang tắt** (`CI_SKIP: "true"`): job `build` xanh ngay trong vài giây (luật bảo vệ `main` vẫn cần check này). Mỗi PR bắt buộc chạy `make check` ở máy và dán kết quả vào body; reviewer chạy lại. Muốn build thật: tab Actions → CI → Run workflow (chọn branch), hoặc
-`GH_TOKEN=... gh workflow run ci.yml --ref <branch>`. Bật lại hẳn: đặt `CI_SKIP: "false"` + ghi `decisions.md`.
+Repo public nên runner macOS miễn phí, nhưng một lần `make check` mất ~15 phút, và máy Mac của GitHub có lúc phải xếp hàng rất lâu → **build trên GitHub đang tắt** (CI_SKIP): PR / push chạy job `build` trên `ubuntu-latest`, chỉ in một dòng, xanh trong vài giây (luật bảo vệ `main` vẫn cần check này). Mỗi PR bắt buộc chạy `make check` ở máy và dán kết quả vào body; reviewer chạy lại. Muốn build thật: tab Actions → CI → Run workflow (chọn branch), hoặc
+`GH_TOKEN=... gh workflow run ci.yml --ref <branch>` (luôn chạy trên macOS). Bật lại hẳn: đổi `'ubuntu-latest'` trong `runs-on` thành `'macos-latest'` + ghi `decisions.md`.
 
 ```yaml
 name: CI
@@ -460,38 +460,38 @@ on:
   pull_request:
   push:
     branches: [main]
-  workflow_dispatch:   # chạy tay (tab Actions → CI → Run workflow): luôn build thật, kể cả khi CI_SKIP
+  workflow_dispatch:   # chạy tay (tab Actions → CI → Run workflow): luôn build thật trên macOS
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  # "true" = PR / push không build trên GitHub (job `build` vẫn xanh ngay, luật bảo vệ main giữ nguyên).
-  # Đang bật từ I01 (2026-12-16): build ~15 phút / lần, trùng với `make check` agent + reviewer chạy ở máy.
-  # Khi bật, agent BẮT BUỘC chạy `make check` ở máy và dán kết quả vào body PR.
-  CI_SKIP: "true"
-
 jobs:
   build:
-    runs-on: macos-latest
+    # CI_SKIP (từ I01, 2026-12-16): PR / push KHÔNG build trên GitHub — job chạy trên ubuntu, chỉ in một dòng,
+    # xanh trong vài giây, không phải chờ máy Mac (luật bảo vệ main vẫn cần check `build`).
+    # Build thật ~15 phút / lần, trùng với `make check` agent + reviewer chạy ở máy → agent BẮT BUỘC
+    # chạy `make check` ở máy và dán kết quả vào body PR.
+    # Bật lại build thật cho mọi PR: đổi 'ubuntu-latest' ở dòng dưới thành 'macos-latest' + ghi decisions.md.
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && 'macos-latest' || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
+      - name: CI đang tắt
+        if: runner.os != 'macOS'
+        run: echo "CI_SKIP — build tắt trên GitHub, xem kết quả make check trong mô tả PR"
       - uses: actions/checkout@v4
+        if: runner.os == 'macOS'
       - name: Chọn Xcode mới nhất
-        if: env.CI_SKIP != 'true' || github.event_name == 'workflow_dispatch'
+        if: runner.os == 'macOS'
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
       - name: Cài XcodeGen
-        if: env.CI_SKIP != 'true' || github.event_name == 'workflow_dispatch'
+        if: runner.os == 'macOS'
         run: brew install xcodegen
       - name: make check
-        if: env.CI_SKIP != 'true' || github.event_name == 'workflow_dispatch'
+        if: runner.os == 'macOS'
         run: make check
-      - name: CI đang tắt
-        if: env.CI_SKIP == 'true' && github.event_name != 'workflow_dispatch'
-        run: echo "CI_SKIP=true — xem kết quả make check trong mô tả PR"
 ```
 
 ## 8. `.gitignore`
