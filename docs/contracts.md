@@ -2392,9 +2392,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         let config = AppConfig.fromInfoPlist()
         let google = GoogleSignInTokenSource(clientID: config.googleIOSClientID, serverClientID: config.googleServerClientID)
         #if DEBUGTOOL
-        return AppContainer.live(google: google, wrapTransport: DebugTool.wrap)   // ghi network log (Dev / QA)
+        // UI test: backend giả (chỉ khi có -uitest-stub-network), rồi debug tool ghi network log (Dev / QA).
+        return AppContainer.live(google: google, wrapTransport: { DebugTool.wrap(UITestNetworkStub.wrap($0)) })
         #else
-        return AppContainer.live(google: google)
+        return AppContainer.live(google: google, wrapTransport: UITestNetworkStub.wrap)
         #endif
     }()
 
@@ -2462,5 +2463,170 @@ struct GoogleSignInTokenSource: GoogleSignInProviding {
 
     /// Gọi trong `.onOpenURL` TRƯỚC deeplink: true = URL callback của Google (đã xử lý), false = không phải.
     @MainActor func handle(_ url: URL) -> Bool { GIDSignIn.sharedInstance.handle(url) }
+}
+```
+
+### 10.3. `App/UITestNetworkStub.swift` (đã chạy thử, I06a)
+
+Backend giả cho UI test: UI test không gọi mạng thật (plan.md §9). Bật bằng launch argument `-uitest-stub-network`, chỉ trong bản Debug (`#if DEBUG`); bản Release chỉ còn `wrap` trả lại transport thật. App target import được `Networking` (đi kèm product `AppShell`). Nối vào `AppContainer.live(wrapTransport:)` ở §10.1; khi có debug tool (I15) thì bọc stub trước, `DebugTool.wrap` sau (network log ghi cả request tới backend giả).
+
+```swift
+import Foundation
+import Networking
+
+/// Backend giả cho UI test (plan.md §9: UI test không gọi mạng thật). Chỉ bật khi app chạy với
+/// launch argument `-uitest-stub-network` trong bản Debug; bản Release không có code giả.
+enum UITestNetworkStub {
+    static let argument = "-uitest-stub-network"
+
+    @MainActor
+    static func wrap(_ transport: any HTTPTransport) -> any HTTPTransport {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains(argument) { return StubTransport() }
+        #endif
+        return transport
+    }
+}
+
+#if DEBUG
+/// 60 Pokémon (id 1...60): `GET v1/pokemon` phân trang theo offset / limit; `GET v1/pokemon/search`:
+/// "pikahcu" / "pikachu" → Pikachu, chữ khác → rỗng. Request khác → 404. Ảnh trỏ localhost → lỗi ngay,
+/// card hiện ảnh giữ chỗ (không ra mạng).
+struct StubTransport: HTTPTransport {
+    static let total = 60
+    static let names = [1: "bulbasaur", 4: "charmander", 7: "squirtle", 25: "pikachu"]
+
+    func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        let url = request.url ?? URL(fileURLWithPath: "/")
+        let query = Dictionary(
+            (URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []).map { ($0.name, $0.value ?? "") },
+            uniquingKeysWith: { first, _ in first }
+        )
+        let body: String
+        let status: Int
+        if url.path.hasSuffix("/v1/pokemon") {
+            let offset = Int(query["offset"] ?? "") ?? 0
+            let limit = Int(query["limit"] ?? "") ?? 20
+            let ids = offset < Self.total ? Array((offset + 1)...min(offset + limit, Self.total)) : []
+            body = #"{"offset":\#(offset),"limit":\#(limit),"total":\#(Self.total),"items":[\#(Self.items(ids))]}"#
+            status = 200
+        } else if url.path.hasSuffix("/v1/pokemon/search") {
+            let ids = ["pikahcu", "pikachu"].contains(query["q"] ?? "") ? [25] : []
+            body = #"{"query":"\#(query["q"] ?? "")","items":[\#(Self.items(ids))]}"#
+            status = 200
+        } else {
+            body = #"{"error":{"code":"not_found","message":"stub"}}"#
+            status = 404
+        }
+        guard let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: "HTTP/1.1",
+                                             headerFields: ["Content-Type": "application/json"]) else {
+            throw URLError(.badServerResponse)
+        }
+        return (Data(body.utf8), response)
+    }
+
+    private static func items(_ ids: [Int]) -> String {
+        ids.map { id in
+            let name = names[id] ?? "pokemon-\(id)"
+            return #"{"id":\#(id),"name":"\#(name)","imageUrl":"http://127.0.0.1:9/\#(id).png","thumbnailUrl":"http://127.0.0.1:9/\#(id).png","types":["normal"]}"#
+        }.joined(separator: ",")
+    }
+}
+#endif
+```
+
+### 10.4. `UITests/HomeFlowUITests.swift` (đã chạy thử, I06a)
+
+Mỗi test mở app sạch (`-uitest-reset`) với backend giả. Ghi chú đã gặp khi chạy thử:
+- Sau khi bấm Search trên bàn phím, nút "Cancel" của `.searchable` không còn → xóa chữ bằng phím delete (`XCUIKeyboardKey.delete`).
+- Card tìm bằng `app.descendants(matching: .any)["pokemon_card_<id>"]` (card là `NavigationLink` / button tùy kích thước).
+
+```swift
+import XCTest
+
+/// Luồng chính với backend giả (`-uitest-stub-network`, App/UITestNetworkStub.swift): không cần mạng.
+final class HomeFlowUITests: XCTestCase {
+    override func setUp() { continueAfterFailure = false }
+
+    /// Mở app sạch (onboarding hiện lại), backend giả; `skipOnboarding` → bấm Skip, chờ màn Home.
+    @MainActor
+    private func launch(language: String = "en", skipOnboarding: Bool = true) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uitest-reset", "-uitest-stub-network", "-AppleLanguages", "(\(language))"]
+        app.launch()
+        if skipOnboarding {
+            XCTAssertTrue(app.buttons["onboarding_skip"].waitForExistence(timeout: 10))
+            app.buttons["onboarding_skip"].tap()
+        }
+        return app
+    }
+
+    @MainActor
+    private func card(_ app: XCUIApplication, _ id: Int) -> XCUIElement {
+        app.descendants(matching: .any)["pokemon_card_\(id)"].firstMatch
+    }
+
+    @MainActor
+    func testOnboardingNextThroughPagesShowsGrid() {
+        let app = launch(skipOnboarding: false)
+        let next = app.buttons["onboarding_next"]
+        XCTAssertTrue(next.waitForExistence(timeout: 10))
+        next.tap()                                   // trang 2
+        next.tap()                                   // trang 3 (nút thành "Get started")
+        next.tap()                                   // xong
+        XCTAssertTrue(app.navigationBars["Home"].waitForExistence(timeout: 10))
+        XCTAssertTrue(card(app, 1).waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    func testScrollLoadsNextPage() {
+        let app = launch()
+        XCTAssertTrue(card(app, 1).waitForExistence(timeout: 10))
+        XCTAssertFalse(card(app, 21).exists)
+        for _ in 0..<10 where !card(app, 21).exists { app.swipeUp() }
+        XCTAssertTrue(card(app, 21).waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testSearchWithTypoFindsPikachuAndClearingRestoresList() {
+        let app = launch()
+        XCTAssertTrue(card(app, 1).waitForExistence(timeout: 10))
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("pikahcu\n")                  // "\n" = bấm Search trên bàn phím
+        XCTAssertTrue(card(app, 25).waitForExistence(timeout: 10))
+        XCTAssertFalse(card(app, 1).exists)
+        field.tap()                                  // xóa hết chữ → quay lại list
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "pikahcu".count))
+        XCTAssertTrue(card(app, 1).waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    func testSearchWithoutResultShowsNotFound() {
+        let app = launch()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("zzzz\n")
+        XCTAssertTrue(app.staticTexts["No Pokémon named \"zzzz\""].waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    func testTapCardWhileLoggedOutOpensLoginSheet() {
+        let app = launch()
+        XCTAssertTrue(card(app, 1).waitForExistence(timeout: 10))
+        card(app, 1).tap()
+        XCTAssertTrue(app.buttons["auth_google"].waitForExistence(timeout: 5))
+        app.buttons["auth_close"].tap()
+        XCTAssertFalse(app.buttons["auth_google"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.navigationBars["Home"].exists)
+    }
+
+    @MainActor
+    func testVietnameseTitle() {
+        let app = launch(language: "vi")
+        XCTAssertTrue(app.navigationBars["Trang chủ"].waitForExistence(timeout: 10))
+    }
 }
 ```

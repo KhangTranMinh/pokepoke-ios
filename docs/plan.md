@@ -179,7 +179,7 @@ Kết quả nghiệp vụ dùng giá trị, không dùng lỗi, khi có nhánh r
 - AppData test: `HTTPClient` thật + `FakeTransport` + JSON **thật** của backend dev (`Tests/AppDataTests/Fixtures/*.json`, tải bằng `curl`, đọc bằng `Bundle.module.url(forResource:withExtension:subdirectory: "Fixtures")`; thư mục **không** được tên `Resources` — codesign bundle test lỗi) + `AppDatabase.makeContainer(inMemory: true)` mới cho mỗi test.
 - Không unit test `KeychainStore` (Keychain trong test của package không có app host); dùng `InMemorySecureStore`.
 - Test chuỗi bất đồng bộ có thứ tự (vd. "clear trong lúc sync"): khởi chạy bằng `Task { }`, đợi trạng thái trung gian bằng `while x != y { await Task.yield() }`, không dùng `sleep`.
-- UI test (XCUITest, `UITests/`): chỉ luồng **không cần mạng**: onboarding lần đầu / lần sau, đổi tab, tab Me / Favourite chưa đăng nhập, deeplink cần đăng nhập → sheet Login, debug tool. Launch argument `-uitest-reset` + `-AppleLanguages (en)`. Phần tử cần tìm có `accessibilityIdentifier` (screens.md). Kiểm tiêu đề tab bằng `app.navigationBars["Home"]`.
+- UI test (XCUITest, `UITests/`): **không gọi mạng thật**. Luồng không cần dữ liệu: onboarding lần đầu / lần sau, đổi tab, tab Me / Favourite chưa đăng nhập, deeplink cần đăng nhập → sheet Login, debug tool. Luồng Home (lưới, cuộn tải thêm, tìm kiếm, bấm card → Login, tiếng Việt) dùng **backend giả** trong app: launch argument `-uitest-stub-network` (contracts.md §10.3, chỉ bản Debug). Launch argument `-uitest-reset` + `-AppleLanguages (en)`. Phần tử cần tìm có `accessibilityIdentifier` (screens.md). Kiểm tiêu đề tab bằng `app.navigationBars["Home"]`.
 - `#Preview` cho view con stateless (dữ liệu dựng tại chỗ, vì target thường không phụ thuộc `TestSupport`).
 
 ## 10. Checklist trước mỗi commit
