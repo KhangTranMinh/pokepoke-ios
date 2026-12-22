@@ -2,7 +2,7 @@ import Foundation
 import Observation
 
 /// Cài đặt cục bộ nhỏ (UserDefaults), quan sát được từ SwiftUI. Khóa: plan.md §7.
-/// Test: `AppSettings(store: InMemoryKeyValueStore())`.
+/// Test: `AppSettings(store: InMemoryKeyValueStore())` (TestSupport).
 @MainActor @Observable
 public final class AppSettings {
     @ObservationIgnored private let store: any KeyValueStore

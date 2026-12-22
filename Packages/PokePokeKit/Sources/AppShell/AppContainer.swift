@@ -41,8 +41,8 @@ public final class AppContainer {
     public init(config: AppConfig, settings: AppSettings, pokemon: any PokemonRepository,
                 favouritesRepository: any FavouritesRepository, auth: any AuthRepository,
                 google: any GoogleSignInProviding,
-                notificationPermission: any NotificationPermission = NoNotificationPermission(),
-                heartbeatRepository: any HeartbeatRepository = NoHeartbeatRepository(),
+                notificationPermission: any NotificationPermission,
+                heartbeatRepository: any HeartbeatRepository,
                 heartbeatNow: @escaping @Sendable () -> Date = Date.init,
                 device: DeviceEnvironment = .current) {
         self.config = config
@@ -105,13 +105,4 @@ public final class AppContainer {
               let url = DeepLinkParser.pokemonURL(id: id, scheme: config.deeplinkScheme) else { return }
         open(url)
     }
-}
-
-/// Container dựng bằng tay trong test không gửi heartbeat thật.
-public struct NoHeartbeatRepository: HeartbeatRepository {
-    public init() {}
-    public func installationId() async -> String { "none" }
-    public func lastSent() async -> HeartbeatRecord? { nil }
-    public func send(_ info: HeartbeatDeviceInfo, installationId: String) async throws(AppError) {}
-    public func saveLastSent(_ record: HeartbeatRecord) async {}
 }

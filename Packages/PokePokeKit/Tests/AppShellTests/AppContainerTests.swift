@@ -16,7 +16,7 @@ struct NoGoogle: GoogleSignInProviding {
 func makeContainer(onboarded: Bool, loggedIn: Bool, google: any GoogleSignInProviding = NoGoogle(),
                    auth: FakeAuthRepository? = nil, permission: any NotificationPermission = FakeNotificationPermission(),
                    store: InMemoryKeyValueStore? = nil,
-                   heartbeat: any HeartbeatRepository = NoHeartbeatRepository()) throws -> AppContainer {
+                   heartbeat: any HeartbeatRepository = FakeHeartbeatRepository()) throws -> AppContainer {
     let store = store ?? InMemoryKeyValueStore(onboarded ? ["onboarding.completed": "true"] : [:])
     let config = AppConfig(envName: "dev", baseURL: try #require(URL(string: "https://pokepoke-dev.duckdns.org/")),
                            deeplinkScheme: "pokepoke-dev", googleIOSClientID: nil, googleServerClientID: "web",

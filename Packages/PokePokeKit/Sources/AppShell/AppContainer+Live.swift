@@ -58,11 +58,17 @@ extension AppContainer {
             auth: auth,
             google: google,
             // UI test: không hiện hộp thoại quyền của hệ thống (nó chặn UI test sau onboarding).
-            notificationPermission: resetForUITest ? NoNotificationPermission() : LiveNotificationPermission(),
+            notificationPermission: resetForUITest ? UITestNotificationPermission() : LiveNotificationPermission(),
             heartbeatRepository: HeartbeatRepositoryImpl(client: client, store: defaults)
         )
         let session = container.session
         unauthorized.set { token in await session.handleUnauthorized(token: token) }
         return container
     }
+}
+
+/// UI test (`-uitest-reset`): không bao giờ hiện hộp thoại hệ thống, nếu không nó chặn mọi UI test sau onboarding.
+private struct UITestNotificationPermission: NotificationPermission {
+    func request() async {}
+    func isAuthorized() async -> Bool { false }
 }

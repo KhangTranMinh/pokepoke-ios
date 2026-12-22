@@ -1,5 +1,4 @@
 import Foundation
-import Synchronization
 
 // MARK: - Key-value (UserDefaults). Chỉ lưu chuỗi: Bool → "true"/"false", số → String(n).
 
@@ -17,11 +16,4 @@ public struct UserDefaultsStore: KeyValueStore {
     public func set(_ value: String?, _ key: String) {
         if let value { defaults.set(value, forKey: key) } else { defaults.removeObject(forKey: key) }
     }
-}
-
-public final class InMemoryKeyValueStore: KeyValueStore {
-    private let storage: Mutex<[String: String]>
-    public init(_ initial: [String: String] = [:]) { storage = Mutex(initial) }
-    public func string(_ key: String) -> String? { storage.withLock { $0[key] } }
-    public func set(_ value: String?, _ key: String) { storage.withLock { $0[key] = value } }
 }

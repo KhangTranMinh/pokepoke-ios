@@ -1,6 +1,7 @@
 import Core
 import Navigation
 import Testing
+import TestSupport
 @testable import FeatureOnboarding
 
 @Test("next walks the pages, last page finishes and opens the waiting deeplink")

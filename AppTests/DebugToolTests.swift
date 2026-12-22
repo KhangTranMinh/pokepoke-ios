@@ -2,9 +2,17 @@ import Core
 import Foundation
 import Navigation
 import Networking
+import Synchronization
 import Testing
 import UIKit
 @testable import PokePoke
+
+/// Store giả trong bộ nhớ (TestSupport của package không phải product nên không import được).
+private final class MemoryStore: KeyValueStore {
+    private let storage = Mutex<[String: String]>([:])
+    func string(_ key: String) -> String? { storage.withLock { $0[key] } }
+    func set(_ value: String?, _ key: String) { storage.withLock { $0[key] = value } }
+}
 
 /// Transport giả trong test của App target (TestSupport của package không phải product nên không import được).
 private struct StubTransport: HTTPTransport {
@@ -132,7 +140,7 @@ struct BugPlacementTests {
 
     @Test("placement survives save and load, garbage falls back to default")
     func persistence() {
-        let store = InMemoryKeyValueStore()
+        let store = MemoryStore()
         #expect(BugPlacement.load(store) == .standard)
         BugPlacement(side: .left, fraction: 0.25).save(store)
         #expect(BugPlacement.load(store) == BugPlacement(side: .left, fraction: 0.25))

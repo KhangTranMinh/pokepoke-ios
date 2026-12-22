@@ -39,7 +39,7 @@ let package = Package(
         ),
         .target(name: "TestSupport", dependencies: ["Core", "Domain", "Networking", "Navigation"]),
 
-        .testTarget(name: "CoreTests", dependencies: ["Core"]),
+        .testTarget(name: "CoreTests", dependencies: ["Core", "TestSupport"]),
         .testTarget(name: "LocalizationTests", dependencies: ["Localization"]),
         .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem"], swiftSettings: mainActor),
         .testTarget(name: "NetworkingTests", dependencies: ["Networking", "TestSupport"]),
