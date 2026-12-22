@@ -90,6 +90,16 @@
 
 - [x] **I16: Rà soát cuối.** Checklist plan.md §10 trên toàn repo; đối chiếu từng màn với screens.md (light / dark, en / vi, iPhone + iPad, Dynamic Type `AX5` không vỡ bố cục, VoiceOver đọc được nút chỉ có icon); cập nhật `README.md` (build / chạy / test, 3 cấu hình, thử deeplink, notification, đổi ngôn ngữ ở Settings); ghi các lệch còn lại vào `decisions.md`. Không thêm tính năng.
 
+## Giai đoạn sau: access token JWT + refresh token (backend Phase 1e)
+
+> Backend (Dev / QA / Prod) đã chuyển sang Phase 1e: `POST v1/auth/google` trả `session` dạng mới (`accessToken` / `refreshToken`), không còn `token` / `expiresAt`. Bản iOS hiện tại **không đăng nhập được** với backend mới. Android đã làm (T30). Không cần tương thích dữ liệu của bản app cũ (Keychain cũ coi như chưa đăng nhập).
+
+- [ ] **I17: Access token JWT + refresh token (tự refresh khi hết hạn).**
+  - Đọc: contracts.md §11 (đặc tả của task này, toàn bộ), §4.1, §5.5, §6.7, §9; plan.md §7; `../pokepoke-backend/docs/api.md` §2 (model `Session`), §4.6, §4.9, §4.10, §5 / §7 (`401 unauthorized` vs `401 token_expired`), §8; debugtool.md §4 (`NetworkLog.swift`).
+  - Làm: đúng contracts.md §11 — `Networking` (`TokenRefreshResult`, `HTTPClient` thêm `refresh`, gửi lại request một lần); `AppData` (`SessionTokensDTO`, `TokenStore` giữ cặp token, `AuthRepositoryImpl` lưu 4 khóa token mới, `refreshTokens(expired:)` single-flight, logout gửi `refreshToken`); `AppShell` (`TokenRefreshRelay`, nối vào `AppContainer.live`); debug tool che `accessToken` / `refreshToken` / `idToken` trong body; cập nhật plan.md §7 (khóa Keychain).
+  - Test: contracts.md §11.6 (HTTPClient, AuthRepositoryImpl, debug tool).
+  - DoD thêm (user, bản Dev): đăng nhập Google được; mở con bọ → Network log thấy `POST /v1/auth/google` 200, body token bị che; chờ access token hết hạn (> 15 phút, để app ở nền rồi mở lại) → bấm tim một Pokémon → Network log thấy `401 token_expired` → `POST /v1/auth/refresh` 200 → request gửi lại 200, vẫn đăng nhập; tab Me → Sessions vẫn thấy thiết bị này; Đăng xuất → Network log thấy `POST /v1/auth/logout` 204 (body có `refreshToken` bị che), và trên máy Android / trang admin phiên iOS biến mất.
+
 ## Phụ lục A — Test mẫu (đã chạy thử)
 
 ### `Tests/CoreTests/AppErrorTests.swift`

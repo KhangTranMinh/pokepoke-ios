@@ -149,7 +149,7 @@ Kết quả nghiệp vụ dùng giá trị, không dùng lỗi, khi có nhánh r
 
 | Dữ liệu | Nơi | Khóa / file | Xóa khi |
 |---|---|---|---|
-| Session (token, hạn, user) | Keychain (`KeychainStore(service: "<bundleId>.auth")`) | `token`, `expires_at`, `user_id`, `email`, `display_name`, `logged_in_at` | logout, 401, **lần chạy đầu sau khi cài** (Keychain còn sau khi gỡ app — xem dưới) |
+| Session (cặp token, hạn, user) | Keychain (`KeychainStore(service: "<bundleId>.auth")`) | `access_token`, `access_token_expires_at`, `refresh_token`, `refresh_token_expires_at`, `user_id`, `email`, `display_name`, `logged_in_at` (từ I17; trước đó `token`, `expires_at`) | logout, 401, **lần chạy đầu sau khi cài** (Keychain còn sau khi gỡ app — xem dưới) |
 | Onboarding xong | UserDefaults | `onboarding.completed` = `"true"` | — |
 | Đã hỏi quyền notification | UserDefaults | `notification.permission_asked` = `"true"` | — |
 | Heartbeat | UserDefaults | `heartbeat.installation_id`, `heartbeat.last_sent_at` (epoch giây), `heartbeat.last_sent_signature` | gỡ app (UserDefaults mất theo app → id mới, đúng api.md §11.1) |
