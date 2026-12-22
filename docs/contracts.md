@@ -508,7 +508,7 @@ Test DesignSystem: hex → màu, `prefersWhiteText`. Không snapshot test.
 
 ## 4. `Networking`
 
-### 4.1. `Networking/HTTPClient.swift` (đã chạy thử)
+### 4.1. `Networking/HTTPClient.swift` (đã chạy thử; I17 thêm refresh — §11)
 
 ```swift
 import Core
@@ -1564,7 +1564,7 @@ public struct FavouritesRepositoryImpl: FavouritesRepository {
 }
 ```
 
-### 6.7. `AppData/AuthRepositoryImpl.swift` (đã chạy thử)
+### 6.7. `AppData/AuthRepositoryImpl.swift` (đã chạy thử; I17 đổi sang cặp token — §11)
 
 ```swift
 import Core
@@ -2636,3 +2636,93 @@ final class HomeFlowUITests: XCTestCase {
     }
 }
 ```
+
+## 11. Access token JWT + refresh token (đặc tả, I17)
+
+Hợp đồng: `../pokepoke-backend/docs/api.md` §2 (`Session`), §4.9, §4.10, §8. Tóm tắt:
+- `session` trong `LoginResult` và trong `200` của refresh: `{ accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt }`. Access token (JWT, coi là chuỗi mờ) sống 15 phút, gửi qua `Authorization: Bearer`. Refresh token chỉ gửi tới `v1/auth/refresh` và `v1/auth/logout`, **không bao giờ** đi qua Bearer.
+- Request có Bearer nhận `401` với `error.code == "token_expired"` → refresh **một lần** rồi gửi lại; `401 unauthorized` (hoặc code khác) → đăng xuất cục bộ như hiện tại.
+- `POST v1/auth/refresh {refreshToken}` → `200 { session }` với **refresh token mới** (ghi đè cả hai token). `401` → đăng xuất cục bộ. Lỗi khác (mạng, `429`, `5xx`) → **không** đăng xuất; request ban đầu báo lỗi đó.
+- **Một luồng refresh tại một thời điểm**: nhiều request cùng gặp `token_expired` chờ chung một lần refresh. Gửi lại refresh token cũ quá 60 giây sau khi đã xoay → server xóa phiên.
+- Logout: `POST v1/auth/logout {refreshToken}`, không Bearer, luôn `204`; client vẫn xóa cục bộ dù lỗi (giữ `SessionStore.logout` như cũ).
+- Không refresh chủ động trước khi hết hạn (api.md §8 ghi là tùy chọn): một lần 401 mỗi 15 phút là chấp nhận được, ít code hơn. Lưu `*_expires_at` để dùng sau.
+
+### 11.1. `Networking/HTTPClient.swift` (đổi)
+
+```swift
+/// Kết quả refresh, AppData trả cho HTTPClient.
+public enum TokenRefreshResult: Sendable, Equatable {
+    case refreshed(accessToken: String)   // đã có access token mới (do mình refresh, hoặc luồng khác vừa refresh xong)
+    case loggedOut                        // refresh bị 401 / không có refresh token → coi như đăng xuất
+    case failed(AppError)                 // mạng / 429 / 5xx / Keychain: giữ phiên, request báo lỗi này
+}
+```
+
+- `init` thêm tham số cuối `refresh: @escaping @Sendable (_ expiredAccessToken: String) async -> TokenRefreshResult = { _ in .loggedOut }` (mặc định giữ các test cũ chạy được).
+- `send(_:)` tách thân hiện tại thành `private func send(_ request: HTTPRequest, isRetry: Bool) async throws(AppError) -> Data`. Khi response `401` **và** request đã gửi Bearer (`sentToken != nil`):
+  1. `code == "token_expired"` và `!isRetry` → `switch await refresh(sentToken)`:
+     - `.refreshed` → `return try await send(request, isRetry: true)` (lần gửi lại đọc token mới qua closure `token()` như bình thường — không truyền token vào).
+     - `.loggedOut` → như nhánh 2 (gọi `onUnauthorized`), rồi `throw .server(status: 401, code: "token_expired")`.
+     - `.failed(let error)` → `throw error` (không gọi `onUnauthorized`).
+  2. Ngược lại (`unauthorized`, code khác, hoặc đã là lần gửi lại) → giữ hành vi cũ: `onUnauthorized(sentToken)` trừ path `v1/heartbeat`, rồi throw `.server(401, code)`.
+- Request `sendsToken: false` (`v1/auth/google`, `v1/auth/refresh`, `v1/auth/logout`) không bao giờ refresh, không gọi `onUnauthorized` (đúng như cũ vì `sentToken == nil`).
+- Heartbeat: vẫn được refresh (nhánh 1); chỉ không gọi `onUnauthorized` (như cũ).
+
+### 11.2. `AppData/DTO.swift` (đổi)
+
+```swift
+struct SessionTokensDTO: Decodable, Sendable {
+    let accessToken: String
+    let accessTokenExpiresAt: Date
+    let refreshToken: String
+    let refreshTokenExpiresAt: Date
+}
+struct LoginResultDTO: Decodable, Sendable { let status: String; let session: SessionTokensDTO?; let user: UserDTO? }
+struct RefreshResultDTO: Decodable, Sendable { let session: SessionTokensDTO }
+struct RefreshTokenBody: Encodable, Sendable { let refreshToken: String }   // dùng cho refresh và logout
+```
+Bỏ `SessionTokenDTO` cũ.
+
+### 11.3. `AppData/AuthRepositoryImpl.swift` (đổi)
+
+- `Key`: `accessToken = "access_token"`, `accessTokenExpiresAt = "access_token_expires_at"`, `refreshToken = "refresh_token"`, `refreshTokenExpiresAt = "refresh_token_expires_at"`, cùng `user_id`, `email`, `display_name`, `logged_in_at` như cũ. Bỏ `token`, `expires_at`. Ngày lưu dạng epoch giây (`Double` thành chuỗi) như cũ.
+- `TokenStore` giữ cặp `(access: String, refresh: String)?` trong `Mutex`, nạp từ Keychain khi tạo (thiếu một trong hai → `nil`). `public var current: String?` = access token (HTTPClient đọc). Thêm `var refreshToken: String?`, `func set(access:refresh:)`, `func clear()`.
+- `storedSession()`: như cũ nhưng cần thêm `refresh_token` có trong Keychain (thiếu → `nil` = chưa đăng nhập). Không chuyển đổi dữ liệu của bản app cũ.
+- `login`: decode `LoginResultDTO` mới; ghi Keychain 4 khóa token + `email`, `display_name`, `logged_in_at`, **`user_id` ghi cuối** (như cũ); `tokens.set(access:refresh:)`.
+- `public func refreshTokens(expired expiredAccessToken: String) async -> TokenRefreshResult` (không nằm trong protocol Domain — Domain không biết Networking; AppShell gọi thẳng bản cài đặt):
+  1. `tokens.current` khác `expiredAccessToken` và không `nil` → luồng khác đã refresh xong → `.refreshed(accessToken: current)`.
+  2. Không có `tokens.refreshToken` → `.loggedOut`.
+  3. Single-flight qua `actor TokenRefresher` (file mới `AppData/TokenRefresher.swift`): giữ `Task<TokenRefreshResult, Never>?` đang chạy; lời gọi đến sau khi đang có task thì `await task.value`; xong thì đặt lại `nil`.
+  4. Trong task: `POST v1/auth/refresh` (`sendsToken: false`, body `RefreshTokenBody`) as `RefreshResultDTO` → ghi Keychain 4 khóa token (lỗi → `.failed(.storage)`) → `tokens.set` → `.refreshed(accessToken: mới)`. Lỗi `.server(status: 401, _)` → `.loggedOut`. Lỗi khác → `.failed(error)`.
+- `logout()`: có `tokens.refreshToken` → `POST v1/auth/logout` (`sendsToken: false`, body `RefreshTokenBody`); không có → bỏ qua (không lỗi).
+- `clearLocal()`: `tokens.clear()` + xóa Keychain như cũ.
+- `token()` (Domain) vẫn trả access token: `SessionStore.handleUnauthorized(token:)` so với access token hiện tại nên 401 của token cũ (trước refresh) bị bỏ qua — không đổi.
+
+### 11.4. `AppShell/AppContainer.swift` (đổi)
+
+- Thêm `final class TokenRefreshRelay: Sendable` giống `UnauthorizedRelay` (HTTPClient được tạo trước `AuthRepositoryImpl`): `set(_ handler: @escaping @Sendable (String) async -> TokenRefreshResult)`, `refresh(_ token: String) async -> TokenRefreshResult` (chưa set → `.loggedOut`).
+- `live`: tạo relay, truyền `refresh: { await refreshRelay.refresh($0) }` vào `HTTPClient`; tạo `let auth = AuthRepositoryImpl(...)` thành biến riêng rồi `refreshRelay.set { await auth.refreshTokens(expired: $0) }`.
+
+### 11.5. Debug tool (`App/DebugTool/NetworkLog.swift`)
+
+Body request / response hiển thị trong Network log: giá trị của các field JSON `accessToken`, `refreshToken`, `idToken` (ở mọi độ sâu) thay bằng `DebugText.mask(...)`. Chỉ đổi bản ghi để hiển thị, không đổi dữ liệu gửi / nhận thật. Body không phải JSON → giữ nguyên.
+
+### 11.6. Test
+
+- `NetworkingTests/HTTPClientTests` (FakeTransport + closure đếm):
+  - `401 token_expired` → gọi `refresh` đúng 1 lần với token đã gửi → gửi lại 1 lần với token mới (kiểm header `Authorization` của request thứ hai) → trả body của lần gửi lại.
+  - Lần gửi lại vẫn `401 token_expired` → không refresh lần hai, gọi `onUnauthorized`, throw `.server(401, "token_expired")`.
+  - `refresh` trả `.loggedOut` → `onUnauthorized` được gọi, throw `.server(401, ...)`.
+  - `refresh` trả `.failed(.noConnection)` → throw `.noConnection`, **không** gọi `onUnauthorized`.
+  - `401 unauthorized` → không gọi `refresh`, gọi `onUnauthorized` (như cũ).
+  - Request `sendsToken: false` nhận `401 token_expired` → không refresh, không `onUnauthorized`.
+  - `v1/heartbeat` `401 token_expired` + `.loggedOut` → không `onUnauthorized`.
+- `AppDataTests/AuthRepositoryTests` (FakeTransport + `InMemorySecureStore`):
+  - Login: decode `session` mới, Keychain có đủ 4 khóa token + user, `TokenStore.current` = access token; fixture JSON đúng api.md §2.
+  - `storedSession()` thiếu `refresh_token` → `nil`.
+  - Refresh thành công: body gửi đi `{"refreshToken": ...}`, không có header `Authorization`; ghi đè cả hai token trong Keychain và `TokenStore`.
+  - Hai lời gọi `refreshTokens` chồng nhau → đúng **một** `POST v1/auth/refresh`, cả hai nhận cùng `.refreshed`.
+  - `expired` khác token hiện tại → `.refreshed(current)` không gọi mạng.
+  - Refresh `401` → `.loggedOut`; refresh lỗi mạng → `.failed(.noConnection)`, token cũ còn nguyên.
+  - Logout gửi `{"refreshToken": ...}` không Bearer.
+- `AppTests/DebugToolTests`: body có `accessToken` / `refreshToken` / `idToken` lồng nhau bị che; body không phải JSON giữ nguyên.
