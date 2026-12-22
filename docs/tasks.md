@@ -67,13 +67,13 @@
   - Google Cloud Console → APIs & Services → Credentials → Create credentials → OAuth client ID → **iOS**: project `pokepoke2026` cho bundle ID `com.khangtm.pokepoke.dev` và `com.khangtm.pokepoke.qa` (2 client); project `pokepoke2026-prod` cho `com.khangtm.pokepoke`. Không cần App Store ID / Team ID.
   - Gửi agent 3 cặp (client ID, iOS URL scheme = reversed client ID dạng `com.googleusercontent.apps.<số>-<chuỗi>`). Không phải bí mật.
 
-- [ ] **I11: Đăng nhập Google thật.**
+- [x] **I11: Đăng nhập Google thật.**
   - Làm: điền `GOOGLE_IOS_CLIENT_ID` + `GOOGLE_REVERSED_CLIENT_ID` vào 3 xcconfig theo bảng plan.md §5 (Info.plist đã có `CFBundleURLTypes` dùng `$(GOOGLE_REVERSED_CLIENT_ID)`, scaffold.md §4). Không đổi code trừ khi kiểm tay lỗi.
   - Backend không cần đổi: ID token có `aud` = Web client ID vì GoogleSignIn gửi `serverClientID` làm `audience`. Nếu thực tế bị `invalid_google_token`: user thêm iOS client ID vào `GOOGLE_CLIENT_IDS` của env backend (ngăn cách bằng dấu phẩy, restart service).
   - DoD (user kiểm tay bản Dev): bấm một Pokémon → sheet Login → đăng nhập Google → Details mở (xem đủ header / stats / tiến hóa); bấm tim → toast, tab Favourite có Pokémon đó; vuốt xóa ở Favourite → mất, Details hết tim; tắt mở lại app vẫn đăng nhập. (Tab Me / Sessions / đăng xuất kiểm ở I11a.)
   - Đổi thứ tự 2026-12-18: I11 làm trước tab Me (I11a) để có đăng nhập thật sớm, kiểm tay Details / Favourite; tab Me vẫn là placeholder.
 
-- [ ] **I11a: Tab Me + Sessions** (trước đây là I09). Đọc: screens.md §7, §7a. Làm: `FeatureProfile` (`ProfileViewModel`, `ProfileView`, `SessionsViewModel`, `SessionsView`); `AppContainer.profile` (lazy; `openSettings` mở `UIApplication.openSettingsURLString` bằng `UIApplication.shared.open`), `makeSessionsViewModel()`; thay tab Me + `destination(.sessions)`; `RootView` `.onChange(of: container.session.isLoggedIn)` → false thì `router.open(.init(tab: router.selectedTab))`. Test: screens.md §7, §7a. UI test: tab Me chưa đăng nhập thấy `profile_login`, hàng `profile_language` hiện "English". Kiểm tay (bản Dev, đăng nhập Google thật từ I11): tab Me hiện tên / email; Me → Sessions thấy "iPhone 18 Pro (Simulator)"; đăng xuất → Favourite về nút đăng nhập.
+- [x] **I11a: Tab Me + Sessions** (trước đây là I09). Đọc: screens.md §7, §7a. Làm: `FeatureProfile` (`ProfileViewModel`, `ProfileView`, `SessionsViewModel`, `SessionsView`); `AppContainer.profile` (lazy; `openSettings` mở `UIApplication.openSettingsURLString` bằng `UIApplication.shared.open`), `makeSessionsViewModel()`; thay tab Me + `destination(.sessions)`; `RootView` `.onChange(of: container.session.isLoggedIn)` → false thì `router.open(.init(tab: router.selectedTab))`. Test: screens.md §7, §7a. UI test: tab Me chưa đăng nhập thấy `profile_login`, hàng `profile_language` hiện "English". Kiểm tay (bản Dev, đăng nhập Google thật từ I11): tab Me hiện tên / email; Me → Sessions thấy "iPhone 18 Pro (Simulator)"; đăng xuất → Favourite về nút đăng nhập.
 
 ## Giai đoạn 3 — Ngoài app + giám sát
 

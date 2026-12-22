@@ -69,6 +69,8 @@ public final class FakeAuthRepository: AuthRepository {
     public var loginResult: Result<Session, AppError> = .failure(.unknown)
     public var sessionsResult: Result<[DeviceSession], AppError> = .success([])
     public var accountResult: Result<Session, AppError> = .failure(.unknown)
+    public var revokeResult: Result<Void, AppError> = .success(())
+    public private(set) var revokedIds: [String] = []
     public private(set) var logoutCount = 0
     public private(set) var clearCount = 0
 
@@ -90,7 +92,10 @@ public final class FakeAuthRepository: AuthRepository {
     public func clearLocal() async { clearCount += 1; currentToken = nil }
     public func refreshAccount() async throws(AppError) -> Session { try accountResult.get() }
     public func sessions() async throws(AppError) -> [DeviceSession] { try sessionsResult.get() }
-    public func revokeSession(id: String) async throws(AppError) {}
+    public func revokeSession(id: String) async throws(AppError) {
+        revokedIds.append(id)
+        try revokeResult.get()
+    }
 }
 
 public enum Fixtures {

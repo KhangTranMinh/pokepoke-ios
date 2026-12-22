@@ -7,6 +7,7 @@ import FeatureDetails
 import FeatureFavourite
 import FeatureHome
 import FeatureOnboarding
+import FeatureProfile
 import Foundation
 import Localization
 import Navigation
@@ -29,6 +30,12 @@ public final class AppContainer {
     /// ViewModel của tab gốc: tạo một lần, giữ vị trí cuộn / dữ liệu khi đổi tab.
     public private(set) lazy var home = HomeViewModel(repository: pokemon, router: router)
     public private(set) lazy var favourite = FavouriteViewModel(session: session, favourites: favourites, router: router)
+
+    public private(set) lazy var profile = ProfileViewModel(
+        session: session, router: router, appVersion: "\(config.appVersion) (\(config.buildNumber))",
+        openSettings: {
+            if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+        })
 
     /// Test dựng container với fake.
     public init(config: AppConfig, settings: AppSettings, pokemon: any PokemonRepository,
@@ -98,6 +105,9 @@ public final class AppContainer {
 
     func makeOnboardingViewModel() -> OnboardingViewModel { OnboardingViewModel(settings: settings, router: router) }
     func makeLoginViewModel() -> LoginViewModel { LoginViewModel(session: session, google: google, router: router) }
+
+    /// Tạo mới mỗi lần mở Sessions.
+    func makeSessionsViewModel() -> SessionsViewModel { SessionsViewModel(session: session) }
 
     /// Tạo mới mỗi lần mở Details (có nút tim vì truyền `favourites`).
     func makeDetailsViewModel(pokemonId: Int) -> DetailsViewModel {
