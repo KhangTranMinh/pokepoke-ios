@@ -4,6 +4,7 @@ import FeatureDetails
 import FeatureFavourite
 import FeatureHome
 import FeatureOnboarding
+import FeatureProfile
 import Localization
 import Navigation
 import SwiftUI
@@ -34,7 +35,7 @@ public struct RootView: View {
             .accessibilityIdentifier("tab_favourite")
             Tab(L10n.string("profile_tab"), systemImage: "person", value: AppTab.me) {
                 NavigationStack(path: $router.mePath) {
-                    Text(verbatim: "me").accessibilityIdentifier("tab_root_me")                  // I11a: ProfileView
+                    ProfileView(viewModel: container.profile)
                         .navigationDestination(for: Route.self) { destination($0) }
                 }
             }
@@ -51,13 +52,17 @@ public struct RootView: View {
                 .tint(PokeColor.primary)
         }
         .onOpenURL { container.open($0) }
+        .onChange(of: container.session.isLoggedIn) { _, isLoggedIn in
+            // Đăng xuất / 401: route cần đăng nhập không còn hợp lệ → xóa path của tab đang chọn.
+            if !isLoggedIn { router.open(.init(tab: router.selectedTab)) }
+        }
         .task { await container.start() }
     }
 
     @ViewBuilder private func destination(_ route: Route) -> some View {
         switch route {
         case .details(let id): DetailsScreen(container: container, pokemonId: id)
-        case .sessions: Text(verbatim: "sessions")                                                          // I11a: SessionsView
+        case .sessions: SessionsScreen(container: container)
         }
     }
 }
@@ -103,4 +108,13 @@ struct DetailsScreen: View {
     }
 
     var body: some View { DetailsView(viewModel: viewModel) }
+}
+
+/// Giữ ViewModel của Sessions suốt đời màn (cùng lý do với `DetailsScreen`).
+struct SessionsScreen: View {
+    @State private var viewModel: SessionsViewModel
+
+    init(container: AppContainer) { _viewModel = State(initialValue: container.makeSessionsViewModel()) }
+
+    var body: some View { SessionsView(viewModel: viewModel) }
 }

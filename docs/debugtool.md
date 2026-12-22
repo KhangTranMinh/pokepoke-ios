@@ -1033,7 +1033,7 @@ final class DebugToolUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         app.buttons["pokepoke-dev://me"].tap()                                         // điền mẫu
         app.buttons["debugtool_deeplink_open"].tap()
-        XCTAssertTrue(app.staticTexts["tab_root_me"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["profile_login"].waitForExistence(timeout: 10))   // tab Me (I11a), chưa đăng nhập
         XCTAssertFalse(app.navigationBars["Debug tool"].exists)
     }
 }

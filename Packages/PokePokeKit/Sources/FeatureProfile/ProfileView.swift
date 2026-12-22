@@ -1,0 +1,152 @@
+import DesignSystem
+import Domain
+import Localization
+import SwiftUI
+
+public struct ProfileView: View {
+    @Bindable var viewModel: ProfileViewModel
+
+    public init(viewModel: ProfileViewModel) { self.viewModel = viewModel }
+
+    public var body: some View {
+        ProfileContent(
+            session: viewModel.session, appVersion: viewModel.appVersion, languageName: viewModel.languageName,
+            isLoggingOut: viewModel.isLoggingOut, login: viewModel.login, openSessions: viewModel.openSessions,
+            openLanguageSettings: viewModel.openLanguageSettings,
+            isConfirmingLogout: $viewModel.isConfirmingLogout,
+            logout: { Task { await viewModel.logout() } }
+        )
+        .navigationTitle(L10n.string("profile_title"))
+        .task { await viewModel.refreshAccount() }
+    }
+}
+
+/// Ngày giờ theo ngôn ngữ app.
+func profileDateTime(_ date: Date) -> String {
+    date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(Locale(identifier: L10n.language)))
+}
+
+/// Không biết ViewModel → preview được.
+struct ProfileContent: View {
+    let session: Session?
+    let appVersion: String
+    let languageName: String
+    let isLoggingOut: Bool
+    let login: () -> Void
+    let openSessions: () -> Void
+    let openLanguageSettings: () -> Void
+    @Binding var isConfirmingLogout: Bool
+    let logout: () -> Void
+
+    var body: some View {
+        List {
+            Section {
+                if let session {
+                    AccountRow(session: session)
+                    Button(action: openSessions) {
+                        HStack {
+                            Label(L10n.string("profile_sessions_title"), systemImage: "lock")
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .foregroundStyle(.primary)
+                    .accessibilityIdentifier("profile_sessions")
+                } else {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(L10n.string("profile_login_title")).font(.headline)
+                        Button(L10n.string("profile_login_action"), action: login)
+                            .buttonStyle(.borderedProminent)
+                            .accessibilityIdentifier("profile_login")
+                    }
+                    .padding(.vertical, 4)
+                }
+            }
+            Section {
+                Button(action: openLanguageSettings) {
+                    HStack {
+                        Label(L10n.string("profile_language"), systemImage: "globe")
+                        Spacer()
+                        Text(verbatim: languageName).foregroundStyle(.secondary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .foregroundStyle(.primary)
+                .accessibilityIdentifier("profile_language")
+            } footer: {
+                Text(L10n.string("profile_language_footer"))
+            }
+            Section {
+                LabeledContent(L10n.string("profile_version")) { Text(verbatim: appVersion) }
+            }
+            if session != nil {
+                Section {
+                    Button(role: .destructive) { isConfirmingLogout = true } label: {
+                        HStack {
+                            Text(L10n.string("profile_logout"))
+                            Spacer()
+                            if isLoggingOut { ProgressView() }
+                        }
+                    }
+                    .disabled(isLoggingOut)
+                    .accessibilityIdentifier("profile_logout")
+                    // Gắn vào chính nút: từ iOS 26 confirmationDialog hiện dạng popover trỏ vào view nguồn;
+                    // gắn vào cả màn thì mũi tên trỏ vào đầu List.
+                    .confirmationDialog(L10n.string("profile_logout_confirm_title"), isPresented: $isConfirmingLogout,
+                                        titleVisibility: .visible) {
+                        Button(L10n.string("profile_logout"), role: .destructive, action: logout)
+                        Button(L10n.string("designsystem_cancel"), role: .cancel) {}
+                    } message: {
+                        Text(L10n.string("profile_logout_confirm_message"))
+                    }
+                }
+            }
+        }
+        .listStyle(.insetGrouped)
+        .frame(maxWidth: 700)
+        .frame(maxWidth: .infinity)
+    }
+}
+
+struct AccountRow: View {
+    let session: Session
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Text(verbatim: String(session.displayName.first.map { String($0).uppercased() } ?? ""))
+                .font(.title2.weight(.semibold))
+                .frame(width: 56, height: 56)
+                .background(PokeColor.primaryContainer, in: Circle())
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: session.displayName).font(.headline)
+                Text(verbatim: session.email).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                Text(L10n.string("profile_logged_in_at", profileDateTime(session.loggedInAt)))
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private let previewSession = Session(userId: "u1", email: "ash@example.com", displayName: "Ash Ketchum",
+                                     loggedInAt: Date(timeIntervalSince1970: 1_766_000_000))
+
+#Preview("Logged in") {
+    NavigationStack {
+        ProfileContent(session: previewSession, appVersion: "0.1.0 (1)", languageName: "English", isLoggingOut: false,
+                       login: {}, openSessions: {}, openLanguageSettings: {},
+                       isConfirmingLogout: .constant(false), logout: {})
+            .navigationTitle(L10n.string("profile_title"))
+    }
+}
+#Preview("Logged out dark") {
+    NavigationStack {
+        ProfileContent(session: nil, appVersion: "0.1.0 (1)", languageName: "English", isLoggingOut: false,
+                       login: {}, openSessions: {}, openLanguageSettings: {},
+                       isConfirmingLogout: .constant(false), logout: {})
+            .navigationTitle(L10n.string("profile_title"))
+    }
+    .preferredColorScheme(.dark)
+}

@@ -94,4 +94,14 @@ final class HomeFlowUITests: XCTestCase {
         let app = launch(language: "vi")
         XCTAssertTrue(app.navigationBars["Trang chủ"].waitForExistence(timeout: 10))
     }
+
+    @MainActor
+    func testMeTabWhileLoggedOutShowsLoginAndEnglishLanguage() {
+        let app = launch()
+        XCTAssertTrue(app.navigationBars["Home"].waitForExistence(timeout: 10))
+        app.tabBars.buttons["Me"].tap()
+        XCTAssertTrue(app.buttons["profile_login"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["profile_language"].exists)
+        XCTAssertTrue(app.staticTexts["English"].exists)
+    }
 }
