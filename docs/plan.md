@@ -30,7 +30,7 @@ pokepoke-ios/
     Package.swift
     Sources/<Target>/...
     Tests/<Target>Tests/...
-  Tools/push/*.apns           ← payload notification giả (I13)
+  scripts/push/*.apns           ← payload notification giả (I13)
   docs/
   .github/workflows/ci.yml
 ```

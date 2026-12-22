@@ -87,9 +87,9 @@ Không có push thật; dùng `simctl push` với payload giả (app đã cài t
 2. Đẩy payload theo cấu hình:
 
 ```sh
-xcrun simctl push booted com.khangtm.pokepoke.dev Tools/push/random-pokemon-dev.apns
-xcrun simctl push booted com.khangtm.pokepoke.qa  Tools/push/random-pokemon-qa.apns     # QA
-xcrun simctl push booted com.khangtm.pokepoke     Tools/push/random-pokemon-prod.apns   # Prod
+xcrun simctl push booted com.khangtm.pokepoke.dev scripts/push/random-pokemon-dev.apns
+xcrun simctl push booted com.khangtm.pokepoke.qa  scripts/push/random-pokemon-qa.apns     # QA
+xcrun simctl push booted com.khangtm.pokepoke     scripts/push/random-pokemon-prod.apns   # Prod
 ```
 
 3. Banner hiện cả khi app đang mở. Bấm banner → Details #25. Chưa đăng nhập → sheet Login hiện trước, đăng nhập xong mới mở Details. `type` khác `random_pokemon` (hoặc `pokemonId` sai) → bấm chỉ mở app.
