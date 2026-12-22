@@ -2,8 +2,9 @@ import AppState
 import Core
 import Domain
 import Foundation
-import Testing
 import TestSupport
+import Testing
+
 @testable import FeatureProfile
 
 @MainActor
@@ -12,12 +13,14 @@ struct SessionsViewModelTests {
     let viewModel: SessionsViewModel
 
     init() {
-        viewModel = SessionsViewModel(session: SessionStore(auth: auth, favourites: FavouritesStore(repository: FakeFavouritesRepository())))
+        viewModel = SessionsViewModel(
+            session: SessionStore(auth: auth, favourites: FavouritesStore(repository: FakeFavouritesRepository())))
     }
 
     static func device(_ id: String, used: TimeInterval, current: Bool = false, name: String? = nil) -> DeviceSession {
-        DeviceSession(id: id, deviceName: name ?? "Device \(id)", createdAt: Date(timeIntervalSince1970: 0),
-                      lastUsedAt: Date(timeIntervalSince1970: used), isCurrent: current)
+        DeviceSession(
+            id: id, deviceName: name ?? "Device \(id)", createdAt: Date(timeIntervalSince1970: 0),
+            lastUsedAt: Date(timeIntervalSince1970: used), isCurrent: current)
     }
 
     @Test("load puts the current device first, then newest activity first")

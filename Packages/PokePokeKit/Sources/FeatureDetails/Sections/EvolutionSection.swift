@@ -51,7 +51,9 @@ struct EvolutionNode: View {
 
     private var button: some View {
         let isCurrent = stage.pokemon.id == currentId
-        return Button { onSelect(stage.pokemon.id) } label: {
+        return Button {
+            onSelect(stage.pokemon.id)
+        } label: {
             VStack(spacing: 2) {
                 RemoteImage(url: stage.pokemon.thumbnailURL, size: 64)
                 Text(verbatim: PokemonFormat.displayName(stage.pokemon.name)).font(.caption).lineLimit(1)

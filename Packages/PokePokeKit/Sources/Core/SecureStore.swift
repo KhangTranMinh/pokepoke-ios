@@ -5,7 +5,7 @@ import Security
 
 public protocol SecureStore: Sendable {
     func string(_ key: String) throws -> String?
-    func set(_ value: String?, _ key: String) throws   // nil = xóa
+    func set(_ value: String?, _ key: String) throws  // nil = xóa
     func removeAll() throws
 }
 

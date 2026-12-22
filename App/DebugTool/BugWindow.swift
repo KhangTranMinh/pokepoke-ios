@@ -44,7 +44,8 @@ struct BugPlacement: Equatable {
 
     static func load(_ store: any KeyValueStore) -> BugPlacement {
         guard let side = store.string(sideKey).flatMap(BugSide.init(rawValue:)),
-              let fraction = store.string(fractionKey).flatMap(Double.init) else { return standard }
+            let fraction = store.string(fractionKey).flatMap(Double.init)
+        else { return standard }
         return BugPlacement(side: side, fraction: fraction)
     }
 
@@ -119,7 +120,7 @@ final class BugViewController: UIViewController, UIAdaptivePresentationControlle
     }
 
     @objc private func handleLongPress(_ gesture: UILongPressGestureRecognizer) {
-        if gesture.state == .began { button.isHidden = true }   // ẩn tới lần mở app sau
+        if gesture.state == .began { button.isHidden = true }  // ẩn tới lần mở app sau
     }
 
     private func openMenu() {
@@ -131,7 +132,7 @@ final class BugViewController: UIViewController, UIAdaptivePresentationControlle
         )
         let host = UIHostingController(rootView: menu)
         host.presentationController?.delegate = self
-        view.window?.makeKey()            // để ô nhập trong menu nhận bàn phím
+        view.window?.makeKey()  // để ô nhập trong menu nhận bàn phím
         present(host, animated: true)
     }
 

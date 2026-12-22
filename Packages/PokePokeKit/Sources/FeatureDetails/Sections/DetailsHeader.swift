@@ -20,7 +20,8 @@ struct DetailsHeader: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 16)
-        .background((detail.types.first ?? .unknown).color.opacity(0.2),
-                    in: UnevenRoundedRectangle(bottomLeadingRadius: 28, bottomTrailingRadius: 28))
+        .background(
+            (detail.types.first ?? .unknown).color.opacity(0.2),
+            in: UnevenRoundedRectangle(bottomLeadingRadius: 28, bottomTrailingRadius: 28))
     }
 }

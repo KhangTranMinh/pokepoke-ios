@@ -1,6 +1,7 @@
 import Domain
 import Foundation
 import Testing
+
 @testable import AppData
 
 @Test("detail record round-trips through JSON, unknown keys stay unknown")
@@ -12,9 +13,11 @@ func detailRoundTrip() throws {
         summary: s, heightDecimeters: 7, weightHectograms: 69, baseExperience: nil,
         types: [.grass, .unknown], abilities: [PokemonAbility(name: "overgrow", isHidden: false)],
         stats: [PokemonStat(type: .specialAttack, baseValue: 65)],
-        evolutionChain: EvolutionStage(pokemon: s, condition: nil, evolvesTo: [
-            EvolutionStage(pokemon: s2, condition: EvolutionCondition(trigger: .levelUp, minLevel: 16, item: nil), evolvesTo: []),
-        ]))
+        evolutionChain: EvolutionStage(
+            pokemon: s, condition: nil,
+            evolvesTo: [
+                EvolutionStage(pokemon: s2, condition: EvolutionCondition(trigger: .levelUp, minLevel: 16, item: nil), evolvesTo: [])
+            ]))
     let decoded = try JSONDecoder().decode(PokemonDetailRecord.self, from: JSONEncoder().encode(PokemonDetailRecord(detail)))
     #expect(decoded.model == detail)
 }

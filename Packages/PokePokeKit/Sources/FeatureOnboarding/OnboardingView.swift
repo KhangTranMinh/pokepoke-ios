@@ -53,7 +53,7 @@ struct OnboardingPageView: View {
         ViewThatFits(in: .vertical) {
             content
             ScrollView { content }
-                .contentMargins(.bottom, 56, for: .scrollContent)   // cuộn hết thì chữ nằm trên chấm trang
+                .contentMargins(.bottom, 56, for: .scrollContent)  // cuộn hết thì chữ nằm trên chấm trang
         }
     }
 

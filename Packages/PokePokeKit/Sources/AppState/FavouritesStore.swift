@@ -14,7 +14,7 @@ public final class FavouritesStore {
     @ObservationIgnored private let repository: any FavouritesRepository
     @ObservationIgnored private let now: @Sendable () -> Date
     @ObservationIgnored private var syncTask: Task<Void, Never>?
-    @ObservationIgnored private var generation = 0     // tăng khi clear(): kết quả sync cũ bị bỏ
+    @ObservationIgnored private var generation = 0  // tăng khi clear(): kết quả sync cũ bị bỏ
 
     public init(repository: any FavouritesRepository, now: @escaping @Sendable () -> Date = Date.init) {
         self.repository = repository

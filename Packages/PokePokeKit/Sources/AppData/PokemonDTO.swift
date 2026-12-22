@@ -48,9 +48,11 @@ struct PokemonDetailDTO: Decodable, Sendable {
     private static func stage(_ node: Node, isRoot: Bool) -> EvolutionStage {
         EvolutionStage(
             pokemon: node.pokemon.model,
-            condition: isRoot ? nil : node.condition.map {
-                EvolutionCondition(trigger: EvolutionTrigger(key: $0.trigger), minLevel: $0.minLevel, item: $0.item)
-            },
+            condition: isRoot
+                ? nil
+                : node.condition.map {
+                    EvolutionCondition(trigger: EvolutionTrigger(key: $0.trigger), minLevel: $0.minLevel, item: $0.item)
+                },
             evolvesTo: node.evolvesTo.map { stage($0, isRoot: false) }
         )
     }

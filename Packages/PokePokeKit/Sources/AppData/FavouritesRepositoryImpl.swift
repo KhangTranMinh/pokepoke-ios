@@ -2,8 +2,8 @@ import Core
 import Domain
 import Foundation
 import Networking
-import os
 import SwiftData
+import os
 
 @ModelActor
 actor FavouritesCache {

@@ -1,14 +1,15 @@
 import Core
 import Navigation
-import Testing
 import TestSupport
+import Testing
+
 @testable import FeatureOnboarding
 
 @Test("next walks the pages, last page finishes and opens the waiting deeplink")
 func finish() {
     let settings = AppSettings(store: InMemoryKeyValueStore())
     let router = Router(isLoggedIn: { true }, isOnboardingCompleted: { settings.onboardingCompleted })
-    router.open(.init(tab: .me))                 // tới trước khi xong onboarding → chờ
+    router.open(.init(tab: .me))  // tới trước khi xong onboarding → chờ
     let viewModel = OnboardingViewModel(settings: settings, router: router)
     viewModel.next()
     viewModel.next()

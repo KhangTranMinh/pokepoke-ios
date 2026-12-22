@@ -13,11 +13,13 @@ public final class HTTPClient: Sendable {
     /// - token: session token hiện tại (nil = chưa đăng nhập).
     /// - onUnauthorized: gọi khi request CÓ token nhận 401 (trừ path "v1/heartbeat"); AppShell xóa session cục bộ.
     /// - refresh: gọi khi request CÓ token nhận `401 token_expired` (một lần); trả token mới để gửi lại.
-    public init(baseURL: URL, transport: any HTTPTransport,
-                headers: @escaping @Sendable () -> [String: String],
-                token: @escaping @Sendable () async -> String?,
-                onUnauthorized: @escaping @Sendable (_ token: String) async -> Void,
-                refresh: @escaping @Sendable (_ expiredAccessToken: String) async -> TokenRefreshResult = { _ in .loggedOut }) {
+    public init(
+        baseURL: URL, transport: any HTTPTransport,
+        headers: @escaping @Sendable () -> [String: String],
+        token: @escaping @Sendable () async -> String?,
+        onUnauthorized: @escaping @Sendable (_ token: String) async -> Void,
+        refresh: @escaping @Sendable (_ expiredAccessToken: String) async -> TokenRefreshResult = { _ in .loggedOut }
+    ) {
         self.baseURL = baseURL
         self.transport = transport
         self.headers = headers

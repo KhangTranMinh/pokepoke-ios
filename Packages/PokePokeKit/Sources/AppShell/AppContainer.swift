@@ -38,13 +38,15 @@ public final class AppContainer {
         })
 
     /// Test dựng container với fake.
-    public init(config: AppConfig, settings: AppSettings, pokemon: any PokemonRepository,
-                favouritesRepository: any FavouritesRepository, auth: any AuthRepository,
-                google: any GoogleSignInProviding,
-                notificationPermission: any NotificationPermission,
-                heartbeatRepository: any HeartbeatRepository,
-                heartbeatNow: @escaping @Sendable () -> Date = Date.init,
-                device: DeviceEnvironment = .current) {
+    public init(
+        config: AppConfig, settings: AppSettings, pokemon: any PokemonRepository,
+        favouritesRepository: any FavouritesRepository, auth: any AuthRepository,
+        google: any GoogleSignInProviding,
+        notificationPermission: any NotificationPermission,
+        heartbeatRepository: any HeartbeatRepository,
+        heartbeatNow: @escaping @Sendable () -> Date = Date.init,
+        device: DeviceEnvironment = .current
+    ) {
         self.config = config
         self.settings = settings
         self.pokemon = pokemon
@@ -87,22 +89,24 @@ public final class AppContainer {
     /// Đặt cờ dù người dùng đồng ý hay từ chối; không hỏi lại.
     func requestNotificationPermissionIfNeeded() async {
         guard settings.onboardingCompleted, !settings.notificationPermissionAsked else { return }
-        settings.notificationPermissionAsked = true      // đặt trước khi await: gọi chồng (task chạy lại) không hỏi hai lần
+        settings.notificationPermissionAsked = true  // đặt trước khi await: gọi chồng (task chạy lại) không hỏi hai lần
         await notificationPermission.request()
     }
 
     /// URL từ `.onOpenURL` (deeplink) hoặc notification.
     public func open(_ url: URL) {
-        if google.handle(url) { return }                 // callback đăng nhập Google, không phải deeplink
+        if google.handle(url) { return }  // callback đăng nhập Google, không phải deeplink
         guard let link = DeepLinkParser.parse(url, scheme: config.deeplinkScheme),
-              let destination = DeepLinkParser.destination(for: link) else { return }
+            let destination = DeepLinkParser.destination(for: link)
+        else { return }
         router.open(destination)
     }
 
     /// Payload notification hợp lệ → "<scheme>://pokemon/<id>" qua đường deeplink.
     public func openNotification(_ fields: [String: String]) {
         guard let id = RandomPokemonPush.pokemonId(from: fields),
-              let url = DeepLinkParser.pokemonURL(id: id, scheme: config.deeplinkScheme) else { return }
+            let url = DeepLinkParser.pokemonURL(id: id, scheme: config.deeplinkScheme)
+        else { return }
         open(url)
     }
 }

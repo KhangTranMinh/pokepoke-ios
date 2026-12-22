@@ -34,7 +34,7 @@ public final class LoginViewModel {
         case .token(let token):
             do throws(AppError) {
                 try await session.login(googleIdToken: token)
-                router.loginSucceeded()          // đóng sheet, mở màn đang chờ (nếu có)
+                router.loginSucceeded()  // đóng sheet, mở màn đang chờ (nếu có)
             } catch .cancelled {
             } catch {
                 self.error = error

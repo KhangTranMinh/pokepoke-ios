@@ -4,8 +4,9 @@ import Domain
 import Foundation
 import Localization
 import Navigation
-import Testing
 import TestSupport
+import Testing
+
 @testable import FeatureProfile
 
 @MainActor
@@ -92,8 +93,10 @@ struct ProfileViewModelTests {
         auth.accountResult = .failure(.noConnection)
         await viewModel.refreshAccount()
         #expect(viewModel.session == Fixtures.session())
-        auth.accountResult = .success(Session(userId: "u1", email: "new@example.com", displayName: "Gary",
-                                              loggedInAt: Date(timeIntervalSince1970: 0)))
+        auth.accountResult = .success(
+            Session(
+                userId: "u1", email: "new@example.com", displayName: "Gary",
+                loggedInAt: Date(timeIntervalSince1970: 0)))
         await viewModel.refreshAccount()
         #expect(viewModel.session?.displayName == "Gary")
         let loggedOut = Self(loggedIn: false)

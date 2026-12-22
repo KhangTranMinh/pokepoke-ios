@@ -1,5 +1,6 @@
-import Testing
 import TestSupport
+import Testing
+
 @testable import Core
 
 @Test("InMemorySecureStore stores, removes and clears values")

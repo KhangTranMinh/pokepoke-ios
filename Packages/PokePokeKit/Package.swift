@@ -14,7 +14,7 @@ let package = Package(
     platforms: [.iOS(.v18)],
     products: [
         // Chỉ MỘT product, để scheme của package tên "PokePokeKit" (Makefile dùng tên này).
-        .library(name: "AppShell", targets: ["AppShell"]),
+        .library(name: "AppShell", targets: ["AppShell"])
     ],
     targets: [
         .target(name: "Core"),
@@ -33,8 +33,10 @@ let package = Package(
         .target(name: "FeatureProfile", dependencies: featureDeps, swiftSettings: mainActor),
         .target(
             name: "AppShell",
-            dependencies: featureDeps + ["Networking", "AppData", "FeatureOnboarding", "FeatureAuth", "FeatureHome",
-                                         "FeatureDetails", "FeatureFavourite", "FeatureProfile"],
+            dependencies: featureDeps + [
+                "Networking", "AppData", "FeatureOnboarding", "FeatureAuth", "FeatureHome",
+                "FeatureDetails", "FeatureFavourite", "FeatureProfile",
+            ],
             swiftSettings: mainActor
         ),
         .target(name: "TestSupport", dependencies: ["Core", "Domain", "Networking", "Navigation"]),

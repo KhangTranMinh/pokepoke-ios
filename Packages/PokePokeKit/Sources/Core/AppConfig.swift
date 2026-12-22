@@ -2,16 +2,18 @@ import Foundation
 
 /// Giá trị theo môi trường, đọc từ Info.plist (giá trị gốc ở configs/*.xcconfig).
 public struct AppConfig: Sendable, Equatable {
-    public let envName: String            // "dev" | "qa" | "prod"
-    public let baseURL: URL               // có "/" cuối
+    public let envName: String  // "dev" | "qa" | "prod"
+    public let baseURL: URL  // có "/" cuối
     public let deeplinkScheme: String
-    public let googleIOSClientID: String?     // nil khi chưa cấu hình (trước I10)
+    public let googleIOSClientID: String?  // nil khi chưa cấu hình (trước I10)
     public let googleServerClientID: String
-    public let appVersion: String         // CFBundleShortVersionString
-    public let buildNumber: Int           // CFBundleVersion
+    public let appVersion: String  // CFBundleShortVersionString
+    public let buildNumber: Int  // CFBundleVersion
 
-    public init(envName: String, baseURL: URL, deeplinkScheme: String, googleIOSClientID: String?,
-                googleServerClientID: String, appVersion: String, buildNumber: Int) {
+    public init(
+        envName: String, baseURL: URL, deeplinkScheme: String, googleIOSClientID: String?,
+        googleServerClientID: String, appVersion: String, buildNumber: Int
+    ) {
         self.envName = envName
         self.baseURL = baseURL
         self.deeplinkScheme = deeplinkScheme

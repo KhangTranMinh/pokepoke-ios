@@ -1,8 +1,8 @@
 import AppState
 import Core
 import Domain
-import Testing
 import TestSupport
+import Testing
 
 @MainActor
 struct FavouritesStoreTests {
@@ -28,7 +28,7 @@ struct FavouritesStoreTests {
 
         repository.addError = .server(status: 401, code: "unauthorized")
         _ = try? await store.toggle(Fixtures.summary(26))
-        #expect(store.isFavourite(26))      // SessionStore sẽ clear() cả list
+        #expect(store.isFavourite(26))  // SessionStore sẽ clear() cả list
     }
 
     @Test("failed remove puts the item back at its place")
@@ -56,7 +56,7 @@ struct FavouritesStoreTests {
         repository.fetchResult = .success([Fixtures.favourite(1)])
         let store = FavouritesStore(repository: repository)
         let sync = Task { await store.sync() }
-        while store.syncState != .syncing { await Task.yield() }     // request đang bay
+        while store.syncState != .syncing { await Task.yield() }  // request đang bay
         await store.clear()
         await sync.value
         #expect(store.items.isEmpty)

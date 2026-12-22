@@ -9,7 +9,8 @@ public struct DeviceEnvironment: Sendable {
     public init(osVersion: String, deviceModel: String) { self.osVersion = osVersion; self.deviceModel = deviceModel }
 
     @MainActor public static var current: DeviceEnvironment {
-        DeviceEnvironment(osVersion: UIDevice.current.systemVersion,
-                          deviceModel: ClientHeaders.deviceName(model: UIDevice.current.model))
+        DeviceEnvironment(
+            osVersion: UIDevice.current.systemVersion,
+            deviceModel: ClientHeaders.deviceName(model: UIDevice.current.model))
     }
 }

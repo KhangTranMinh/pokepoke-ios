@@ -40,9 +40,11 @@ public struct SessionsView: View {
                 }
                 .refreshable { await viewModel.load() }
             } else {
-                SessionsList(devices: devices, revokingId: viewModel.revokingId,
-                             onRevoke: { viewModel.confirming = $0 })
-                    .refreshable { await viewModel.load() }
+                SessionsList(
+                    devices: devices, revokingId: viewModel.revokingId,
+                    onRevoke: { viewModel.confirming = $0 }
+                )
+                .refreshable { await viewModel.load() }
             }
         }
     }
@@ -81,7 +83,11 @@ struct SessionsList: View {
             }
             .swipeActions {
                 if !device.isCurrent {
-                    Button(role: .destructive) { onRevoke(device) } label: { Text(L10n.string("profile_logout")) }
+                    Button(role: .destructive) {
+                        onRevoke(device)
+                    } label: {
+                        Text(L10n.string("profile_logout"))
+                    }
                 }
             }
             .accessibilityIdentifier("session_row_\(device.id)")
@@ -90,10 +96,12 @@ struct SessionsList: View {
 }
 
 private let previewDevices = [
-    DeviceSession(id: "a", deviceName: "iPhone 18 Pro (Simulator)", createdAt: Date(timeIntervalSince1970: 1_766_000_000),
-                  lastUsedAt: Date(timeIntervalSince1970: 1_766_100_000), isCurrent: true),
-    DeviceSession(id: "b", deviceName: "", createdAt: Date(timeIntervalSince1970: 1_765_000_000),
-                  lastUsedAt: Date(timeIntervalSince1970: 1_765_500_000), isCurrent: false),
+    DeviceSession(
+        id: "a", deviceName: "iPhone 18 Pro (Simulator)", createdAt: Date(timeIntervalSince1970: 1_766_000_000),
+        lastUsedAt: Date(timeIntervalSince1970: 1_766_100_000), isCurrent: true),
+    DeviceSession(
+        id: "b", deviceName: "", createdAt: Date(timeIntervalSince1970: 1_765_000_000),
+        lastUsedAt: Date(timeIntervalSince1970: 1_765_500_000), isCurrent: false),
 ]
 
 #Preview("Sessions") { NavigationStack { SessionsList(devices: previewDevices, revokingId: nil, onRevoke: { _ in }) } }

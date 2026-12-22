@@ -60,15 +60,20 @@ struct PokemonDetailRecord: Codable, Sendable, Equatable {
     }
 
     private static func stage(_ s: EvolutionStage) -> Stage {
-        Stage(pokemon: PokemonSummaryRecord(s.pokemon),
-              condition: s.condition.map { Condition(trigger: $0.trigger.rawValue, minLevel: $0.minLevel, item: $0.item) },
-              evolvesTo: s.evolvesTo.map(stage))
+        Stage(
+            pokemon: PokemonSummaryRecord(s.pokemon),
+            condition: s.condition.map { Condition(trigger: $0.trigger.rawValue, minLevel: $0.minLevel, item: $0.item) },
+            evolvesTo: s.evolvesTo.map(stage))
     }
 
     private static func model(_ s: Stage) -> EvolutionStage {
-        EvolutionStage(pokemon: s.pokemon.model,
-                       condition: s.condition.map { EvolutionCondition(trigger: EvolutionTrigger(key: $0.trigger),
-                                                                       minLevel: $0.minLevel, item: $0.item) },
-                       evolvesTo: s.evolvesTo.map(model))
+        EvolutionStage(
+            pokemon: s.pokemon.model,
+            condition: s.condition.map {
+                EvolutionCondition(
+                    trigger: EvolutionTrigger(key: $0.trigger),
+                    minLevel: $0.minLevel, item: $0.item)
+            },
+            evolvesTo: s.evolvesTo.map(model))
     }
 }

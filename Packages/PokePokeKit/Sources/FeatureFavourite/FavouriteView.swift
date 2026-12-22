@@ -27,9 +27,11 @@ public struct FavouriteView: View {
             ScrollView { FavouriteEmptyView().containerRelativeFrame(.vertical) }
                 .refreshable { await viewModel.refresh() }
         case .items(let items):
-            FavouriteList(items: items, isOffline: viewModel.isOffline,
-                          onSelect: viewModel.open, onRemove: { pokemon in Task { await viewModel.remove(pokemon) } })
-                .refreshable { await viewModel.refresh() }
+            FavouriteList(
+                items: items, isOffline: viewModel.isOffline,
+                onSelect: viewModel.open, onRemove: { pokemon in Task { await viewModel.remove(pokemon) } }
+            )
+            .refreshable { await viewModel.refresh() }
         }
     }
 }
@@ -51,8 +53,9 @@ struct FavouriteLoggedOutView: View {
 
 struct FavouriteEmptyView: View {
     var body: some View {
-        ContentUnavailableView(L10n.string("favourite_empty_title"), systemImage: "heart",
-                               description: Text(L10n.string("favourite_empty_message")))
+        ContentUnavailableView(
+            L10n.string("favourite_empty_title"), systemImage: "heart",
+            description: Text(L10n.string("favourite_empty_message")))
     }
 }
 
@@ -68,7 +71,9 @@ struct FavouriteList: View {
                 OfflineBanner().listRowSeparator(.hidden).listRowBackground(Color.clear)
             }
             ForEach(items, id: \.id) { item in
-                Button { onSelect(item) } label: {
+                Button {
+                    onSelect(item)
+                } label: {
                     HStack(spacing: 12) {
                         RemoteImage(url: item.thumbnailURL, size: 56)
                         VStack(alignment: .leading) {
@@ -82,12 +87,16 @@ struct FavouriteList: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("favourite_row_\(item.id)")
                 .swipeActions {
-                    Button(role: .destructive) { onRemove(item) } label: {
+                    Button(role: .destructive) {
+                        onRemove(item)
+                    } label: {
                         Label(L10n.string("favourite_remove"), systemImage: "trash")
                     }
                 }
                 .contextMenu {
-                    Button(role: .destructive) { onRemove(item) } label: {
+                    Button(role: .destructive) {
+                        onRemove(item)
+                    } label: {
                         Label(L10n.string("favourite_remove"), systemImage: "trash")
                     }
                 }
@@ -97,8 +106,9 @@ struct FavouriteList: View {
 }
 
 private let previewItems = (1...4).map {
-    PokemonSummary(id: $0, name: "pokemon-\($0)", imageURL: URL(fileURLWithPath: "/"),
-                   thumbnailURL: URL(string: "https://pokepoke-dev.duckdns.org/images/thumb/\($0).png") ?? URL(fileURLWithPath: "/"))
+    PokemonSummary(
+        id: $0, name: "pokemon-\($0)", imageURL: URL(fileURLWithPath: "/"),
+        thumbnailURL: URL(string: "https://pokepoke-dev.duckdns.org/images/thumb/\($0).png") ?? URL(fileURLWithPath: "/"))
 }
 
 #Preview("List") { FavouriteList(items: previewItems, isOffline: false, onSelect: { _ in }, onRemove: { _ in }) }

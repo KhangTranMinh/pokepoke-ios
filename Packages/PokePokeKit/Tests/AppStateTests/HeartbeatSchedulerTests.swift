@@ -1,8 +1,9 @@
 import Core
 import Domain
 import Foundation
-import Testing
 import TestSupport
+import Testing
+
 @testable import AppState
 
 @MainActor
@@ -16,8 +17,9 @@ struct HeartbeatSchedulerTests {
     }
 
     func info(locale: String = "en", push: Bool = true) -> HeartbeatDeviceInfo {
-        HeartbeatDeviceInfo(flavor: "dev", appVersion: "0.1.0", buildNumber: 1, osVersion: "27.0",
-                            deviceModel: "iPhone (Simulator)", locale: locale, pushEnabled: push)
+        HeartbeatDeviceInfo(
+            flavor: "dev", appVersion: "0.1.0", buildNumber: 1, osVersion: "27.0",
+            deviceModel: "iPhone (Simulator)", locale: locale, pushEnabled: push)
     }
 
     func seed(secondsAgo: TimeInterval, signature: String = "u1|en|true") {

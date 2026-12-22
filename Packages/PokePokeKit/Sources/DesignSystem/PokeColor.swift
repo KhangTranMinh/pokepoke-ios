@@ -25,9 +25,10 @@ public enum PokeColor {
     /// `nonisolated` + `@Sendable`: UIKit resolve màu động ngoài main thread (render thread của SwiftUI);
     /// closure mặc định `@MainActor` sẽ trap `dispatch_assert_queue` (xem decisions.md, I06a).
     private nonisolated static func adaptive(light: UInt32, dark: UInt32) -> Color {
-        Color(UIColor { @Sendable trait in
-            trait.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light)
-        })
+        Color(
+            UIColor { @Sendable trait in
+                trait.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light)
+            })
     }
 }
 

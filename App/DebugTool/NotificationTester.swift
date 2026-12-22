@@ -22,8 +22,9 @@ enum DebugNotifications {
         guard await center.notificationSettings().authorizationStatus == .authorized else {
             return "Notification permission denied. Enable it in Settings."
         }
-        let request = UNNotificationRequest(identifier: UUID().uuidString, content: content(pokemonId: pokemonId, type: type),
-                                            trigger: UNTimeIntervalNotificationTrigger(timeInterval: 3, repeats: false))
+        let request = UNNotificationRequest(
+            identifier: UUID().uuidString, content: content(pokemonId: pokemonId, type: type),
+            trigger: UNTimeIntervalNotificationTrigger(timeInterval: 3, repeats: false))
         do {
             try await center.add(request)
             return "Scheduled in 3 s. Close this menu and wait for the banner."
@@ -44,9 +45,17 @@ struct NotificationTesterView: View {
                 TextField(text: $pokemonId) { Text(verbatim: "Pokémon id") }
                     .keyboardType(.numberPad)
                     .accessibilityIdentifier("debugtool_notification_id")
-                Button { send(type: "random_pokemon") } label: { Text(verbatim: "Send random_pokemon in 3 s") }
-                    .accessibilityIdentifier("debugtool_notification_send")
-                Button { send(type: "other") } label: { Text(verbatim: "Send invalid payload (type: other)") }
+                Button {
+                    send(type: "random_pokemon")
+                } label: {
+                    Text(verbatim: "Send random_pokemon in 3 s")
+                }
+                .accessibilityIdentifier("debugtool_notification_send")
+                Button {
+                    send(type: "other")
+                } label: {
+                    Text(verbatim: "Send invalid payload (type: other)")
+                }
             } footer: {
                 if let status { Text(verbatim: status) }
             }

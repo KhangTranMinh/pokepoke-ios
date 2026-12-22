@@ -12,7 +12,9 @@ struct StorageView: View {
             Section {
                 if defaults.isEmpty { Text(verbatim: "Empty").foregroundStyle(.secondary) }
                 ForEach(defaults) { DebugRow(title: $0.key, value: $0.value) }
-            } header: { Text(verbatim: "UserDefaults") }
+            } header: {
+                Text(verbatim: "UserDefaults")
+            }
 
             ForEach(keychain, id: \.service) { group in
                 Section {
@@ -20,7 +22,9 @@ struct StorageView: View {
                     ForEach(group.items) { item in
                         DebugRow(title: item.key, value: revealSecrets ? item.value : DebugText.mask(item.value))
                     }
-                } header: { Text(verbatim: "Keychain · \(group.service)") }
+                } header: {
+                    Text(verbatim: "Keychain · \(group.service)")
+                }
             }
 
             Section {
@@ -37,7 +41,9 @@ struct StorageView: View {
                         }
                     }
                 }
-            } header: { Text(verbatim: "Files") }
+            } header: {
+                Text(verbatim: "Files")
+            }
         }
         .navigationTitle(Text(verbatim: "Storage"))
         .toolbar {

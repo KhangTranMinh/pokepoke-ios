@@ -2,10 +2,10 @@ import Core
 import Localization
 import SwiftUI
 
-public extension View {
+extension View {
     /// Alert cho lỗi một lần (vd. làm mới thất bại, thêm favourite thất bại). Đóng → `error = nil`.
     /// `.cancelled` không bao giờ được gán vào đây (ViewModel bỏ qua).
-    func errorAlert(_ error: Binding<AppError?>) -> some View {
+    public func errorAlert(_ error: Binding<AppError?>) -> some View {
         alert(
             error.wrappedValue?.title ?? "",
             isPresented: Binding(get: { error.wrappedValue != nil }, set: { if !$0 { error.wrappedValue = nil } }),

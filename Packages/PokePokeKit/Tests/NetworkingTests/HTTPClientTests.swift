@@ -1,31 +1,36 @@
 import Core
 import Foundation
 import Synchronization
-import Testing
 import TestSupport
+import Testing
+
 @testable import Networking
 
 actor TokenLog { var tokens: [String] = []; func add(_ t: String) { tokens.append(t) } }
 
 func makeClient(_ transport: FakeTransport, token: String? = "abc", log: TokenLog = TokenLog()) throws -> HTTPClient {
-    HTTPClient(baseURL: try #require(URL(string: "https://example.com/")), transport: transport,
-               headers: { ClientHeaders.make(language: "vi", deviceName: "iPhone 17 (Simulator)") },
-               token: { token }, onUnauthorized: { await log.add($0) })
+    HTTPClient(
+        baseURL: try #require(URL(string: "https://example.com/")), transport: transport,
+        headers: { ClientHeaders.make(language: "vi", deviceName: "iPhone 17 (Simulator)") },
+        token: { token }, onUnauthorized: { await log.add($0) })
 }
 
 final class TokenBox: Sendable { let value = Mutex("old") }
 
 /// Client có token đổi được (giả lập AuthRepository ghi token mới) và `refresh` ghi lại token đã hết hạn.
-func makeRefreshingClient(_ transport: FakeTransport, log: TokenLog, refreshed: TokenLog,
-                          result: TokenRefreshResult, box: TokenBox = TokenBox()) throws -> HTTPClient {
-    HTTPClient(baseURL: try #require(URL(string: "https://example.com/")), transport: transport,
-               headers: { [:] }, token: { box.value.withLock { $0 } },
-               onUnauthorized: { await log.add($0) },
-               refresh: { expired in
-                   await refreshed.add(expired)
-                   if case .refreshed(let new) = result { box.value.withLock { $0 = new } }
-                   return result
-               })
+func makeRefreshingClient(
+    _ transport: FakeTransport, log: TokenLog, refreshed: TokenLog,
+    result: TokenRefreshResult, box: TokenBox = TokenBox()
+) throws -> HTTPClient {
+    HTTPClient(
+        baseURL: try #require(URL(string: "https://example.com/")), transport: transport,
+        headers: { [:] }, token: { box.value.withLock { $0 } },
+        onUnauthorized: { await log.add($0) },
+        refresh: { expired in
+            await refreshed.add(expired)
+            if case .refreshed(let new) = result { box.value.withLock { $0 = new } }
+            return result
+        })
 }
 
 private let expiredBody = #"{"error":{"code":"token_expired","message":"x"}}"#
@@ -85,7 +90,8 @@ func queryItems() async throws {
     let transport = FakeTransport()
     transport.on("GET v1/pokemon", .json(status: 200, body: "[]"))
     let client = try makeClient(transport)
-    try await client.send(HTTPRequest(.get, "v1/pokemon", query: [URLQueryItem(name: "limit", value: "20"), URLQueryItem(name: "offset", value: "40")]))
+    try await client.send(
+        HTTPRequest(.get, "v1/pokemon", query: [URLQueryItem(name: "limit", value: "20"), URLQueryItem(name: "offset", value: "40")]))
     let url = try #require(transport.requests.first?.url)
     #expect(url.absoluteString == "https://example.com/v1/pokemon?limit=20&offset=40")
 }
@@ -157,7 +163,6 @@ func deviceNameTruncated() {
     #expect(name.count == 64)
     #expect(name == String(repeating: "A", count: 64))
 }
-
 
 @Test("401 token_expired refreshes once, retries with the new token and returns the retry body")
 func refreshAndRetry() async throws {

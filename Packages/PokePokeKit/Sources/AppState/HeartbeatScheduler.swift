@@ -5,7 +5,7 @@ import os
 
 /// Quyết định khi nào gửi heartbeat (api.md §11.2): cùng signature trong vòng 15 phút thì bỏ qua;
 /// đổi user / ngôn ngữ / quyền notification thì gửi ngay. Đang gửi thì bỏ qua (không xếp hàng).
-@MainActor @Observable   // không cần quan sát, nhưng giữ @MainActor cho đơn giản
+@MainActor @Observable  // không cần quan sát, nhưng giữ @MainActor cho đơn giản
 public final class HeartbeatScheduler {
     public static let minimumInterval: TimeInterval = 15 * 60
 
@@ -22,7 +22,7 @@ public final class HeartbeatScheduler {
     /// Gửi nếu cần. Đang gửi → bỏ qua (không xếp hàng). Lỗi → log, không lưu lastSent.
     public func trigger(info: HeartbeatDeviceInfo, userId: String?) async {
         guard !isSending else { return }
-        isSending = true                                  // đặt trước await đầu tiên: hai trigger chồng nhau chỉ một lần gửi
+        isSending = true  // đặt trước await đầu tiên: hai trigger chồng nhau chỉ một lần gửi
         defer { isSending = false }
         let signature = "\(userId ?? "null")|\(info.locale)|\(info.pushEnabled)"
         let sentAt = now()

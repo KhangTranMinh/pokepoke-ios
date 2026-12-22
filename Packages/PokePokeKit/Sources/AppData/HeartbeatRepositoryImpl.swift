@@ -40,16 +40,18 @@ public struct HeartbeatRepositoryImpl: HeartbeatRepository {
 
     public func lastSent() async -> HeartbeatRecord? {
         guard let seconds = store.string(Key.lastSentAt).flatMap(Double.init),
-              let signature = store.string(Key.lastSentSignature) else { return nil }
+            let signature = store.string(Key.lastSentSignature)
+        else { return nil }
         return HeartbeatRecord(sentAt: Date(timeIntervalSince1970: seconds), signature: signature)
     }
 
     public func send(_ info: HeartbeatDeviceInfo, installationId: String) async throws(AppError) {
         let body = try await appErrorOf {
-            try JSONCoding.encoder.encode(HeartbeatBody(
-                installationId: installationId, flavor: info.flavor, appVersion: info.appVersion,
-                buildNumber: info.buildNumber, osVersion: info.osVersion, deviceModel: info.deviceModel,
-                locale: info.locale, pushEnabled: info.pushEnabled))
+            try JSONCoding.encoder.encode(
+                HeartbeatBody(
+                    installationId: installationId, flavor: info.flavor, appVersion: info.appVersion,
+                    buildNumber: info.buildNumber, osVersion: info.osVersion, deviceModel: info.deviceModel,
+                    locale: info.locale, pushEnabled: info.pushEnabled))
         }
         try await client.send(HTTPRequest(.post, "v1/heartbeat", body: body))
     }

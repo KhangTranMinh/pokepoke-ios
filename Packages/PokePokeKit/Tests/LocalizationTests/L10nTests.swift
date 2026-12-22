@@ -1,6 +1,7 @@
 import Core
 import Foundation
 import Testing
+
 @testable import Localization
 
 @Test("looks up both languages with arguments")
@@ -14,7 +15,8 @@ func lookup() {
 @Test("error text uses the server code when known")
 func errorText() {
     #expect(AppError.noConnection.title(language: "en") == "No connection")
-    #expect(AppError.server(status: 409, code: "favourite_limit_reached").message(language: "en")
+    #expect(
+        AppError.server(status: 409, code: "favourite_limit_reached").message(language: "en")
             == L10n.string("error_favourite_limit_reached_message", language: "en"))
     #expect(AppError.server(status: 500, code: "something_new").title(language: "en") == "Server error")
 }

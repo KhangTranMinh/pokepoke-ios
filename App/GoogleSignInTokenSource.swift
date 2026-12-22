@@ -17,8 +17,10 @@ struct GoogleSignInTokenSource: GoogleSignInProviding {
 
     /// Không throw. Huỷ → .cancelled; mọi lỗi khác / không có token → .failed.
     @MainActor func idToken() async -> GoogleIdTokenResult {
-        guard isConfigured, let root = UIApplication.shared.connectedScenes
-            .compactMap({ $0 as? UIWindowScene }).first?.keyWindow?.rootViewController else { return .failed }
+        guard isConfigured,
+            let root = UIApplication.shared.connectedScenes
+                .compactMap({ $0 as? UIWindowScene }).first?.keyWindow?.rootViewController
+        else { return .failed }
         // Sheet Login đang mở trên root → trình bày từ view controller trên cùng.
         var top = root
         while let presented = top.presentedViewController { top = presented }

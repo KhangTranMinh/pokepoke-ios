@@ -1,5 +1,6 @@
 import Testing
 import UIKit
+
 @testable import DesignSystem
 
 @Test("grid adapts its columns") func grid() { #expect(pokemonGridColumns.count == 1) }
@@ -35,16 +36,20 @@ func primaryLightDark() {
     #expect(abs(dark.r - 0xFF / 255) < 0.001 && abs(dark.g - 0xB5 / 255) < 0.001 && abs(dark.b - 0xA0 / 255) < 0.001)
 }
 
-@Test("prefersWhiteText is false for light type colors", arguments: [
-    UInt32(0xF7D02C), 0xE2BF65, 0x7AC74C, 0x96D9D6, 0xB7B7CE,
-])
+@Test(
+    "prefersWhiteText is false for light type colors",
+    arguments: [
+        UInt32(0xF7D02C), 0xE2BF65, 0x7AC74C, 0x96D9D6, 0xB7B7CE,
+    ])
 func blackTextOnLight(hex: UInt32) {
     #expect(PokeColor.prefersWhiteText(hex: hex) == false)
 }
 
-@Test("prefersWhiteText is true for dark type colors", arguments: [
-    UInt32(0x6F35FC), 0xC22E28, 0x735797, 0x705746, 0xA33EA1,
-])
+@Test(
+    "prefersWhiteText is true for dark type colors",
+    arguments: [
+        UInt32(0x6F35FC), 0xC22E28, 0x735797, 0x705746, 0xA33EA1,
+    ])
 func whiteTextOnDark(hex: UInt32) {
     #expect(PokeColor.prefersWhiteText(hex: hex) == true)
 }

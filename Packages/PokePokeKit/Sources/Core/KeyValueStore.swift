@@ -4,7 +4,7 @@ import Foundation
 
 public protocol KeyValueStore: Sendable {
     func string(_ key: String) -> String?
-    func set(_ value: String?, _ key: String)     // nil = xóa
+    func set(_ value: String?, _ key: String)  // nil = xóa
 }
 
 public struct UserDefaultsStore: KeyValueStore {
