@@ -3,7 +3,7 @@ DEST = platform=iOS Simulator,name=$(SIM)
 DERIVED = build/DerivedData
 XCB = xcodebuild -derivedDataPath $(DERIVED) -quiet
 
-.PHONY: generate build test-unit test-ui test check clean
+.PHONY: generate build check-prod-clean test-unit test-ui test check clean
 generate:
 	@command -v xcodegen >/dev/null || { echo "Thiếu xcodegen: brew install xcodegen"; exit 1; }
 	xcodegen generate --quiet
@@ -14,7 +14,10 @@ test-unit:
 test-ui: generate
 	$(XCB) test -project PokePoke.xcodeproj -scheme PokePoke-Dev -destination '$(DEST)'
 test: test-unit test-ui
-check: build test
+check-prod-clean: build
+	$(XCB) build -project PokePoke.xcodeproj -scheme PokePoke-Prod -configuration "Prod Release" -destination 'generic/platform=iOS Simulator'
+	scripts/check-prod-clean.sh
+check: build check-prod-clean test
 	@echo "make check: OK (simulator: $(SIM))"
 clean:
 	rm -rf build
