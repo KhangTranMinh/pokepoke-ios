@@ -1,0 +1,9 @@
+{
+  "Simulator Target Bundle": "com.khangtm.pokepoke.qa",
+  "aps": { "alert": { "title": "Pokémon of the moment", "body": "Meet Pikachu! Tap to see its details." }, "sound": "default" },
+  "type": "random_pokemon",
+  "pokemonId": "25",
+  "pokemonName": "pikachu",
+  "imageUrl": "https://pokepoke-qa.duckdns.org/images/thumb/25.png",
+  "slotAt": "2026-12-15T00:00:00Z"
+}

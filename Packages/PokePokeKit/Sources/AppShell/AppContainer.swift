@@ -26,6 +26,7 @@ public final class AppContainer {
     public let session: SessionStore
     let pokemon: any PokemonRepository
     let google: any GoogleSignInProviding
+    public let notificationPermission: any NotificationPermission
 
     /// ViewModel của tab gốc: tạo một lần, giữ vị trí cuộn / dữ liệu khi đổi tab.
     public private(set) lazy var home = HomeViewModel(repository: pokemon, router: router)
@@ -40,11 +41,13 @@ public final class AppContainer {
     /// Test dựng container với fake.
     public init(config: AppConfig, settings: AppSettings, pokemon: any PokemonRepository,
                 favouritesRepository: any FavouritesRepository, auth: any AuthRepository,
-                google: any GoogleSignInProviding) {
+                google: any GoogleSignInProviding,
+                notificationPermission: any NotificationPermission = NoNotificationPermission()) {
         self.config = config
         self.settings = settings
         self.pokemon = pokemon
         self.google = google
+        self.notificationPermission = notificationPermission
         let favourites = FavouritesStore(repository: favouritesRepository)
         let session = SessionStore(auth: auth, favourites: favourites)
         self.favourites = favourites
@@ -93,7 +96,9 @@ public final class AppContainer {
             pokemon: PokemonRepositoryImpl(client: client, container: database),
             favouritesRepository: FavouritesRepositoryImpl(client: client, container: database),
             auth: AuthRepositoryImpl(client: client, secure: secure, tokens: tokens),
-            google: google
+            google: google,
+            // UI test: không hiện hộp thoại quyền của hệ thống (nó chặn UI test sau onboarding).
+            notificationPermission: resetForUITest ? NoNotificationPermission() : LiveNotificationPermission()
         )
         let session = container.session
         unauthorized.set { token in await session.handleUnauthorized(token: token) }
@@ -112,6 +117,14 @@ public final class AppContainer {
     /// Tạo mới mỗi lần mở Details (có nút tim vì truyền `favourites`).
     func makeDetailsViewModel(pokemonId: Int) -> DetailsViewModel {
         DetailsViewModel(pokemonId: pokemonId, repository: pokemon, favourites: favourites, router: router)
+    }
+
+    /// Xin quyền notification đúng một lần (navigation.md §3): chỉ khi đã xong onboarding và chưa từng hỏi.
+    /// Đặt cờ dù người dùng đồng ý hay từ chối; không hỏi lại.
+    func requestNotificationPermissionIfNeeded() async {
+        guard settings.onboardingCompleted, !settings.notificationPermissionAsked else { return }
+        settings.notificationPermissionAsked = true      // đặt trước khi await: gọi chồng (task chạy lại) không hỏi hai lần
+        await notificationPermission.request()
     }
 
     /// URL từ `.onOpenURL` (deeplink) hoặc notification.

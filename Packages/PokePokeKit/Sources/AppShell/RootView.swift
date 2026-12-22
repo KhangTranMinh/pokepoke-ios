@@ -57,6 +57,7 @@ public struct RootView: View {
             if !isLoggedIn { router.open(.init(tab: router.selectedTab)) }
         }
         .task { await container.start() }
+        .task(id: container.settings.onboardingCompleted) { await container.requestNotificationPermissionIfNeeded() }
     }
 
     @ViewBuilder private func destination(_ route: Route) -> some View {
