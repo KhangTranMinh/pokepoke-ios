@@ -35,19 +35,25 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         return true
     }
 
+    // Dùng bản completion handler, không dùng bản `async`: bản `nonisolated async` để Swift gọi completion
+    // từ thread nền → UIKit crash "Call must be made on main thread" khi bấm banner (I13, đã gặp).
+
     /// App đang mở vẫn hiện banner.
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
-                                            willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        [.banner, .list, .sound]
+                                            willPresent notification: UNNotification,
+                                            withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
     }
 
-    /// Bấm notification. userInfo không Sendable → lọc ra [String: String] trước khi sang MainActor.
+    /// Bấm notification. userInfo không Sendable → lọc ra [String: String] rồi mới sang MainActor.
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
-                                            didReceive response: UNNotificationResponse) async {
+                                            didReceive response: UNNotificationResponse,
+                                            withCompletionHandler completionHandler: @escaping () -> Void) {
         var fields: [String: String] = [:]
         for (key, value) in response.notification.request.content.userInfo {
             if let key = key as? String, let value = value as? String { fields[key] = value }
         }
-        await MainActor.run { container.openNotification(fields) }
+        Task { @MainActor in self.container.openNotification(fields) }
+        completionHandler()
     }
 }

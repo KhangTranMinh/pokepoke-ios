@@ -41,6 +41,23 @@ xcrun simctl openurl booted "pokepoke://me"           # Prod
 
 Không phân biệt hoa thường, bỏ `/` cuối và query. Chưa đăng nhập: hiện sheet Login, đăng nhập xong mới mở đích (đóng sheet thì bỏ). Chưa xong onboarding: link được giữ, mở sau khi xong. Chi tiết: [docs/navigation.md](docs/navigation.md) §2.
 
+## Thử notification
+
+Không có push thật; dùng `simctl push` với payload giả (app đã cài trên simulator đang chạy).
+
+1. Mở app, xong onboarding → hộp thoại xin quyền notification hiện **một lần** → bấm Allow. (Chưa cấp quyền thì `simctl push` báo `UNErrorDomain code=2003 ... Source is not authorized`.)
+2. Đẩy payload theo cấu hình:
+
+```sh
+xcrun simctl push booted com.khangtm.pokepoke.dev Tools/push/random-pokemon-dev.apns
+xcrun simctl push booted com.khangtm.pokepoke.qa  Tools/push/random-pokemon-qa.apns     # QA
+xcrun simctl push booted com.khangtm.pokepoke     Tools/push/random-pokemon-prod.apns   # Prod
+```
+
+3. Banner hiện cả khi app đang mở. Bấm banner → Details #25. Chưa đăng nhập → sheet Login hiện trước, đăng nhập xong mới mở Details. `type` khác `random_pokemon` (hoặc `pokemonId` sai) → bấm chỉ mở app.
+
+Chi tiết: [docs/navigation.md](docs/navigation.md) §3.
+
 ## Tài liệu
 
 - [Yêu cầu](docs/requirements.md) · [Kế hoạch kỹ thuật](docs/plan.md) · [Khung project](docs/scaffold.md) · [Contracts](docs/contracts.md) · [Điều hướng](docs/navigation.md) · [Màn hình](docs/screens.md) · [Debug tool](docs/debugtool.md) · [Task](docs/tasks.md) · [Quyết định](docs/decisions.md)

@@ -13,14 +13,16 @@ struct NoGoogle: GoogleSignInProviding {
 
 @MainActor
 func makeContainer(onboarded: Bool, loggedIn: Bool, google: any GoogleSignInProviding = NoGoogle(),
-                   auth: FakeAuthRepository? = nil) throws -> AppContainer {
-    let store = InMemoryKeyValueStore(onboarded ? ["onboarding.completed": "true"] : [:])
+                   auth: FakeAuthRepository? = nil, permission: any NotificationPermission = FakeNotificationPermission(),
+                   store: InMemoryKeyValueStore? = nil) throws -> AppContainer {
+    let store = store ?? InMemoryKeyValueStore(onboarded ? ["onboarding.completed": "true"] : [:])
     let config = AppConfig(envName: "dev", baseURL: try #require(URL(string: "https://pokepoke-dev.duckdns.org/")),
                            deeplinkScheme: "pokepoke-dev", googleIOSClientID: nil, googleServerClientID: "web",
                            appVersion: "0.1.0", buildNumber: 1)
     return AppContainer(config: config, settings: AppSettings(store: store), pokemon: FakePokemonRepository(),
                         favouritesRepository: FakeFavouritesRepository(),
-                        auth: auth ?? FakeAuthRepository(session: loggedIn ? Fixtures.session() : nil), google: google)
+                        auth: auth ?? FakeAuthRepository(session: loggedIn ? Fixtures.session() : nil), google: google,
+                        notificationPermission: permission)
 }
 
 @Test("cold-start deeplink to a Pokémon: onboarding, then login, then details")
