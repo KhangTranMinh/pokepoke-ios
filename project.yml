@@ -43,11 +43,24 @@ targets:
       base:
         INFOPLIST_FILE: App/Info.plist
         GENERATE_INFOPLIST_FILE: NO
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) $(DEBUGTOOL_CONDITION)
     dependencies:
       - package: PokePokeKit
         product: AppShell
       - package: GoogleSignIn
         product: GoogleSignIn
+  PokePokeTests:
+    # Unit test cho code trong App target (debug tool). Chạy với Dev Debug (có DEBUGTOOL).
+    type: bundle.unit-test
+    platform: iOS
+    sources: [AppTests]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.khangtm.pokepoke.tests
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) $(DEBUGTOOL_CONDITION)
+    dependencies:
+      - target: PokePoke
   PokePokeUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -61,9 +74,9 @@ targets:
     # UI test chạy với cấu hình Dev Debug của scheme PokePoke-Dev.
 schemes:
   PokePoke-Dev:
-    build: { targets: { PokePoke: all, PokePokeUITests: [test] } }
+    build: { targets: { PokePoke: all, PokePokeTests: [test], PokePokeUITests: [test] } }
     run: { config: Dev Debug }
-    test: { config: Dev Debug, targets: [PokePokeUITests] }
+    test: { config: Dev Debug, targets: [PokePokeTests, PokePokeUITests] }
     profile: { config: Dev Release }
     analyze: { config: Dev Debug }
     archive: { config: Dev Release }

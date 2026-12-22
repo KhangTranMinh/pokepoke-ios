@@ -10,3 +10,7 @@ GOOGLE_SERVER_CLIENT_ID = 702504399810-migqersqv7ipiuv8hc9a6mhhp8ff9tkv.apps.goo
 // iOS client ID + reversed (URL scheme callback), tạo ở task I10 (plan.md §5).
 GOOGLE_IOS_CLIENT_ID = 702504399810-vq090l2k1v9d0ja6a4hj2aduccirbda8.apps.googleusercontent.com
 GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.702504399810-vq090l2k1v9d0ja6a4hj2aduccirbda8
+
+// Không debug tool ở Prod: thư mục App/DebugTool không được biên dịch (docs/debugtool.md §1).
+DEBUGTOOL_CONDITION =
+EXCLUDED_SOURCE_FILE_NAMES = */App/DebugTool/*
