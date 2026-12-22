@@ -11,6 +11,7 @@ import SwiftUI
 
 public struct RootView: View {
     private let container: AppContainer
+    @Environment(\.scenePhase) private var scenePhase
 
     public init(container: AppContainer) { self.container = container }
 
@@ -57,6 +58,13 @@ public struct RootView: View {
             if !isLoggedIn { router.open(.init(tab: router.selectedTab)) }
         }
         .task { await container.start() }
+        // initial: true — lúc mở app nguội không chắc có lần đổi sang .active để onChange bắt được.
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .active { Task { await container.sendHeartbeatIfNeeded() } }
+        }
+        .onChange(of: container.session.session?.userId) { _, _ in
+            Task { await container.sendHeartbeatIfNeeded() }
+        }
         .task(id: container.settings.onboardingCompleted) { await container.requestNotificationPermissionIfNeeded() }
     }
 
