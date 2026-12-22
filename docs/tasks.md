@@ -83,12 +83,12 @@
 
 - [x] **I14: Heartbeat.** Đọc: contracts.md §5.6, §6.8; api.md §11. Làm: `HeartbeatScheduler` (AppState), `HeartbeatRepositoryImpl` (AppData), `FakeHeartbeatRepository` (TestSupport), `AppContainer.heartbeat`. `RootView`: `.onChange(of: scenePhase)` → `.active` gọi trigger; `.onChange(of: container.session.session?.userId)` gọi trigger. `HeartbeatDeviceInfo`: `flavor = config.envName`, `appVersion`, `buildNumber`, `osVersion = UIDevice.current.systemVersion`, `deviceModel = ClientHeaders.deviceName(model: UIDevice.current.model)`, `locale = L10n.language`, `pushEnabled = await NotificationPermission.isAuthorized()`. (Đổi ngôn ngữ ở Settings → iOS khởi động lại app → `.active` gửi.) Test: contracts.md §5.6; repository (body đúng field, `platform = "ios"`, installation id ổn định, lastSent lưu / đọc). DoD thêm (user): mở app Dev → thấy thiết bị iOS ở `https://pokepoke-dev.duckdns.org/admin/devices`.
 
-- [ ] **I15: Debug tool (con bọ).**
+- [x] **I15: Debug tool (con bọ).**
   - Đọc: [debugtool.md](debugtool.md) (toàn bộ).
   - Làm: đúng debugtool.md §1–§5: `scripts/check-prod-clean.sh` + Makefile; 3 xcconfig; `project.yml` (cờ, target `PokePokeTests`, scheme Dev); `App/PokePokeApp.swift` 2 chỗ `#if DEBUGTOOL` (`AppContainer.live` đã có `wrapTransport`); 8 file `App/DebugTool/`; `AppTests/DebugToolTests.swift`; `UITests/DebugToolUITests.swift`.
   - DoD thêm: `make check` in `debugtool symbols: ... Prod Debug=0, Prod Release=0`; kiểm tay debugtool.md §6.
 
-- [ ] **I16: Rà soát cuối.** Checklist plan.md §10 trên toàn repo; đối chiếu từng màn với screens.md (light / dark, en / vi, iPhone + iPad, Dynamic Type `AX5` không vỡ bố cục, VoiceOver đọc được nút chỉ có icon); cập nhật `README.md` (build / chạy / test, 3 cấu hình, thử deeplink, notification, đổi ngôn ngữ ở Settings); ghi các lệch còn lại vào `decisions.md`. Không thêm tính năng.
+- [x] **I16: Rà soát cuối.** Checklist plan.md §10 trên toàn repo; đối chiếu từng màn với screens.md (light / dark, en / vi, iPhone + iPad, Dynamic Type `AX5` không vỡ bố cục, VoiceOver đọc được nút chỉ có icon); cập nhật `README.md` (build / chạy / test, 3 cấu hình, thử deeplink, notification, đổi ngôn ngữ ở Settings); ghi các lệch còn lại vào `decisions.md`. Không thêm tính năng.
 
 ## Phụ lục A — Test mẫu (đã chạy thử)
 

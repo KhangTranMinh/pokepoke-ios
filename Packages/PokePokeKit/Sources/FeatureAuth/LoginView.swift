@@ -25,7 +25,7 @@ public struct LoginView: View {
                         Text(L10n.string("auth_continue_with_google")).frame(maxWidth: .infinity)
                     }
                 }
-                .buttonStyle(.borderedProminent)
+                .pokeProminentButton()
                 .controlSize(.large)
                 .disabled(viewModel.isSigningIn)
                 .accessibilityIdentifier("auth_google")

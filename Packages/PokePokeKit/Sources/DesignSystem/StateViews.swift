@@ -43,7 +43,7 @@ public struct ErrorView: View {
         } description: {
             Text(error.message)
         } actions: {
-            Button(L10n.string("ui_retry"), action: retry).buttonStyle(.borderedProminent)
+            Button(L10n.string("ui_retry"), action: retry).pokeProminentButton()
         }
     }
 }
