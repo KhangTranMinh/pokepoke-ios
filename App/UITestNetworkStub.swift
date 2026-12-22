@@ -17,7 +17,7 @@ enum UITestNetworkStub {
 
 #if DEBUG
 /// 60 Pokémon (id 1...60): `GET v1/pokemon` phân trang theo offset / limit; `GET v1/pokemon/search`:
-/// "pikahcu" / "pikachu" → Pikachu, chữ khác → rỗng. Request khác → 404. Ảnh trỏ localhost → lỗi ngay,
+/// "pikahcu" / "pikachu" → Pikachu, chữ khác → rỗng. `POST v1/heartbeat` → 204. Request khác → 404. Ảnh trỏ localhost → lỗi ngay,
 /// card hiện ảnh giữ chỗ (không ra mạng).
 struct StubTransport: HTTPTransport {
     static let total = 60
@@ -41,6 +41,9 @@ struct StubTransport: HTTPTransport {
             let ids = ["pikahcu", "pikachu"].contains(query["q"] ?? "") ? [25] : []
             body = #"{"query":"\#(query["q"] ?? "")","items":[\#(Self.items(ids))]}"#
             status = 200
+        } else if url.path.hasSuffix("/v1/heartbeat") {
+            body = ""
+            status = 204
         } else {
             body = #"{"error":{"code":"not_found","message":"stub"}}"#
             status = 404

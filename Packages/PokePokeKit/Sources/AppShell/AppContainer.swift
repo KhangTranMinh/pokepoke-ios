@@ -27,6 +27,8 @@ public final class AppContainer {
     let pokemon: any PokemonRepository
     let google: any GoogleSignInProviding
     public let notificationPermission: any NotificationPermission
+    public let heartbeat: HeartbeatScheduler
+    private let device: DeviceEnvironment
 
     /// ViewModel của tab gốc: tạo một lần, giữ vị trí cuộn / dữ liệu khi đổi tab.
     public private(set) lazy var home = HomeViewModel(repository: pokemon, router: router)
@@ -42,12 +44,17 @@ public final class AppContainer {
     public init(config: AppConfig, settings: AppSettings, pokemon: any PokemonRepository,
                 favouritesRepository: any FavouritesRepository, auth: any AuthRepository,
                 google: any GoogleSignInProviding,
-                notificationPermission: any NotificationPermission = NoNotificationPermission()) {
+                notificationPermission: any NotificationPermission = NoNotificationPermission(),
+                heartbeatRepository: any HeartbeatRepository = NoHeartbeatRepository(),
+                heartbeatNow: @escaping @Sendable () -> Date = Date.init,
+                device: DeviceEnvironment = .current) {
         self.config = config
         self.settings = settings
         self.pokemon = pokemon
         self.google = google
         self.notificationPermission = notificationPermission
+        self.device = device
+        heartbeat = HeartbeatScheduler(repository: heartbeatRepository, now: heartbeatNow)
         let favourites = FavouritesStore(repository: favouritesRepository)
         let session = SessionStore(auth: auth, favourites: favourites)
         self.favourites = favourites
@@ -98,7 +105,8 @@ public final class AppContainer {
             auth: AuthRepositoryImpl(client: client, secure: secure, tokens: tokens),
             google: google,
             // UI test: không hiện hộp thoại quyền của hệ thống (nó chặn UI test sau onboarding).
-            notificationPermission: resetForUITest ? NoNotificationPermission() : LiveNotificationPermission()
+            notificationPermission: resetForUITest ? NoNotificationPermission() : LiveNotificationPermission(),
+            heartbeatRepository: HeartbeatRepositoryImpl(client: client, store: defaults)
         )
         let session = container.session
         unauthorized.set { token in await session.handleUnauthorized(token: token) }
@@ -107,6 +115,16 @@ public final class AppContainer {
 
     /// RootView `.task`: việc lúc khởi động.
     func start() async { await session.start() }
+
+    /// Heartbeat (api.md §11.2): RootView gọi khi app `.active` và khi user đổi (đăng nhập / đăng xuất).
+    /// Scheduler tự bỏ qua nếu cùng signature trong vòng 15 phút.
+    func sendHeartbeatIfNeeded() async {
+        let info = HeartbeatDeviceInfo(
+            flavor: config.envName, appVersion: config.appVersion, buildNumber: config.buildNumber,
+            osVersion: device.osVersion, deviceModel: device.deviceModel, locale: L10n.language,
+            pushEnabled: await notificationPermission.isAuthorized())
+        await heartbeat.trigger(info: info, userId: session.session?.userId)
+    }
 
     func makeOnboardingViewModel() -> OnboardingViewModel { OnboardingViewModel(settings: settings, router: router) }
     func makeLoginViewModel() -> LoginViewModel { LoginViewModel(session: session, google: google, router: router) }
@@ -148,4 +166,25 @@ final class UnauthorizedRelay: Sendable {
     private let handler = Mutex<(@Sendable (String) async -> Void)?>(nil)
     func set(_ handler: @escaping @Sendable (String) async -> Void) { self.handler.withLock { $0 = handler } }
     func notify(_ token: String) async { await handler.withLock { $0 }?(token) }
+}
+
+/// Giá trị phụ thuộc UIKit của heartbeat; test truyền giá trị cố định.
+public struct DeviceEnvironment: Sendable {
+    public let osVersion: String
+    public let deviceModel: String
+    public init(osVersion: String, deviceModel: String) { self.osVersion = osVersion; self.deviceModel = deviceModel }
+
+    @MainActor public static var current: DeviceEnvironment {
+        DeviceEnvironment(osVersion: UIDevice.current.systemVersion,
+                          deviceModel: ClientHeaders.deviceName(model: UIDevice.current.model))
+    }
+}
+
+/// Container dựng bằng tay trong test không gửi heartbeat thật.
+public struct NoHeartbeatRepository: HeartbeatRepository {
+    public init() {}
+    public func installationId() async -> String { "none" }
+    public func lastSent() async -> HeartbeatRecord? { nil }
+    public func send(_ info: HeartbeatDeviceInfo, installationId: String) async throws(AppError) {}
+    public func saveLastSent(_ record: HeartbeatRecord) async {}
 }

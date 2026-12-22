@@ -1,4 +1,5 @@
 import Core
+import Domain
 import Foundation
 import Navigation
 import Testing
@@ -14,7 +15,8 @@ struct NoGoogle: GoogleSignInProviding {
 @MainActor
 func makeContainer(onboarded: Bool, loggedIn: Bool, google: any GoogleSignInProviding = NoGoogle(),
                    auth: FakeAuthRepository? = nil, permission: any NotificationPermission = FakeNotificationPermission(),
-                   store: InMemoryKeyValueStore? = nil) throws -> AppContainer {
+                   store: InMemoryKeyValueStore? = nil,
+                   heartbeat: any HeartbeatRepository = NoHeartbeatRepository()) throws -> AppContainer {
     let store = store ?? InMemoryKeyValueStore(onboarded ? ["onboarding.completed": "true"] : [:])
     let config = AppConfig(envName: "dev", baseURL: try #require(URL(string: "https://pokepoke-dev.duckdns.org/")),
                            deeplinkScheme: "pokepoke-dev", googleIOSClientID: nil, googleServerClientID: "web",
@@ -22,7 +24,8 @@ func makeContainer(onboarded: Bool, loggedIn: Bool, google: any GoogleSignInProv
     return AppContainer(config: config, settings: AppSettings(store: store), pokemon: FakePokemonRepository(),
                         favouritesRepository: FakeFavouritesRepository(),
                         auth: auth ?? FakeAuthRepository(session: loggedIn ? Fixtures.session() : nil), google: google,
-                        notificationPermission: permission)
+                        notificationPermission: permission, heartbeatRepository: heartbeat,
+                        device: DeviceEnvironment(osVersion: "27.0", deviceModel: "iPhone 17 (Simulator)"))
 }
 
 @Test("cold-start deeplink to a Pokémon: onboarding, then login, then details")
