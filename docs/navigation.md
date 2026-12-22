@@ -198,5 +198,5 @@ struct AdaptiveSplit<Root: View, Destination: View>: View {
 | Backend giả (`-uitest-stub-network`): Next qua 3 trang onboarding → lưới; cuộn tải trang 2; tìm "pikahcu" → Pikachu, xóa chữ → list; không kết quả → `home_search_not_found`; bấm card chưa đăng nhập → sheet Login, `auth_close` đóng; tiếng Việt → `navigationBars["Trang chủ"]` (contracts.md §10.4) | I06a |
 | Đổi tab Favourite → thấy nút đăng nhập (`favourite_login`) | I08 |
 | Tab Me chưa đăng nhập → thấy `profile_login`; hàng ngôn ngữ hiện "English" | I11a |
-| `XCUIApplication().open(URL(string: "pokepoke-dev://pokemon/25")!)` khi đã qua onboarding, chưa đăng nhập → thấy `auth_google`; bấm `auth_close` → sheet đóng, vẫn tab Home | I12 (hộp thoại "Open in" chặn → bấm "Open" trong `XCUIApplication(bundleIdentifier: "com.apple.springboard")`) |
+| `XCUIDevice.shared.system.open(URL(string: "pokepoke-dev://pokemon/25")!)` khi đã qua onboarding, chưa đăng nhập → thấy `auth_google`; bấm `auth_close` → sheet đóng, vẫn tab Home | I12 (hộp thoại "Open in" chặn → bấm "Open" trong `XCUIApplication(bundleIdentifier: "com.apple.springboard")`) |
 | Con bọ (debugtool.md §5) | I15 |
