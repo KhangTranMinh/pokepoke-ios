@@ -14,3 +14,6 @@ GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.702504399810-vq090l2k1v9d
 // Không debug tool ở Prod: thư mục App/DebugTool không được biên dịch (docs/debugtool.md §1).
 DEBUGTOOL_CONDITION =
 EXCLUDED_SOURCE_FILE_NAMES = */App/DebugTool/*
+
+// App icon (I18.1): scripts/make-icons.swift.
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
