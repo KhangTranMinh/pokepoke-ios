@@ -43,7 +43,7 @@ struct FavouriteLoggedOutView: View {
             Label(L10n.string("favourite_login_title"), systemImage: "lock")
         } actions: {
             Button(L10n.string("favourite_login_action"), action: login)
-                .buttonStyle(.borderedProminent)
+                .pokeProminentButton()
                 .accessibilityIdentifier("favourite_login")
         }
     }

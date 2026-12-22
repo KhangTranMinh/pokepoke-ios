@@ -61,9 +61,10 @@ struct PokemonGrid: View {
     let items: [PokemonSummary]
     let onSelect: (PokemonSummary) -> Void
     var onAppear: (PokemonSummary) -> Void = { _ in }
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        LazyVGrid(columns: pokemonGridColumns, spacing: 12) {
+        LazyVGrid(columns: typeSize.isAccessibilitySize ? pokemonGridColumnsLargeText : pokemonGridColumns, spacing: 12) {
             ForEach(items, id: \.id) { item in
                 Button { onSelect(item) } label: {
                     PokemonCard(title: PokemonFormat.displayName(item.name), overline: PokemonFormat.displayId(item.id),

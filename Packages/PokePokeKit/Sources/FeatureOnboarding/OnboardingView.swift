@@ -23,7 +23,7 @@ public struct OnboardingView: View {
             .tabViewStyle(.page(indexDisplayMode: .always))
             .indexViewStyle(.page(backgroundDisplayMode: .always))
             Button(L10n.string(viewModel.isLastPage ? "onboarding_get_started" : "onboarding_next")) { viewModel.next() }
-                .buttonStyle(.borderedProminent)
+                .pokeProminentButton()
                 .controlSize(.large)
                 .accessibilityIdentifier("onboarding_next")
         }
@@ -49,6 +49,15 @@ struct OnboardingPageView: View {
     let page: OnboardingPage
 
     var body: some View {
+        // Vừa khung → căn giữa; chữ cỡ accessibility dài hơn khung → cuộn (không bị cắt "…").
+        ViewThatFits(in: .vertical) {
+            content
+            ScrollView { content }
+                .contentMargins(.bottom, 56, for: .scrollContent)   // cuộn hết thì chữ nằm trên chấm trang
+        }
+    }
+
+    private var content: some View {
         VStack(spacing: 16) {
             if let symbol = page.symbol {
                 Image(systemName: symbol).font(.system(size: 80)).foregroundStyle(.tint)

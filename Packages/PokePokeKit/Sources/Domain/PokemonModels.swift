@@ -1,6 +1,6 @@
 import Foundation
 
-/// Model Domain KHÔNG Codable: cách lưu là việc của AppData (CacheRecords.swift).
+/// Model Domain không có conformance mã hoá JSON (Encodable / Decodable): cách lưu là việc của AppData (CacheRecords.swift).
 /// thumbnailURL: list / grid / favourite / cây tiến hóa; imageURL: header Details. URL tuyệt đối do backend trả.
 public struct PokemonSummary: Equatable, Hashable, Sendable {
     public let id: Int

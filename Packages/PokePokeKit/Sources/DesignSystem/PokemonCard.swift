@@ -12,11 +12,14 @@ public struct PokemonCard: View {
         self.imageURL = imageURL
     }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     public var body: some View {
         VStack(spacing: 4) {
             RemoteImage(url: imageURL, size: 96)
             Text(overline).font(.caption).foregroundStyle(.secondary)
-            Text(title).font(.headline).lineLimit(1)
+            Text(title).font(.headline).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                .minimumScaleFactor(typeSize.isAccessibilitySize ? 0.6 : 1)
         }
         .frame(maxWidth: .infinity)
         .padding(12)
@@ -27,6 +30,9 @@ public struct PokemonCard: View {
 
 /// Lưới tự đổi số cột theo bề rộng (iPhone 2–3 cột, iPad nhiều hơn).
 public let pokemonGridColumns = [GridItem(.adaptive(minimum: 150), spacing: 12)]
+
+/// Chữ cỡ accessibility: card rộng hơn (iPhone 1 cột) để tên không bị cắt.
+public let pokemonGridColumnsLargeText = [GridItem(.adaptive(minimum: 300), spacing: 12)]
 
 #Preview("PokemonCard") { PokemonCardSample() }
 #Preview("PokemonCard dark") { PokemonCardSample().preferredColorScheme(.dark) }

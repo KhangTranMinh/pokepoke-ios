@@ -335,7 +335,7 @@ Key riêng iOS (đã có trong `docs/resources/Localizable.xcstrings`): `designs
 
 ## 3. `DesignSystem`
 
-Phong cách: tông đỏ san hô ấm + navy, bo góc mềm, light / dark. Không dùng logo / font / hình Pokémon chính thức. Ưu tiên view chuẩn của SwiftUI (`ContentUnavailableView`, `ProgressView`, `.alert`, `.buttonStyle(.borderedProminent)`, `List`, `.swipeActions`) — chỉ viết component khi dùng ở ≥ 2 màn.
+Phong cách: tông đỏ san hô ấm + navy, bo góc mềm, light / dark. Không dùng logo / font / hình Pokémon chính thức. Ưu tiên view chuẩn của SwiftUI (`ContentUnavailableView`, `ProgressView`, `.alert`, `.buttonStyle(.borderedProminent)`, `List`, `.swipeActions`) — chỉ viết component khi dùng ở ≥ 2 màn. Nút nổi bật dùng `.pokeProminentButton()` (= `.borderedProminent` + chữ `PokeColor.onPrimary`, đủ tương phản ở dark) thay vì `.buttonStyle(.borderedProminent)` trực tiếp.
 
 ### 3.1. Đã chạy thử (copy nguyên văn)
 

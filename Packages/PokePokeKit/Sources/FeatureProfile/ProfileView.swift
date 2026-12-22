@@ -37,6 +37,7 @@ struct ProfileContent: View {
     let openLanguageSettings: () -> Void
     @Binding var isConfirmingLogout: Bool
     let logout: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         List {
@@ -57,7 +58,7 @@ struct ProfileContent: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(L10n.string("profile_login_title")).font(.headline)
                         Button(L10n.string("profile_login_action"), action: login)
-                            .buttonStyle(.borderedProminent)
+                            .pokeProminentButton()
                             .accessibilityIdentifier("profile_login")
                     }
                     .padding(.vertical, 4)
@@ -65,12 +66,22 @@ struct ProfileContent: View {
             }
             Section {
                 Button(action: openLanguageSettings) {
-                    HStack {
-                        Label(L10n.string("profile_language"), systemImage: "globe")
-                        Spacer()
-                        Text(verbatim: languageName).foregroundStyle(.secondary)
+                    // Chữ cỡ accessibility: không đủ chỗ một hàng → xếp dọc (không bẻ chữ giữa từ).
+                    if typeSize.isAccessibilitySize {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Label(L10n.string("profile_language"), systemImage: "globe")
+                            Text(verbatim: languageName).foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                    } else {
+                        HStack {
+                            Label(L10n.string("profile_language"), systemImage: "globe")
+                            Spacer()
+                            Text(verbatim: languageName).foregroundStyle(.secondary)
+                        }
+                        .contentShape(Rectangle())
                     }
-                    .contentShape(Rectangle())
                 }
                 .foregroundStyle(.primary)
                 .accessibilityIdentifier("profile_language")

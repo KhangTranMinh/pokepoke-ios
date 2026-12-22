@@ -4,6 +4,8 @@ import UIKit
 /// Bảng màu app (tông đỏ san hô + navy), mỗi role có bản light / dark.
 public enum PokeColor {
     public static let primary = adaptive(light: 0xB8401F, dark: 0xFFB5A0)
+    /// Chữ / icon trên nền `primary` (dark: `primary` sáng nên chữ phải tối, trắng sẽ khó đọc).
+    public static let onPrimary = adaptive(light: 0xFFFFFF, dark: 0x5F1500)
     public static let primaryContainer = adaptive(light: 0xFFDBD1, dark: 0x8F2A0B)
     public static let secondary = adaptive(light: 0x3D5A80, dark: 0xA9C7F0)
     public static let tertiaryContainer = adaptive(light: 0xFFDEA6, dark: 0x5C4200)
@@ -26,6 +28,13 @@ public enum PokeColor {
         Color(UIColor { @Sendable trait in
             trait.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light)
         })
+    }
+}
+
+extension View {
+    /// `.borderedProminent` với chữ `PokeColor.onPrimary` (đủ tương phản ở cả light / dark).
+    public func pokeProminentButton() -> some View {
+        buttonStyle(.borderedProminent).foregroundStyle(PokeColor.onPrimary)
     }
 }
 
