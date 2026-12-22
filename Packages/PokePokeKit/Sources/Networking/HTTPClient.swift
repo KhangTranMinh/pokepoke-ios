@@ -1,45 +1,6 @@
 import Core
 import Foundation
 
-/// Lớp gửi request thật. Bản thật bọc URLSession; test dùng FakeTransport (TestSupport).
-public protocol HTTPTransport: Sendable {
-    func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse)
-}
-
-public struct URLSessionTransport: HTTPTransport {
-    private let session: URLSession
-    public init(session: URLSession = .shared) { self.session = session }
-    public func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
-        let (data, response) = try await session.data(for: request)
-        guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
-        return (data, http)
-    }
-}
-
-public enum HTTPMethod: String, Sendable { case get = "GET", post = "POST", put = "PUT", patch = "PATCH", delete = "DELETE" }
-
-public struct HTTPRequest: Sendable, Equatable {
-    public var method: HTTPMethod
-    public var path: String                // không có "/" đầu, vd. "v1/pokemon"
-    public var query: [URLQueryItem]
-    public var body: Data?                 // JSON đã encode
-    public var sendsToken: Bool            // false cho POST v1/auth/google
-    public init(_ method: HTTPMethod, _ path: String, query: [URLQueryItem] = [], body: Data? = nil, sendsToken: Bool = true) {
-        self.method = method
-        self.path = path
-        self.query = query
-        self.body = body
-        self.sendsToken = sendsToken
-    }
-}
-
-/// Kết quả refresh, AppData trả cho HTTPClient.
-public enum TokenRefreshResult: Sendable, Equatable {
-    case refreshed(accessToken: String)   // đã có access token mới (do mình refresh, hoặc luồng khác vừa refresh xong)
-    case loggedOut                        // refresh bị 401 / không có refresh token → coi như đăng xuất
-    case failed(AppError)                 // mạng / 429 / 5xx / Keychain: giữ phiên, request báo lỗi này
-}
-
 public final class HTTPClient: Sendable {
     private let baseURL: URL
     private let transport: any HTTPTransport
@@ -125,42 +86,5 @@ public final class HTTPClient: Sendable {
 
     static func errorCode(in data: Data) -> String? {
         (try? JSONCoding.decoder.decode(ErrorBody.self, from: data))?.error?.code
-    }
-}
-
-public enum JSONCoding {
-    /// Ngày ISO-8601 có hoặc không có phần thập phân giây.
-    public static let decoder: JSONDecoder = {
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .custom { decoder in
-            let container = try decoder.singleValueContainer()
-            let text = try container.decode(String.self)
-            if let date = try? Date(text, strategy: .iso8601) { return date }
-            if let date = try? Date(text, strategy: Date.ISO8601FormatStyle(includingFractionalSeconds: true)) { return date }
-            throw DecodingError.dataCorruptedError(in: container, debugDescription: "Ngày không phải ISO-8601: \(text)")
-        }
-        return decoder
-    }()
-
-    public static let encoder: JSONEncoder = {
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        return encoder
-    }()
-}
-
-public enum ClientHeaders {
-    /// Accept-Language + X-Device-Name (api.md đầu file). `language`: "en" | "vi".
-    public static func make(language: String, deviceName: String) -> [String: String] {
-        ["Accept-Language": language, "X-Device-Name": deviceName]
-    }
-
-    /// Simulator: "<SIMULATOR_DEVICE_NAME> (Simulator)"; máy thật: `model` (vd. "iPhone").
-    /// Chỉ ASCII in được (0x20–0x7E), cắt 64 ký tự, rỗng → "iPhone".
-    public static func deviceName(environment: [String: String] = ProcessInfo.processInfo.environment, model: String) -> String {
-        let raw = environment["SIMULATOR_DEVICE_NAME"].map { "\($0) (Simulator)" } ?? model
-        let ascii = String(raw.unicodeScalars.filter { (0x20...0x7E).contains($0.value) }.map(Character.init))
-        let trimmed = String(ascii.trimmingCharacters(in: .whitespaces).prefix(64)).trimmingCharacters(in: .whitespaces)
-        return trimmed.isEmpty ? "iPhone" : trimmed
     }
 }

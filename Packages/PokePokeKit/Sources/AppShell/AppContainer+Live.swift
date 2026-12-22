@@ -1,0 +1,68 @@
+import AppData
+import AppState
+import Core
+import Domain
+import FeatureAuth
+import Foundation
+import Localization
+import Navigation
+import Networking
+import SwiftData
+import UIKit
+
+extension AppContainer {
+    /// App target gọi. `wrapTransport`: debug tool bọc transport để ghi network log (Dev / QA).
+    public static func live(
+        google: any GoogleSignInProviding,
+        arguments: [String] = ProcessInfo.processInfo.arguments,
+        wrapTransport: @MainActor (any HTTPTransport) -> any HTTPTransport = { $0 }
+    ) -> AppContainer {
+        // Ảnh: AsyncImage dùng URLCache.shared (plan.md §6).
+        URLCache.shared = URLCache(memoryCapacity: 50_000_000, diskCapacity: 200_000_000)
+        let config = AppConfig.fromInfoPlist()
+        let bundleId = Bundle.main.bundleIdentifier ?? "pokepoke"
+        let secure = KeychainStore(service: "\(bundleId).auth")
+        let defaults = UserDefaultsStore()
+        let resetForUITest = arguments.contains("-uitest-reset")
+        if resetForUITest { UserDefaults.standard.removePersistentDomain(forName: bundleId) }
+        // Keychain còn lại sau khi gỡ app → lần chạy đầu sau khi cài: xóa (plan.md §7).
+        if defaults.string(AppSettings.Keys.installed) == nil {
+            try? secure.removeAll()
+            defaults.set("true", AppSettings.Keys.installed)
+        }
+        let database: ModelContainer
+        do {
+            database = try AppDatabase.makeContainer(inMemory: resetForUITest)
+        } catch {
+            preconditionFailure("Không tạo được SwiftData store: \(error)")
+        }
+        let tokens = TokenStore(secure: secure)
+        let unauthorized = UnauthorizedRelay()
+        let refreshRelay = TokenRefreshRelay()
+        let deviceName = ClientHeaders.deviceName(model: UIDevice.current.model)
+        let client = HTTPClient(
+            baseURL: config.baseURL,
+            transport: wrapTransport(URLSessionTransport()),
+            headers: { ClientHeaders.make(language: L10n.language, deviceName: deviceName) },
+            token: { tokens.current },
+            onUnauthorized: { token in await unauthorized.notify(token) },
+            refresh: { await refreshRelay.refresh($0) }
+        )
+        let auth = AuthRepositoryImpl(client: client, secure: secure, tokens: tokens)
+        refreshRelay.set { await auth.refreshTokens(expired: $0) }
+        let container = AppContainer(
+            config: config,
+            settings: AppSettings(store: defaults),
+            pokemon: PokemonRepositoryImpl(client: client, container: database),
+            favouritesRepository: FavouritesRepositoryImpl(client: client, container: database),
+            auth: auth,
+            google: google,
+            // UI test: không hiện hộp thoại quyền của hệ thống (nó chặn UI test sau onboarding).
+            notificationPermission: resetForUITest ? NoNotificationPermission() : LiveNotificationPermission(),
+            heartbeatRepository: HeartbeatRepositoryImpl(client: client, store: defaults)
+        )
+        let session = container.session
+        unauthorized.set { token in await session.handleUnauthorized(token: token) }
+        return container
+    }
+}

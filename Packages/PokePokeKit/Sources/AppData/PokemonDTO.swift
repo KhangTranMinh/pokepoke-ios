@@ -55,29 +55,3 @@ struct PokemonDetailDTO: Decodable, Sendable {
         )
     }
 }
-
-struct FavouriteListDTO: Decodable, Sendable { let items: [FavouriteItemDTO] }
-struct FavouriteItemDTO: Decodable, Sendable {
-    let pokemon: PokemonItemDTO
-    let addedAt: Date
-    var model: FavouritePokemon { FavouritePokemon(pokemon: pokemon.model, addedAt: addedAt) }
-}
-
-struct UserDTO: Decodable, Sendable { let id: String; let email: String; let displayName: String }
-struct SessionTokensDTO: Decodable, Sendable {
-    let accessToken: String
-    let accessTokenExpiresAt: Date
-    let refreshToken: String
-    let refreshTokenExpiresAt: Date
-}
-struct LoginResultDTO: Decodable, Sendable { let status: String; let session: SessionTokensDTO?; let user: UserDTO? }
-struct RefreshResultDTO: Decodable, Sendable { let session: SessionTokensDTO }
-struct RefreshTokenBody: Encodable, Sendable { let refreshToken: String }   // refresh và logout
-struct DeviceSessionListDTO: Decodable, Sendable { let items: [DeviceSessionDTO] }
-struct DeviceSessionDTO: Decodable, Sendable {
-    let id: String; let deviceName: String; let createdAt: Date; let lastUsedAt: Date; let current: Bool
-    var model: DeviceSession {
-        DeviceSession(id: id, deviceName: deviceName, createdAt: createdAt, lastUsedAt: lastUsedAt, isCurrent: current)
-    }
-}
-struct GoogleLoginBody: Encodable, Sendable { let idToken: String }
