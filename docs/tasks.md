@@ -77,7 +77,7 @@
 
 ## Giai đoạn 3 — Ngoài app + giám sát
 
-- [ ] **I12: Deeplink + UI test điều hướng.** Đọc: navigation.md §2, §7. Làm: mục "Thử deeplink" trong `README.md`. Test: `AppShellTests` — `AppContainer.open(url)` cho mọi dòng bảng navigation.md §2 (đã / chưa đăng nhập, chưa onboarding). UI test: dòng I12 của navigation.md §7.
+- [x] **I12: Deeplink + UI test điều hướng.** Đọc: navigation.md §2, §7. Làm: mục "Thử deeplink" trong `README.md`. Test: `AppShellTests` — `AppContainer.open(url)` cho mọi dòng bảng navigation.md §2 (đã / chưa đăng nhập, chưa onboarding). UI test: dòng I12 của navigation.md §7.
 
 - [ ] **I13: Notification giả lập.** Đọc: navigation.md §3. Làm: protocol `NotificationPermission` trong AppShell (`func request() async`, `func isAuthorized() async -> Bool`; bản thật bọc `UNUserNotificationCenter`), xin quyền một lần theo navigation.md §3; `Tools/push/random-pokemon-{dev,qa,prod}.apns`; README mục "Thử notification". Test: chỉ hỏi một lần; không hỏi khi chưa xong onboarding; `openNotification` payload đúng / `type` lạ / id sai. Kiểm tay: cấp quyền → `simctl push` → bấm banner → Details (chưa đăng nhập → Login trước).
 
