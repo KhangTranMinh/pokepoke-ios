@@ -99,6 +99,8 @@ public final class AppSettings {
 
 ### 1.3. `Core/Stores.swift` (đã chạy thử)
 
+> **I18: đã tách thành** `Core/KeyValueStore.swift` (`KeyValueStore`, `UserDefaultsStore`), `Core/SecureStore.swift` (`SecureStore`, `KeychainError`, `KeychainStore`), `Core/AppClock.swift`. `InMemoryKeyValueStore` và `InMemorySecureStore` chuyển sang `TestSupport/InMemoryStores.swift` (code bên dưới giữ nguyên, chỉ đổi chỗ).
+
 `KeyValueStore` (UserDefaults, chuỗi), `SecureStore` (Keychain), `AppClock`. Bản `InMemory*` cho test.
 
 ```swift
@@ -509,6 +511,8 @@ Test DesignSystem: hex → màu, `prefersWhiteText`. Không snapshot test.
 ## 4. `Networking`
 
 ### 4.1. `Networking/HTTPClient.swift` (đã chạy thử; I17 thêm refresh — §11)
+
+> **I18: đã tách thành** `HTTPTransport.swift` (`HTTPTransport`, `URLSessionTransport`), `HTTPRequest.swift` (`HTTPMethod`, `HTTPRequest`), `TokenRefreshResult.swift`, `HTTPClient.swift`, `JSONCoding.swift`, `ClientHeaders.swift`.
 
 ```swift
 import Core
@@ -1073,6 +1077,8 @@ Logic `trigger`: `signature = "\(userId ?? "null")|\(info.locale)|\(info.pushEna
 `@Model` chỉ dùng trong `@ModelActor` (actor có `modelContext` riêng) — ra ngoài luôn là struct Domain. Repository là `struct` / `final class` `Sendable`. Mạng trước, mất mạng đọc cache; ghi cache lỗi chỉ log.
 
 ### 6.1. `AppData/DTO.swift` (đã chạy thử)
+
+> **I18: đã tách thành** `PokemonDTO.swift`, `FavouriteDTO.swift`, `AuthDTO.swift` (user, session tokens, login / refresh / logout body, device session).
 
 ```swift
 import Domain
@@ -2193,6 +2199,8 @@ public final class CallRecorder<Value: Sendable>: Sendable {
 
 ## 9. `AppShell/AppContainer.swift` (đã chạy thử)
 
+> **I18: đã tách thành** `AppContainer.swift` (class + init + factory), `AppContainer+Live.swift` (`static func live`, `UITestNotificationPermission` cho `-uitest-reset`), `Relays.swift` (`UnauthorizedRelay`, `TokenRefreshRelay`), `DeviceEnvironment.swift`. `AppContainer.init` không còn giá trị mặc định cho `notificationPermission` / `heartbeatRepository` (`NoHeartbeatRepository` đã xoá, `NoNotificationPermission` đổi thành `UITestNotificationPermission`): test truyền fake rõ ràng.
+
 `RootView` + `AdaptiveSplit`: [navigation.md](navigation.md) §5. Mỗi task nối feature mới thêm vào đây: ViewModel của tab gốc là `lazy var` (giữ suốt app); ViewModel của màn push (Details, Sessions) tạo mới bằng hàm `makeXxxViewModel(...)`.
 
 ```swift
@@ -2649,6 +2657,8 @@ Hợp đồng: `../pokepoke-backend/docs/api.md` §2 (`Session`), §4.9, §4.10,
 
 ### 11.1. `Networking/HTTPClient.swift` (đổi)
 
+> I18: `TokenRefreshResult` nằm ở `Networking/TokenRefreshResult.swift` (xem §4.1).
+
 ```swift
 /// Kết quả refresh, AppData trả cho HTTPClient.
 public enum TokenRefreshResult: Sendable, Equatable {
@@ -2669,6 +2679,8 @@ public enum TokenRefreshResult: Sendable, Equatable {
 - Heartbeat: vẫn được refresh (nhánh 1); chỉ không gọi `onUnauthorized` (như cũ).
 
 ### 11.2. `AppData/DTO.swift` (đổi)
+
+> I18: các kiểu mới nằm trong `AppData/AuthDTO.swift` (xem §6.1).
 
 ```swift
 struct SessionTokensDTO: Decodable, Sendable {
@@ -2699,6 +2711,8 @@ Bỏ `SessionTokenDTO` cũ.
 - `token()` (Domain) vẫn trả access token: `SessionStore.handleUnauthorized(token:)` so với access token hiện tại nên 401 của token cũ (trước refresh) bị bỏ qua — không đổi.
 
 ### 11.4. `AppShell/AppContainer.swift` (đổi)
+
+> I18: `TokenRefreshRelay` nằm ở `AppShell/Relays.swift`, `live` ở `AppShell/AppContainer+Live.swift` (xem §9).
 
 - Thêm `final class TokenRefreshRelay: Sendable` giống `UnauthorizedRelay` (HTTPClient được tạo trước `AuthRepositoryImpl`): `set(_ handler: @escaping @Sendable (String) async -> TokenRefreshResult)`, `refresh(_ token: String) async -> TokenRefreshResult` (chưa set → `.loggedOut`).
 - `live`: tạo relay, truyền `refresh: { await refreshRelay.refresh($0) }` vào `HTTPClient`; tạo `let auth = AuthRepositoryImpl(...)` thành biến riêng rồi `refreshRelay.set { await auth.refreshTokens(expired: $0) }`.

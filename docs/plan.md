@@ -79,7 +79,7 @@ Luật bắt buộc (checklist §10):
 
 | Target | Phụ thuộc | Nội dung | Test target |
 |---|---|---|---|
-| `Core` | — | `AppError`, `appErrorOf`, `AppSettings`, `KeyValueStore` (+`UserDefaultsStore`, `InMemoryKeyValueStore`), `SecureStore` (+`KeychainStore`, `InMemorySecureStore`), `AppClock`, `AppConfig` | `CoreTests` |
+| `Core` | — | `AppError`, `appErrorOf`, `AppSettings`, `KeyValueStore` (+`UserDefaultsStore`), `SecureStore` (+`KeychainStore`), `AppClock`, `AppConfig` | `CoreTests` |
 | `Localization` | Core | `L10n`, text của `AppError`; **`Resources/Localizable.xcstrings`** | `LocalizationTests` |
 | `DesignSystem` | Core, Localization | Màu, kích thước, component (`PokemonCard`, `ErrorView`, `LoadMoreFooter`, `OfflineBanner`, `.errorAlert`...) | `DesignSystemTests` |
 | `Networking` | Core | `HTTPTransport`, `URLSessionTransport`, `HTTPRequest`, `HTTPClient` (`throws(AppError)`), `ClientHeaders`, `JSONCoding` | `NetworkingTests` |
@@ -94,7 +94,7 @@ Luật bắt buộc (checklist §10):
 | `FeatureFavourite` | (như trên) | Tab Favourite | `FeatureFavouriteTests` |
 | `FeatureProfile` | (như trên) | Tab Me, Sessions | `FeatureProfileTests` |
 | `AppShell` | **tất cả** | `AppContainer`, `RootView`, `AdaptiveSplit`, xin quyền notification, trigger heartbeat | `AppShellTests` |
-| `TestSupport` | Core, Domain, Networking, Navigation | `FakeTransport`, fake repository, `Fixtures` (**chỉ test target được phụ thuộc**) | — |
+| `TestSupport` | Core, Domain, Networking, Navigation | `FakeTransport`, fake repository, `InMemoryKeyValueStore`, `InMemorySecureStore`, `Fixtures` (**chỉ test target được phụ thuộc**) | — |
 
 - Target UI (`DesignSystem`, `Navigation`, `Feature*`, `AppShell` + test của chúng) dùng `.defaultIsolation(MainActor.self)`. `Core`, `Networking`, `Domain`, `AppData`, `AppState` **không** (model / repository chạy ở mọi luồng); store của `AppState` tự ghi `@MainActor`.
 - **Chỉ `AppShell` import `AppData` và `Networking`.** Feature không import hai target này.

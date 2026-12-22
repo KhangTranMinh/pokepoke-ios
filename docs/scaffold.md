@@ -20,6 +20,7 @@ Packages/PokePokeKit/Tests/<Target>Tests/...     (14 test target)
 
 ## 2. `project.yml`
 
+- **I18:** `App/Assets.xcassets` (`AccentColor`, `AppIcon-Dev|QA`, `AppIcon`; sinh bằng `xcrun swift scripts/make-icons.swift`) và `App/PrivacyInfo.xcprivacy` nằm trong `sources: [App]` nên xcodegen tự đưa vào resources của target `PokePoke`; mỗi xcconfig đặt `ASSETCATALOG_COMPILER_APPICON_NAME`.
 - 6 cấu hình (`Dev|QA|Prod` × `Debug|Release`), mỗi cấu hình gắn một xcconfig; 3 scheme `PokePoke-Dev|QA|Prod`. Chỉ scheme Dev chạy UI test.
 - Ký cho simulator: `CODE_SIGN_IDENTITY: "-"`, không team. Đã kiểm: app chạy, Keychain hoạt động.
 - `GoogleSignIn` 10.1.0 (`exactVersion`) chỉ gắn vào App target. Lần build đầu tải package (~1 phút, cần mạng). `Package.resolved` nằm trong `.xcodeproj` (không commit) — chấp nhận vì version đã pin chính xác.
@@ -362,6 +363,8 @@ done
 ## 5. `Makefile` + `scripts/simulator.sh`
 
 Simulator: tự lấy iPhone đầu tiên có sẵn; ghi đè `make check SIM="iPhone 17"`. Chọn tên trong `Makefile` bằng script riêng vì dấu `(` trong `$(shell ...)` làm `make` báo lỗi "unterminated call".
+
+> **I18:** `Makefile` thêm `make format` / `make lint` (swift-format, cấu hình `.swift-format`) và `check` chạy `lint` đầu tiên; bản dưới là bản gốc I01.
 
 ```make
 SIM ?= $(shell scripts/simulator.sh)
