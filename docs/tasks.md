@@ -94,7 +94,7 @@
 
 > Backend (Dev / QA / Prod) đã chuyển sang Phase 1e: `POST v1/auth/google` trả `session` dạng mới (`accessToken` / `refreshToken`), không còn `token` / `expiresAt`. Bản iOS hiện tại **không đăng nhập được** với backend mới. Android đã làm (T30). Không cần tương thích dữ liệu của bản app cũ (Keychain cũ coi như chưa đăng nhập).
 
-- [ ] **I17: Access token JWT + refresh token (tự refresh khi hết hạn).**
+- [x] **I17: Access token JWT + refresh token (tự refresh khi hết hạn).**
   - Đọc: contracts.md §11 (đặc tả của task này, toàn bộ), §4.1, §5.5, §6.7, §9; plan.md §7; `../pokepoke-backend/docs/api.md` §2 (model `Session`), §4.6, §4.9, §4.10, §5 / §7 (`401 unauthorized` vs `401 token_expired`), §8; debugtool.md §4 (`NetworkLog.swift`).
   - Làm: đúng contracts.md §11 — `Networking` (`TokenRefreshResult`, `HTTPClient` thêm `refresh`, gửi lại request một lần); `AppData` (`SessionTokensDTO`, `TokenStore` giữ cặp token, `AuthRepositoryImpl` lưu 4 khóa token mới, `refreshTokens(expired:)` single-flight, logout gửi `refreshToken`); `AppShell` (`TokenRefreshRelay`, nối vào `AppContainer.live`); debug tool che `accessToken` / `refreshToken` / `idToken` trong body; cập nhật plan.md §7 (khóa Keychain).
   - Test: contracts.md §11.6 (HTTPClient, AuthRepositoryImpl, debug tool).
