@@ -64,8 +64,15 @@ struct FavouriteItemDTO: Decodable, Sendable {
 }
 
 struct UserDTO: Decodable, Sendable { let id: String; let email: String; let displayName: String }
-struct SessionTokenDTO: Decodable, Sendable { let token: String; let expiresAt: Date }
-struct LoginResultDTO: Decodable, Sendable { let status: String; let session: SessionTokenDTO?; let user: UserDTO? }
+struct SessionTokensDTO: Decodable, Sendable {
+    let accessToken: String
+    let accessTokenExpiresAt: Date
+    let refreshToken: String
+    let refreshTokenExpiresAt: Date
+}
+struct LoginResultDTO: Decodable, Sendable { let status: String; let session: SessionTokensDTO?; let user: UserDTO? }
+struct RefreshResultDTO: Decodable, Sendable { let session: SessionTokensDTO }
+struct RefreshTokenBody: Encodable, Sendable { let refreshToken: String }   // refresh và logout
 struct DeviceSessionListDTO: Decodable, Sendable { let items: [DeviceSessionDTO] }
 struct DeviceSessionDTO: Decodable, Sendable {
     let id: String; let deviceName: String; let createdAt: Date; let lastUsedAt: Date; let current: Bool

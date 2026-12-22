@@ -74,7 +74,8 @@ struct RepositoryBehaviourTests {
     @Test("refreshAccount with a different user id is notFound and keeps the stored session")
     func refreshAccountOtherUser() async throws {
         transport.on("POST v1/auth/google", .json(status: 200, body: """
-            {"status":"authenticated","session":{"token":"tok","expiresAt":"2027-01-01T00:00:00Z"},
+            {"status":"authenticated","session":{"accessToken":"acc","accessTokenExpiresAt":"2027-01-01T00:15:00Z",
+             "refreshToken":"ref","refreshTokenExpiresAt":"2027-01-31T00:00:00Z"},
              "user":{"id":"u1","email":"ash@example.com","displayName":"Ash"}}
             """))
         let secure = InMemorySecureStore()
