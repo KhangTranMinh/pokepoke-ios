@@ -1,5 +1,6 @@
 import Core
 import Foundation
+import Synchronization
 import Testing
 import TestSupport
 @testable import Networking
@@ -11,6 +12,23 @@ func makeClient(_ transport: FakeTransport, token: String? = "abc", log: TokenLo
                headers: { ClientHeaders.make(language: "vi", deviceName: "iPhone 17 (Simulator)") },
                token: { token }, onUnauthorized: { await log.add($0) })
 }
+
+final class TokenBox: Sendable { let value = Mutex("old") }
+
+/// Client có token đổi được (giả lập AuthRepository ghi token mới) và `refresh` ghi lại token đã hết hạn.
+func makeRefreshingClient(_ transport: FakeTransport, log: TokenLog, refreshed: TokenLog,
+                          result: TokenRefreshResult, box: TokenBox = TokenBox()) throws -> HTTPClient {
+    HTTPClient(baseURL: try #require(URL(string: "https://example.com/")), transport: transport,
+               headers: { [:] }, token: { box.value.withLock { $0 } },
+               onUnauthorized: { await log.add($0) },
+               refresh: { expired in
+                   await refreshed.add(expired)
+                   if case .refreshed(let new) = result { box.value.withLock { $0 = new } }
+                   return result
+               })
+}
+
+private let expiredBody = #"{"error":{"code":"token_expired","message":"x"}}"#
 
 @Test("401 with a token calls onUnauthorized and throws server error")
 func unauthorized() async throws {
@@ -138,4 +156,90 @@ func deviceNameTruncated() {
     let name = ClientHeaders.deviceName(environment: [:], model: long)
     #expect(name.count == 64)
     #expect(name == String(repeating: "A", count: 64))
+}
+
+
+@Test("401 token_expired refreshes once, retries with the new token and returns the retry body")
+func refreshAndRetry() async throws {
+    let transport = FakeTransport()
+    transport.onSequence("GET v1/me", [.json(status: 401, body: expiredBody), .json(status: 200, body: #"{"ok":true}"#)])
+    let log = TokenLog(), refreshed = TokenLog()
+    let client = try makeRefreshingClient(transport, log: log, refreshed: refreshed, result: .refreshed(accessToken: "new"))
+    let data = try await client.send(HTTPRequest(.get, "v1/me"))
+    #expect(String(decoding: data, as: UTF8.self) == #"{"ok":true}"#)
+    #expect(await refreshed.tokens == ["old"])
+    #expect(transport.requests.count == 2)
+    #expect(transport.requests[0].value(forHTTPHeaderField: "Authorization") == "Bearer old")
+    #expect(transport.requests[1].value(forHTTPHeaderField: "Authorization") == "Bearer new")
+    #expect(await log.tokens.isEmpty)
+}
+
+@Test("retry that is still token_expired does not refresh again and calls onUnauthorized")
+func retryStillExpired() async throws {
+    let transport = FakeTransport()
+    transport.on("GET v1/me", .json(status: 401, body: expiredBody))
+    let log = TokenLog(), refreshed = TokenLog()
+    let client = try makeRefreshingClient(transport, log: log, refreshed: refreshed, result: .refreshed(accessToken: "new"))
+    await #expect(throws: AppError.server(status: 401, code: "token_expired")) { try await client.send(HTTPRequest(.get, "v1/me")) }
+    #expect(await refreshed.tokens == ["old"])
+    #expect(transport.requests.count == 2)
+    #expect(await log.tokens == ["new"])
+}
+
+@Test("refresh loggedOut calls onUnauthorized and throws 401")
+func refreshLoggedOut() async throws {
+    let transport = FakeTransport()
+    transport.on("GET v1/me", .json(status: 401, body: expiredBody))
+    let log = TokenLog(), refreshed = TokenLog()
+    let client = try makeRefreshingClient(transport, log: log, refreshed: refreshed, result: .loggedOut)
+    await #expect(throws: AppError.server(status: 401, code: "token_expired")) { try await client.send(HTTPRequest(.get, "v1/me")) }
+    #expect(await log.tokens == ["old"])
+    #expect(transport.requests.count == 1)
+}
+
+@Test("refresh failure keeps the session and rethrows that error")
+func refreshFailed() async throws {
+    let transport = FakeTransport()
+    transport.on("GET v1/me", .json(status: 401, body: expiredBody))
+    let log = TokenLog(), refreshed = TokenLog()
+    let client = try makeRefreshingClient(transport, log: log, refreshed: refreshed, result: .failed(.noConnection))
+    await #expect(throws: AppError.noConnection) { try await client.send(HTTPRequest(.get, "v1/me")) }
+    #expect(await log.tokens.isEmpty)
+}
+
+@Test("401 unauthorized does not refresh")
+func unauthorizedNoRefresh() async throws {
+    let transport = FakeTransport()
+    transport.on("GET v1/me", .json(status: 401, body: #"{"error":{"code":"unauthorized"}}"#))
+    let log = TokenLog(), refreshed = TokenLog()
+    let client = try makeRefreshingClient(transport, log: log, refreshed: refreshed, result: .refreshed(accessToken: "new"))
+    await #expect(throws: AppError.server(status: 401, code: "unauthorized")) { try await client.send(HTTPRequest(.get, "v1/me")) }
+    #expect(await refreshed.tokens.isEmpty)
+    #expect(await log.tokens == ["old"])
+}
+
+@Test("sendsToken false with token_expired neither refreshes nor calls onUnauthorized")
+func noTokenRequestNeverRefreshes() async throws {
+    let transport = FakeTransport()
+    transport.on("POST v1/auth/refresh", .json(status: 401, body: expiredBody))
+    let log = TokenLog(), refreshed = TokenLog()
+    let client = try makeRefreshingClient(transport, log: log, refreshed: refreshed, result: .refreshed(accessToken: "new"))
+    await #expect(throws: AppError.server(status: 401, code: "token_expired")) {
+        try await client.send(HTTPRequest(.post, "v1/auth/refresh", body: Data("{}".utf8), sendsToken: false))
+    }
+    #expect(await refreshed.tokens.isEmpty)
+    #expect(await log.tokens.isEmpty)
+}
+
+@Test("heartbeat token_expired with loggedOut does not call onUnauthorized")
+func heartbeatExpiredLoggedOut() async throws {
+    let transport = FakeTransport()
+    transport.on("POST v1/heartbeat", .json(status: 401, body: expiredBody))
+    let log = TokenLog(), refreshed = TokenLog()
+    let client = try makeRefreshingClient(transport, log: log, refreshed: refreshed, result: .loggedOut)
+    await #expect(throws: AppError.server(status: 401, code: "token_expired")) {
+        try await client.send(HTTPRequest(.post, "v1/heartbeat", body: Data("{}".utf8)))
+    }
+    #expect(await refreshed.tokens == ["old"])
+    #expect(await log.tokens.isEmpty)
 }

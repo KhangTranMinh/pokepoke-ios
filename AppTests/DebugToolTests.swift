@@ -46,6 +46,35 @@ struct LoggingTransportTests {
         #expect(entry.requestHeaders["Accept-Language"] == "en")
     }
 
+    @Test("token fields are masked at any depth in request and response bodies, other data untouched")
+    func masksSecrets() async throws {
+        let log = NetworkLog()
+        let response = #"{"session":{"accessToken":"access-token-value","refreshToken":"refresh-token-value","n":1},"list":[{"idToken":"google-id-token"}],"name":"Ash"}"#
+        let transport = LoggingTransport(inner: StubTransport(result: .success((Data(response.utf8), 200))), log: log)
+        var request = try request()
+        request.httpMethod = "POST"
+        request.httpBody = Data(#"{"refreshToken":"refresh-token-value"}"#.utf8)
+        let (data, _) = try await transport.send(request)
+        #expect(String(decoding: data, as: UTF8.self) == response)            // dữ liệu thật không đổi
+        let entry = try #require(log.entries.first)
+        let body = try #require(entry.responseBody)
+        #expect(!body.contains("access-token-value") && !body.contains("refresh-token-value") && !body.contains("google-id-token"))
+        #expect(body.contains(DebugText.mask("access-token-value")))
+        #expect(body.contains(DebugText.mask("google-id-token")))
+        #expect(body.contains("\"name\" : \"Ash\""))
+        let sent = try #require(entry.requestBody)
+        #expect(!sent.contains("refresh-token-value") && sent.contains(DebugText.mask("refresh-token-value")))
+        #expect(request.httpBody == Data(#"{"refreshToken":"refresh-token-value"}"#.utf8))
+    }
+
+    @Test("a body that is not JSON is kept as is")
+    func nonJSONBodyUnchanged() async throws {
+        let log = NetworkLog()
+        let transport = LoggingTransport(inner: StubTransport(result: .success((Data("plain accessToken text".utf8), 200))), log: log)
+        _ = try await transport.send(try request())
+        #expect(log.entries.first?.responseBody == "plain accessToken text")
+    }
+
     @Test("network error is logged and rethrown")
     func failure() async throws {
         let log = NetworkLog()

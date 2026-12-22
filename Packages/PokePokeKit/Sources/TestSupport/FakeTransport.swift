@@ -11,19 +11,32 @@ public final class FakeTransport: HTTPTransport {
     }
 
     private let replies = Mutex<[String: Reply]>([:])
+    private let sequences = Mutex<[String: [Reply]]>([:])
+    private let gates = Mutex<[String: Gate]>([:])
     private let recorded = Mutex<[URLRequest]>([])
 
     public init() {}
 
     /// vd. `on("GET v1/pokemon", .json(status: 200, body: fixture("backend_list.json")))`
     public func on(_ key: String, _ reply: Reply) { replies.withLock { $0[key] = reply } }
+    /// Trả lần lượt từng reply cho key (reply cuối lặp lại).
+    public func onSequence(_ key: String, _ list: [Reply]) { sequences.withLock { $0[key] = list } }
+    /// Request tới key này bị giữ lại cho tới khi `gate.open()`.
+    public func hold(_ key: String, until gate: Gate) { gates.withLock { $0[key] = gate } }
     public var requests: [URLRequest] { recorded.withLock { $0 } }
 
     public func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         recorded.withLock { $0.append(request) }
         let path = request.url.map { String($0.path.drop(while: { $0 == "/" })) } ?? ""
         let key = "\(request.httpMethod ?? "GET") \(path)"
-        guard let reply = replies.withLock({ $0[key] }) else { throw URLError(.cannotFindHost) }
+        if let gate = gates.withLock({ $0[key] }) { await gate.wait() }
+        let queued: Reply? = sequences.withLock { all in
+            guard var list = all[key], !list.isEmpty else { return nil }
+            let first = list.count > 1 ? list.removeFirst() : list[0]
+            all[key] = list
+            return first
+        }
+        guard let reply = queued ?? replies.withLock({ $0[key] }) else { throw URLError(.cannotFindHost) }
         let url = request.url ?? URL(fileURLWithPath: "/")
         switch reply {
         case .json(let status, let body):
@@ -34,4 +47,16 @@ public final class FakeTransport: HTTPTransport {
             throw URLError(code)
         }
     }
+}
+
+/// Cổng chặn một key cho tới khi `open()` — test hai lời gọi chồng nhau.
+public actor Gate {
+    private var isOpen = false
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+    public init() {}
+    func wait() async {
+        if isOpen { return }
+        await withCheckedContinuation { waiters.append($0) }
+    }
+    public func open() { isOpen = true; waiters.forEach { $0.resume() }; waiters = [] }
 }

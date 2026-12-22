@@ -89,20 +89,24 @@ public final class AppContainer {
         }
         let tokens = TokenStore(secure: secure)
         let unauthorized = UnauthorizedRelay()
+        let refreshRelay = TokenRefreshRelay()
         let deviceName = ClientHeaders.deviceName(model: UIDevice.current.model)
         let client = HTTPClient(
             baseURL: config.baseURL,
             transport: wrapTransport(URLSessionTransport()),
             headers: { ClientHeaders.make(language: L10n.language, deviceName: deviceName) },
             token: { tokens.current },
-            onUnauthorized: { token in await unauthorized.notify(token) }
+            onUnauthorized: { token in await unauthorized.notify(token) },
+            refresh: { await refreshRelay.refresh($0) }
         )
+        let auth = AuthRepositoryImpl(client: client, secure: secure, tokens: tokens)
+        refreshRelay.set { await auth.refreshTokens(expired: $0) }
         let container = AppContainer(
             config: config,
             settings: AppSettings(store: defaults),
             pokemon: PokemonRepositoryImpl(client: client, container: database),
             favouritesRepository: FavouritesRepositoryImpl(client: client, container: database),
-            auth: AuthRepositoryImpl(client: client, secure: secure, tokens: tokens),
+            auth: auth,
             google: google,
             // UI test: không hiện hộp thoại quyền của hệ thống (nó chặn UI test sau onboarding).
             notificationPermission: resetForUITest ? NoNotificationPermission() : LiveNotificationPermission(),
@@ -187,4 +191,14 @@ public struct NoHeartbeatRepository: HeartbeatRepository {
     public func lastSent() async -> HeartbeatRecord? { nil }
     public func send(_ info: HeartbeatDeviceInfo, installationId: String) async throws(AppError) {}
     public func saveLastSent(_ record: HeartbeatRecord) async {}
+}
+
+/// Như `UnauthorizedRelay`: HTTPClient được tạo trước `AuthRepositoryImpl` → chuyển tiếp refresh qua hộp này.
+final class TokenRefreshRelay: Sendable {
+    private let handler = Mutex<(@Sendable (String) async -> TokenRefreshResult)?>(nil)
+    func set(_ handler: @escaping @Sendable (String) async -> TokenRefreshResult) { self.handler.withLock { $0 = handler } }
+    func refresh(_ token: String) async -> TokenRefreshResult {
+        guard let handler = handler.withLock({ $0 }) else { return .loggedOut }
+        return await handler(token)
+    }
 }

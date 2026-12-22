@@ -11,7 +11,8 @@ struct AccountRepositoryTests {
     @Test("login writes the session to the secure store")
     func login() async throws {
         transport.on("POST v1/auth/google", .json(status: 200, body: """
-            {"status":"authenticated","session":{"token":"tok","expiresAt":"2027-01-01T00:00:00Z"},
+            {"status":"authenticated","session":{"accessToken":"acc","accessTokenExpiresAt":"2027-01-01T00:15:00Z",
+             "refreshToken":"ref","refreshTokenExpiresAt":"2027-01-31T00:00:00Z"},
              "user":{"id":"u1","email":"ash@example.com","displayName":"Ash"}}
             """))
         let secure = InMemorySecureStore()
@@ -20,7 +21,12 @@ struct AccountRepositoryTests {
                                             now: { Date(timeIntervalSince1970: 100) })
         let session = try await repository.login(googleIdToken: "g")
         #expect(session.userId == "u1")
-        #expect(tokens.current == "tok")
+        #expect(tokens.current == "acc")
+        #expect(tokens.refreshToken == "ref")
+        #expect(try secure.string("access_token") == "acc")
+        #expect(try secure.string("access_token_expires_at") != nil)
+        #expect(try secure.string("refresh_token") == "ref")
+        #expect(try secure.string("refresh_token_expires_at") != nil)
         #expect(repository.storedSession() == session)
         #expect(transport.requests.first?.value(forHTTPHeaderField: "Authorization") == nil)
 
