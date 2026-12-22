@@ -7,6 +7,6 @@ BASE_URL = https:/$()/pokepoke-prod.duckdns.org/
 DEEPLINK_SCHEME = pokepoke
 // Web client ID của Google Cloud project (giống app Android): làm serverClientID.
 GOOGLE_SERVER_CLIENT_ID = 702504399810-migqersqv7ipiuv8hc9a6mhhp8ff9tkv.apps.googleusercontent.com
-// iOS client ID + reversed (URL scheme callback): user tạo ở task I10. Để trống tới lúc đó.
-GOOGLE_IOS_CLIENT_ID =
-GOOGLE_REVERSED_CLIENT_ID =
+// iOS client ID + reversed (URL scheme callback), tạo ở task I10 (plan.md §5).
+GOOGLE_IOS_CLIENT_ID = 702504399810-vq090l2k1v9d0ja6a4hj2aduccirbda8.apps.googleusercontent.com
+GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.702504399810-vq090l2k1v9d0ja6a4hj2aduccirbda8
