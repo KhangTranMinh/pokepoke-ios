@@ -20,7 +20,7 @@ Packages/PokePokeKit/Tests/<Target>Tests/...     (14 test target)
 
 ## 2. `project.yml`
 
-- **I18:** `App/Assets.xcassets` (`AccentColor`, `AppIcon-Dev|QA`, `AppIcon`; sinh bằng `xcrun swift scripts/make-icons.swift`) và `App/PrivacyInfo.xcprivacy` nằm trong `sources: [App]` nên xcodegen tự đưa vào resources của target `PokePoke`; mỗi xcconfig đặt `ASSETCATALOG_COMPILER_APPICON_NAME`.
+- **I18:** `App/Assets.xcassets` (chỉ `AccentColor`), `App/AppIcon.icon`, `App/AppIcon-Dev.icon`, `App/AppIcon-QA.icon` (I19: Icon Composer nhiều lớp `ball.png` + `band-*.png`, nền Light / Dark trong `icon.json`; sinh bằng `xcrun swift scripts/make-icons.swift`; xcodegen nhận `.icon` là `wrapper.icon` và đưa vào resources, không cần khai thêm) và `App/PrivacyInfo.xcprivacy` nằm trong `sources: [App]` nên xcodegen tự đưa vào resources của target `PokePoke`; mỗi xcconfig đặt `ASSETCATALOG_COMPILER_APPICON_NAME`.
 - 6 cấu hình (`Dev|QA|Prod` × `Debug|Release`), mỗi cấu hình gắn một xcconfig; 3 scheme `PokePoke-Dev|QA|Prod`. Chỉ scheme Dev chạy UI test.
 - Ký cho simulator: `CODE_SIGN_IDENTITY: "-"`, không team. Đã kiểm: app chạy, Keychain hoạt động.
 - `GoogleSignIn` 10.1.0 (`exactVersion`) chỉ gắn vào App target. Lần build đầu tải package (~1 phút, cần mạng). `Package.resolved` nằm trong `.xcodeproj` (không commit) — chấp nhận vì version đã pin chính xác.

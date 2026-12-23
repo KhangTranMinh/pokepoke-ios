@@ -48,6 +48,14 @@ Simulator mặc định là iPhone đầu tiên có sẵn; đổi bằng `make c
 
 Giá trị theo cấu hình chỉ nằm ở `configs/*.xcconfig` (→ `Info.plist` → `AppConfig`). Cài cả 3 cùng lúc trên một simulator được (bundle ID khác nhau).
 
+## App icon
+
+Icon dạng Icon Composer nhiều lớp (`App/AppIcon{,-Dev,-QA}.icon`: Light / Dark / Clear / Tinted do hệ thống dựng). Sinh lại toàn bộ lớp + `icon.json` (chỉnh hình học / màu trong script):
+
+```sh
+xcrun swift scripts/make-icons.swift
+```
+
 ## Đổi ngôn ngữ
 
 App theo ngôn ngữ iOS chọn cho app, không có bộ đổi trong app: Settings → PokePoke (Dev / QA) → Language → English / Tiếng Việt (iOS tự khởi động lại app). Tab Me hiện ngôn ngữ đang dùng + nút mở Settings. Lưu ý: Settings chỉ hiện mục Language khi máy có từ 2 ngôn ngữ trở lên trong Settings → General → Language & Region. Thử nhanh: chạy với launch argument `-AppleLanguages (vi)`.
