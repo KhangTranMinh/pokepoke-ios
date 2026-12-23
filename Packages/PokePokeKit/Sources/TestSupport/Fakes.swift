@@ -100,7 +100,7 @@ public final class FakeAuthRepository: AuthRepository {
 
 public enum Fixtures {
     public static func summary(_ id: Int, name: String? = nil) -> PokemonSummary {
-        let base = "https://pokepoke-dev.duckdns.org/images"
+        let base = "https://dev.pokepoke-khang.duckdns.org/images"
         return PokemonSummary(
             id: id, name: name ?? "pokemon-\(id)",
             imageURL: URL(string: "\(base)/artwork/\(id).png") ?? URL(fileURLWithPath: "/"),

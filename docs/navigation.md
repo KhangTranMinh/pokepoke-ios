@@ -64,7 +64,7 @@ Không có push thật (cần tài khoản Apple trả phí). App chỉ: (1) xin
   "type": "random_pokemon",
   "pokemonId": "25",
   "pokemonName": "pikachu",
-  "imageUrl": "https://pokepoke-dev.duckdns.org/images/thumb/25.png",
+  "imageUrl": "https://dev.pokepoke-khang.duckdns.org/images/thumb/25.png",
   "slotAt": "2026-12-15T00:00:00Z"
 }
 ```

@@ -30,9 +30,9 @@ Ba cấu hình build (không có `stg`: stg của Android chỉ khác flavor ph�
 
 | Cấu hình | Bundle ID | Backend | Deeplink scheme | Firebase / Google Cloud project |
 |---|---|---|---|---|
-| Dev | `com.khangtm.pokepoke.dev` | `https://pokepoke-dev.duckdns.org/` | `pokepoke-dev` | `pokepoke2026` |
-| QA | `com.khangtm.pokepoke.qa` | `https://pokepoke-qa.duckdns.org/` | `pokepoke-qa` | `pokepoke2026` |
-| Prod | `com.khangtm.pokepoke` | `https://pokepoke-prod.duckdns.org/` | `pokepoke` | `pokepoke2026-prod` |
+| Dev | `com.khangtm.pokepoke.dev` | `https://dev.pokepoke-khang.duckdns.org/` | `pokepoke-dev` | `pokepoke2026` |
+| QA | `com.khangtm.pokepoke.qa` | `https://qa.pokepoke-khang.duckdns.org/` | `pokepoke-qa` | `pokepoke2026` |
+| Prod | `com.khangtm.pokepoke` | `https://pokepoke-khang.duckdns.org/` | `pokepoke` | `pokepoke2026-prod` |
 
 Cả ba cài song song được trên cùng simulator.
 

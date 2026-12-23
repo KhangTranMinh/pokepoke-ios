@@ -41,7 +41,7 @@ private struct PokemonCardSample: View {
     var body: some View {
         PokemonCard(
             title: "Pikachu", overline: "#0025",
-            imageURL: URL(string: "https://pokepoke-dev.duckdns.org/images/thumb/25.png") ?? URL(fileURLWithPath: "/")
+            imageURL: URL(string: "https://dev.pokepoke-khang.duckdns.org/images/thumb/25.png") ?? URL(fileURLWithPath: "/")
         )
         .frame(width: 170)
         .padding()

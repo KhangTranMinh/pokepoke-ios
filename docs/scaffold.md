@@ -217,7 +217,7 @@ func fixtureReadable() throws {
 PRODUCT_BUNDLE_IDENTIFIER = com.khangtm.pokepoke.dev
 APP_DISPLAY_NAME = PokePoke Dev
 ENV_NAME = dev
-BASE_URL = https:/$()/pokepoke-dev.duckdns.org/
+BASE_URL = https:/$()/dev.pokepoke-khang.duckdns.org/
 DEEPLINK_SCHEME = pokepoke-dev
 // Web client ID của Google Cloud project (giống app Android): làm serverClientID.
 GOOGLE_SERVER_CLIENT_ID = 477109968891-l27b8p3qsflh5tjtehs2jpmvqashm6up.apps.googleusercontent.com
@@ -234,7 +234,7 @@ GOOGLE_REVERSED_CLIENT_ID =
 PRODUCT_BUNDLE_IDENTIFIER = com.khangtm.pokepoke.qa
 APP_DISPLAY_NAME = PokePoke QA
 ENV_NAME = qa
-BASE_URL = https:/$()/pokepoke-qa.duckdns.org/
+BASE_URL = https:/$()/qa.pokepoke-khang.duckdns.org/
 DEEPLINK_SCHEME = pokepoke-qa
 // Web client ID của Google Cloud project (giống app Android): làm serverClientID.
 GOOGLE_SERVER_CLIENT_ID = 477109968891-l27b8p3qsflh5tjtehs2jpmvqashm6up.apps.googleusercontent.com
@@ -251,7 +251,7 @@ GOOGLE_REVERSED_CLIENT_ID =
 PRODUCT_BUNDLE_IDENTIFIER = com.khangtm.pokepoke
 APP_DISPLAY_NAME = PokePoke
 ENV_NAME = prod
-BASE_URL = https:/$()/pokepoke-prod.duckdns.org/
+BASE_URL = https:/$()/pokepoke-khang.duckdns.org/
 DEEPLINK_SCHEME = pokepoke
 // Web client ID của Google Cloud project (giống app Android): làm serverClientID.
 GOOGLE_SERVER_CLIENT_ID = 702504399810-migqersqv7ipiuv8hc9a6mhhp8ff9tkv.apps.googleusercontent.com
@@ -444,7 +444,7 @@ final class LaunchTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.staticTexts["env_name"].waitForExistence(timeout: 10))
         XCTAssertEqual(app.staticTexts["env_name"].label, "dev")
-        XCTAssertEqual(app.staticTexts["base_url"].label, "https://pokepoke-dev.duckdns.org/")
+        XCTAssertEqual(app.staticTexts["base_url"].label, "https://dev.pokepoke-khang.duckdns.org/")
     }
 }
 ```

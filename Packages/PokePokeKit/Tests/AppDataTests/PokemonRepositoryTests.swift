@@ -15,7 +15,7 @@ func fixture(_ name: String) throws -> String {
 
 func makeClient(_ transport: FakeTransport) throws -> HTTPClient {
     HTTPClient(
-        baseURL: try #require(URL(string: "https://pokepoke-dev.duckdns.org/")), transport: transport,
+        baseURL: try #require(URL(string: "https://dev.pokepoke-khang.duckdns.org/")), transport: transport,
         headers: { [:] }, token: { nil }, onUnauthorized: { _ in })
 }
 

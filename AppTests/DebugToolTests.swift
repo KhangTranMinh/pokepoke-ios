@@ -35,7 +35,7 @@ private struct StubTransport: HTTPTransport {
 @MainActor
 struct LoggingTransportTests {
     private func request() throws -> URLRequest {
-        var request = URLRequest(url: try #require(URL(string: "https://pokepoke-dev.duckdns.org/v1/pokemon?offset=0")))
+        var request = URLRequest(url: try #require(URL(string: "https://dev.pokepoke-khang.duckdns.org/v1/pokemon?offset=0")))
         request.httpMethod = "GET"
         request.setValue("Bearer abcdefghijklmnop", forHTTPHeaderField: "Authorization")
         request.setValue("en", forHTTPHeaderField: "Accept-Language")
