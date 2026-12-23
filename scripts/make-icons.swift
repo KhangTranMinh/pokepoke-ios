@@ -1,4 +1,5 @@
-// Sinh app icon 1024×1024 (PNG, không alpha) cho 3 môi trường vào App/Assets.xcassets.
+// Sinh app icon nhiều lớp (Icon Composer `.icon`) cho 3 môi trường: App/AppIcon{,-Dev,-QA}.icon.
+// Lớp nền trong suốt 1024×1024: ball.png (dùng chung), band-dev.png, band-qa.png; màu nền khai trong icon.json.
 // Chạy từ gốc repo: xcrun swift scripts/make-icons.swift
 // Chỉ dùng CoreGraphics + ImageIO + CoreText (không thư viện ngoài).
 import CoreGraphics
@@ -19,23 +20,27 @@ func color(_ hex: UInt32) -> CGColor {
 }
 
 // Màu theo PokeColor (DesignSystem).
-let primary = color(0xB8401F)
 let ballTop = color(0x7A2410)
 let ballBottom = color(0xFFFFFF)
 let outline = color(0x2A1410)
 let ribbon = color(0x1B2A41)
+// Hình học (toạ độ canvas gốc trên-trái, đổi sang CoreGraphics gốc dưới-trái ở dưới). Pokéball cố định ở mọi bản.
+let ballCentre = CGPoint(x: 512, y: 512)
+let ballRadius: CGFloat = 300
+let bandTop: CGFloat = 683
+let textCentreY: CGFloat = 853
+let fontSize: CGFloat = 120
 
-func render(label: String?) -> CGImage {
-    let ctx = CGContext(
+func newContext() -> CGContext {
+    CGContext(
         data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0, space: space,
-        bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
-    let full = CGRect(x: 0, y: 0, width: size, height: size)
-    ctx.setFillColor(primary)
-    ctx.fill(full)
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+}
 
-    // Pokéball: có dải thì lệch lên trái để không chạm dải.
-    let centre = label == nil ? CGPoint(x: 512, y: 512) : CGPoint(x: 470, y: 570)
-    let radius: CGFloat = label == nil ? 340 : 300
+func renderBall() -> CGImage {
+    let ctx = newContext()
+    let centre = CGPoint(x: ballCentre.x, y: CGFloat(size) - ballCentre.y)
+    let radius = ballRadius
     let line = radius * 0.11
     let ball = CGRect(x: centre.x - radius, y: centre.y - radius, width: radius * 2, height: radius * 2)
 
@@ -58,27 +63,24 @@ func render(label: String?) -> CGImage {
     ctx.setFillColor(ballBottom)
     ctx.fillEllipse(in: buttonRect)
     ctx.strokeEllipse(in: buttonRect.insetBy(dx: line / 2, dy: line / 2))
+    return ctx.makeImage()!
+}
 
-    if let label {
-        // Dải chéo góc dưới phải (hướng "/"), cắt theo khung icon.
-        ctx.saveGState()
-        ctx.translateBy(x: 764, y: 260)
-        ctx.rotate(by: .pi / 4)
-        let band = CGRect(x: -600, y: -80, width: 1200, height: 160)
-        ctx.setFillColor(ribbon)
-        ctx.fill(band)
-        let font = CTFontCreateWithName("HelveticaNeue-Bold" as CFString, 112, nil)
-        let attributes: [NSAttributedString.Key: Any] = [
-            .init(kCTFontAttributeName as String): font,
-            .init(kCTForegroundColorAttributeName as String): color(0xFFFFFF),
-            .init(kCTKernAttributeName as String): 8,
-        ]
-        let text = CTLineCreateWithAttributedString(NSAttributedString(string: label, attributes: attributes))
-        let bounds = CTLineGetBoundsWithOptions(text, .useGlyphPathBounds)
-        ctx.textPosition = CGPoint(x: -bounds.midX, y: -bounds.midY)
-        CTLineDraw(text, ctx)
-        ctx.restoreGState()
-    }
+/// Dải ngang kín mép trái / phải / dưới (tràn ra ngoài canvas) + chữ trắng căn giữa phần dải nhìn thấy.
+func renderBand(label: String) -> CGImage {
+    let ctx = newContext()
+    ctx.setFillColor(ribbon)
+    ctx.fill(CGRect(x: -64, y: -64, width: CGFloat(size) + 128, height: CGFloat(size) - bandTop + 64))
+    let font = CTFontCreateWithName("HelveticaNeue-Bold" as CFString, fontSize, nil)
+    let attributes: [NSAttributedString.Key: Any] = [
+        .init(kCTFontAttributeName as String): font,
+        .init(kCTForegroundColorAttributeName as String): color(0xFFFFFF),
+        .init(kCTKernAttributeName as String): 8,
+    ]
+    let text = CTLineCreateWithAttributedString(NSAttributedString(string: label, attributes: attributes))
+    let bounds = CTLineGetBoundsWithOptions(text, .useGlyphPathBounds)
+    ctx.textPosition = CGPoint(x: 512 - bounds.midX, y: (CGFloat(size) - textCentreY) - bounds.midY)
+    CTLineDraw(text, ctx)
     return ctx.makeImage()!
 }
 
@@ -90,18 +92,51 @@ func write(_ image: CGImage, to path: String) {
     guard CGImageDestinationFinalize(dest) else { fatalError("Không ghi được \(path)") }
 }
 
-let contents = """
-    {
-      "images" : [
-        { "filename" : "icon.png", "idiom" : "universal", "platform" : "ios", "size" : "1024x1024" }
-      ],
-      "info" : { "author" : "xcode", "version" : 1 }
+/// icon.json: nhóm đầu là lớp trên cùng (dải), nhóm sau là Pokéball. Nền Light / Dark khai ở đây.
+func iconJSON(band: String?) -> String {
+    var groups: [String] = []
+    if let band {
+        groups.append(
+            """
+                {
+                  "layers" : [
+                    { "image-name" : "\(band).png", "name" : "\(band)" }
+                  ],
+                  "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
+                  "translucency" : { "enabled" : false, "value" : 0.5 }
+                }
+            """)
     }
-    """
+    groups.append(
+        """
+            {
+              "layers" : [
+                { "image-name" : "ball.png", "name" : "ball" }
+              ],
+              "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
+              "translucency" : { "enabled" : false, "value" : 0.5 }
+            }
+        """)
+    return """
+        {
+          "fill" : { "solid" : "srgb:0.72157,0.25098,0.12157,1.00000" },
+          "fill-specializations" : [
+            { "appearance" : "dark", "value" : { "solid" : "srgb:0.37255,0.08235,0.00000,1.00000" } }
+          ],
+          "groups" : [
+        \(groups.joined(separator: ",\n"))
+          ],
+          "supported-platforms" : { "squares" : "shared" }
+        }
+        """
+}
 
-for (name, label) in [("AppIcon-Dev", "DEV"), ("AppIcon-QA", "QA"), ("AppIcon", nil)] as [(String, String?)] {
-    let dir = "App/Assets.xcassets/\(name).appiconset"
-    write(render(label: label), to: "\(dir)/icon.png")
-    try contents.write(toFile: "\(dir)/Contents.json", atomically: true, encoding: .utf8)
+let ball = renderBall()
+for (name, band) in [("AppIcon-Dev", "band-dev"), ("AppIcon-QA", "band-qa"), ("AppIcon", nil)] as [(String, String?)] {
+    let dir = "App/\(name).icon"
+    try? FileManager.default.removeItem(atPath: dir)
+    write(ball, to: "\(dir)/Assets/ball.png")
+    if let band { write(renderBand(label: band == "band-dev" ? "DEV" : "QA"), to: "\(dir)/Assets/\(band).png") }
+    try iconJSON(band: band).write(toFile: "\(dir)/icon.json", atomically: true, encoding: .utf8)
     print("wrote \(dir)")
 }

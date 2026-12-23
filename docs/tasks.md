@@ -122,7 +122,7 @@
 
 ## Giai đoạn sau: app icon theo chuẩn iOS 26 (Icon Composer)
 
-- [ ] **I19: App icon nhiều lớp (Icon Composer) — Light / Dark / Clear / Tinted, Pokéball cố định, dải DEV / QA kín đáy.**
+- [x] **I19: App icon nhiều lớp (Icon Composer) — Light / Dark / Clear / Tinted, Pokéball cố định, dải DEV / QA kín đáy.**
   - Đọc: I18.1 (icon hiện tại), scaffold.md (mục I18), `scripts/make-icons.swift`, các xcconfig (`ASSETCATALOG_COMPILER_APPICON_NAME`); HIG "App icons" (Icon Composer, layer, Liquid Glass).
   - Bối cảnh: I18 làm 3 `.appiconset` một ảnh phẳng, chưa có bản Dark / Tinted. Từ Xcode 26, Apple khuyên dùng file `.icon` (Icon Composer): icon gồm nhiều lớp, hệ thống tự dựng Default / Dark / Clear / Tinted + Liquid Glass; Xcode sinh ảnh phẳng cho iOS cũ (app tối thiểu iOS 18). Banner notification iOS luôn dùng app icon → không cần icon riêng.
   - **Hình học (toạ độ canvas 1024×1024, gốc trên-trái; CoreGraphics gốc dưới-trái thì tự đổi):**
