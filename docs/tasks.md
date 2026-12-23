@@ -120,6 +120,24 @@
   - Cập nhật docs theo đường dẫn / tên mới: contracts.md (tiêu đề file các mục bị tách: ghi chú "I18: đã tách thành …"), plan.md §2 bảng module (dòng `Core` không còn in-memory store), scaffold.md (`project.yml` có asset + privacy), CLAUDE.md lệnh `make format` / `make lint`, README. decisions.md một dòng I18.
   - DoD: `make check` xanh (lint + build + `Prod Debug=0, Prod Release=0` + test), số test không giảm; `git log` của PR đúng thứ tự commit trên. Kiểm tay (user): icon Dev / QA / Prod hiện đúng trên simulator, banner notification có icon.
 
+## Giai đoạn sau: app icon theo chuẩn iOS 26 (Icon Composer)
+
+- [ ] **I19: App icon nhiều lớp (Icon Composer) — Light / Dark / Clear / Tinted, Pokéball cố định, dải DEV / QA kín đáy.**
+  - Đọc: I18.1 (icon hiện tại), scaffold.md (mục I18), `scripts/make-icons.swift`, các xcconfig (`ASSETCATALOG_COMPILER_APPICON_NAME`); HIG "App icons" (Icon Composer, layer, Liquid Glass).
+  - Bối cảnh: I18 làm 3 `.appiconset` một ảnh phẳng, chưa có bản Dark / Tinted. Từ Xcode 26, Apple khuyên dùng file `.icon` (Icon Composer): icon gồm nhiều lớp, hệ thống tự dựng Default / Dark / Clear / Tinted + Liquid Glass; Xcode sinh ảnh phẳng cho iOS cũ (app tối thiểu iOS 18). Banner notification iOS luôn dùng app icon → không cần icon riêng.
+  - **Hình học (toạ độ canvas 1024×1024, gốc trên-trái; CoreGraphics gốc dưới-trái thì tự đổi):**
+    - **Pokéball luôn ở chính giữa, cùng cỡ, cùng vị trí ở cả Dev / QA / Prod và cả 4 kiểu hiển thị**: tâm `(512, 512)`, bán kính `300` (một hằng số trong script; không dời / thu nhỏ khi có dải). Nét Pokéball giữ như I18 (nửa trên `#7A2410`, nửa dưới trắng, viền + thanh ngang `#2A1410`, nút giữa).
+    - **Dải DEV / QA**: hình chữ nhật nằm ngang, phủ **kín toàn bộ chiều ngang và từ `y = 683` (≈ 1/3 dưới) xuống tận mép dưới**; vẽ tràn ra ngoài canvas (vd. `x -64…1088`, `y 683…1088`) để sau khi bo góc / hiệu ứng kính không còn khe hở ở mép trái, phải, dưới. Dải đè lên phần dưới Pokéball (Pokéball không đổi chỗ). Màu dải `#1B2A41`, chữ trắng.
+    - **Chữ** `DEV` / `QA`: căn giữa ngang (`x = 512`), căn giữa dọc **theo phần dải nhìn thấy** (tâm glyph tại `y ≈ 853`, đo bằng glyph bounds, không theo baseline); cỡ ~120pt đậm; toàn bộ khung chữ nằm trong vùng an toàn `x 232…792`, `y 750…956` (không bị cắt khi icon bo góc ~22% cạnh).
+    - Prod: không có dải. Không có bản STG (iOS chỉ Dev / QA / Prod — decisions.md 2026-12-15).
+  - **Làm:**
+    - `scripts/make-icons.swift` xuất các lớp **nền trong suốt** 1024×1024: `ball.png` (dùng chung 3 bản), `band-dev.png`, `band-qa.png` (dải + chữ một lớp). Màu nền **không vẽ vào ảnh**, khai báo trong `icon.json`.
+    - Tạo `App/AppIcon.icon`, `App/AppIcon-Dev.icon`, `App/AppIcon-QA.icon` (thư mục `icon.json` + `Assets/`). Nền Light `#B8401F`; nền Dark `#5F1500` (Pokéball không đổi); Clear / Tinted để hệ thống tự dựng từ các lớp. **`icon.json` không có đặc tả công khai**: dựng theo file mẫu do Icon Composer (Xcode → Open Developer Tool → Icon Composer) tạo ra; script sinh luôn `icon.json` để chạy lại là đủ.
+    - Xoá 3 `.appiconset` cũ (giữ `AccentColor` trong `Assets.xcassets`). xcconfig giữ tên `AppIcon-Dev` / `AppIcon-QA` / `AppIcon`. Kiểm xcodegen đưa `.icon` vào target như một file (không phải thư mục nguồn) — cần thì khai `type`/`buildPhase: resources` trong `project.yml`; xác nhận app build ra có icon (`Assets.car` / `CFBundleIcons` trong Info.plist).
+    - **Phương án dự phòng** (chỉ khi `.icon` không build được với xcodegen / Xcode 27): giữ `.appiconset`, mỗi bộ 3 ảnh `any` / `dark` / `tinted` (iOS 18 format, `appearances: luminosity`) cùng hình học ở trên; ghi lý do vào decisions.md.
+    - Cập nhật scaffold.md (mục I18 → icon dạng `.icon`), README (cách sinh lại icon), decisions.md một dòng I19.
+  - DoD: `make check` xanh (số test không giảm, `Prod Debug=0, Prod Release=0`). Agent tự kiểm trên simulator iOS 26+: chụp màn Home bản Dev / QA / Prod ở Light và Dark (`xcrun simctl ui booted appearance dark`), Pokéball cùng chỗ ở 3 bản, dải kín tới mép, chữ không bị cắt; nếu máy có runtime iOS 18 thì build chạy thấy icon. Kiểm tay (user): Home Screen → Customize → Tinted / Clear vẫn ra icon rõ; banner notification (con bọ → Notification) có icon mới.
+
 ## Phụ lục A — Test mẫu (đã chạy thử)
 
 ### `Tests/CoreTests/AppErrorTests.swift`
