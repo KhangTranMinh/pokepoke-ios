@@ -58,5 +58,5 @@ public actor Gate {
         if isOpen { return }
         await withCheckedContinuation { waiters.append($0) }
     }
-    public func open() { isOpen = true; waiters.forEach { $0.resume() }; waiters = [] }
+    public func open() { isOpen = true; for waiter in waiters { waiter.resume() }; waiters = [] }
 }

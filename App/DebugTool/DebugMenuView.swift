@@ -16,26 +16,54 @@ struct DebugMenuView: View {
                     DebugRow(title: "Base URL", value: context.config.baseURL.absoluteString)
                     DebugRow(title: "Bundle ID", value: context.bundleIdentifier)
                     DebugRow(title: "Deeplink scheme", value: context.config.deeplinkScheme)
-                } header: { Text(verbatim: "App") }
+                } header: {
+                    Text(verbatim: "App")
+                }
 
                 Section {
-                    NavigationLink { NetworkLogView(log: log) } label: {
-                        Label { Text(verbatim: "Network log (\(log.entries.count))") } icon: { Image(systemName: "network") }
+                    NavigationLink {
+                        NetworkLogView(log: log)
+                    } label: {
+                        Label {
+                            Text(verbatim: "Network log (\(log.entries.count))")
+                        } icon: {
+                            Image(systemName: "network")
+                        }
                     }
                     .accessibilityIdentifier("debugtool_network")
-                    NavigationLink { StorageView(context: context) } label: {
-                        Label { Text(verbatim: "Storage") } icon: { Image(systemName: "externaldrive") }
+                    NavigationLink {
+                        StorageView(context: context)
+                    } label: {
+                        Label {
+                            Text(verbatim: "Storage")
+                        } icon: {
+                            Image(systemName: "externaldrive")
+                        }
                     }
                     .accessibilityIdentifier("debugtool_storage")
-                    NavigationLink { DeeplinkTesterView(scheme: context.config.deeplinkScheme, open: openURL) } label: {
-                        Label { Text(verbatim: "Deeplink tester") } icon: { Image(systemName: "link") }
+                    NavigationLink {
+                        DeeplinkTesterView(scheme: context.config.deeplinkScheme, open: openURL)
+                    } label: {
+                        Label {
+                            Text(verbatim: "Deeplink tester")
+                        } icon: {
+                            Image(systemName: "link")
+                        }
                     }
                     .accessibilityIdentifier("debugtool_deeplink")
-                    NavigationLink { NotificationTesterView(askPermission: context.askNotificationPermission) } label: {
-                        Label { Text(verbatim: "Notification") } icon: { Image(systemName: "bell") }
+                    NavigationLink {
+                        NotificationTesterView(askPermission: context.askNotificationPermission)
+                    } label: {
+                        Label {
+                            Text(verbatim: "Notification")
+                        } icon: {
+                            Image(systemName: "bell")
+                        }
                     }
                     .accessibilityIdentifier("debugtool_notification")
-                } header: { Text(verbatim: "Tools") } footer: {
+                } header: {
+                    Text(verbatim: "Tools")
+                } footer: {
                     Text(verbatim: "Long-press the bug to hide it until the next launch.")
                 }
             }
@@ -89,15 +117,25 @@ struct DeeplinkTesterView: View {
                     .autocorrectionDisabled()
                     .keyboardType(.URL)
                     .accessibilityIdentifier("debugtool_deeplink_field")
-                Button { if let url { open(url) } } label: { Text(verbatim: "Open") }
-                    .disabled(url == nil)
-                    .accessibilityIdentifier("debugtool_deeplink_open")
+                Button {
+                    if let url { open(url) }
+                } label: {
+                    Text(verbatim: "Open")
+                }
+                .disabled(url == nil)
+                .accessibilityIdentifier("debugtool_deeplink_open")
             }
             Section {
                 ForEach(samples, id: \.self) { sample in
-                    Button { text = sample } label: { Text(verbatim: sample).font(.callout.monospaced()) }
+                    Button {
+                        text = sample
+                    } label: {
+                        Text(verbatim: sample).font(.callout.monospaced())
+                    }
                 }
-            } header: { Text(verbatim: "Samples (tap to fill)") }
+            } header: {
+                Text(verbatim: "Samples (tap to fill)")
+            }
         }
         .navigationTitle(Text(verbatim: "Deeplink tester"))
     }

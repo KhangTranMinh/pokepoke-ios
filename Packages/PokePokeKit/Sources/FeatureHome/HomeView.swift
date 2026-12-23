@@ -66,9 +66,12 @@ struct PokemonGrid: View {
     var body: some View {
         LazyVGrid(columns: typeSize.isAccessibilitySize ? pokemonGridColumnsLargeText : pokemonGridColumns, spacing: 12) {
             ForEach(items, id: \.id) { item in
-                Button { onSelect(item) } label: {
-                    PokemonCard(title: PokemonFormat.displayName(item.name), overline: PokemonFormat.displayId(item.id),
-                                imageURL: item.thumbnailURL)
+                Button {
+                    onSelect(item)
+                } label: {
+                    PokemonCard(
+                        title: PokemonFormat.displayName(item.name), overline: PokemonFormat.displayId(item.id),
+                        imageURL: item.thumbnailURL)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("pokemon_card_\(item.id)")
@@ -80,9 +83,11 @@ struct PokemonGrid: View {
 }
 
 #Preview("Grid") {
-    PokemonGrid(items: (1...6).map {
-        PokemonSummary(id: $0, name: "pokemon-\($0)",
-                       imageURL: URL(fileURLWithPath: "/"),
-                       thumbnailURL: URL(string: "https://pokepoke-dev.duckdns.org/images/thumb/\($0).png") ?? URL(fileURLWithPath: "/"))
-    }, onSelect: { _ in })
+    PokemonGrid(
+        items: (1...6).map {
+            PokemonSummary(
+                id: $0, name: "pokemon-\($0)",
+                imageURL: URL(fileURLWithPath: "/"),
+                thumbnailURL: URL(string: "https://pokepoke-dev.duckdns.org/images/thumb/\($0).png") ?? URL(fileURLWithPath: "/"))
+        }, onSelect: { _ in })
 }

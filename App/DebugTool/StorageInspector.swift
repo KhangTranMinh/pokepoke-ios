@@ -10,7 +10,7 @@ struct StorageItem: Identifiable, Equatable {
 struct FileItem: Identifiable, Equatable {
     var id: URL { url }
     let url: URL
-    let path: String      // "<thư mục gốc>/<đường dẫn con>", vd. "Application Support/default.store"
+    let path: String  // "<thư mục gốc>/<đường dẫn con>", vd. "Application Support/default.store"
     let size: Int
 }
 
@@ -34,7 +34,8 @@ enum StorageInspector {
         ]
         var result: CFTypeRef?
         guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
-              let items = result as? [[String: Any]] else { return [] }
+            let items = result as? [[String: Any]]
+        else { return [] }
         return items.compactMap { item in
             guard let account = item[kSecAttrAccount as String] as? String else { return nil }
             let value = (item[kSecValueData as String] as? Data).flatMap { String(data: $0, encoding: .utf8) } ?? ""
@@ -48,10 +49,13 @@ enum StorageInspector {
         var items: [FileItem] = []
         for root in roots {
             let base = root.resolvingSymlinksInPath().standardizedFileURL.path
-            guard let enumerator = fileManager.enumerator(at: root, includingPropertiesForKeys: [.isRegularFileKey, .fileSizeKey]) else { continue }
+            guard let enumerator = fileManager.enumerator(at: root, includingPropertiesForKeys: [.isRegularFileKey, .fileSizeKey]) else {
+                continue
+            }
             for case let url as URL in enumerator {
                 guard let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
-                      values.isRegularFile == true else { continue }
+                    values.isRegularFile == true
+                else { continue }
                 let full = url.resolvingSymlinksInPath().standardizedFileURL.path
                 let relative = full.hasPrefix(base) ? String(full.dropFirst(base.count)) : "/" + url.lastPathComponent
                 items.append(FileItem(url: url, path: root.lastPathComponent + relative, size: values.fileSize ?? 0))

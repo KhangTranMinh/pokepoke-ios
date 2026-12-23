@@ -50,8 +50,9 @@ final class CachedFavourite {
     }
 
     var model: FavouritePokemon {
-        FavouritePokemon(pokemon: PokemonSummary(id: pokemonId, name: name, imageURL: imageURL, thumbnailURL: thumbnailURL),
-                         addedAt: addedAt)
+        FavouritePokemon(
+            pokemon: PokemonSummary(id: pokemonId, name: name, imageURL: imageURL, thumbnailURL: thumbnailURL),
+            addedAt: addedAt)
     }
 }
 
@@ -72,7 +73,7 @@ public enum AppDatabase {
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory)
         do {
             return try ModelContainer(for: schema, configurations: configuration)
-        } catch where !inMemory {
+        } catch  where !inMemory {
             try? FileManager.default.removeItem(at: configuration.url)
             return try ModelContainer(for: schema, configurations: configuration)
         }

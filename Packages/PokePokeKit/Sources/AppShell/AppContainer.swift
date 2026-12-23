@@ -1,4 +1,3 @@
-import AppData
 import AppState
 import Core
 import Domain
@@ -12,8 +11,6 @@ import Foundation
 import Localization
 import Navigation
 import Networking
-import SwiftData
-import Synchronization
 import UIKit
 
 /// Composition root: dựng mọi object bằng tay, giữ các object sống suốt app (store, router, ViewModel của tab).
@@ -41,13 +38,15 @@ public final class AppContainer {
         })
 
     /// Test dựng container với fake.
-    public init(config: AppConfig, settings: AppSettings, pokemon: any PokemonRepository,
-                favouritesRepository: any FavouritesRepository, auth: any AuthRepository,
-                google: any GoogleSignInProviding,
-                notificationPermission: any NotificationPermission = NoNotificationPermission(),
-                heartbeatRepository: any HeartbeatRepository = NoHeartbeatRepository(),
-                heartbeatNow: @escaping @Sendable () -> Date = Date.init,
-                device: DeviceEnvironment = .current) {
+    public init(
+        config: AppConfig, settings: AppSettings, pokemon: any PokemonRepository,
+        favouritesRepository: any FavouritesRepository, auth: any AuthRepository,
+        google: any GoogleSignInProviding,
+        notificationPermission: any NotificationPermission,
+        heartbeatRepository: any HeartbeatRepository,
+        heartbeatNow: @escaping @Sendable () -> Date = Date.init,
+        device: DeviceEnvironment = .current
+    ) {
         self.config = config
         self.settings = settings
         self.pokemon = pokemon
@@ -60,61 +59,6 @@ public final class AppContainer {
         self.favourites = favourites
         self.session = session
         router = Router(isLoggedIn: { session.isLoggedIn }, isOnboardingCompleted: { settings.onboardingCompleted })
-    }
-
-    /// App target gọi. `wrapTransport`: debug tool bọc transport để ghi network log (Dev / QA).
-    public static func live(
-        google: any GoogleSignInProviding,
-        arguments: [String] = ProcessInfo.processInfo.arguments,
-        wrapTransport: @MainActor (any HTTPTransport) -> any HTTPTransport = { $0 }
-    ) -> AppContainer {
-        // Ảnh: AsyncImage dùng URLCache.shared (plan.md §6).
-        URLCache.shared = URLCache(memoryCapacity: 50_000_000, diskCapacity: 200_000_000)
-        let config = AppConfig.fromInfoPlist()
-        let bundleId = Bundle.main.bundleIdentifier ?? "pokepoke"
-        let secure = KeychainStore(service: "\(bundleId).auth")
-        let defaults = UserDefaultsStore()
-        let resetForUITest = arguments.contains("-uitest-reset")
-        if resetForUITest { UserDefaults.standard.removePersistentDomain(forName: bundleId) }
-        // Keychain còn lại sau khi gỡ app → lần chạy đầu sau khi cài: xóa (plan.md §7).
-        if defaults.string(AppSettings.Keys.installed) == nil {
-            try? secure.removeAll()
-            defaults.set("true", AppSettings.Keys.installed)
-        }
-        let database: ModelContainer
-        do {
-            database = try AppDatabase.makeContainer(inMemory: resetForUITest)
-        } catch {
-            preconditionFailure("Không tạo được SwiftData store: \(error)")
-        }
-        let tokens = TokenStore(secure: secure)
-        let unauthorized = UnauthorizedRelay()
-        let refreshRelay = TokenRefreshRelay()
-        let deviceName = ClientHeaders.deviceName(model: UIDevice.current.model)
-        let client = HTTPClient(
-            baseURL: config.baseURL,
-            transport: wrapTransport(URLSessionTransport()),
-            headers: { ClientHeaders.make(language: L10n.language, deviceName: deviceName) },
-            token: { tokens.current },
-            onUnauthorized: { token in await unauthorized.notify(token) },
-            refresh: { await refreshRelay.refresh($0) }
-        )
-        let auth = AuthRepositoryImpl(client: client, secure: secure, tokens: tokens)
-        refreshRelay.set { await auth.refreshTokens(expired: $0) }
-        let container = AppContainer(
-            config: config,
-            settings: AppSettings(store: defaults),
-            pokemon: PokemonRepositoryImpl(client: client, container: database),
-            favouritesRepository: FavouritesRepositoryImpl(client: client, container: database),
-            auth: auth,
-            google: google,
-            // UI test: không hiện hộp thoại quyền của hệ thống (nó chặn UI test sau onboarding).
-            notificationPermission: resetForUITest ? NoNotificationPermission() : LiveNotificationPermission(),
-            heartbeatRepository: HeartbeatRepositoryImpl(client: client, store: defaults)
-        )
-        let session = container.session
-        unauthorized.set { token in await session.handleUnauthorized(token: token) }
-        return container
     }
 
     /// RootView `.task`: việc lúc khởi động.
@@ -145,60 +89,24 @@ public final class AppContainer {
     /// Đặt cờ dù người dùng đồng ý hay từ chối; không hỏi lại.
     func requestNotificationPermissionIfNeeded() async {
         guard settings.onboardingCompleted, !settings.notificationPermissionAsked else { return }
-        settings.notificationPermissionAsked = true      // đặt trước khi await: gọi chồng (task chạy lại) không hỏi hai lần
+        settings.notificationPermissionAsked = true  // đặt trước khi await: gọi chồng (task chạy lại) không hỏi hai lần
         await notificationPermission.request()
     }
 
     /// URL từ `.onOpenURL` (deeplink) hoặc notification.
     public func open(_ url: URL) {
-        if google.handle(url) { return }                 // callback đăng nhập Google, không phải deeplink
+        if google.handle(url) { return }  // callback đăng nhập Google, không phải deeplink
         guard let link = DeepLinkParser.parse(url, scheme: config.deeplinkScheme),
-              let destination = DeepLinkParser.destination(for: link) else { return }
+            let destination = DeepLinkParser.destination(for: link)
+        else { return }
         router.open(destination)
     }
 
     /// Payload notification hợp lệ → "<scheme>://pokemon/<id>" qua đường deeplink.
     public func openNotification(_ fields: [String: String]) {
         guard let id = RandomPokemonPush.pokemonId(from: fields),
-              let url = DeepLinkParser.pokemonURL(id: id, scheme: config.deeplinkScheme) else { return }
+            let url = DeepLinkParser.pokemonURL(id: id, scheme: config.deeplinkScheme)
+        else { return }
         open(url)
-    }
-}
-
-/// HTTPClient được tạo trước SessionStore → chuyển tiếp 401 qua hộp này.
-final class UnauthorizedRelay: Sendable {
-    private let handler = Mutex<(@Sendable (String) async -> Void)?>(nil)
-    func set(_ handler: @escaping @Sendable (String) async -> Void) { self.handler.withLock { $0 = handler } }
-    func notify(_ token: String) async { await handler.withLock { $0 }?(token) }
-}
-
-/// Giá trị phụ thuộc UIKit của heartbeat; test truyền giá trị cố định.
-public struct DeviceEnvironment: Sendable {
-    public let osVersion: String
-    public let deviceModel: String
-    public init(osVersion: String, deviceModel: String) { self.osVersion = osVersion; self.deviceModel = deviceModel }
-
-    @MainActor public static var current: DeviceEnvironment {
-        DeviceEnvironment(osVersion: UIDevice.current.systemVersion,
-                          deviceModel: ClientHeaders.deviceName(model: UIDevice.current.model))
-    }
-}
-
-/// Container dựng bằng tay trong test không gửi heartbeat thật.
-public struct NoHeartbeatRepository: HeartbeatRepository {
-    public init() {}
-    public func installationId() async -> String { "none" }
-    public func lastSent() async -> HeartbeatRecord? { nil }
-    public func send(_ info: HeartbeatDeviceInfo, installationId: String) async throws(AppError) {}
-    public func saveLastSent(_ record: HeartbeatRecord) async {}
-}
-
-/// Như `UnauthorizedRelay`: HTTPClient được tạo trước `AuthRepositoryImpl` → chuyển tiếp refresh qua hộp này.
-final class TokenRefreshRelay: Sendable {
-    private let handler = Mutex<(@Sendable (String) async -> TokenRefreshResult)?>(nil)
-    func set(_ handler: @escaping @Sendable (String) async -> TokenRefreshResult) { self.handler.withLock { $0 = handler } }
-    func refresh(_ token: String) async -> TokenRefreshResult {
-        guard let handler = handler.withLock({ $0 }) else { return .loggedOut }
-        return await handler(token)
     }
 }

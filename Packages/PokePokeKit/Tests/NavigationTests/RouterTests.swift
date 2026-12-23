@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import Navigation
 
 final class Flags { var loggedIn = false; var onboarded = true }
@@ -83,5 +84,5 @@ func pushNeedsLogin() {
     flags.loggedIn = true
     router.loginSucceeded()
     #expect(!router.isLoginPresented)
-    #expect(router.homePath == [.sessions])        // push dùng tab đang chọn (home)
+    #expect(router.homePath == [.sessions])  // push dùng tab đang chọn (home)
 }

@@ -30,7 +30,7 @@ Code đánh dấu **"(đã chạy thử)"** trong docs đã compile + test xanh 
 - Task gắn **(user)** do user làm; agent chỉ kiểm tra kết quả, thiếu thì dừng và báo.
 - **Mỗi lần chỉ làm 1 task**, mỗi task một branch + một PR:
   1. `git switch main && git pull --ff-only`, rồi `git switch -c task/Ixx-<slug>` (vd. `task/I06-app-shell`). Commit docs-only: branch `docs/<slug>`.
-  2. Implement → `make check` in `make check: OK` → rà checklist `docs/plan.md` §10 → tick `[x]` trong `docs/tasks.md` → commit.
+  2. Implement → `make format` (tự định dạng; `make lint` phải sạch) → `make check` in `make check: OK` → rà checklist `docs/plan.md` §10 → tick `[x]` trong `docs/tasks.md` → commit.
   3. `git push -u origin <branch>` → `gh pr create` vào `main` (token theo mục trên). Tiêu đề PR = dòng đầu commit; body: tóm tắt, **output cuối của `make check`**, kiểm tay đã làm, quyết định đã ghi vào `decisions.md`, cuối body có dòng attribution theo quy định của harness.
   4. ⏸ CI đang **tắt build** (CI_SKIP: job `build` chạy trên `ubuntu-latest` chỉ in một dòng — `ci.yml`, `docs/scaffold.md` §7): check `build` xanh trong vài giây, nên **bắt buộc** chạy `make check` ở máy trước khi push và dán phần cuối output (dòng `make check: OK`) vào body PR. Vẫn chờ `gh pr checks <số PR> --watch` cho tới khi xanh. Muốn build thật trên GitHub: `gh workflow run ci.yml --ref <branch>` (token theo mục trên).
   5. **Dừng lại**: báo user link PR + tóm tắt + DoD / CI + quyết định. **Không merge.**

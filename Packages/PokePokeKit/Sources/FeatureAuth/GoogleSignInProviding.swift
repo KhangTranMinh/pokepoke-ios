@@ -9,6 +9,6 @@ public protocol GoogleSignInProviding: Sendable {
 
 public enum GoogleIdTokenResult: Equatable, Sendable {
     case token(String)
-    case cancelled         // người dùng đóng màn Google: không báo lỗi
-    case failed            // chưa cấu hình client ID, lỗi SDK, không có token
+    case cancelled  // người dùng đóng màn Google: không báo lỗi
+    case failed  // chưa cấu hình client ID, lỗi SDK, không có token
 }

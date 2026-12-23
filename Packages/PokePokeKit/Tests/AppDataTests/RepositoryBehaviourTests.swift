@@ -2,8 +2,9 @@ import Core
 import Domain
 import Foundation
 import SwiftData
-import Testing
 import TestSupport
+import Testing
+
 @testable import AppData
 
 struct RepositoryBehaviourTests {
@@ -23,7 +24,7 @@ struct RepositoryBehaviourTests {
         transport.on("GET v1/pokemon", .json(status: 200, body: listBody(ids: 21...40, total: 45)))
         let page = try await repository.page(offset: 20)
         #expect(page.items.map(\.id) == Array(21...40))
-        #expect(!page.endReached)   // 20 + 20 < 45
+        #expect(!page.endReached)  // 20 + 20 < 45
 
         let cache = PokemonCache(modelContainer: database)
         #expect(try await cache.page(offset: 20, limit: 20).map(\.id) == Array(21...40))
@@ -54,7 +55,7 @@ struct RepositoryBehaviourTests {
 
         try await repository.add(Fixtures.summary(25), addedAt: Date(timeIntervalSince1970: 10))
         try await repository.add(Fixtures.summary(1), addedAt: Date(timeIntervalSince1970: 20))
-        #expect(try await repository.cached().map(\.pokemon.id) == [1, 25])      // mới thêm trước
+        #expect(try await repository.cached().map(\.pokemon.id) == [1, 25])  // mới thêm trước
 
         try await repository.remove(pokemonId: 25)
         #expect(try await repository.cached().map(\.pokemon.id) == [1])
@@ -73,15 +74,20 @@ struct RepositoryBehaviourTests {
 
     @Test("refreshAccount with a different user id is notFound and keeps the stored session")
     func refreshAccountOtherUser() async throws {
-        transport.on("POST v1/auth/google", .json(status: 200, body: """
-            {"status":"authenticated","session":{"accessToken":"acc","accessTokenExpiresAt":"2027-01-01T00:15:00Z",
-             "refreshToken":"ref","refreshTokenExpiresAt":"2027-01-31T00:00:00Z"},
-             "user":{"id":"u1","email":"ash@example.com","displayName":"Ash"}}
-            """))
+        transport.on(
+            "POST v1/auth/google",
+            .json(
+                status: 200,
+                body: """
+                    {"status":"authenticated","session":{"accessToken":"acc","accessTokenExpiresAt":"2027-01-01T00:15:00Z",
+                     "refreshToken":"ref","refreshTokenExpiresAt":"2027-01-31T00:00:00Z"},
+                     "user":{"id":"u1","email":"ash@example.com","displayName":"Ash"}}
+                    """))
         let secure = InMemorySecureStore()
         // `now` cố định: Date.now đi qua chuỗi timeIntervalSince1970 có thể lệch 1 ulp → so sánh == chập chờn.
-        let repository = AuthRepositoryImpl(client: try makeClient(transport), secure: secure, tokens: TokenStore(secure: secure),
-                                            now: { Date(timeIntervalSince1970: 1_700_000_000) })
+        let repository = AuthRepositoryImpl(
+            client: try makeClient(transport), secure: secure, tokens: TokenStore(secure: secure),
+            now: { Date(timeIntervalSince1970: 1_700_000_000) })
         let session = try await repository.login(googleIdToken: "g")
 
         transport.on("GET v1/me", .json(status: 200, body: #"{"id":"u2","email":"b@example.com","displayName":"Misty"}"#))

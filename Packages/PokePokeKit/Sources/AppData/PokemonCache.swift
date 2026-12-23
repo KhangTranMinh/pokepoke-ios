@@ -12,8 +12,9 @@ actor PokemonCache {
         let positions = offset..<(offset + items.count)
         let lower = positions.lowerBound, upper = positions.upperBound
         let ids = items.map(\.id)
-        let stale = try modelContext.fetch(FetchDescriptor<CachedPokemon>(
-            predicate: #Predicate { $0.position >= lower && $0.position < upper && !ids.contains($0.id) }))
+        let stale = try modelContext.fetch(
+            FetchDescriptor<CachedPokemon>(
+                predicate: #Predicate { $0.position >= lower && $0.position < upper && !ids.contains($0.id) }))
         for row in stale { row.position = -1 }
         for (index, item) in items.enumerated() { upsert(item).position = offset + index }
         try setNumber(total, for: Self.totalKey)

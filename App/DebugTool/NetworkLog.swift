@@ -7,9 +7,9 @@ struct NetworkLogEntry: Identifiable, Equatable, Sendable {
     let startedAt: Date
     let method: String
     let url: String
-    let requestHeaders: [String: String]   // Authorization đã che
+    let requestHeaders: [String: String]  // Authorization đã che
     let requestBody: String?
-    var status: Int? = nil                  // nil = lỗi mạng
+    var status: Int? = nil  // nil = lỗi mạng
     var responseBody: String? = nil
     var errorDescription: String? = nil
     var durationMs: Int = 0
@@ -61,7 +61,8 @@ struct LoggingTransport: HTTPTransport {
     static func maskedHeaders(_ headers: [String: String]) -> [String: String] {
         var result = headers
         if let auth = headers["Authorization"] {
-            result["Authorization"] = auth.hasPrefix("Bearer ")
+            result["Authorization"] =
+                auth.hasPrefix("Bearer ")
                 ? "Bearer " + DebugText.mask(String(auth.dropFirst(7))) : DebugText.mask(auth)
         }
         return result
@@ -78,8 +79,11 @@ enum DebugText {
     static func pretty(_ data: Data, maskingSecrets: Bool = false) -> String {
         var text: String
         if let parsed = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]),
-           let formatted = try? JSONSerialization.data(withJSONObject: maskingSecrets ? maskSecrets(in: parsed) : parsed, options: [.prettyPrinted, .sortedKeys, .fragmentsAllowed]),
-           let string = String(data: formatted, encoding: .utf8) {
+            let formatted = try? JSONSerialization.data(
+                withJSONObject: maskingSecrets ? maskSecrets(in: parsed) : parsed,
+                options: [.prettyPrinted, .sortedKeys, .fragmentsAllowed]),
+            let string = String(data: formatted, encoding: .utf8)
+        {
             text = string
         } else if let string = String(data: data, encoding: .utf8) {
             text = string

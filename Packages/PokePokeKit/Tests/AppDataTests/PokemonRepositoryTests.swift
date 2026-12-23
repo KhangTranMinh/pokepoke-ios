@@ -2,8 +2,9 @@ import Core
 import Domain
 import Foundation
 import SwiftData
-import Testing
 import TestSupport
+import Testing
+
 @testable import AppData
 @testable import Networking
 
@@ -13,8 +14,9 @@ func fixture(_ name: String) throws -> String {
 }
 
 func makeClient(_ transport: FakeTransport) throws -> HTTPClient {
-    HTTPClient(baseURL: try #require(URL(string: "https://pokepoke-dev.duckdns.org/")), transport: transport,
-               headers: { [:] }, token: { nil }, onUnauthorized: { _ in })
+    HTTPClient(
+        baseURL: try #require(URL(string: "https://pokepoke-dev.duckdns.org/")), transport: transport,
+        headers: { [:] }, token: { nil }, onUnauthorized: { _ in })
 }
 
 struct PokemonRepositoryTests {
@@ -46,7 +48,7 @@ struct PokemonRepositoryTests {
     func detailOffline() async throws {
         transport.on("GET v1/pokemon/133", .json(status: 200, body: try fixture("backend_detail_133")))
         let online = try await repository.detail(id: 133)
-        #expect(online.value.evolutionChain.evolvesTo.count > 3)       // Eevee
+        #expect(online.value.evolutionChain.evolvesTo.count > 3)  // Eevee
         #expect(online.value.evolutionChain.condition == nil)
 
         transport.on("GET v1/pokemon/133", .failure(.timedOut))
@@ -79,6 +81,6 @@ struct PokemonRepositoryTests {
         try await cache.savePage(offset: 0, items: [Fixtures.summary(9), Fixtures.summary(2), Fixtures.summary(3)], total: 10)
         #expect(try await cache.page(offset: 0, limit: 20).map(\.id) == [9, 2, 3])
         try await cache.savePage(offset: 4, items: [Fixtures.summary(5)], total: 10)
-        #expect(try await cache.page(offset: 0, limit: 20).map(\.id) == [9, 2, 3])   // dừng ở chỗ trống (vị trí 3)
+        #expect(try await cache.page(offset: 0, limit: 20).map(\.id) == [9, 2, 3])  // dừng ở chỗ trống (vị trí 3)
     }
 }

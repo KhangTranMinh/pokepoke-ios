@@ -29,7 +29,9 @@ xcrun simctl launch booted com.khangtm.pokepoke.dev
 |---|---|
 | `make test-unit` | Test của Swift Package `PokePokeKit` (Swift Testing, không gọi mạng) |
 | `make test-ui` | `PokePokeTests` (code trong App target, vd. debug tool) + UI test (XCUITest, backend giả `-uitest-stub-network`, không gọi mạng thật) |
-| `make check` | Build 3 cấu hình + kiểm Prod không có debug tool + toàn bộ test; xong in `make check: OK` |
+| `make format` | Định dạng code bằng `swift-format` (cấu hình `.swift-format`) |
+| `make lint` | `swift-format lint --strict`; `make check` chạy lint đầu tiên |
+| `make check` | Lint + build 3 cấu hình + kiểm Prod không có debug tool + toàn bộ test; xong in `make check: OK` |
 
 Simulator mặc định là iPhone đầu tiên có sẵn; đổi bằng `make check SIM="iPhone 18 Pro"`. Chỉ chạy **một** `xcodebuild` mỗi lần (chạy song song → `database is locked`); simulator báo "Busy" → `xcrun simctl shutdown all` rồi chạy lại.
 
@@ -87,9 +89,9 @@ Không có push thật; dùng `simctl push` với payload giả (app đã cài t
 2. Đẩy payload theo cấu hình:
 
 ```sh
-xcrun simctl push booted com.khangtm.pokepoke.dev Tools/push/random-pokemon-dev.apns
-xcrun simctl push booted com.khangtm.pokepoke.qa  Tools/push/random-pokemon-qa.apns     # QA
-xcrun simctl push booted com.khangtm.pokepoke     Tools/push/random-pokemon-prod.apns   # Prod
+xcrun simctl push booted com.khangtm.pokepoke.dev scripts/push/random-pokemon-dev.apns
+xcrun simctl push booted com.khangtm.pokepoke.qa  scripts/push/random-pokemon-qa.apns     # QA
+xcrun simctl push booted com.khangtm.pokepoke     scripts/push/random-pokemon-prod.apns   # Prod
 ```
 
 3. Banner hiện cả khi app đang mở. Bấm banner → Details #25. Chưa đăng nhập → sheet Login hiện trước, đăng nhập xong mới mở Details. `type` khác `random_pokemon` (hoặc `pokemonId` sai) → bấm chỉ mở app.

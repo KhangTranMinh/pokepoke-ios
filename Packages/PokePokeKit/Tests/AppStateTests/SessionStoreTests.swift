@@ -1,8 +1,8 @@
 import AppState
 import Core
 import Domain
-import Testing
 import TestSupport
+import Testing
 
 @MainActor
 struct SessionStoreTests {

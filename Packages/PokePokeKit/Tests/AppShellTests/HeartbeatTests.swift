@@ -2,8 +2,9 @@ import Core
 import Domain
 import Foundation
 import Localization
-import Testing
 import TestSupport
+import Testing
+
 @testable import AppShell
 
 @Suite("Heartbeat (api.md §11)")
@@ -11,13 +12,17 @@ import TestSupport
     @Test("sends device info, locale and push permission with the signed-in user")
     func sendsInfo() async throws {
         let repository = FakeHeartbeatRepository()
-        let container = try makeContainer(onboarded: true, loggedIn: true,
-                                          permission: FakeNotificationPermission(authorized: true), heartbeat: repository)
+        let container = try makeContainer(
+            onboarded: true, loggedIn: true,
+            permission: FakeNotificationPermission(authorized: true), heartbeat: repository)
         await container.session.start()
         await container.sendHeartbeatIfNeeded()
         let sent = try #require(repository.sent.first)
-        #expect(sent.info == HeartbeatDeviceInfo(flavor: "dev", appVersion: "0.1.0", buildNumber: 1, osVersion: "27.0",
-                                                 deviceModel: "iPhone 17 (Simulator)", locale: L10n.language, pushEnabled: true))
+        #expect(
+            sent.info
+                == HeartbeatDeviceInfo(
+                    flavor: "dev", appVersion: "0.1.0", buildNumber: 1, osVersion: "27.0",
+                    deviceModel: "iPhone 17 (Simulator)", locale: L10n.language, pushEnabled: true))
         #expect(repository.saved.first?.signature == "u1|\(L10n.language)|true")
     }
 
@@ -29,7 +34,7 @@ import TestSupport
         await container.sendHeartbeatIfNeeded()
         await container.sendHeartbeatIfNeeded()
         #expect(repository.sent.count == 1)
-        #expect(repository.saved.first?.signature.hasSuffix("|false") == true)       // chưa cấp quyền
+        #expect(repository.saved.first?.signature.hasSuffix("|false") == true)  // chưa cấp quyền
         await container.session.logout()
         await container.sendHeartbeatIfNeeded()
         #expect(repository.sent.count == 2)

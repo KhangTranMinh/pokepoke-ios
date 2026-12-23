@@ -34,9 +34,13 @@ public struct LoginView: View {
             .frame(maxWidth: 480)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button { viewModel.close() } label: { Image(systemName: "xmark") }
-                        .accessibilityLabel(L10n.string("auth_close"))
-                        .accessibilityIdentifier("auth_close")
+                    Button {
+                        viewModel.close()
+                    } label: {
+                        Image(systemName: "xmark")
+                    }
+                    .accessibilityLabel(L10n.string("auth_close"))
+                    .accessibilityIdentifier("auth_close")
                 }
             }
         }

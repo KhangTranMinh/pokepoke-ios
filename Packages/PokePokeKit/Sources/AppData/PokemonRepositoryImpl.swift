@@ -2,8 +2,8 @@ import Core
 import Domain
 import Foundation
 import Networking
-import os
 import SwiftData
+import os
 
 /// Mạng trước, cache sau (offline-first). Ghi cache lỗi → chỉ log, vẫn trả dữ liệu mạng.
 public struct PokemonRepositoryImpl: PokemonRepository {
@@ -17,10 +17,12 @@ public struct PokemonRepositoryImpl: PokemonRepository {
     }
 
     public func page(offset: Int) async throws(AppError) -> PokemonPage {
-        let request = HTTPRequest(.get, "v1/pokemon", query: [
-            URLQueryItem(name: "offset", value: String(offset)),
-            URLQueryItem(name: "limit", value: String(pokemonPageSize)),
-        ])
+        let request = HTTPRequest(
+            .get, "v1/pokemon",
+            query: [
+                URLQueryItem(name: "offset", value: String(offset)),
+                URLQueryItem(name: "limit", value: String(pokemonPageSize)),
+            ])
         do throws(AppError) {
             let dto = try await client.send(request, as: PokemonListDTO.self)
             let items = dto.items.map(\.model)
@@ -37,10 +39,12 @@ public struct PokemonRepositoryImpl: PokemonRepository {
     public func search(_ query: String) async throws(AppError) -> SearchOutcome {
         let normalized = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !normalized.isEmpty else { return .notFound }
-        let request = HTTPRequest(.get, "v1/pokemon/search", query: [
-            URLQueryItem(name: "q", value: normalized),
-            URLQueryItem(name: "limit", value: String(pokemonSearchLimit)),
-        ])
+        let request = HTTPRequest(
+            .get, "v1/pokemon/search",
+            query: [
+                URLQueryItem(name: "q", value: normalized),
+                URLQueryItem(name: "limit", value: String(pokemonSearchLimit)),
+            ])
         do throws(AppError) {
             let items = try await client.send(request, as: PokemonSearchDTO.self).items.map(\.model)
             do { try await cache.saveSummaries(items) } catch { log.error("saveSummaries: \(error)") }

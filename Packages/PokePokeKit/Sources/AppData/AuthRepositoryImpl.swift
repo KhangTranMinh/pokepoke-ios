@@ -2,8 +2,8 @@ import Core
 import Domain
 import Foundation
 import Networking
-import os
 import Synchronization
+import os
 
 /// Cặp token hiện tại trong bộ nhớ (nạp từ Keychain khi tạo). HTTPClient đọc access token mỗi request.
 public final class TokenStore: Sendable {
@@ -36,8 +36,10 @@ public final class AuthRepositoryImpl: AuthRepository {
     private let log = Logger(subsystem: "pokepoke", category: "AuthRepository")
 
     /// `tokens` dùng chung với closure `token` của HTTPClient (AppContainer tạo TokenStore trước cả hai).
-    public init(client: HTTPClient, secure: any SecureStore, tokens: TokenStore,
-                now: @escaping @Sendable () -> Date = Date.init) {
+    public init(
+        client: HTTPClient, secure: any SecureStore, tokens: TokenStore,
+        now: @escaping @Sendable () -> Date = Date.init
+    ) {
         self.client = client
         self.secure = secure
         self.tokens = tokens
@@ -46,9 +48,10 @@ public final class AuthRepositoryImpl: AuthRepository {
 
     public func storedSession() -> Session? {
         guard let userId = try? secure.string(Key.userId), let email = try? secure.string(Key.email),
-              let name = try? secure.string(Key.displayName),
-              (try? secure.string(Key.refreshToken)) != nil,
-              let loggedIn = (try? secure.string(Key.loggedInAt))?.flatMap(Double.init) else { return nil }
+            let name = try? secure.string(Key.displayName),
+            (try? secure.string(Key.refreshToken)) != nil,
+            let loggedIn = (try? secure.string(Key.loggedInAt))?.flatMap(Double.init)
+        else { return nil }
         return Session(userId: userId, email: email, displayName: name, loggedInAt: Date(timeIntervalSince1970: loggedIn))
     }
 
@@ -56,8 +59,9 @@ public final class AuthRepositoryImpl: AuthRepository {
 
     public func login(googleIdToken: String) async throws(AppError) -> Session {
         let body = try await appErrorOf { try JSONCoding.encoder.encode(GoogleLoginBody(idToken: googleIdToken)) }
-        let result = try await client.send(HTTPRequest(.post, "v1/auth/google", body: body, sendsToken: false),
-                                           as: LoginResultDTO.self)
+        let result = try await client.send(
+            HTTPRequest(.post, "v1/auth/google", body: body, sendsToken: false),
+            as: LoginResultDTO.self)
         guard result.status == "authenticated", let tokens = result.session, let user = result.user else { throw .invalidData }
         let session = Session(userId: user.id, email: user.email, displayName: user.displayName, loggedInAt: now())
         do {
@@ -92,8 +96,9 @@ public final class AuthRepositoryImpl: AuthRepository {
         guard let refreshToken = tokens.refreshToken else { return .loggedOut }
         do throws(AppError) {
             let body = try await appErrorOf { try JSONCoding.encoder.encode(RefreshTokenBody(refreshToken: refreshToken)) }
-            let result = try await client.send(HTTPRequest(.post, "v1/auth/refresh", body: body, sendsToken: false),
-                                               as: RefreshResultDTO.self)
+            let result = try await client.send(
+                HTTPRequest(.post, "v1/auth/refresh", body: body, sendsToken: false),
+                as: RefreshResultDTO.self)
             do { try writeTokens(result.session) } catch { return .failed(.storage) }
             tokens.set(access: result.session.accessToken, refresh: result.session.refreshToken)
             return .refreshed(accessToken: result.session.accessToken)

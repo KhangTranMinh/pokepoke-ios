@@ -1,8 +1,9 @@
 import Core
 import Domain
 import Foundation
-import Testing
 import TestSupport
+import Testing
+
 @testable import AppData
 @testable import Networking
 
@@ -14,8 +15,9 @@ struct HeartbeatRepositoryTests {
         HeartbeatRepositoryImpl(client: try makeClient(transport), store: store ?? self.store)
     }
 
-    let info = HeartbeatDeviceInfo(flavor: "dev", appVersion: "0.1.0", buildNumber: 7, osVersion: "27.0",
-                                   deviceModel: "iPhone 17 (Simulator)", locale: "vi", pushEnabled: true)
+    let info = HeartbeatDeviceInfo(
+        flavor: "dev", appVersion: "0.1.0", buildNumber: 7, osVersion: "27.0",
+        deviceModel: "iPhone 17 (Simulator)", locale: "vi", pushEnabled: true)
 
     @Test("send posts every field with platform ios")
     func send() async throws {
@@ -53,7 +55,7 @@ struct HeartbeatRepositoryTests {
         let first = try await makeRepository().installationId()
         #expect(first == first.lowercased())
         #expect(UUID(uuidString: first) != nil)
-        #expect(try await makeRepository().installationId() == first)          // instance mới, cùng store
+        #expect(try await makeRepository().installationId() == first)  // instance mới, cùng store
         #expect(try await makeRepository().installationId() == first)
         #expect(try await makeRepository(store: InMemoryKeyValueStore()).installationId() != first)
     }

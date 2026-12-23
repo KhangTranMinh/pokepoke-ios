@@ -27,9 +27,9 @@ final class HomeFlowUITests: XCTestCase {
         let app = launch(skipOnboarding: false)
         let next = app.buttons["onboarding_next"]
         XCTAssertTrue(next.waitForExistence(timeout: 10))
-        next.tap()                                   // trang 2
-        next.tap()                                   // trang 3 (nút thành "Get started")
-        next.tap()                                   // xong
+        next.tap()  // trang 2
+        next.tap()  // trang 3 (nút thành "Get started")
+        next.tap()  // xong
         XCTAssertTrue(app.navigationBars["Home"].waitForExistence(timeout: 10))
         XCTAssertTrue(card(app, 1).waitForExistence(timeout: 10))
     }
@@ -50,10 +50,10 @@ final class HomeFlowUITests: XCTestCase {
         let field = app.searchFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
-        field.typeText("pikahcu\n")                  // "\n" = bấm Search trên bàn phím
+        field.typeText("pikahcu\n")  // "\n" = bấm Search trên bàn phím
         XCTAssertTrue(card(app, 25).waitForExistence(timeout: 10))
         XCTAssertFalse(card(app, 1).exists)
-        field.tap()                                  // xóa hết chữ → quay lại list
+        field.tap()  // xóa hết chữ → quay lại list
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "pikahcu".count))
         XCTAssertTrue(card(app, 1).waitForExistence(timeout: 10))
     }

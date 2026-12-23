@@ -1,8 +1,9 @@
 import Core
 import Domain
 import Navigation
-import Testing
 import TestSupport
+import Testing
+
 @testable import FeatureHome
 
 @MainActor
@@ -25,7 +26,7 @@ struct HomeViewModelTests {
         #expect(viewModel.phase == .loaded)
         #expect(viewModel.items.count == 20)
         await viewModel.loadIfNeeded()
-        #expect(repository.pageCalls == [0, 0])          // đã có dữ liệu: không tải lại
+        #expect(repository.pageCalls == [0, 0])  // đã có dữ liệu: không tải lại
     }
 
     @Test("reaching the last items loads the next page once, until the end")
@@ -34,7 +35,7 @@ struct HomeViewModelTests {
         repository.pages[0] = page(1...20)
         repository.pages[20] = page(21...25, end: true)
         await viewModel.loadIfNeeded()
-        await viewModel.itemAppeared(Fixtures.summary(5))          // chưa gần cuối
+        await viewModel.itemAppeared(Fixtures.summary(5))  // chưa gần cuối
         #expect(repository.pageCalls == [0])
         await viewModel.itemAppeared(Fixtures.summary(16))
         #expect(viewModel.items.count == 25)

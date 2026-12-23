@@ -22,10 +22,3 @@ public struct LiveNotificationPermission: NotificationPermission {
         }
     }
 }
-
-/// UI test (`-uitest-reset`): không bao giờ hiện hộp thoại hệ thống, nếu không nó chặn mọi UI test sau onboarding.
-public struct NoNotificationPermission: NotificationPermission {
-    public init() {}
-    public func request() async {}
-    public func isAuthorized() async -> Bool { false }
-}

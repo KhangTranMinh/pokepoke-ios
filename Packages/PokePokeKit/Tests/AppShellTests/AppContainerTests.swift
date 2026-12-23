@@ -1,11 +1,12 @@
 import Core
 import Domain
+import FeatureAuth
 import Foundation
 import Navigation
-import Testing
 import TestSupport
+import Testing
+
 @testable import AppShell
-import FeatureAuth
 
 struct NoGoogle: GoogleSignInProviding {
     func idToken() async -> GoogleIdTokenResult { .failed }
@@ -13,26 +14,30 @@ struct NoGoogle: GoogleSignInProviding {
 }
 
 @MainActor
-func makeContainer(onboarded: Bool, loggedIn: Bool, google: any GoogleSignInProviding = NoGoogle(),
-                   auth: FakeAuthRepository? = nil, permission: any NotificationPermission = FakeNotificationPermission(),
-                   store: InMemoryKeyValueStore? = nil,
-                   heartbeat: any HeartbeatRepository = NoHeartbeatRepository()) throws -> AppContainer {
+func makeContainer(
+    onboarded: Bool, loggedIn: Bool, google: any GoogleSignInProviding = NoGoogle(),
+    auth: FakeAuthRepository? = nil, permission: any NotificationPermission = FakeNotificationPermission(),
+    store: InMemoryKeyValueStore? = nil,
+    heartbeat: any HeartbeatRepository = FakeHeartbeatRepository()
+) throws -> AppContainer {
     let store = store ?? InMemoryKeyValueStore(onboarded ? ["onboarding.completed": "true"] : [:])
-    let config = AppConfig(envName: "dev", baseURL: try #require(URL(string: "https://pokepoke-dev.duckdns.org/")),
-                           deeplinkScheme: "pokepoke-dev", googleIOSClientID: nil, googleServerClientID: "web",
-                           appVersion: "0.1.0", buildNumber: 1)
-    return AppContainer(config: config, settings: AppSettings(store: store), pokemon: FakePokemonRepository(),
-                        favouritesRepository: FakeFavouritesRepository(),
-                        auth: auth ?? FakeAuthRepository(session: loggedIn ? Fixtures.session() : nil), google: google,
-                        notificationPermission: permission, heartbeatRepository: heartbeat,
-                        device: DeviceEnvironment(osVersion: "27.0", deviceModel: "iPhone 17 (Simulator)"))
+    let config = AppConfig(
+        envName: "dev", baseURL: try #require(URL(string: "https://pokepoke-dev.duckdns.org/")),
+        deeplinkScheme: "pokepoke-dev", googleIOSClientID: nil, googleServerClientID: "web",
+        appVersion: "0.1.0", buildNumber: 1)
+    return AppContainer(
+        config: config, settings: AppSettings(store: store), pokemon: FakePokemonRepository(),
+        favouritesRepository: FakeFavouritesRepository(),
+        auth: auth ?? FakeAuthRepository(session: loggedIn ? Fixtures.session() : nil), google: google,
+        notificationPermission: permission, heartbeatRepository: heartbeat,
+        device: DeviceEnvironment(osVersion: "27.0", deviceModel: "iPhone 17 (Simulator)"))
 }
 
 @Test("cold-start deeplink to a Pokémon: onboarding, then login, then details")
 @MainActor func coldStart() throws {
     let container = try makeContainer(onboarded: false, loggedIn: false)
     container.open(try #require(URL(string: "pokepoke-dev://pokemon/25")))
-    #expect(!container.router.isLoginPresented)                // chờ onboarding
+    #expect(!container.router.isLoginPresented)  // chờ onboarding
     container.makeOnboardingViewModel().finish()
     #expect(container.router.isLoginPresented)
     #expect(container.router.homePath.isEmpty)
@@ -74,7 +79,7 @@ struct HandlesEverything: GoogleSignInProviding {
     let container = try makeContainer(onboarded: true, loggedIn: true)
     let details = container.makeDetailsViewModel(pokemonId: 25)
     #expect(details.showsFavouriteButton)
-    #expect(container.favourite === container.favourite)       // lazy: một instance suốt đời container
+    #expect(container.favourite === container.favourite)  // lazy: một instance suốt đời container
     #expect(container.favourite.content == .loading)
     await container.favourites.sync()
     #expect(container.favourite.content == .empty)

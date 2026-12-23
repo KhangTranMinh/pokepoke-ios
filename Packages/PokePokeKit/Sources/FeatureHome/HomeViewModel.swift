@@ -7,7 +7,7 @@ import Observation
 public final class HomeViewModel {
     public enum Phase: Equatable { case loading, loaded, failed(AppError) }
     public enum SearchState: Equatable {
-        case idle                                          // không tìm: hiện list
+        case idle  // không tìm: hiện list
         case searching
         case results([PokemonSummary], isOffline: Bool)
         case notFound(query: String)
@@ -69,7 +69,8 @@ public final class HomeViewModel {
     /// Gọi khi một card hiện ra (`.onAppear`): gần cuối list (6 item cuối) → tải trang sau.
     public func itemAppeared(_ item: PokemonSummary) async {
         guard phase == .loaded, !isLoadingMore, !endReached, loadMoreError == nil,
-              let index = items.firstIndex(where: { $0.id == item.id }), index >= items.count - 6 else { return }
+            let index = items.firstIndex(where: { $0.id == item.id }), index >= items.count - 6
+        else { return }
         await loadNextPage()
     }
 

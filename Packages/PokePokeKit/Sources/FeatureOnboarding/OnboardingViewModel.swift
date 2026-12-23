@@ -5,7 +5,7 @@ import Observation
 @MainActor @Observable
 public final class OnboardingViewModel {
     public static let pageCount = 3
-    public var page = 0                       // TabView(.page) bind trực tiếp
+    public var page = 0  // TabView(.page) bind trực tiếp
     public var isLastPage: Bool { page == Self.pageCount - 1 }
 
     @ObservationIgnored private let settings: AppSettings

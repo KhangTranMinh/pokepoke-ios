@@ -2,8 +2,9 @@ import AppState
 import Core
 import Domain
 import Navigation
-import Testing
 import TestSupport
+import Testing
+
 @testable import FeatureFavourite
 
 @MainActor
@@ -29,7 +30,7 @@ struct FavouriteViewModelTests {
     @Test("logged in and syncing shows loading, then empty when the sync finishes with nothing")
     func loadingThenEmpty() async {
         let (viewModel, store) = makeViewModel()
-        #expect(viewModel.content == .loading)                 // idle
+        #expect(viewModel.content == .loading)  // idle
         let sync = Task { await viewModel.refresh() }
         while store.syncState != .syncing { await Task.yield() }
         #expect(viewModel.content == .loading)
@@ -69,7 +70,7 @@ struct FavouriteViewModelTests {
         favouritesRepository.fetchResult = .failure(.server(status: 503, code: nil))
         await viewModel.refresh()
         #expect(viewModel.content == .items([Fixtures.summary(25)]))
-        #expect(!viewModel.isOffline)                          // chỉ mất mạng mới là offline
+        #expect(!viewModel.isOffline)  // chỉ mất mạng mới là offline
     }
 
     @Test("remove deletes the item")

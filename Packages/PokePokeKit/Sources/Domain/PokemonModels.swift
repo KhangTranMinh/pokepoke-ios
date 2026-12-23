@@ -4,7 +4,7 @@ import Foundation
 /// thumbnailURL: list / grid / favourite / cây tiến hóa; imageURL: header Details. URL tuyệt đối do backend trả.
 public struct PokemonSummary: Equatable, Hashable, Sendable {
     public let id: Int
-    public let name: String          // key API, vd. "mr-mime"; hiển thị qua PokemonFormat.displayName
+    public let name: String  // key API, vd. "mr-mime"; hiển thị qua PokemonFormat.displayName
     public let imageURL: URL
     public let thumbnailURL: URL
     public init(id: Int, name: String, imageURL: URL, thumbnailURL: URL) {
@@ -17,12 +17,14 @@ public struct PokemonDetail: Equatable, Sendable {
     public let heightDecimeters: Int
     public let weightHectograms: Int
     public let baseExperience: Int?
-    public let types: [PokemonType]          // theo thứ tự server
+    public let types: [PokemonType]  // theo thứ tự server
     public let abilities: [PokemonAbility]
     public let stats: [PokemonStat]
-    public let evolutionChain: EvolutionStage   // gốc của chuỗi
-    public init(summary: PokemonSummary, heightDecimeters: Int, weightHectograms: Int, baseExperience: Int?,
-                types: [PokemonType], abilities: [PokemonAbility], stats: [PokemonStat], evolutionChain: EvolutionStage) {
+    public let evolutionChain: EvolutionStage  // gốc của chuỗi
+    public init(
+        summary: PokemonSummary, heightDecimeters: Int, weightHectograms: Int, baseExperience: Int?,
+        types: [PokemonType], abilities: [PokemonAbility], stats: [PokemonStat], evolutionChain: EvolutionStage
+    ) {
         self.summary = summary; self.heightDecimeters = heightDecimeters; self.weightHectograms = weightHectograms
         self.baseExperience = baseExperience; self.types = types; self.abilities = abilities; self.stats = stats
         self.evolutionChain = evolutionChain
@@ -30,7 +32,7 @@ public struct PokemonDetail: Equatable, Sendable {
 }
 
 public struct PokemonAbility: Equatable, Sendable {
-    public let name: String      // key API, vd. "overgrow"
+    public let name: String  // key API, vd. "overgrow"
     public let isHidden: Bool
     public init(name: String, isHidden: Bool) { self.name = name; self.isHidden = isHidden }
 }
@@ -43,7 +45,7 @@ public struct PokemonStat: Equatable, Sendable {
 
 public struct EvolutionStage: Equatable, Sendable {
     public let pokemon: PokemonSummary
-    public let condition: EvolutionCondition?   // nil ở gốc
+    public let condition: EvolutionCondition?  // nil ở gốc
     public let evolvesTo: [EvolutionStage]
     public init(pokemon: PokemonSummary, condition: EvolutionCondition?, evolvesTo: [EvolutionStage]) {
         self.pokemon = pokemon; self.condition = condition; self.evolvesTo = evolvesTo
@@ -53,7 +55,7 @@ public struct EvolutionStage: Equatable, Sendable {
 public struct EvolutionCondition: Equatable, Sendable {
     public let trigger: EvolutionTrigger
     public let minLevel: Int?
-    public let item: String?     // key API, vd. "thunder-stone"
+    public let item: String?  // key API, vd. "thunder-stone"
     public init(trigger: EvolutionTrigger, minLevel: Int?, item: String?) {
         self.trigger = trigger; self.minLevel = minLevel; self.item = item
     }
@@ -66,7 +68,7 @@ public enum EvolutionTrigger: String, Equatable, Sendable {
 
 public enum PokemonType: String, Equatable, Sendable, CaseIterable {
     case normal, fire, water, electric, grass, ice, fighting, poison, ground, flying, psychic, bug, rock, ghost,
-         dragon, dark, steel, fairy, unknown
+        dragon, dark, steel, fairy, unknown
     public init(key: String) { self = PokemonType(rawValue: key) ?? .unknown }
 }
 
@@ -97,19 +99,19 @@ public struct Snapshot<Value: Sendable>: Sendable {
 extension Snapshot: Equatable where Value: Equatable {}
 
 public let pokemonPageSize = 20
-public let pokemonSearchLimit = 20   // backend cho 1..50
+public let pokemonSearchLimit = 20  // backend cho 1..50
 
 /// Một trang của list (vị trí offset ..< offset + items.count).
 public struct PokemonPage: Equatable, Sendable {
     public let items: [PokemonSummary]
-    public let isOffline: Bool           // trang lấy từ cache vì mất mạng
-    public let endReached: Bool          // không còn trang sau
+    public let isOffline: Bool  // trang lấy từ cache vì mất mạng
+    public let endReached: Bool  // không còn trang sau
     public init(items: [PokemonSummary], isOffline: Bool, endReached: Bool) {
         self.items = items; self.isOffline = isOffline; self.endReached = endReached
     }
 }
 
 public enum SearchOutcome: Equatable, Sendable {
-    case found([PokemonSummary], isOffline: Bool)   // không rỗng, theo thứ tự server xếp hạng
+    case found([PokemonSummary], isOffline: Bool)  // không rỗng, theo thứ tự server xếp hạng
     case notFound
 }

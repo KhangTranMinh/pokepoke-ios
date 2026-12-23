@@ -13,3 +13,6 @@ GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.477109968891-ocoiocckhcmd
 
 // Debug tool (con bọ): có ở Dev + QA (docs/debugtool.md §1).
 DEBUGTOOL_CONDITION = DEBUGTOOL
+
+// App icon (I18.1): scripts/make-icons.swift.
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-Dev

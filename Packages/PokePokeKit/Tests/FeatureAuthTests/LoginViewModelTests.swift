@@ -1,10 +1,11 @@
 import AppState
-import Foundation
 import Core
 import Domain
+import Foundation
 import Navigation
-import Testing
 import TestSupport
+import Testing
+
 @testable import FeatureAuth
 
 struct FakeGoogle: GoogleSignInProviding {

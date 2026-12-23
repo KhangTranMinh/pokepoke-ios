@@ -46,7 +46,7 @@ public struct RootView: View {
         .tint(PokeColor.primary)
         .fullScreenCover(isPresented: Binding(get: { !container.settings.onboardingCompleted }, set: { _ in })) {
             OnboardingView(viewModel: container.makeOnboardingViewModel())
-                .tint(PokeColor.primary)     // tint của TabView không truyền vào cover / sheet
+                .tint(PokeColor.primary)  // tint của TabView không truyền vào cover / sheet
         }
         .sheet(isPresented: $router.isLoginPresented, onDismiss: { router.loginDismissed() }) {
             LoginView(viewModel: container.makeLoginViewModel())
@@ -89,13 +89,13 @@ struct AdaptiveSplit<Root: View, Destination: View>: View {
     var body: some View {
         if sizeClass == .regular {
             NavigationSplitView {
-                root().navigationSplitViewColumnWidth(min: 340, ideal: 420, max: 520)   // đủ 2 cột card
+                root().navigationSplitViewColumnWidth(min: 340, ideal: 420, max: 520)  // đủ 2 cột card
             } detail: {
                 if let first = path.first {
                     NavigationStack(path: Binding(get: { Array(path.dropFirst()) }, set: { path = [first] + $0 })) {
                         destination(first).navigationDestination(for: Route.self) { destination($0) }
                     }
-                    .id(first)                       // chọn Pokémon khác → stack mới
+                    .id(first)  // chọn Pokémon khác → stack mới
                 } else {
                     ContentUnavailableView(L10n.string(placeholderKey), systemImage: "circle.circle")
                 }

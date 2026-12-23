@@ -2,8 +2,9 @@ import Core
 import Domain
 import Foundation
 import Networking
-import Testing
 import TestSupport
+import Testing
+
 @testable import AppData
 
 private let loginJSON = """
@@ -24,8 +25,9 @@ struct TokenRefreshTests {
 
     init() throws {
         tokens = TokenStore(secure: secure)
-        repository = AuthRepositoryImpl(client: try makeClient(transport), secure: secure, tokens: tokens,
-                                        now: { Date(timeIntervalSince1970: 100) })
+        repository = AuthRepositoryImpl(
+            client: try makeClient(transport), secure: secure, tokens: tokens,
+            now: { Date(timeIntervalSince1970: 100) })
     }
 
     private func login() async throws {
@@ -100,7 +102,9 @@ struct TokenRefreshTests {
     @Test("refresh 401 is loggedOut")
     func refreshUnauthorized() async throws {
         try await login()
-        transport.on("POST v1/auth/refresh", .json(status: 401, body: #"{"error":{"code":"unauthorized","message":"Invalid or expired refresh token"}}"#))
+        transport.on(
+            "POST v1/auth/refresh",
+            .json(status: 401, body: #"{"error":{"code":"unauthorized","message":"Invalid or expired refresh token"}}"#))
         #expect(await repository.refreshTokens(expired: "acc1") == .loggedOut)
     }
 

@@ -7,7 +7,7 @@ import Foundation
 
 @MainActor
 public final class FakePokemonRepository: PokemonRepository {
-    public var pages: [Int: Result<PokemonPage, AppError>] = [:]      // theo offset; thiếu → .notFound
+    public var pages: [Int: Result<PokemonPage, AppError>] = [:]  // theo offset; thiếu → .notFound
     public var searchResult: Result<SearchOutcome, AppError> = .success(.notFound)
     public var detailResult: Result<Snapshot<PokemonDetail>, AppError> = .failure(.notFound)
     public private(set) var pageCalls: [Int] = []
@@ -45,7 +45,7 @@ public final class FakeFavouritesRepository: FavouritesRepository {
 
     public func fetch() async throws(AppError) -> [FavouritePokemon] {
         fetchCount += 1
-        await Task.yield()                  // để test thấy được trạng thái "đang sync"
+        await Task.yield()  // để test thấy được trạng thái "đang sync"
         return try fetchResult.get()
     }
 
@@ -101,9 +101,10 @@ public final class FakeAuthRepository: AuthRepository {
 public enum Fixtures {
     public static func summary(_ id: Int, name: String? = nil) -> PokemonSummary {
         let base = "https://pokepoke-dev.duckdns.org/images"
-        return PokemonSummary(id: id, name: name ?? "pokemon-\(id)",
-                              imageURL: URL(string: "\(base)/artwork/\(id).png") ?? URL(fileURLWithPath: "/"),
-                              thumbnailURL: URL(string: "\(base)/thumb/\(id).png") ?? URL(fileURLWithPath: "/"))
+        return PokemonSummary(
+            id: id, name: name ?? "pokemon-\(id)",
+            imageURL: URL(string: "\(base)/artwork/\(id).png") ?? URL(fileURLWithPath: "/"),
+            thumbnailURL: URL(string: "\(base)/thumb/\(id).png") ?? URL(fileURLWithPath: "/"))
     }
 
     public static func summaries(_ ids: ClosedRange<Int>) -> [PokemonSummary] { ids.map { summary($0) } }
@@ -132,7 +133,7 @@ public final class FakeHeartbeatRepository: HeartbeatRepository {
 
     public func send(_ info: HeartbeatDeviceInfo, installationId: String) async throws(AppError) {
         sent.append((info, installationId))
-        await Task.yield()                  // để test có thể gọi trigger chồng nhau
+        await Task.yield()  // để test có thể gọi trigger chồng nhau
         if let sendError { throw sendError }
     }
 

@@ -3,8 +3,9 @@ import Core
 import Domain
 import Localization
 import Navigation
-import Testing
 import TestSupport
+import Testing
+
 @testable import FeatureDetails
 
 @MainActor
@@ -14,9 +15,10 @@ struct DetailsViewModelTests {
     let router = Router(isLoggedIn: { true }, isOnboardingCompleted: { true })
 
     static func detail(_ id: Int = 25, height: Int = 4, weight: Int = 60) -> PokemonDetail {
-        PokemonDetail(summary: Fixtures.summary(id, name: "pikachu"), heightDecimeters: height, weightHectograms: weight,
-                      baseExperience: 112, types: [.electric], abilities: [], stats: [],
-                      evolutionChain: EvolutionStage(pokemon: Fixtures.summary(id), condition: nil, evolvesTo: []))
+        PokemonDetail(
+            summary: Fixtures.summary(id, name: "pikachu"), heightDecimeters: height, weightHectograms: weight,
+            baseExperience: 112, types: [.electric], abilities: [], stats: [],
+            evolutionChain: EvolutionStage(pokemon: Fixtures.summary(id), condition: nil, evolvesTo: []))
     }
 
     func makeViewModel(favourites: FavouritesStore? = nil, id: Int = 25) -> DetailsViewModel {
@@ -48,7 +50,7 @@ struct DetailsViewModelTests {
         repository.detailResult = .failure(.noConnection)
         await viewModel.loadIfNeeded()
         #expect(viewModel.phase == .failed(.noConnection))
-        await viewModel.loadIfNeeded()                         // đã failed: chỉ Retry mới tải lại
+        await viewModel.loadIfNeeded()  // đã failed: chỉ Retry mới tải lại
         #expect(viewModel.phase == .failed(.noConnection))
         repository.detailResult = .success(Snapshot(Self.detail(), isOffline: false))
         await viewModel.reload()
@@ -94,7 +96,7 @@ struct DetailsViewModelTests {
         let viewModel = makeViewModel(favourites: store)
         repository.detailResult = .success(Snapshot(Self.detail(), isOffline: false))
         #expect(viewModel.showsFavouriteButton)
-        await viewModel.toggleFavourite()                      // chưa tải xong: bỏ qua
+        await viewModel.toggleFavourite()  // chưa tải xong: bỏ qua
         #expect(favouritesRepository.added.isEmpty)
         await viewModel.loadIfNeeded()
         await viewModel.toggleFavourite()
@@ -139,8 +141,8 @@ struct DetailsViewModelTests {
         #expect(text(.useItem, item: "thunder-stone") == L10n.string("details_evo_item", "Thunder Stone"))
         #expect(text(.trade) == L10n.string("details_evo_trade"))
         #expect(text(.other) == L10n.string("details_evo_other"))
-        #expect(text(.levelUp) == L10n.string("details_evo_other"))        // level-up không có minLevel
-        #expect(text(.useItem) == L10n.string("details_evo_other"))        // use-item không có item
+        #expect(text(.levelUp) == L10n.string("details_evo_other"))  // level-up không có minLevel
+        #expect(text(.useItem) == L10n.string("details_evo_other"))  // use-item không có item
     }
 
     @Test("height and weight texts divide by ten")

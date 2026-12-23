@@ -29,7 +29,7 @@ public final class SessionStore {
 
     public func login(googleIdToken: String) async throws(AppError) {
         session = try await auth.login(googleIdToken: googleIdToken)
-        Task { await favourites.sync() }        // không chờ: màn login đóng ngay
+        Task { await favourites.sync() }  // không chờ: màn login đóng ngay
     }
 
     /// Báo server (lỗi bỏ qua: token vẫn bị bỏ ở máy) rồi xóa cục bộ.
