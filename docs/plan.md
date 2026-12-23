@@ -106,9 +106,9 @@ Luật bắt buộc (checklist §10):
 
 | Cấu hình (Debug / Release) | Bundle ID | Tên hiển thị | `ENV_NAME` | `BASE_URL` | `DEEPLINK_SCHEME` | Google Cloud project |
 |---|---|---|---|---|---|---|
-| `Dev Debug`, `Dev Release` | `com.khangtm.pokepoke.dev` | PokePoke Dev | `dev` | `https://pokepoke-dev.duckdns.org/` | `pokepoke-dev` | `pokepoke2026` |
-| `QA Debug`, `QA Release` | `com.khangtm.pokepoke.qa` | PokePoke QA | `qa` | `https://pokepoke-qa.duckdns.org/` | `pokepoke-qa` | `pokepoke2026` |
-| `Prod Debug`, `Prod Release` | `com.khangtm.pokepoke` | PokePoke | `prod` | `https://pokepoke-prod.duckdns.org/` | `pokepoke` | `pokepoke2026-prod` |
+| `Dev Debug`, `Dev Release` | `com.khangtm.pokepoke.dev` | PokePoke Dev | `dev` | `https://dev.pokepoke-khang.duckdns.org/` | `pokepoke-dev` | `pokepoke2026` |
+| `QA Debug`, `QA Release` | `com.khangtm.pokepoke.qa` | PokePoke QA | `qa` | `https://qa.pokepoke-khang.duckdns.org/` | `pokepoke-qa` | `pokepoke2026` |
+| `Prod Debug`, `Prod Release` | `com.khangtm.pokepoke` | PokePoke | `prod` | `https://pokepoke-khang.duckdns.org/` | `pokepoke` | `pokepoke2026-prod` |
 
 - Scheme Xcode: `PokePoke-Dev`, `PokePoke-QA`, `PokePoke-Prod` (run = `X Debug`). Ba app cài song song trên một simulator.
 - Google: `GOOGLE_SERVER_CLIENT_ID` = **Web client ID** (cùng giá trị app Android, không bí mật): dev + qa `477109968891-l27b8p3qsflh5tjtehs2jpmvqashm6up.apps.googleusercontent.com`, prod `702504399810-migqersqv7ipiuv8hc9a6mhhp8ff9tkv.apps.googleusercontent.com`. `GOOGLE_IOS_CLIENT_ID` (iOS OAuth client, user tạo ở I10, 2026-12-16) và `GOOGLE_REVERSED_CLIENT_ID` (URL scheme callback = client ID đảo ngược) — điền vào xcconfig ở **I11** (trước đó để trống; nút đăng nhập báo lỗi `auth_google_failed`). Không phải bí mật:

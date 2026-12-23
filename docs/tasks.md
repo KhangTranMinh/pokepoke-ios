@@ -81,7 +81,7 @@
 
 - [x] **I13: Notification giả lập.** Đọc: navigation.md §3. Làm: protocol `NotificationPermission` trong AppShell (`func request() async`, `func isAuthorized() async -> Bool`; bản thật bọc `UNUserNotificationCenter`), xin quyền một lần theo navigation.md §3; `Tools/push/random-pokemon-{dev,qa,prod}.apns`; README mục "Thử notification". Test: chỉ hỏi một lần; không hỏi khi chưa xong onboarding; `openNotification` payload đúng / `type` lạ / id sai. Kiểm tay: cấp quyền → `simctl push` → bấm banner → Details (chưa đăng nhập → Login trước).
 
-- [x] **I14: Heartbeat.** Đọc: contracts.md §5.6, §6.8; api.md §11. Làm: `HeartbeatScheduler` (AppState), `HeartbeatRepositoryImpl` (AppData), `FakeHeartbeatRepository` (TestSupport), `AppContainer.heartbeat`. `RootView`: `.onChange(of: scenePhase)` → `.active` gọi trigger; `.onChange(of: container.session.session?.userId)` gọi trigger. `HeartbeatDeviceInfo`: `flavor = config.envName`, `appVersion`, `buildNumber`, `osVersion = UIDevice.current.systemVersion`, `deviceModel = ClientHeaders.deviceName(model: UIDevice.current.model)`, `locale = L10n.language`, `pushEnabled = await NotificationPermission.isAuthorized()`. (Đổi ngôn ngữ ở Settings → iOS khởi động lại app → `.active` gửi.) Test: contracts.md §5.6; repository (body đúng field, `platform = "ios"`, installation id ổn định, lastSent lưu / đọc). DoD thêm (user): mở app Dev → thấy thiết bị iOS ở `https://pokepoke-dev.duckdns.org/admin/devices`.
+- [x] **I14: Heartbeat.** Đọc: contracts.md §5.6, §6.8; api.md §11. Làm: `HeartbeatScheduler` (AppState), `HeartbeatRepositoryImpl` (AppData), `FakeHeartbeatRepository` (TestSupport), `AppContainer.heartbeat`. `RootView`: `.onChange(of: scenePhase)` → `.active` gọi trigger; `.onChange(of: container.session.session?.userId)` gọi trigger. `HeartbeatDeviceInfo`: `flavor = config.envName`, `appVersion`, `buildNumber`, `osVersion = UIDevice.current.systemVersion`, `deviceModel = ClientHeaders.deviceName(model: UIDevice.current.model)`, `locale = L10n.language`, `pushEnabled = await NotificationPermission.isAuthorized()`. (Đổi ngôn ngữ ở Settings → iOS khởi động lại app → `.active` gửi.) Test: contracts.md §5.6; repository (body đúng field, `platform = "ios"`, installation id ổn định, lastSent lưu / đọc). DoD thêm (user): mở app Dev → thấy thiết bị iOS ở `https://dev.pokepoke-khang.duckdns.org/admin/devices`.
 
 - [x] **I15: Debug tool (con bọ).**
   - Đọc: [debugtool.md](debugtool.md) (toàn bộ).
@@ -137,6 +137,10 @@
     - **Phương án dự phòng** (chỉ khi `.icon` không build được với xcodegen / Xcode 27): giữ `.appiconset`, mỗi bộ 3 ảnh `any` / `dark` / `tinted` (iOS 18 format, `appearances: luminosity`) cùng hình học ở trên; ghi lý do vào decisions.md.
     - Cập nhật scaffold.md (mục I18 → icon dạng `.icon`), README (cách sinh lại icon), decisions.md một dòng I19.
   - DoD: `make check` xanh (số test không giảm, `Prod Debug=0, Prod Release=0`). Agent tự kiểm trên simulator iOS 26+: chụp màn Home bản Dev / QA / Prod ở Light và Dark (`xcrun simctl ui booted appearance dark`), Pokéball cùng chỗ ở 3 bản, dải kín tới mép, chữ không bị cắt; nếu máy có runtime iOS 18 thì build chạy thấy icon. Kiểm tay (user): Home Screen → Customize → Tinted / Clear vẫn ra icon rõ; banner notification (con bọ → Notification) có icon mới.
+
+## Giai đoạn sau: đổi domain backend
+
+- [x] **I20: `BASE_URL` sang domain `pokepoke-khang.duckdns.org`.** Dev `dev.pokepoke-khang.duckdns.org`, QA `qa.pokepoke-khang.duckdns.org`, Prod `pokepoke-khang.duckdns.org`; sửa 3 xcconfig, test / fixture / preview, file `.apns`, README và docs. Ba tên cũ không còn phân giải.
 
 ## Phụ lục A — Test mẫu (đã chạy thử)
 
@@ -273,7 +277,7 @@ import Testing
 
 @Test("detail record round-trips through JSON, unknown keys stay unknown")
 func detailRoundTrip() throws {
-    let url = try #require(URL(string: "https://pokepoke-dev.duckdns.org/images/thumb/1.png"))
+    let url = try #require(URL(string: "https://dev.pokepoke-khang.duckdns.org/images/thumb/1.png"))
     let s = PokemonSummary(id: 1, name: "bulbasaur", imageURL: url, thumbnailURL: url)
     let s2 = PokemonSummary(id: 2, name: "ivysaur", imageURL: url, thumbnailURL: url)
     let detail = PokemonDetail(

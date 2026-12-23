@@ -22,7 +22,7 @@ func makeContainer(
 ) throws -> AppContainer {
     let store = store ?? InMemoryKeyValueStore(onboarded ? ["onboarding.completed": "true"] : [:])
     let config = AppConfig(
-        envName: "dev", baseURL: try #require(URL(string: "https://pokepoke-dev.duckdns.org/")),
+        envName: "dev", baseURL: try #require(URL(string: "https://dev.pokepoke-khang.duckdns.org/")),
         deeplinkScheme: "pokepoke-dev", googleIOSClientID: nil, googleServerClientID: "web",
         appVersion: "0.1.0", buildNumber: 1)
     return AppContainer(

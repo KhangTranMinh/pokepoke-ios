@@ -42,7 +42,7 @@ Simulator mặc định là iPhone đầu tiên có sẵn; đổi bằng `make c
 | Scheme / configuration | `PokePoke-Dev` / `Dev Debug`, `Dev Release` | `PokePoke-QA` / `QA Debug`, `QA Release` | `PokePoke-Prod` / `Prod Debug`, `Prod Release` |
 | Bundle ID | `com.khangtm.pokepoke.dev` | `com.khangtm.pokepoke.qa` | `com.khangtm.pokepoke` |
 | Tên app | PokePoke Dev | PokePoke QA | PokePoke |
-| Backend | `pokepoke-dev.duckdns.org` | `pokepoke-qa.duckdns.org` | `pokepoke-prod.duckdns.org` |
+| Backend | `dev.pokepoke-khang.duckdns.org` | `qa.pokepoke-khang.duckdns.org` | `pokepoke-khang.duckdns.org` |
 | Deeplink scheme | `pokepoke-dev://` | `pokepoke-qa://` | `pokepoke://` |
 | Debug tool (con bọ) | có | có | **không** |
 

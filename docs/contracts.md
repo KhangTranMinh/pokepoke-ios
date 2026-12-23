@@ -475,7 +475,7 @@ public let pokemonGridColumns = [GridItem(.adaptive(minimum: 150), spacing: 12)]
 
 #Preview {
     PokemonCard(title: "Pikachu", overline: "#0025",
-                imageURL: URL(string: "https://pokepoke-dev.duckdns.org/images/thumb/25.png") ?? URL(fileURLWithPath: "/"))
+                imageURL: URL(string: "https://dev.pokepoke-khang.duckdns.org/images/thumb/25.png") ?? URL(fileURLWithPath: "/"))
         .frame(width: 170)
         .padding()
 }
@@ -1696,7 +1696,7 @@ func fixture(_ name: String) throws -> String {
 }
 
 func makeClient(_ transport: FakeTransport) throws -> HTTPClient {
-    HTTPClient(baseURL: try #require(URL(string: "https://pokepoke-dev.duckdns.org/")), transport: transport,
+    HTTPClient(baseURL: try #require(URL(string: "https://dev.pokepoke-khang.duckdns.org/")), transport: transport,
                headers: { [:] }, token: { nil }, onUnauthorized: { _ in })
 }
 
@@ -1828,7 +1828,7 @@ struct AccountRepositoryTests {
 Fixture: `Tests/AppDataTests/Fixtures/backend_list_0_20.json`, `backend_detail_25.json`, `backend_detail_133.json`, `backend_search_pikahcu.json` — tải bằng:
 
 ```sh
-cd Packages/PokePokeKit/Tests/AppDataTests/Fixtures && B=https://pokepoke-dev.duckdns.org
+cd Packages/PokePokeKit/Tests/AppDataTests/Fixtures && B=https://dev.pokepoke-khang.duckdns.org
 curl -sf "$B/v1/pokemon?offset=0&limit=20" -o backend_list_0_20.json
 curl -sf "$B/v1/pokemon/25" -o backend_detail_25.json
 curl -sf "$B/v1/pokemon/133" -o backend_detail_133.json
@@ -2155,7 +2155,7 @@ public final class FakeAuthRepository: AuthRepository {
 
 public enum Fixtures {
     public static func summary(_ id: Int, name: String? = nil) -> PokemonSummary {
-        let base = "https://pokepoke-dev.duckdns.org/images"
+        let base = "https://dev.pokepoke-khang.duckdns.org/images"
         return PokemonSummary(id: id, name: name ?? "pokemon-\(id)",
                               imageURL: URL(string: "\(base)/artwork/\(id).png") ?? URL(fileURLWithPath: "/"),
                               thumbnailURL: URL(string: "\(base)/thumb/\(id).png") ?? URL(fileURLWithPath: "/"))
@@ -2343,7 +2343,7 @@ struct NoGoogle: GoogleSignInProviding {
 @MainActor
 func makeContainer(onboarded: Bool, loggedIn: Bool) throws -> AppContainer {
     let store = InMemoryKeyValueStore(onboarded ? ["onboarding.completed": "true"] : [:])
-    let config = AppConfig(envName: "dev", baseURL: try #require(URL(string: "https://pokepoke-dev.duckdns.org/")),
+    let config = AppConfig(envName: "dev", baseURL: try #require(URL(string: "https://dev.pokepoke-khang.duckdns.org/")),
                            deeplinkScheme: "pokepoke-dev", googleIOSClientID: nil, googleServerClientID: "web",
                            appVersion: "0.1.0", buildNumber: 1)
     return AppContainer(config: config, settings: AppSettings(store: store), pokemon: FakePokemonRepository(),

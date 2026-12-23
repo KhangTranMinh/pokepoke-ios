@@ -109,7 +109,7 @@ struct DetailsContent: View {
 
 private enum DetailsPreviewSamples {
     static func summary(_ id: Int, _ name: String) -> PokemonSummary {
-        let base = "https://pokepoke-dev.duckdns.org/images"
+        let base = "https://dev.pokepoke-khang.duckdns.org/images"
         return PokemonSummary(
             id: id, name: name, imageURL: URL(string: "\(base)/artwork/\(id).png") ?? URL(fileURLWithPath: "/"),
             thumbnailURL: URL(string: "\(base)/thumb/\(id).png") ?? URL(fileURLWithPath: "/"))

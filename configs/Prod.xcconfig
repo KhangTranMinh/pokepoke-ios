@@ -3,7 +3,7 @@
 PRODUCT_BUNDLE_IDENTIFIER = com.khangtm.pokepoke
 APP_DISPLAY_NAME = PokePoke
 ENV_NAME = prod
-BASE_URL = https:/$()/pokepoke-prod.duckdns.org/
+BASE_URL = https:/$()/pokepoke-khang.duckdns.org/
 DEEPLINK_SCHEME = pokepoke
 // Web client ID của Google Cloud project (giống app Android): làm serverClientID.
 GOOGLE_SERVER_CLIENT_ID = 702504399810-migqersqv7ipiuv8hc9a6mhhp8ff9tkv.apps.googleusercontent.com
