@@ -1,4 +1,5 @@
 import Core
+import Foundation
 import Networking
 import Synchronization
 
@@ -17,4 +18,11 @@ final class TokenRefreshRelay: Sendable {
         guard let handler = handler.withLock({ $0 }) else { return .loggedOut }
         return await handler(token)
     }
+}
+
+/// Như `UnauthorizedRelay`: chuyển tiếp `426 update_required` từ HTTPClient sang `AppUpdateStore`.
+final class UpdateRequiredRelay: Sendable {
+    private let handler = Mutex<(@Sendable (URL?) async -> Void)?>(nil)
+    func set(_ handler: @escaping @Sendable (URL?) async -> Void) { self.handler.withLock { $0 = handler } }
+    func notify(_ updateURL: URL?) async { await handler.withLock { $0 }?(updateURL) }
 }

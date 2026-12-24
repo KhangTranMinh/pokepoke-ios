@@ -82,7 +82,7 @@ Luật bắt buộc (checklist §10):
 | `Core` | — | `AppError`, `appErrorOf`, `AppSettings`, `KeyValueStore` (+`UserDefaultsStore`), `SecureStore` (+`KeychainStore`), `AppClock`, `AppConfig` | `CoreTests` |
 | `Localization` | Core | `L10n`, text của `AppError`; **`Resources/Localizable.xcstrings`** | `LocalizationTests` |
 | `DesignSystem` | Core, Localization | Màu, kích thước, component (`PokemonCard`, `ErrorView`, `LoadMoreFooter`, `OfflineBanner`, `.errorAlert`...) | `DesignSystemTests` |
-| `Networking` | Core | `HTTPTransport`, `URLSessionTransport`, `HTTPRequest`, `HTTPClient` (`throws(AppError)`), `ClientHeaders`, `JSONCoding` | `NetworkingTests` |
+| `Networking` | Core | `HTTPTransport`, `URLSessionTransport`, `HTTPRequest`, `HTTPClient` (`throws(AppError)`), `ClientHeaders`, `JSONCoding`, `UpdateURL` | `NetworkingTests` |
 | `Domain` | Core | Model, `PokemonFormat`, protocol repository | — |
 | `AppData` | Core, Networking, Domain | DTO, `@Model` + `AppDatabase`, `@ModelActor` cache, cài đặt repository, `TokenStore` | `AppDataTests` |
 | `AppState` | Core, Domain | `SessionStore`, `FavouritesStore`, `HeartbeatScheduler` | `AppStateTests` |

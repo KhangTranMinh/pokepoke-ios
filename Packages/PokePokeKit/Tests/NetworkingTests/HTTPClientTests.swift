@@ -11,7 +11,7 @@ actor TokenLog { var tokens: [String] = []; func add(_ t: String) { tokens.appen
 func makeClient(_ transport: FakeTransport, token: String? = "abc", log: TokenLog = TokenLog()) throws -> HTTPClient {
     HTTPClient(
         baseURL: try #require(URL(string: "https://example.com/")), transport: transport,
-        headers: { ClientHeaders.make(language: "vi", deviceName: "iPhone 17 (Simulator)") },
+        headers: { ClientHeaders.make(language: "vi", deviceName: "iPhone 17 (Simulator)", appVersion: "1.2.3") },
         token: { token }, onUnauthorized: { await log.add($0) })
 }
 

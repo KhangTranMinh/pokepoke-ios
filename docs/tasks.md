@@ -142,6 +142,10 @@
 
 - [x] **I20: `BASE_URL` sang domain `pokepoke-khang.duckdns.org`.** Dev `dev.pokepoke-khang.duckdns.org`, QA `qa.pokepoke-khang.duckdns.org`, Prod `pokepoke-khang.duckdns.org`; sửa 3 xcconfig, test / fixture / preview, file `.apns`, README và docs. Ba tên cũ không còn phân giải.
 
+## Giai đoạn sau: cổng phiên bản app (backend B23)
+
+- [x] **I21: Phiên bản app tối thiểu (api.md §12).** Đọc: api.md §7, §8, §12; contracts.md §12. Mọi request gửi `X-App-Platform: ios` + `X-App-Version`; lúc mở app gọi `GET v1/app-config?platform=ios` (không chặn UI, lỗi bỏ qua); bản < `minVersion` hoặc bất kỳ `426 update_required` → màn "Vui lòng cập nhật" chặn toàn app (không đăng xuất, không xóa dữ liệu, không retry); bản < `latestVersion` → banner đóng được. Test: so version, header, 426, app-config lỗi, banner, UI test với backend giả.
+
 ## Phụ lục A — Test mẫu (đã chạy thử)
 
 ### `Tests/CoreTests/AppErrorTests.swift`

@@ -52,3 +52,8 @@ public protocol HeartbeatRepository: Sendable {
     func send(_ info: HeartbeatDeviceInfo, installationId: String) async throws(AppError)
     func saveLastSent(_ record: HeartbeatRecord) async
 }
+
+public protocol AppConfigRepository: Sendable {
+    /// GET v1/app-config?platform=ios (không gửi token).
+    func updateInfo() async throws(AppError) -> AppUpdateInfo
+}

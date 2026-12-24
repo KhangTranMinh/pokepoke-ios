@@ -8,17 +8,20 @@ public final class HTTPClient: Sendable {
     private let token: @Sendable () async -> String?
     private let onUnauthorized: @Sendable (_ token: String) async -> Void
     private let refresh: @Sendable (_ expiredAccessToken: String) async -> TokenRefreshResult
+    private let onUpdateRequired: @Sendable (_ updateURL: URL?) async -> Void
 
     /// - headers: header chung, đọc MỖI request (Accept-Language đổi theo ngôn ngữ app) — `ClientHeaders.make`.
     /// - token: session token hiện tại (nil = chưa đăng nhập).
     /// - onUnauthorized: gọi khi request CÓ token nhận 401 (trừ path "v1/heartbeat"); AppShell xóa session cục bộ.
     /// - refresh: gọi khi request CÓ token nhận `401 token_expired` (một lần); trả token mới để gửi lại.
+    /// - onUpdateRequired: gọi khi request bất kỳ nhận `426 update_required` (api.md §12.2); không retry, không đăng xuất.
     public init(
         baseURL: URL, transport: any HTTPTransport,
         headers: @escaping @Sendable () -> [String: String],
         token: @escaping @Sendable () async -> String?,
         onUnauthorized: @escaping @Sendable (_ token: String) async -> Void,
-        refresh: @escaping @Sendable (_ expiredAccessToken: String) async -> TokenRefreshResult = { _ in .loggedOut }
+        refresh: @escaping @Sendable (_ expiredAccessToken: String) async -> TokenRefreshResult = { _ in .loggedOut },
+        onUpdateRequired: @escaping @Sendable (_ updateURL: URL?) async -> Void = { _ in }
     ) {
         self.baseURL = baseURL
         self.transport = transport
@@ -26,6 +29,7 @@ public final class HTTPClient: Sendable {
         self.token = token
         self.onUnauthorized = onUnauthorized
         self.refresh = refresh
+        self.onUpdateRequired = onUpdateRequired
     }
 
     /// Trả body khi 2xx. Lỗi đã dịch sẵn (plan.md §6): 404 → `.notFound`; HTTP khác → `.server(status, code)`;
@@ -55,7 +59,11 @@ public final class HTTPClient: Sendable {
         }
         let (data, response) = try await appErrorOf { try await transport.send(urlRequest) }
         guard (200..<300).contains(response.statusCode) else {
-            let code = Self.errorCode(in: data)
+            let error = Self.errorBody(in: data)
+            let code = error?.code
+            if response.statusCode == 426, code == "update_required" {
+                await onUpdateRequired(UpdateURL.parse(error?.updateUrl))
+            }
             if response.statusCode == 401, let sentToken {
                 if code == "token_expired", !isRetry {
                     switch await refresh(sentToken) {
@@ -82,11 +90,14 @@ public final class HTTPClient: Sendable {
     }
 
     private struct ErrorBody: Decodable {
-        struct Inner: Decodable { let code: String? }
+        struct Inner: Decodable {
+            let code: String?
+            let updateUrl: String?
+        }
         let error: Inner?
     }
 
-    static func errorCode(in data: Data) -> String? {
-        (try? JSONCoding.decoder.decode(ErrorBody.self, from: data))?.error?.code
+    private static func errorBody(in data: Data) -> ErrorBody.Inner? {
+        (try? JSONCoding.decoder.decode(ErrorBody.self, from: data))?.error
     }
 }

@@ -1,9 +1,12 @@
 import Foundation
 
 public enum ClientHeaders {
-    /// Accept-Language + X-Device-Name (api.md đầu file). `language`: "en" | "vi".
-    public static func make(language: String, deviceName: String) -> [String: String] {
-        ["Accept-Language": language, "X-Device-Name": deviceName]
+    /// Header chung mọi request (api.md đầu file, §12.2). `language`: "en" | "vi"; `appVersion`: CFBundleShortVersionString.
+    public static func make(language: String, deviceName: String, appVersion: String) -> [String: String] {
+        [
+            "Accept-Language": language, "X-Device-Name": deviceName,
+            "X-App-Platform": "ios", "X-App-Version": appVersion,
+        ]
     }
 
     /// Simulator: "<SIMULATOR_DEVICE_NAME> (Simulator)"; máy thật: `model` (vd. "iPhone").
