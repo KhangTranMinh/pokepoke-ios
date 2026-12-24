@@ -24,6 +24,11 @@ Packages/PokePokeKit/Tests/Feature<X>Tests/<Screen>ViewModelTests.swift
 - `RootView` theo navigation.md §5. Tab: Home (`home_tab`, `house`), Favourite (`favourite_tab`, `heart`), Me (`profile_tab`, `person`); `accessibilityIdentifier` `tab_home`, `tab_favourite`, `tab_me`; `.tint(PokeColor.primary)` trên `TabView` (I06).
 - Launch screen: `UILaunchScreen` rỗng — không splash riêng.
 
+### 1.1. Cổng phiên bản (I21, api.md §12)
+
+- **Bắt buộc cập nhật** (bản < `minVersion` hoặc có `426 update_required`): màn chiếm toàn app (tab, sheet, cover đều bị gỡ), không đóng được: icon, "Vui lòng cập nhật", mô tả; nút "Cập nhật" mở `updateUrl`, không có URL thì không có nút. Session và dữ liệu giữ nguyên.
+- **Có bản mới** (bản < `latestVersion`): dải phía trên tab: chữ, nút "Cập nhật" (nếu có URL), nút ✕ đóng tới lần mở app sau.
+
 ## 2. Onboarding — `FeatureOnboarding` (I06, đã chạy thử)
 
 `fullScreenCover` khi `!settings.onboardingCompleted`. 3 trang (icon / title / body): `PokeballIcon` (tạm `circle.circle` trước I03) / `onboarding_page1_*`; `magnifyingglass` / `onboarding_page2_*`; `heart.fill` / `onboarding_page3_*`. Nút `onboarding_skip` (ẩn ở trang cuối, id `onboarding_skip`), `onboarding_next` / trang cuối `onboarding_get_started` (id `onboarding_next`).

@@ -15,9 +15,37 @@ public struct RootView: View {
 
     public init(container: AppContainer) { self.container = container }
 
+    /// Bắt buộc cập nhật → thay cả cây view (sheet / cover / alert đang mở bị gỡ theo), không đóng được.
+    /// Phiên đăng nhập, dữ liệu, path giữ nguyên trong container.
     public var body: some View {
+        Group {
+            if container.update.isUpdateRequired {
+                UpdateRequiredView(updateURL: container.update.updateURL)
+                    .tint(PokeColor.primary)
+            } else {
+                VStack(spacing: 0) {
+                    if container.update.showsBanner {
+                        UpdateAvailableBanner(updateURL: container.update.updateURL) { container.update.dismissBanner() }
+                            .tint(PokeColor.primary)
+                    }
+                    tabs
+                }
+            }
+        }
+        .onOpenURL { container.open($0) }
+        .task { await container.checkForUpdate() }
+        // initial: true — lúc mở app nguội không chắc có lần đổi sang .active để onChange bắt được.
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .active { Task { await container.sendHeartbeatIfNeeded() } }
+        }
+        .onChange(of: container.session.session?.userId) { _, _ in
+            Task { await container.sendHeartbeatIfNeeded() }
+        }
+    }
+
+    private var tabs: some View {
         @Bindable var router = container.router
-        TabView(selection: $router.selectedTab) {
+        return TabView(selection: $router.selectedTab) {
             Tab(L10n.string("home_tab"), systemImage: "house", value: AppTab.home) {
                 AdaptiveSplit(path: $router.homePath, placeholderKey: "home_select_pokemon") {
                     HomeView(viewModel: container.home)
@@ -52,19 +80,11 @@ public struct RootView: View {
             LoginView(viewModel: container.makeLoginViewModel())
                 .tint(PokeColor.primary)
         }
-        .onOpenURL { container.open($0) }
         .onChange(of: container.session.isLoggedIn) { _, isLoggedIn in
             // Đăng xuất / 401: route cần đăng nhập không còn hợp lệ → xóa path của tab đang chọn.
             if !isLoggedIn { router.open(.init(tab: router.selectedTab)) }
         }
         .task { await container.start() }
-        // initial: true — lúc mở app nguội không chắc có lần đổi sang .active để onChange bắt được.
-        .onChange(of: scenePhase, initial: true) { _, phase in
-            if phase == .active { Task { await container.sendHeartbeatIfNeeded() } }
-        }
-        .onChange(of: container.session.session?.userId) { _, _ in
-            Task { await container.sendHeartbeatIfNeeded() }
-        }
         .task(id: container.settings.onboardingCompleted) { await container.requestNotificationPermissionIfNeeded() }
     }
 

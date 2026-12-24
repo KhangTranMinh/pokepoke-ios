@@ -54,10 +54,13 @@ struct FavouritesStoreTests {
     @Test("clear during a sync drops the late result")
     func clearWins() async {
         repository.fetchResult = .success([Fixtures.favourite(1)])
+        let gate = Gate()
+        repository.fetchGate = gate
         let store = FavouritesStore(repository: repository)
         let sync = Task { await store.sync() }
-        while store.syncState != .syncing { await Task.yield() }  // request đang bay
+        while repository.fetchCount == 0 { await Task.yield() }  // request đang bay (cổng giữ lại)
         await store.clear()
+        await gate.open()
         await sync.value
         #expect(store.items.isEmpty)
         #expect(repository.clearCount == 1)

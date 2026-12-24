@@ -33,6 +33,8 @@ public final class FakeFavouritesRepository: FavouritesRepository {
     public var cachedItems: [FavouritePokemon] = []
     public var fetchResult: Result<[FavouritePokemon], AppError> = .success([])
     public var addError: AppError?
+    /// `fetch` chờ cổng này (giữ sync "đang bay").
+    public var fetchGate: Gate?
     public var removeError: AppError?
     public private(set) var fetchCount = 0
     public private(set) var added: [Int] = []
@@ -46,6 +48,7 @@ public final class FakeFavouritesRepository: FavouritesRepository {
     public func fetch() async throws(AppError) -> [FavouritePokemon] {
         fetchCount += 1
         await Task.yield()  // để test thấy được trạng thái "đang sync"
+        await fetchGate?.wait()
         return try fetchResult.get()
     }
 
@@ -141,4 +144,18 @@ public final class FakeHeartbeatRepository: HeartbeatRepository {
         saved.append(record)
         last = record
     }
+}
+
+@MainActor
+public final class FakeAppConfigRepository: AppConfigRepository {
+    /// Mặc định như server chưa cấu hình: không chặn, không banner.
+    public var result: Result<AppUpdateInfo, AppError>
+
+    public nonisolated init(_ info: AppUpdateInfo = AppUpdateInfo(minVersion: "0.0.0", latestVersion: nil, updateURL: nil)) {
+        result = .success(info)
+    }
+
+    public nonisolated init(error: AppError) { result = .failure(error) }
+
+    public func updateInfo() async throws(AppError) -> AppUpdateInfo { try result.get() }
 }

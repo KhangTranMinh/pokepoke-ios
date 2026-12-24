@@ -5,6 +5,10 @@ import Networking
 /// launch argument `-uitest-stub-network` trong bản Debug; bản Release không có code giả.
 enum UITestNetworkStub {
     static let argument = "-uitest-stub-network"
+    /// Giả cổng phiên bản: app-config trả `minVersion` cao hơn app đang chạy.
+    static let updateRequiredArgument = "-uitest-update-required"
+    /// app-config trả `latestVersion` cao hơn app đang chạy.
+    static let updateAvailableArgument = "-uitest-update-available"
 
     @MainActor
     static func wrap(_ transport: any HTTPTransport) -> any HTTPTransport {
@@ -31,7 +35,14 @@ enum UITestNetworkStub {
             )
             let body: String
             let status: Int
-            if url.path.hasSuffix("/v1/pokemon") {
+            if url.path.hasSuffix("/v1/app-config") {
+                let arguments = ProcessInfo.processInfo.arguments
+                let minVersion = arguments.contains(UITestNetworkStub.updateRequiredArgument) ? "999.0.0" : "0.0.0"
+                let latest = arguments.contains(UITestNetworkStub.updateAvailableArgument) ? #""999.0.0""# : "null"
+                body =
+                    #"{"platform":"ios","minVersion":"\#(minVersion)","latestVersion":\#(latest),"updateUrl":"https://example.com/app"}"#
+                status = 200
+            } else if url.path.hasSuffix("/v1/pokemon") {
                 let offset = Int(query["offset"] ?? "") ?? 0
                 let limit = Int(query["limit"] ?? "") ?? 20
                 let ids = offset < Self.total ? Array((offset + 1)...min(offset + limit, Self.total)) : []

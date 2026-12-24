@@ -2740,3 +2740,23 @@ Body request / response hiển thị trong Network log: giá trị của các fi
   - Refresh `401` → `.loggedOut`; refresh lỗi mạng → `.failed(.noConnection)`, token cũ còn nguyên.
   - Logout gửi `{"refreshToken": ...}` không Bearer.
 - `AppTests/DebugToolTests`: body có `accessToken` / `refreshToken` / `idToken` lồng nhau bị che; body không phải JSON giữ nguyên.
+
+---
+
+## 12. Cổng phiên bản app (đặc tả, I21)
+
+Hợp đồng server: api.md §12. Khác với code mẫu các mục trên:
+
+| Chỗ | Nội dung |
+|---|---|
+| `Core/AppVersion` | `init?(_ text)`: `MAJOR.MINOR.PATCH` (+ `-hậu_tố` / `+build`), ≤ 64 ký tự; `Comparable` theo ba số. Sai → nil → không chặn |
+| `Networking/ClientHeaders.make(language:deviceName:appVersion:)` | thêm `X-App-Platform: ios`, `X-App-Version` (= `CFBundleShortVersionString`). Mọi request đi qua `HTTPClient` nên có đủ (cả refresh, heartbeat) |
+| `Networking/HTTPClient.init` | thêm `onUpdateRequired: (URL?) async -> Void`; gọi khi `426` + `error.code == "update_required"`, rồi vẫn throw `.server(426, "update_required")`. Không retry, không gọi `onUnauthorized` |
+| `Networking/UpdateURL.parse` | chỉ nhận `https://` |
+| `Domain` | `AppUpdateInfo(minVersion:latestVersion:updateURL:)`, `AppConfigRepository.updateInfo()` |
+| `AppData/AppConfigRepositoryImpl` | `GET v1/app-config?platform=ios`, không token, không cache riêng |
+| `AppState/AppUpdateStore` | `status`: `upToDate` / `available` / `required`; `check()` (lỗi bỏ qua), `requireUpdate(updateURL:)`, `dismissBanner()`, `showsBanner`. `required` không bị gỡ tới khi mở lại app |
+| `AppShell` | `AppContainer.update`, `checkForUpdate()`, `init(..., appConfigRepository:)`; `UpdateRequiredRelay` nối 426 vào store. `RootView`: `required` → thay cả cây view bằng `UpdateRequiredView`; `showsBanner` → `UpdateAvailableBanner` phía trên `TabView` |
+| `DesignSystem/UpdateViews.swift` | `UpdateRequiredView(updateURL:)`, `UpdateAvailableBanner(updateURL:dismiss:)` |
+
+UI test: `UITestNetworkStub` nhận thêm `-uitest-update-required` / `-uitest-update-available` (chỉ Debug).

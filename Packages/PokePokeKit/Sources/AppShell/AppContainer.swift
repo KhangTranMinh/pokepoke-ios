@@ -25,6 +25,7 @@ public final class AppContainer {
     let google: any GoogleSignInProviding
     public let notificationPermission: any NotificationPermission
     public let heartbeat: HeartbeatScheduler
+    public let update: AppUpdateStore
     private let device: DeviceEnvironment
 
     /// ViewModel của tab gốc: tạo một lần, giữ vị trí cuộn / dữ liệu khi đổi tab.
@@ -44,6 +45,7 @@ public final class AppContainer {
         google: any GoogleSignInProviding,
         notificationPermission: any NotificationPermission,
         heartbeatRepository: any HeartbeatRepository,
+        appConfigRepository: any AppConfigRepository,
         heartbeatNow: @escaping @Sendable () -> Date = Date.init,
         device: DeviceEnvironment = .current
     ) {
@@ -54,6 +56,7 @@ public final class AppContainer {
         self.notificationPermission = notificationPermission
         self.device = device
         heartbeat = HeartbeatScheduler(repository: heartbeatRepository, now: heartbeatNow)
+        update = AppUpdateStore(repository: appConfigRepository, currentVersion: config.appVersion)
         let favourites = FavouritesStore(repository: favouritesRepository)
         let session = SessionStore(auth: auth, favourites: favourites)
         self.favourites = favourites
@@ -63,6 +66,9 @@ public final class AppContainer {
 
     /// RootView `.task`: việc lúc khởi động.
     func start() async { await session.start() }
+
+    /// RootView `.task` riêng: chạy song song `start()`, không chặn UI.
+    func checkForUpdate() async { await update.check() }
 
     /// Heartbeat (api.md §11.2): RootView gọi khi app `.active` và khi user đổi (đăng nhập / đăng xuất).
     /// Scheduler tự bỏ qua nếu cùng signature trong vòng 15 phút.
