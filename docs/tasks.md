@@ -178,7 +178,10 @@ DoD chung như đầu file; thêm: cờ tắt thì app như trước phase này.
 
 ### Đợt 4: thanh toán và gói
 
+> Từ I31a (kể cả I30, I32–I35): đặt file theo plan.md §4.1; tính năng mới dùng cùng tên thư mục ở `Domain` và `AppData` (`Subscription/`, `Appearance/`, `InAppMessage/`), mỗi file một kiểu chính, fake mới ở `TestSupport/Fakes/`.
+
 - [x] **I31: Nạp credit + lịch sử giao dịch.** *(Cần B35, B36.)* Đọc: phase3.md §5; api.md §19.1, §19.2, §19.4. Test: Done và vuốt xuống đều hỏi server; tự đóng trang khi có kết quả; app bị tắt giữa chừng; `processing`; bấm mua hai lần chỉ tạo một.
+- [x] **I31a: Sắp xếp lại cấu trúc file.** Thư mục theo tính năng ở `Domain` / `AppData`, mỗi file một kiểu chính, view con ở `Components/`, một fake một file; không đổi hành vi (plan.md §4.1).
 - [ ] **I32: Gói subscription.** *(Cần B37.)* Đọc: phase3.md §5; api.md §19.3. Test: đủ 4 trạng thái, hủy / nối lại / đổi gói, chế độ test, quyền lợi lạ.
 - [ ] **I33: Avatar, khung, giao diện theo hệ.** *(Cần B38.)* Đọc: phase3.md §6; api.md §20. Test: `effective` khác `selected`; id lạ; tương phản mọi bộ màu; đăng xuất về mặc định.
 - [ ] **I34: Đổi icon app.** *(Cần B38.)* Đọc: phase3.md §6. Test: không gọi API khi icon không đổi; hết gói về mặc định; id lạ. Kiểm tay: 3 cấu hình, Dev / QA có dải nhãn trên mọi icon.

@@ -5,7 +5,7 @@ set -e
 count() {
   B="build/DerivedData/Build/Products/$1-iphonesimulator/PokePoke.app"; n=0
   for f in "$B/PokePoke" "$B/PokePoke.debug.dylib"; do
-    [ -f "$f" ] && n=$((n + $(nm "$f" 2>/dev/null | grep -c "LoggingTransport\|BugViewController\|DebugMenuView" || true)))
+    [ -f "$f" ] && n=$((n + $(nm "$f" 2>/dev/null | grep -c "LoggingTransport\|BugViewController\|DebugMenuView\|DebugText\|BugPlacement\|StorageInspector\|DebugNotifications" || true)))
   done
   echo "$n"
 }

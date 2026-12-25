@@ -12,8 +12,9 @@ GOOGLE_IOS_CLIENT_ID = 702504399810-vq090l2k1v9d0ja6a4hj2aduccirbda8.apps.google
 GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.702504399810-vq090l2k1v9d0ja6a4hj2aduccirbda8
 
 // Không debug tool ở Prod: thư mục App/DebugTool không được biên dịch (docs/debugtool.md §1).
+// `*` không đi qua "/": mỗi mức thư mục một mẫu.
 DEBUGTOOL_CONDITION =
-EXCLUDED_SOURCE_FILE_NAMES = */App/DebugTool/*
+EXCLUDED_SOURCE_FILE_NAMES = */App/DebugTool/* */App/DebugTool/*/*
 
 // App icon (I18.1): scripts/make-icons.swift.
 ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon

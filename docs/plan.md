@@ -28,7 +28,7 @@ pokepoke-ios/
   UITests/                    ← XCUITest
   Packages/PokePokeKit/       ← Swift Package local, mọi code còn lại
     Package.swift
-    Sources/<Target>/...
+    Sources/<Target>/...        ← cấu trúc thư mục: §4.1
     Tests/<Target>Tests/...
   scripts/push/*.apns           ← payload notification giả (I13)
   docs/
@@ -67,7 +67,7 @@ Luật bắt buộc (checklist §10):
 
 - **Ưu tiên cách làm chuẩn iOS hơn giống Android** (decisions.md). Chỗ hành vi khác app Android: đổi ngôn ngữ ở Settings của iOS; Login là sheet; xóa favourite bằng vuốt; lỗi một lần hiện bằng alert; iPad có split view.
 - **Không tách `api` / `impl`**, không framework DI: `AppContainer` (target `AppShell`) dựng mọi object. Domain và Data mỗi thứ một target dùng chung cho mọi feature; Feature chỉ có View + ViewModel.
-- **Cache = SwiftData** (`AppData/CacheModels.swift`): bảng Pokémon (vị trí trong list + detail dạng JSON), favourite, giá trị lẻ. Store là cache: mở lỗi (đổi schema) → xóa tạo lại.
+- **Cache = SwiftData** (`AppData/Shared/AppDatabase.swift`, `@Model` ở thư mục tính năng): bảng Pokémon (vị trí trong list + detail dạng JSON), favourite, giá trị lẻ. Store là cache: mở lỗi (đổi schema) → xóa tạo lại.
 - **Không use case chỉ gọi tiếp**: ViewModel gọi thẳng repository / store. Logic có trạng thái (đăng nhập rồi đồng bộ favourite, favourite lạc quan + hoàn tác, gom request, heartbeat 15 phút) nằm trong store của `AppState`.
 - **Không NetworkMonitor**: offline nhận biết qua `URLError` (`AppError.noConnection`).
 - **Điều hướng**: `NavigationStack` path cho từng tab trong `Router` (`@Observable`); Onboarding = `fullScreenCover` theo `AppSettings.onboardingCompleted`; Login = `sheet` khi mở route cần đăng nhập; iPad: `NavigationSplitView` cho tab Home / Favourite (navigation.md).
@@ -106,6 +106,27 @@ Luật bắt buộc (checklist §10):
 - Tên target tránh trùng hệ thống: **không** đặt `Network` (trùng framework của Apple) hay `Data` (trùng `Foundation.Data`) — đã gặp khi chạy thử.
 - Product của package: `AppShell`, `RewardsHost` (từ I25; có 2 product nên scheme của package tên `PokePokeKit-Package`, Makefile dùng tên này). Debug tool **không** nằm trong package (debugtool.md §1).
 - Mỗi target có thư mục `Sources/<Target>/` với ít nhất 1 file, mỗi test target ít nhất 1 `@Test`.
+
+### 4.1. Cấu trúc thư mục trong target (I31a)
+
+```
+Domain/ , AppData/            ← cùng một bộ thư mục tính năng, không file nào ở gốc target
+  Pokemon/ Favourite/ Auth/ Heartbeat/ FeatureFlags/ AppUpdate/ Credit/ Quiz/ Events/ Chat/ Store/
+  Shared/                     ← dùng chung (Snapshot; AppDatabase, CacheValue)
+Feature<X>/                   ← ở gốc: View, ViewModel, Previews, helper text của màn
+  Components/                 ← view con, mỗi file một view
+AppShell/                     ← RootView.swift + Components/ Container/ Relays/ Rewards/ Screens/ System/
+DesignSystem/                 ← Components/ Theme/
+TestSupport/                  ← Fakes/ (một fake một file), Helpers/
+Tests/AppDataTests/           ← cùng thư mục tính năng với AppData (Fixtures/ ở gốc)
+App/DebugTool/                ← DebugTool.swift + Bug/ Menu/ Network/ Notification/ Storage/
+AppState/ , Core/ , Networking/ , Navigation/ , Localization/  ← phẳng: ít file, mỗi file một việc
+```
+
+- **Một file một kiểu chính**, file mang tên kiểu đó. Được đi kèm: kiểu nhỏ chỉ tồn tại như một phần của kiểu chính (`QuizOption` cạnh `Quiz`, `PaymentStatus` cạnh `Payment`, `private` helper), và protocol cùng cài đặt thật duy nhất bé của nó (`KeyValueStore` + `UserDefaultsStore`).
+- Tính năng mới: thêm **cùng một tên thư mục** ở `Domain` và `AppData` (I32 `Subscription/`, I33–I34 `Appearance/`, I35 `InAppMessage/`).
+- Hai file trong một target không được trùng tên (SwiftPM).
+- `make lint` chạy `scripts/check-structure.sh`: `Domain` / `AppData` không có file ở gốc target, không file nào khai báo hai kiểu trở lên ngoài danh sách được phép trong script.
 
 ## 5. Cấu hình môi trường
 
@@ -182,7 +203,7 @@ Kết quả nghiệp vụ dùng giá trị, không dùng lỗi, khi có nhánh r
 ## 9. Test
 
 - Mỗi target có test target (bảng §4). Swift Testing: `@Test("mô tả hành vi bằng tiếng Anh")`, `#expect`, `#require`, `await #expect(throws: AppError.notFound) { try await ... }`. Test của ViewModel / store đánh dấu `@MainActor` (struct test `@MainActor struct XxxTests`).
-- **Fake, không mock framework**: `TestSupport/Fakes.swift` có `FakePokemonRepository`, `FakeFavouritesRepository`, `FakeAuthRepository` (class `@MainActor`, test gán kết quả rồi gọi), `Fixtures`. `FakeTransport` trả response định sẵn theo "METHOD path", ghi lại request.
+- **Fake, không mock framework**: `TestSupport/Fakes/` (một fake một file) có `FakePokemonRepository`, `FakeFavouritesRepository`, `FakeAuthRepository` (class `@MainActor`, test gán kết quả rồi gọi), `Fixtures` (ở `TestSupport/Helpers/`). `FakeTransport` trả response định sẵn theo "METHOD path", ghi lại request.
 - AppData test: `HTTPClient` thật + `FakeTransport` + JSON **thật** của backend dev (`Tests/AppDataTests/Fixtures/*.json`, tải bằng `curl`, đọc bằng `Bundle.module.url(forResource:withExtension:subdirectory: "Fixtures")`; thư mục **không** được tên `Resources` — codesign bundle test lỗi) + `AppDatabase.makeContainer(inMemory: true)` mới cho mỗi test.
 - Không unit test `KeychainStore` (Keychain trong test của package không có app host); dùng `InMemorySecureStore`.
 - Test chuỗi bất đồng bộ có thứ tự (vd. "clear trong lúc sync"): khởi chạy bằng `Task { }`, đợi trạng thái trung gian bằng `while x != y { await Task.yield() }`, không dùng `sleep`.

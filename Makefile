@@ -15,6 +15,7 @@ format:
 	xcrun swift-format format -i -r --parallel $(FORMAT_PATHS)
 lint:
 	xcrun swift-format lint --strict -r --parallel $(FORMAT_PATHS)
+	scripts/check-structure.sh
 build: generate
 	for c in Dev QA Prod; do $(XCB) build -project PokePoke.xcodeproj -scheme PokePoke-$$c -configuration "$$c Debug" -destination 'generic/platform=iOS Simulator' || exit 1; done
 # Giữ simulator bật giữa các lệnh; tắt: xcrun simctl shutdown all
