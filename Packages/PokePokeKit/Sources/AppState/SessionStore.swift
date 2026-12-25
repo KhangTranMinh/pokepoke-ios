@@ -9,6 +9,9 @@ public final class SessionStore {
     public private(set) var session: Session?
     public var isLoggedIn: Bool { session != nil }
 
+    /// Gọi ngay sau khi đăng nhập / đăng xuất / 401 (trước khi Router mở đích đang chờ).
+    @ObservationIgnored public var onUserChange: @MainActor () -> Void = {}
+
     @ObservationIgnored private let auth: any AuthRepository
     @ObservationIgnored private let favourites: FavouritesStore
 
@@ -29,6 +32,7 @@ public final class SessionStore {
 
     public func login(googleIdToken: String) async throws(AppError) {
         session = try await auth.login(googleIdToken: googleIdToken)
+        onUserChange()
         Task { await favourites.sync() }  // không chờ: màn login đóng ngay
     }
 
@@ -55,6 +59,7 @@ public final class SessionStore {
     private func signOutLocally() async {
         await auth.clearLocal()
         session = nil
+        onUserChange()
         await favourites.clear()
     }
 }

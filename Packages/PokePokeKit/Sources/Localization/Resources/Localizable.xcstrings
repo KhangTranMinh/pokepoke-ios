@@ -1378,6 +1378,23 @@
         }
       }
     },
+    "featureflag_paused": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This feature is paused."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tính năng tạm dừng."
+          }
+        }
+      }
+    },
     "home_search_hint": {
       "extractionState": "manual",
       "localizations": {

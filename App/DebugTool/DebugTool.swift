@@ -1,4 +1,5 @@
 import AppShell
+import AppState
 import Core
 import Networking
 import UIKit
@@ -24,6 +25,7 @@ enum DebugTool {
         let fm = FileManager.default
         let context = DebugContext(
             config: container.config,
+            featureFlags: container.featureFlags,
             bundleIdentifier: bundleId,
             keychainServices: ["\(bundleId).auth"],
             fileRoots: [
@@ -49,6 +51,7 @@ enum DebugTool {
 /// Những gì debug tool cần từ app. Dựng trong `install`.
 struct DebugContext {
     let config: AppConfig
+    let featureFlags: FeatureFlagsStore
     let bundleIdentifier: String
     let keychainServices: [String]
     let fileRoots: [URL]

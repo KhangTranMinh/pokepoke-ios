@@ -509,11 +509,11 @@ Giống Android. Đủ ở đây, không cần mở GitHub. Đổi cài đặt t
 
 | Nơi | Nội dung |
 |---|---|
-| Ruleset `protect-main` (id `29566471`), áp dụng cho `main` và `release/**` | Bắt buộc PR (0 approval), check `build` xanh, branch phải cập nhật theo `main` (strict); cấm push thẳng, force push, xoá; không ai được bypass, kể cả admin |
+| Ruleset `protect-main` (id `29566471`), áp dụng cho `main` và `release/**` | Bắt buộc PR (0 approval), check `build` xanh, **không** yêu cầu branch cập nhật theo `main` (strict tắt, không cần bấm "Update branch"); cấm push thẳng, force push, xoá; không ai được bypass, kể cả admin |
 | Settings → General → Pull Requests | Chỉ **Create a merge commit** (tắt squash, rebase); tự xoá branch của PR sau khi merge (`release/**` không bị vì ruleset cấm xoá) |
 | Workflow | Chỉ `ci.yml`. Không có phát hành |
 
-- `main` có commit mới trong lúc chờ: `git rebase main` rồi `git push --force-with-lease` trên branch của task.
+- `main` có commit mới trong lúc chờ: chỉ cần `git rebase main` rồi `git push --force-with-lease` trên branch của task khi có xung đột hoặc cần code mới đó.
 - Đổi tên job `build` trong `ci.yml` → phải sửa ruleset cùng lúc, nếu không mọi PR bị khoá.
 - Sửa: `gh api repos/KhangTranMinh/pokepoke-ios/rulesets/29566471` (token cần quyền Administration).
 

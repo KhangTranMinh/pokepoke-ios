@@ -2,7 +2,7 @@
 
 > Hợp đồng API: `../pokepoke-backend/docs/api.md` §13–§22 (**nguồn chuẩn**, file này không chép lại JSON). Kế hoạch chung: `../pokepoke-backend/docs/plan.md` §13. File này là đặc tả phía iOS, ngang hàng `contracts.md` cho phần mới. Kiến trúc, lỗi, test vẫn theo plan.md §3.
 >
-> **iOS chạy song song với backend và Android, theo từng task:** mỗi task bắt đầu khi task backend ghi trong ngoặc đã chạy trên dev, nên không cần mock và không cần task ghép. Không chờ Android xong cả đợt. Đọc lại api.md đầu mỗi task vì hợp đồng có thể đã chỉnh.
+> **iOS chạy song song với backend và Android, theo từng task:** mỗi task bắt đầu được khi task backend ghi trong ngoặc đã review xong, test bằng stub và JSON mẫu của api.md (không làm lớp mock, không cần task ghép); kiểm với API thật ở task cuối mỗi đợt. Không chờ Android xong cả đợt. Đọc lại api.md đầu mỗi task vì hợp đồng có thể đã chỉnh.
 
 ## 1. Phần mới theo target
 

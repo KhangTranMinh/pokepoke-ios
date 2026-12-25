@@ -8,7 +8,7 @@ import Testing
 private func gateClient(_ transport: FakeTransport, updates: CallRecorder<URL?>, unauthorized: CallCounter) throws -> HTTPClient {
     HTTPClient(
         baseURL: try #require(URL(string: "https://example.com/")), transport: transport,
-        headers: { ClientHeaders.make(language: "en", deviceName: "iPhone", appVersion: "0.1.0") },
+        headers: { ClientHeaders.make(language: "en", deviceName: "iPhone", appVersion: "0.1.0", installationId: "i") },
         token: { "abc" }, onUnauthorized: { _ in unauthorized.increment() },
         onUpdateRequired: { updates.record($0) })
 }
