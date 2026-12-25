@@ -28,3 +28,13 @@ func installationIdHeader() {
     let headers = ClientHeaders.make(language: "en", deviceName: "iPhone", appVersion: "1.0.0", installationId: "abc")
     #expect(headers["X-Installation-Id"] == "abc")
 }
+
+@Test("X-Session-Id is sent only when there is a usage session")
+func sessionIdHeader() {
+    func headers(_ sessionId: String?) -> [String: String] {
+        ClientHeaders.make(
+            language: "en", deviceName: "iPhone", appVersion: "1.0.0", installationId: "abc", sessionId: sessionId)
+    }
+    #expect(headers("s-1")["X-Session-Id"] == "s-1")
+    #expect(headers(nil)["X-Session-Id"] == nil)
+}

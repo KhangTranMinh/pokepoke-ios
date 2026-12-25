@@ -30,6 +30,8 @@ struct ProfileViewModelTests {
         return ProfileViewModel(
             session: session, featureFlags: FeatureFlagsStore(repository: FakeFeatureFlagsRepository()),
             credit: CreditStore(repository: FakeCreditRepository(), userId: { session.session?.userId }),
+            events: EventTracker(
+                repository: FakeEventRepository(), sessionId: UsageSessionID(), availability: { .on }, userId: { nil }),
             router: router, appVersion: "0.1.0 (1)", openSettings: { counter.increment() })
     }
 

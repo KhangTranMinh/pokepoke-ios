@@ -1,0 +1,40 @@
+import Core
+
+/// Màn đang hiện, để ghi `screen_viewed` (api.md §15.3). Đổi giá trị = một màn mới hiện ra:
+/// cùng tên màn nhưng khác tab hoặc khác độ sâu vẫn là lần hiện khác.
+public struct VisibleScreen: Equatable, Sendable {
+    public let screen: AppScreen
+    public let pokemonId: Int?
+    let tab: AppTab?
+    let depth: Int
+
+    public init(_ screen: AppScreen, pokemonId: Int? = nil, tab: AppTab? = nil, depth: Int = 0) {
+        self.screen = screen
+        self.pokemonId = pokemonId
+        self.tab = tab
+        self.depth = depth
+    }
+}
+
+extension Router {
+    /// Onboarding che tất cả, rồi tới sheet Login, rồi route trên cùng của tab đang chọn (iPad: cột Details).
+    public var visibleScreen: VisibleScreen {
+        if !isOnboardingCompleted() { return VisibleScreen(.onboarding) }
+        if isLoginPresented { return VisibleScreen(.login) }
+        let routes = path(selectedTab)
+        guard let route = routes.last else {
+            let root: AppScreen =
+                switch selectedTab {
+                case .home: .home
+                case .favourite: .favourite
+                case .me: .profile
+                }
+            return VisibleScreen(root, tab: selectedTab)
+        }
+        switch route {
+        case .details(let id): return VisibleScreen(.details, pokemonId: id, tab: selectedTab, depth: routes.count)
+        case .sessions: return VisibleScreen(.sessions, tab: selectedTab, depth: routes.count)
+        case .creditHistory: return VisibleScreen(.creditHistory, tab: selectedTab, depth: routes.count)
+        }
+    }
+}

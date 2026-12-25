@@ -29,7 +29,11 @@ public final class AppContainer {
     public let update: AppUpdateStore
     public let featureFlags: FeatureFlagsStore
     public let credit: CreditStore
+    public let events: EventTracker
     private let creditRepository: any CreditRepository
+    private let backgroundTasks: any BackgroundTaskRunner
+    /// Màn đã ghi `screen_viewed` gần nhất: SwiftUI dựng lại view hay quay lại từ nền không ghi lại.
+    private var lastScreen: VisibleScreen?
     private let device: DeviceEnvironment
 
     /// ViewModel của tab gốc: tạo một lần, giữ vị trí cuộn / dữ liệu khi đổi tab.
@@ -37,7 +41,7 @@ public final class AppContainer {
     public private(set) lazy var favourite = FavouriteViewModel(session: session, favourites: favourites, router: router)
 
     public private(set) lazy var profile = ProfileViewModel(
-        session: session, featureFlags: featureFlags, credit: credit, router: router,
+        session: session, featureFlags: featureFlags, credit: credit, events: events, router: router,
         appVersion: "\(config.appVersion) (\(config.buildNumber))",
         openSettings: {
             if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
@@ -53,6 +57,10 @@ public final class AppContainer {
         appConfigRepository: any AppConfigRepository,
         featureFlagsRepository: any FeatureFlagsRepository,
         creditRepository: any CreditRepository,
+        eventRepository: any EventRepository,
+        usageSessionId: UsageSessionID = UsageSessionID(),
+        backgroundTasks: any BackgroundTaskRunner = LiveBackgroundTaskRunner(),
+        eventsNow: @escaping @Sendable () -> Date = Date.init,
         featureFlagsNow: @escaping @Sendable () -> Date = Date.init,
         heartbeatNow: @escaping @Sendable () -> Date = Date.init,
         device: DeviceEnvironment = .current
@@ -63,6 +71,7 @@ public final class AppContainer {
         self.google = google
         self.notificationPermission = notificationPermission
         self.device = device
+        self.backgroundTasks = backgroundTasks
         heartbeat = HeartbeatScheduler(repository: heartbeatRepository, now: heartbeatNow)
         update = AppUpdateStore(repository: appConfigRepository, currentVersion: config.appVersion)
         let favourites = FavouritesStore(repository: favouritesRepository)
@@ -74,14 +83,28 @@ public final class AppContainer {
         self.creditRepository = creditRepository
         let credit = CreditStore(repository: creditRepository, userId: { session.session?.userId })
         self.credit = credit
+        let events = EventTracker(
+            repository: eventRepository, sessionId: usageSessionId,
+            availability: {
+                if flags.isEnabled(.eventTracking) { return .on }
+                return flags.isUnknown(.eventTracking) ? .unknown : .off
+            },
+            userId: { session.session?.userId }, now: eventsNow)
+        self.events = events
         let router = Router(
             isLoggedIn: { session.isLoggedIn }, isOnboardingCompleted: { settings.onboardingCompleted },
             isFeatureEnabled: { flags.isEnabled($0) }, waitForFeatures: { await flags.waitForPendingLoad() })
         self.router = router
-        flags.onChange = { [weak router] in router?.featuresChanged() }
+        flags.onChange = { [weak router] in
+            router?.featuresChanged()
+            events.availabilityChanged()
+        }
         session.onUserChange = { [weak router] in
             credit.userChanged()
-            if !session.isLoggedIn { router?.signedOut() }
+            if !session.isLoggedIn {
+                router?.signedOut()
+                events.startSession()  // sau đăng xuất là phiên sử dụng mới (api.md §15.2)
+            }
             flags.reload()
         }
     }
@@ -91,6 +114,20 @@ public final class AppContainer {
 
     /// RootView `.task` riêng: chạy song song `start()`, không chặn UI.
     func checkForUpdate() async { await update.check() }
+
+    /// Màn đang hiện đổi (RootView); nil = không ghi (màn bắt buộc cập nhật).
+    func screenChanged(_ screen: VisibleScreen?) {
+        guard let screen, screen != lastScreen else { return }
+        lastScreen = screen
+        events.screenViewed(screen.screen, pokemonId: screen.pokemonId)
+    }
+
+    /// Xuống nền: gửi sự kiện, xin thêm thời gian để request kịp xong.
+    func enterBackground() {
+        events.enterBackground()
+        let events = events
+        backgroundTasks.run { await events.flush() }
+    }
 
     /// Heartbeat (api.md §11.2): RootView gọi khi app `.active` và khi user đổi (đăng nhập / đăng xuất).
     /// Scheduler tự bỏ qua nếu cùng signature trong vòng 15 phút.
@@ -140,6 +177,7 @@ public final class AppContainer {
         guard let id = RandomPokemonPush.pokemonId(from: fields),
             let url = DeepLinkParser.pokemonURL(id: id, scheme: config.deeplinkScheme)
         else { return }
+        events.pushOpened(topic: "random-pokemon-\(config.envName)")  // api.md §10.1
         open(url)
     }
 }

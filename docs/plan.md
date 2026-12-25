@@ -156,6 +156,8 @@ Kết quả nghiệp vụ dùng giá trị, không dùng lỗi, khi có nhánh r
 | Đánh dấu đã cài | UserDefaults | `app.installed` | — |
 | Cache Pokémon | SwiftData (`Application Support/default.store`), bảng `CachedPokemon`, `CacheValue` | summary, vị trí trong list, detail (JSON), tổng số | schema đổi (tự xóa tạo lại) |
 | Cache favourite | SwiftData, bảng `CachedFavourite` | danh sách favourite | logout, 401 |
+| Công tắc chia sẻ dữ liệu sử dụng | UserDefaults | `analytics.sharing_disabled` | — |
+| Hàng chờ sự kiện (tối đa 500) | SwiftData, bảng `CachedEvent` | api.md §15 | gửi xong, tắt công tắc, cờ `event_tracking` tắt |
 | Debug tool | UserDefaults | `debugtool.bug_side`, `debugtool.bug_fraction` | — |
 
 - **Keychain sống qua gỡ / cài lại app** (khác Android). `AppContainer.live` khi khởi động: nếu UserDefaults chưa có `app.installed` → xóa toàn bộ Keychain service auth, rồi ghi `app.installed = "true"`.

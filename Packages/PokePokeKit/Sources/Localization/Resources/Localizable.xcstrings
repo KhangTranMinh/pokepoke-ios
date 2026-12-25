@@ -2177,6 +2177,40 @@
         }
       }
     },
+    "profile_share_usage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share usage data"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chia sẻ dữ liệu sử dụng"
+          }
+        }
+      }
+    },
+    "profile_share_usage_footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screens you open help us improve the app. Your name, email and anything you type are never included."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các màn bạn mở giúp cải thiện app. Không bao giờ gồm tên, email hay nội dung bạn nhập."
+          }
+        }
+      }
+    },
     "profile_tab": {
       "extractionState": "manual",
       "localizations": {

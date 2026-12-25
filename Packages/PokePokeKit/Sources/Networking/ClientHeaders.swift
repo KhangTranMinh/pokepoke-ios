@@ -3,12 +3,17 @@ import Foundation
 public enum ClientHeaders {
     /// Header chung mọi request (api.md đầu file, §12.2). `language`: "en" | "vi"; `appVersion`: CFBundleShortVersionString;
     /// `installationId`: cùng giá trị với heartbeat (§11).
-    public static func make(language: String, deviceName: String, appVersion: String, installationId: String) -> [String: String] {
-        [
+    /// `sessionId`: phiên sử dụng (§15.2); nil (user tắt chia sẻ dữ liệu) → không có `X-Session-Id`.
+    public static func make(
+        language: String, deviceName: String, appVersion: String, installationId: String, sessionId: String? = nil
+    ) -> [String: String] {
+        var headers = [
             "Accept-Language": language, "X-Device-Name": deviceName,
             "X-App-Platform": "ios", "X-App-Version": appVersion,
             "X-Installation-Id": installationId,
         ]
+        headers["X-Session-Id"] = sessionId
+        return headers
     }
 
     /// Simulator: "<SIMULATOR_DEVICE_NAME> (Simulator)"; máy thật: `model` (vd. "iPhone").
