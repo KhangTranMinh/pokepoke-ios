@@ -1,7 +1,9 @@
 import AppShell
 import AppState
 import Core
+import Localization
 import Networking
+import RewardsHost
 import UIKit
 
 /// Điểm vào debug tool. Chỉ biên dịch ở Dev + QA (Prod loại cả thư mục App/DebugTool, docs/debugtool.md §1).
@@ -33,6 +35,8 @@ enum DebugTool {
                 fm.urls(for: .applicationSupportDirectory, in: .userDomainMask),
             ].compactMap(\.first),
             open: { container.open($0) },
+            makeRewardsTrial: { onClose in makeRewardsTrial(container, onClose: onClose) },
+            presentLogin: { container.router.presentLogin() },
             askNotificationPermission: {
                 guard !container.settings.notificationPermissionAsked else { return }
                 container.settings.notificationPermissionAsked = true  // đặt trước await, như AppContainer (I13)
@@ -46,6 +50,21 @@ enum DebugTool {
         overlay.isHidden = false  // KHÔNG makeKey: bàn phím / focus vẫn thuộc window của app
         window = overlay
     }
+
+    /// Trang thử CMP (I25). Đăng nhập lúc mở mà mất phiên → đóng, mở Login; app bắt cập nhật → đóng.
+    private static func makeRewardsTrial(
+        _ container: AppContainer, onClose: @escaping @MainActor (RewardsCloseReason) -> Void
+    ) -> UIViewController? {
+        guard let client = container.httpClient else { return nil }
+        let openedBy = container.session.session?.userId
+        return RewardsPageViewController(
+            client: client, language: L10n.language,
+            interruption: {
+                if let openedBy, container.session.session?.userId != openedBy { return .sessionLost }
+                return container.update.isUpdateRequired ? .blocked : nil
+            },
+            onClose: onClose)
+    }
 }
 
 /// Những gì debug tool cần từ app. Dựng trong `install`.
@@ -56,6 +75,9 @@ struct DebugContext {
     let keychainServices: [String]
     let fileRoots: [URL]
     let open: @MainActor (URL) -> Void
+    /// Trang kho quà thử (Compose Multiplatform). `onClose` gọi đúng một lần, người mở tự dismiss.
+    let makeRewardsTrial: @MainActor (_ onClose: @escaping @MainActor (RewardsCloseReason) -> Void) -> UIViewController?
+    let presentLogin: @MainActor () -> Void
     /// Xin quyền notification đúng đường của app (cờ `notificationPermissionAsked` + `NotificationPermission`), không hỏi hai lần.
     let askNotificationPermission: @MainActor () async -> Void
 }

@@ -30,6 +30,8 @@ public final class AppContainer {
     public let featureFlags: FeatureFlagsStore
     public let credit: CreditStore
     public let events: EventTracker
+    /// Client thật, cho trang nhúng gọi API thay (RewardsHost). Chỉ `live` gán; test dựng container bằng fake thì nil.
+    public internal(set) var httpClient: HTTPClient?
     private let creditRepository: any CreditRepository
     private let backgroundTasks: any BackgroundTaskRunner
     /// Màn đã ghi `screen_viewed` gần nhất: SwiftUI dựng lại view hay quay lại từ nền không ghi lại.

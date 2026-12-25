@@ -16,3 +16,12 @@ public struct HTTPRequest: Sendable, Equatable {
         self.sendsToken = sendsToken
     }
 }
+
+public struct HTTPRawResponse: Sendable, Equatable {
+    public let status: Int
+    public let body: Data
+    public init(status: Int, body: Data) {
+        self.status = status
+        self.body = body
+    }
+}

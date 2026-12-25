@@ -6,7 +6,7 @@ App iOS (SwiftUI, SwiftData, theo cách làm chuẩn của iOS) của Poke Poke,
 
 ## Bắt đầu
 
-Cần Xcode 27+ (iOS 27 simulator) và `brew install xcodegen`.
+Cần Xcode 27+ (iOS 27 simulator) và `brew install xcodegen`. Chỉ simulator trên Mac Apple silicon (`arm64`): framework CMP `Packages/PokePokeKit/Frameworks/` (cách cập nhật: [README](Packages/PokePokeKit/Frameworks/README.md)) không có slice `x86_64`.
 
 ```sh
 make generate      # sinh PokePoke.xcodeproj từ project.yml (không commit file này)
@@ -17,7 +17,7 @@ Hoặc build + cài + chạy bản Dev từ dòng lệnh:
 
 ```sh
 xcodebuild -derivedDataPath build/DerivedData -project PokePoke.xcodeproj -scheme PokePoke-Dev \
-  -configuration "Dev Debug" -destination 'platform=iOS Simulator,name=iPhone 18 Pro' build
+  -configuration "Dev Debug" -destination 'platform=iOS Simulator,name=iPhone 18 Pro' EXCLUDED_ARCHS=x86_64 build
 xcrun simctl boot "iPhone 18 Pro"; open -a Simulator
 xcrun simctl install booted "build/DerivedData/Build/Products/Dev Debug-iphonesimulator/PokePoke.app"
 xcrun simctl launch booted com.khangtm.pokepoke.dev

@@ -13,8 +13,10 @@ let package = Package(
     defaultLocalization: "en",
     platforms: [.iOS(.v18)],
     products: [
-        // Chỉ MỘT product, để scheme của package tên "PokePokeKit" (Makefile dùng tên này).
-        .library(name: "AppShell", targets: ["AppShell"])
+        // Hai product → Xcode đặt tên scheme của package là "PokePokeKit-Package" (Makefile dùng tên này).
+        .library(name: "AppShell", targets: ["AppShell"]),
+        // Riêng để chỉ App target (và RewardsHostTests) link framework CMP.
+        .library(name: "RewardsHost", targets: ["RewardsHost"]),
     ],
     targets: [
         .target(name: "Core"),
@@ -40,6 +42,9 @@ let package = Package(
             ],
             swiftSettings: mainActor
         ),
+        // Trang CMP (I25): cầu nối IosHostApi qua HTTPClient. Target duy nhất dùng PokePokeRewards (Frameworks/README.md).
+        .binaryTarget(name: "PokePokeRewards", path: "Frameworks/PokePokeRewards.xcframework"),
+        .target(name: "RewardsHost", dependencies: ["Core", "Networking", "PokePokeRewards"]),
         .target(name: "TestSupport", dependencies: ["Core", "Domain", "Networking", "Navigation"]),
 
         .testTarget(name: "CoreTests", dependencies: ["Core", "TestSupport"]),
@@ -56,6 +61,7 @@ let package = Package(
         .testTarget(name: "FeatureFavouriteTests", dependencies: ["FeatureFavourite", "TestSupport"], swiftSettings: mainActor),
         .testTarget(name: "FeatureProfileTests", dependencies: ["FeatureProfile", "TestSupport"], swiftSettings: mainActor),
         .testTarget(name: "FeatureCreditTests", dependencies: ["FeatureCredit", "TestSupport"], swiftSettings: mainActor),
+        .testTarget(name: "RewardsHostTests", dependencies: ["RewardsHost", "TestSupport"]),
         .testTarget(name: "AppShellTests", dependencies: ["AppShell", "TestSupport"], swiftSettings: mainActor),
     ]
 )

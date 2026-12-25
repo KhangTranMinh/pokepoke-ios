@@ -78,6 +78,7 @@ extension AppContainer {
             eventRepository: EventRepositoryImpl(client: client, store: defaults, container: database),
             usageSessionId: usageSessionId
         )
+        container.httpClient = client
         let session = container.session
         unauthorized.set { token in await session.handleUnauthorized(token: token) }
         let update = container.update

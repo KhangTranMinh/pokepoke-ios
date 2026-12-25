@@ -43,6 +43,7 @@
 ## 4. Kho quà (CMP), bộ sưu tập (Flutter)
 
 - Hợp đồng `HostApi`: `../pokepoke-backend/docs/ideas-261225/crossplatform-tasks.md` (chuyển sang repo `pokepoke-crossplatform` khi có).
+- Target `RewardsHost` (I25) chứa cầu nối và `RewardsPageViewController`; I29 dùng lại, thêm callback nạp credit / số dư / `screen_viewed` và `403 feature_disabled`.
 - Cầu nối gọi qua `HTTPClient` nên có đủ Bearer, refresh, header. `suspend` của Kotlin thành `async` ở Swift: hủy `Task` phải hủy request.
 - Mở bằng `fullScreenCover` từ tab Explore; đóng thì về Explore. Mất phiên → đóng trang, mở sheet Login.
 

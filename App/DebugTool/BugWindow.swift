@@ -1,4 +1,5 @@
 import Core
+import RewardsHost
 import SwiftUI
 import UIKit
 
@@ -128,7 +129,8 @@ final class BugViewController: UIViewController, UIAdaptivePresentationControlle
         let menu = DebugMenuView(
             context: context, log: log,
             close: { [weak self] in self?.closeMenu(then: nil) },
-            openURL: { [weak self] url in self?.closeMenu { self?.context.open(url) } }
+            openURL: { [weak self] url in self?.closeMenu { self?.context.open(url) } },
+            openRewardsTrial: { [weak self] in self?.closeMenu { self?.openRewardsTrial() } }
         )
         let host = UIHostingController(rootView: menu)
         host.presentationController?.delegate = self
@@ -140,6 +142,20 @@ final class BugViewController: UIViewController, UIAdaptivePresentationControlle
         dismiss(animated: true) { [weak self] in
             self?.restoreAppKeyWindow()
             action?()
+        }
+    }
+
+    /// Trang kho quà thử, toàn màn hình trên window của debug tool.
+    private func openRewardsTrial() {
+        guard let page = context.makeRewardsTrial({ [weak self] reason in self?.closeRewardsTrial(reason) }) else { return }
+        view.window?.makeKey()
+        present(page, animated: true)
+    }
+
+    private func closeRewardsTrial(_ reason: RewardsCloseReason) {
+        dismiss(animated: true) { [weak self] in
+            self?.restoreAppKeyWindow()
+            if reason == .sessionLost { self?.context.presentLogin() }
         }
     }
 

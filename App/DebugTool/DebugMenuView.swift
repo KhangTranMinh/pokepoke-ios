@@ -6,6 +6,7 @@ struct DebugMenuView: View {
     let log: NetworkLog
     let close: () -> Void
     let openURL: (URL) -> Void
+    let openRewardsTrial: () -> Void
 
     var body: some View {
         NavigationStack {
@@ -71,6 +72,14 @@ struct DebugMenuView: View {
                         }
                     }
                     .accessibilityIdentifier("debugtool_notification")
+                    Button(action: openRewardsTrial) {
+                        Label {
+                            Text(verbatim: "Rewards trial (CMP)")
+                        } icon: {
+                            Image(systemName: "gift")
+                        }
+                    }
+                    .accessibilityIdentifier("debugtool_rewards")
                 } header: {
                     Text(verbatim: "Tools")
                 } footer: {
