@@ -28,6 +28,8 @@ settings:
     DEVELOPMENT_TEAM: ""
     TARGETED_DEVICE_FAMILY: "1,2"
     ENABLE_USER_SCRIPT_SANDBOXING: YES
+    # PokePokeRewards.xcframework chỉ có slice arm64 cho simulator.
+    "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
 packages:
   PokePokeKit:
     path: Packages/PokePokeKit
@@ -47,6 +49,8 @@ targets:
     dependencies:
       - package: PokePokeKit
         product: AppShell
+      - package: PokePokeKit
+        product: RewardsHost
       - package: GoogleSignIn
         product: GoogleSignIn
   PokePokeTests:

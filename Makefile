@@ -3,7 +3,8 @@ DEST = platform=iOS Simulator,name=$(SIM)
 DERIVED = build/DerivedData
 # Một simulator bật sẵn, không tạo bản sao: nhanh hơn chạy song song trên máy này (docs/scaffold.md §5).
 TEST_FLAGS = -destination '$(DEST)' -parallel-testing-enabled NO
-XCB = xcodebuild -derivedDataPath $(DERIVED) -quiet
+# Framework CMP chỉ có arm64; setting của project.yml không áp cho target của package nên truyền ở dòng lệnh.
+XCB = xcodebuild -derivedDataPath $(DERIVED) -quiet EXCLUDED_ARCHS=x86_64
 FORMAT_PATHS = App AppTests UITests Packages scripts
 
 .PHONY: boot generate format lint build check-prod-clean test-unit test-ui test check check-fast clean
@@ -20,7 +21,7 @@ build: generate
 boot:
 	@xcrun simctl bootstatus "$(SIM)" -b > /dev/null
 test-unit: boot
-	cd Packages/PokePokeKit && xcodebuild -derivedDataPath ../../$(DERIVED) -quiet test -scheme PokePokeKit $(TEST_FLAGS)
+	cd Packages/PokePokeKit && xcodebuild -derivedDataPath ../../$(DERIVED) -quiet test -scheme PokePokeKit-Package $(TEST_FLAGS)
 test-ui: generate boot
 	$(XCB) test -project PokePoke.xcodeproj -scheme PokePoke-Dev $(TEST_FLAGS)
 test: test-unit test-ui

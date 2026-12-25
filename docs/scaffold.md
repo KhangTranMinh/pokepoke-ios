@@ -114,7 +114,7 @@ schemes:
 ## 3. `Packages/PokePokeKit/Package.swift`
 
 - `swift-tools-version: 6.2` (cần cho `.defaultIsolation(MainActor.self)`): target UI / ViewModel mặc định chạy trên MainActor, không phải viết `@MainActor` khắp nơi. Target **không** có setting này (`Core`, `Localization`, `Networking`, `Domain`, `AppData`, `AppState`, `TestSupport`) là code thường: kiểu public phải `Sendable` khi đi qua actor.
-- **Chỉ một product** (`AppShell`) → scheme của package tên `PokePokeKit` (Makefile dùng). Thêm product thứ hai sẽ đổi tên scheme thành `PokePokeKit-Package` — đừng thêm.
+- **Từ I25 có hai product** (`AppShell`, `RewardsHost`) → scheme của package tên `PokePokeKit-Package` (Makefile dùng). Các file mẫu bên dưới là bản I00, chưa có phần này (decisions.md, I25).
 - Tên target: không dùng `Network` (trùng framework Apple) hay `Data` (trùng `Foundation.Data`).
 - Thư mục fixture của test tên `Fixtures` (không phải `Resources`: tên đó làm codesign bundle test lỗi "bundle format unrecognized").
 
@@ -530,7 +530,7 @@ build/
 
 | Triệu chứng | Nguyên nhân | Cách đúng |
 |---|---|---|
-| `xcodebuild: error: ... does not contain a scheme named "PokePokeKit-Package"` | Package chỉ có 1 product nên scheme tên `PokePokeKit` | Dùng `-scheme PokePokeKit` (Makefile đã đúng) |
+| `xcodebuild: error: ... does not contain a scheme named "PokePokeKit"` / `"PokePokeKit-Package"` | 1 product → scheme `PokePokeKit`; từ 2 product (I25) → `PokePokeKit-Package` | Dùng đúng tên (Makefile đã đúng) |
 | `Makefile:1: *** unterminated call to function 'shell'` | `(` trong regex nằm trong `$(shell ...)` | Gọi `scripts/simulator.sh` |
 | `codesign ... bundle format unrecognized` cho `PokePokeKit_AppDataTests.bundle` | Thư mục resource test tên `Resources` | Đặt tên `Fixtures` |
 | `BASE_URL` trong app thành `https:` | `//` trong xcconfig là comment | Viết `https:/$()/host/` |

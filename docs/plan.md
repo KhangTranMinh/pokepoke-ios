@@ -93,13 +93,14 @@ Luật bắt buộc (checklist §10):
 | `FeatureDetails` | (như trên) | Details | `FeatureDetailsTests` |
 | `FeatureFavourite` | (như trên) | Tab Favourite | `FeatureFavouriteTests` |
 | `FeatureProfile` | (như trên) | Tab Me, Sessions | `FeatureProfileTests` |
-| `AppShell` | **tất cả** | `AppContainer`, `RootView`, `AdaptiveSplit`, xin quyền notification, trigger heartbeat | `AppShellTests` |
+| `RewardsHost` | Core, Networking, `PokePokeRewards` (binary) | Trang CMP (I25): cầu nối `IosHostApi` qua `HTTPClient`, `RewardsPageViewController`. Target duy nhất link framework ở `Frameworks/`; product riêng, chỉ App target dùng (debug tool, tới I29) | `RewardsHostTests` |
+| `AppShell` | **tất cả** trừ `RewardsHost` | `AppContainer`, `RootView`, `AdaptiveSplit`, xin quyền notification, trigger heartbeat | `AppShellTests` |
 | `TestSupport` | Core, Domain, Networking, Navigation | `FakeTransport`, fake repository, `InMemoryKeyValueStore`, `InMemorySecureStore`, `Fixtures` (**chỉ test target được phụ thuộc**) | — |
 
 - Target UI (`DesignSystem`, `Navigation`, `Feature*`, `AppShell` + test của chúng) dùng `.defaultIsolation(MainActor.self)`. `Core`, `Networking`, `Domain`, `AppData`, `AppState` **không** (model / repository chạy ở mọi luồng); store của `AppState` tự ghi `@MainActor`.
-- **Chỉ `AppShell` import `AppData` và `Networking`.** Feature không import hai target này.
+- **Chỉ `AppShell` import `AppData` và `Networking`** (và `RewardsHost` import `Networking`). Feature không import hai target này.
 - Tên target tránh trùng hệ thống: **không** đặt `Network` (trùng framework của Apple) hay `Data` (trùng `Foundation.Data`) — đã gặp khi chạy thử.
-- Product duy nhất của package: `AppShell` (nên scheme của package tên `PokePokeKit`; 2 product trở lên thì Xcode đổi thành `PokePokeKit-Package` → Makefile hỏng). Debug tool **không** nằm trong package (debugtool.md §1).
+- Product của package: `AppShell`, `RewardsHost` (từ I25; có 2 product nên scheme của package tên `PokePokeKit-Package`, Makefile dùng tên này). Debug tool **không** nằm trong package (debugtool.md §1).
 - Mỗi target có thư mục `Sources/<Target>/` với ít nhất 1 file, mỗi test target ít nhất 1 `@Test`.
 
 ## 5. Cấu hình môi trường

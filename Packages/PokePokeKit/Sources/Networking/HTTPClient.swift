@@ -40,10 +40,21 @@ public final class HTTPClient: Sendable {
     /// mạng / timeout → `.noConnection`; huỷ → `.cancelled`.
     @discardableResult
     public func send(_ request: HTTPRequest) async throws(AppError) -> Data {
-        try await send(request, isRetry: false)
+        let response = try await perform(request, isRetry: false)
+        guard (200..<300).contains(response.status) else {
+            if response.status == 404 { throw .notFound }
+            throw .server(status: response.status, code: Self.errorBody(in: response.body)?.code)
+        }
+        return response.body
     }
 
-    private func send(_ request: HTTPRequest, isRetry: Bool) async throws(AppError) -> Data {
+    /// Như `send` (Bearer, refresh, `401` / `403` / `426` như nhau) nhưng mã HTTP lỗi trả về kèm body, không throw.
+    /// Chỉ throw khi không có response (mạng, huỷ) hoặc khi refresh token lỗi. Dùng cho trang nhúng (RewardsHost).
+    public func sendRaw(_ request: HTTPRequest) async throws(AppError) -> HTTPRawResponse {
+        try await perform(request, isRetry: false)
+    }
+
+    private func perform(_ request: HTTPRequest, isRetry: Bool) async throws(AppError) -> HTTPRawResponse {
         var components = URLComponents(url: baseURL.appendingPathComponent(request.path), resolvingAgainstBaseURL: false)
         if !request.query.isEmpty {
             components?.queryItems = request.query
@@ -80,7 +91,7 @@ public final class HTTPClient: Sendable {
                 if code == "token_expired", !isRetry {
                     switch await refresh(sentToken) {
                     case .refreshed:
-                        return try await send(request, isRetry: true)
+                        return try await perform(request, isRetry: true)
                     case .failed(let error):
                         throw error
                     case .loggedOut:
@@ -89,10 +100,9 @@ public final class HTTPClient: Sendable {
                 }
                 if !request.path.hasSuffix("v1/heartbeat") { await onUnauthorized(sentToken) }
             }
-            if response.statusCode == 404 { throw .notFound }
-            throw .server(status: response.statusCode, code: code)
+            return HTTPRawResponse(status: response.statusCode, body: data)
         }
-        return data
+        return HTTPRawResponse(status: response.statusCode, body: data)
     }
 
     /// Gửi rồi decode JSON bằng `JSONCoding.decoder`; JSON sai → `.invalidData`.
