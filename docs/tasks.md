@@ -146,6 +146,46 @@
 
 - [x] **I21: Phiên bản app tối thiểu (api.md §12).** Đọc: api.md §7, §8, §12; contracts.md §12. Mọi request gửi `X-App-Platform: ios` + `X-App-Version`; lúc mở app gọi `GET v1/app-config?platform=ios` (không chặn UI, lỗi bỏ qua); bản < `minVersion` hoặc bất kỳ `426 update_required` → màn "Vui lòng cập nhật" chặn toàn app (không đăng xuất, không xóa dữ liệu, không retry); bản < `latestVersion` → banner đóng được. Test: so version, header, 426, app-config lỗi, banner, UI test với backend giả.
 
+## Phase 3: quiz, credit, chatbot, kho quà, thanh toán, tin in-app
+
+**Chạy song song với backend và Android, bắt đầu khi user yêu cầu.** Đọc trước mọi task: [phase3.md](phase3.md) và mục api.md ghi trong task (`../pokepoke-backend/docs/api.md`).
+
+- Một task bắt đầu khi task backend trong ngoặc (`Bxx`) đã merge và chạy trên dev. Chưa có thì **dừng, báo user**; không tự làm mock.
+- Android gặp chỗ hợp đồng sai thì sửa api.md trước, iOS viết theo bản đã sửa.
+- Máy dùng chung với Android: viết code song song được, nhưng **mỗi lúc chỉ một bên chạy check đầy đủ** (`make check` hoặc lệnh "Giống CI" của Android), để UI test không bị timeout.
+
+DoD chung như đầu file; thêm: cờ tắt thì app như trước phase này.
+
+### Đợt 0: nền
+
+- [ ] **I22: Tính năng bật/tắt.** *(Cần B25.)* Đọc: phase3.md §1, §2; api.md §13. Header `X-Installation-Id`, `FeatureFlagsStore`, `403 feature_disabled`, route sau cờ, ép cờ trong debug tool.
+  Test: chưa có bản lưu → tắt hết; mất mạng dùng bản lưu; đăng nhập / đăng xuất tải lại; key lạ; không gọi lại trong 5 phút; cờ tắt khi đang ở trong màn; installation ID cũ không đổi.
+- [ ] **I23: Credit trong màn Me.** *(Cần B26.)* Đọc: phase3.md §2; api.md §14. `CreditStore`, hàng trong tab Me, màn lịch sử phân trang, deeplink `me/credit`.
+  Test: đủ trạng thái, phân trang, `isStale`, lý do lạ, đăng xuất xóa bản lưu, cờ tắt thì ẩn.
+- [ ] **I24: Gửi sự kiện.** *(Cần B27.)* Đọc: phase3.md §2; api.md §15. `EventTracker`, hàng chờ SwiftData, `X-Session-Id`, công tắc trong tab Me, `PrivacyInfo.xcprivacy`.
+  Test: như T38 của Android (phiên mới, user cũ gửi không Bearer, hàng đầy, `400` xóa, `401` / `5xx` giữ, tắt công tắc xóa hàng chờ).
+- [ ] **I25: Nhúng thử màn CMP.** *(Cần C01 của `pokepoke-crossplatform`; chưa có thì bỏ qua, phải xong trước I29.)* Đọc: phase3.md §4. Ghi `decisions.md`: dung lượng app, thời gian build tăng bao nhiêu, cách gọi hàm bất đồng bộ giữa Swift 6 và Kotlin, cuộn và chữ có khác lạ không.
+- [ ] **I26: Kiểm tay đợt 0** theo "Nghiệm thu đợt 0" trong `docs/tasks.md` của repo Android, sửa chỗ lệch.
+
+### Đợt 1 đến 3
+
+- [ ] **I26a: Tab Explore.** Đọc: phase3.md §3; api.md §22. `AppTab.explore`, `FeatureExplore`, deeplink `explore`. Test: chưa đăng nhập vẫn xem được; bấm thẻ → sheet Login → vào thẳng màn đích; đóng sheet ở lại Explore; ẩn thẻ / ẩn tab theo cờ; iPad.
+- [ ] **I27: Quiz.** *(Cần B28, B29.)* Đọc: phase3.md §3; api.md §16. Test: đủ `Phase`; bấm nhanh hai nút chỉ gửi một; thử lại cùng lựa chọn; đếm ngược về 0; số dư cập nhật.
+- [ ] **I28: Chatbot.** *(Cần B31.)* Đọc: phase3.md §3; api.md §17. Nút nổi, màn chat, đủ 7 loại bubble, hết credit. Test: giải mã từng bubble từ JSON của api.md; bubble lạ; thử lại giữ `messageId`; `context` gửi tiếp; đăng nhập xong vào thẳng chat.
+- [ ] **I29: Kho quà (CMP).** *(Cần B33, I25, C02, C03.)* Đọc: phase3.md §4; api.md §18. Test: hủy request khi đóng; đường dẫn ngoài danh sách bị từ chối; mất phiên; số dư trong Me đổi sau khi đổi quà.
+- [ ] **I30: Bộ sưu tập (Flutter), đợt 3b.** *(Cần B33, F01.)* Đọc: phase3.md §4; api.md §18.4. Ghi so sánh CMP và Flutter vào `decisions.md`.
+
+### Đợt 4: thanh toán và gói
+
+- [ ] **I31: Nạp credit + lịch sử giao dịch.** *(Cần B35, B36.)* Đọc: phase3.md §5; api.md §19.1, §19.2, §19.4. Test: Done và vuốt xuống đều hỏi server; tự đóng trang khi có kết quả; app bị tắt giữa chừng; `processing`; bấm mua hai lần chỉ tạo một.
+- [ ] **I32: Gói subscription.** *(Cần B37.)* Đọc: phase3.md §5; api.md §19.3. Test: đủ 4 trạng thái, hủy / nối lại / đổi gói, chế độ test, quyền lợi lạ.
+- [ ] **I33: Avatar, khung, giao diện theo hệ.** *(Cần B38.)* Đọc: phase3.md §6; api.md §20. Test: `effective` khác `selected`; id lạ; tương phản mọi bộ màu; đăng xuất về mặc định.
+- [ ] **I34: Đổi icon app.** *(Cần B38.)* Đọc: phase3.md §6. Test: không gọi API khi icon không đổi; hết gói về mặc định; id lạ. Kiểm tay: 3 cấu hình, Dev / QA có dải nhãn trên mọi icon.
+
+### Đợt 5: tin in-app
+
+- [ ] **I35: Tin in-app + tùy chọn nhận tin.** *(Cần B41.)* Đọc: phase3.md §7; api.md §21.1–21.3. Test: màn cấm; 1 tin mỗi lần mở app; ảnh lỗi; hết hạn; tắt theo dõi vẫn gửi `shown`; gửi bù khi có mạng.
+
 ## Phụ lục A — Test mẫu (đã chạy thử)
 
 ### `Tests/CoreTests/AppErrorTests.swift`
