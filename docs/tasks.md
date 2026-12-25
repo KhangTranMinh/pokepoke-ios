@@ -163,7 +163,7 @@ DoD chung như đầu file; thêm: cờ tắt thì app như trước phase này.
   Test: chưa có bản lưu → tắt hết; mất mạng dùng bản lưu; đăng nhập / đăng xuất tải lại; key lạ; không gọi lại trong 5 phút; cờ tắt khi đang ở trong màn; installation ID cũ không đổi.
 - [x] **I23: Credit trong màn Me.** *(Cần B26.)* Đọc: phase3.md §2; api.md §14. `CreditStore`, hàng trong tab Me, màn lịch sử phân trang, deeplink `me/credit`.
   Test: đủ trạng thái, phân trang, `isStale`, lý do lạ, đăng xuất xóa bản lưu, cờ tắt thì ẩn.
-- [ ] **I24: Gửi sự kiện.** *(Cần B27.)* Đọc: phase3.md §2; api.md §15. `EventTracker`, hàng chờ SwiftData, `X-Session-Id`, công tắc trong tab Me, `PrivacyInfo.xcprivacy`.
+- [x] **I24: Gửi sự kiện.** *(Cần B27.)* Đọc: phase3.md §2; api.md §15. `EventTracker`, hàng chờ SwiftData, `X-Session-Id`, công tắc trong tab Me, `PrivacyInfo.xcprivacy`.
   Test: như T38 của Android (phiên mới, user cũ gửi không Bearer, hàng đầy, `400` xóa, `401` / `5xx` giữ, tắt công tắc xóa hàng chờ).
 - [ ] **I25: Nhúng thử màn CMP.** *(Cần C01 của `pokepoke-crossplatform`; chưa có thì bỏ qua, phải xong trước I29.)* Đọc: phase3.md §4. Ghi `decisions.md`: dung lượng app, thời gian build tăng bao nhiêu, cách gọi hàm bất đồng bộ giữa Swift 6 và Kotlin, cuộn và chữ có khác lạ không.
 - [ ] **I26: Kiểm tay đợt 0** theo "Nghiệm thu đợt 0" trong `docs/tasks.md` của repo Android, sửa chỗ lệch.

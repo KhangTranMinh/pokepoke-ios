@@ -2792,3 +2792,21 @@ Hợp đồng server: api.md §14.
 | `FeatureProfile` | hàng Credit khi đã đăng nhập và cờ `credit_balance` bật |
 | `Navigation` | `Route.creditHistory`; `me/credit`; `Router.signedOut()` gỡ màn này khỏi mọi tab. Route bị tạm dừng ngay sau đăng nhập: alert hiện khi sheet Login đã đóng (`loginDismissed()` từ `onDismiss`) |
 | `Networking` | query: "+" gửi thành `%2B` để cursor tới server nguyên văn |
+
+## 15. Sự kiện (đặc tả, I24)
+
+Hợp đồng server: api.md §15.
+
+| Chỗ | Nội dung |
+|---|---|
+| `Core` | `AppScreen` (`rawValue` = `screen` của api.md §15.3); `UsageSessionID` (hộp `Mutex` chứa id phiên, `EventTracker` ghi, header đọc) |
+| `Domain` | `UsageEvent`, `UsageEventName`; `EventRepository`: `add(_:capacity:)`, `pending()`, `delete(ids:)`, `clear()`, `batch(from:)`, `send(_:authorized:)`, `isSharingDisabled()` / `setSharingDisabled(_:)` |
+| `AppData` | `@Model CachedEvent` (cùng store SwiftData với cache), `@ModelActor EventCache`, `EventRepositoryImpl`: `POST v1/events`, tối đa 30 sự kiện và 16 KB; `authorized: false` = `sendsToken: false`; UserDefaults `analytics.sharing_disabled` |
+| `Networking/ClientHeaders.make` | thêm `sessionId` → `X-Session-Id`; nil thì không có header. `POST v1/auth/google` mang cả `X-Installation-Id` và `X-Session-Id` như mọi request |
+| `AppState/EventTracker` | tạo = khởi động (phiên mới, `app_opened`); `screenViewed`, `pushOpened`, `startSession()`, `enterBackground()` / `enterForeground()`, `availabilityChanged()`, `setSharing(_:)`, `flush()`, `runPeriodicSend()`; `Availability`: `on`, `unknown` (ghi, chưa gửi), `off` (xóa, ngừng ghi) |
+| `AppState/FeatureFlagsStore` | thêm `isUnknown(_:)` |
+| `Navigation` | `VisibleScreen`, `Router.visibleScreen` (onboarding > sheet Login > route trên cùng của tab đang chọn) |
+| `AppShell` | `AppContainer.events`, `screenChanged(_:)` (bỏ lần lặp), `enterBackground()`; `BackgroundTaskRunner` (`beginBackgroundTask`); `RootView`: ghi màn, gửi 30 giây khi `.active`, gửi khi `.background`; `openNotification` ghi `push_opened` |
+| `FeatureProfile` | công tắc `profile_share_usage` |
+| App | `PrivacyInfo.xcprivacy`: `ProductInteraction`, `DeviceID`, `UserID` (liên kết user, không tracking, Analytics + AppFunctionality) |
+

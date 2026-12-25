@@ -33,12 +33,19 @@ public struct RootView: View {
                 }
             }
         }
+        // Một nơi duy nhất ghi screen_viewed: route trên cùng của tab đang chọn (kèm onboarding, sheet Login).
+        .onChange(of: visibleScreen, initial: true) { _, screen in container.screenChanged(screen) }
+        .task(id: scenePhase == .active) {
+            if scenePhase == .active { await container.events.runPeriodicSend() }
+        }
         .onOpenURL { container.open($0) }
         .task { await container.checkForUpdate() }
         .task { await container.featureFlags.refresh() }
         // initial: true — lúc mở app nguội không chắc có lần đổi sang .active để onChange bắt được.
         .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .background { container.enterBackground() }
             if phase == .active {
+                container.events.enterForeground()
                 Task { await container.sendHeartbeatIfNeeded() }
                 Task { await container.featureFlags.refreshIfStale() }
             }
@@ -46,6 +53,10 @@ public struct RootView: View {
         .onChange(of: container.session.session?.userId) { _, _ in
             Task { await container.sendHeartbeatIfNeeded() }
         }
+    }
+
+    private var visibleScreen: VisibleScreen? {
+        container.update.isUpdateRequired ? nil : container.router.visibleScreen
     }
 
     private var tabs: some View {

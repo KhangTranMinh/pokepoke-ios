@@ -30,6 +30,8 @@ public final class FeatureFlagsStore {
     }
 
     public func isEnabled(_ feature: AppFeature) -> Bool { forcedValue(for: feature) ?? serverValue(feature) }
+    /// Chưa từng tải được cờ nào và không ép: chưa biết tính năng bật hay tắt (`isEnabled` vẫn là false).
+    public func isUnknown(_ feature: AppFeature) -> Bool { values.isEmpty && forced[feature.rawValue] == nil }
     public func serverValue(_ feature: AppFeature) -> Bool { values[feature.rawValue] ?? false }
     public func forcedValue(for feature: AppFeature) -> Bool? { forced[feature.rawValue] }
 

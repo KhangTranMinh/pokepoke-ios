@@ -44,13 +44,15 @@ extension AppContainer {
         // Sinh id (nếu chưa có) trước request đầu tiên: header và heartbeat luôn cùng một giá trị.
         _ = HeartbeatRepositoryImpl.installationId(in: defaults)
         let deviceName = ClientHeaders.deviceName(model: UIDevice.current.model)
+        let usageSessionId = UsageSessionID()
         let client = HTTPClient(
             baseURL: config.baseURL,
             transport: wrapTransport(URLSessionTransport()),
             headers: {
                 ClientHeaders.make(
                     language: L10n.language, deviceName: deviceName, appVersion: config.appVersion,
-                    installationId: HeartbeatRepositoryImpl.installationId(in: defaults))
+                    installationId: HeartbeatRepositoryImpl.installationId(in: defaults),
+                    sessionId: usageSessionId.current)
             },
             token: { tokens.current },
             onUnauthorized: { token in await unauthorized.notify(token) },
@@ -72,7 +74,9 @@ extension AppContainer {
             heartbeatRepository: HeartbeatRepositoryImpl(client: client, store: defaults),
             appConfigRepository: AppConfigRepositoryImpl(client: client),
             featureFlagsRepository: FeatureFlagsRepositoryImpl(client: client, store: defaults),
-            creditRepository: CreditRepositoryImpl(client: client, store: defaults)
+            creditRepository: CreditRepositoryImpl(client: client, store: defaults),
+            eventRepository: EventRepositoryImpl(client: client, store: defaults, container: database),
+            usageSessionId: usageSessionId
         )
         let session = container.session
         unauthorized.set { token in await session.handleUnauthorized(token: token) }

@@ -16,6 +16,7 @@ public struct ProfileView: View {
             openLanguageSettings: viewModel.openLanguageSettings,
             credit: viewModel.showsCredit ? CreditSummary(balance: viewModel.creditBalance, isStale: viewModel.isCreditStale) : nil,
             openCredit: viewModel.openCredit,
+            sharesUsageData: $viewModel.sharesUsageData,
             isConfirmingLogout: $viewModel.isConfirmingLogout,
             logout: { Task { await viewModel.logout() } }
         )
@@ -47,6 +48,7 @@ struct ProfileContent: View {
     let openLanguageSettings: () -> Void
     var credit: CreditSummary? = nil
     var openCredit: () -> Void = {}
+    var sharesUsageData: Binding<Bool> = .constant(true)
     @Binding var isConfirmingLogout: Bool
     let logout: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -106,6 +108,14 @@ struct ProfileContent: View {
                 .accessibilityIdentifier("profile_language")
             } footer: {
                 Text(L10n.string("profile_language_footer"))
+            }
+            Section {
+                Toggle(isOn: sharesUsageData) {
+                    Label(L10n.string("profile_share_usage"), systemImage: "chart.bar")
+                }
+                .accessibilityIdentifier("profile_share_usage")
+            } footer: {
+                Text(L10n.string("profile_share_usage_footer"))
             }
             Section {
                 LabeledContent(L10n.string("profile_version")) { Text(verbatim: appVersion) }

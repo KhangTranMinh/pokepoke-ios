@@ -1,0 +1,5 @@
+/// Tên màn gửi trong `screen_viewed` (api.md §15.3). Thêm màn mới phải có trong bảng ở server.
+public enum AppScreen: String, CaseIterable, Sendable {
+    case onboarding, login, home, details, favourite, profile, sessions
+    case creditHistory = "credit_history"
+}

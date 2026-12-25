@@ -775,6 +775,7 @@ public final class ProfileViewModel {
 Layout — `List` (`.insetGrouped`):
 - Section tài khoản: đã đăng nhập → hàng lớn: vòng tròn 56pt nền `PokeColor.primaryContainer` chữ cái đầu `displayName` in hoa, `displayName` (`.headline`), `email` (`.secondary`), `profile_logged_in_at`(%@ = ngày giờ theo `L10n.language`). Hàng `NavigationLink`-style `profile_sessions_title` icon `lock` → `openSessions` (id `profile_sessions`). Chưa đăng nhập → hàng `profile_login_title` + nút `profile_login_action` (id `profile_login`).
 - Section ngôn ngữ: hàng `profile_language` (icon `globe`) giá trị `languageName` (id `profile_language`), bấm → `openLanguageSettings()`; footer `profile_language_footer`.
+- Công tắc `profile_share_usage` (icon `chart.bar`, id `profile_share_usage`, mặc định bật, hiện cả khi chưa đăng nhập và khi cờ tắt), footer `profile_share_usage_footer` (I24, contracts.md §15).
 - Section thông tin: `profile_version` = `appVersion`.
 - Đã đăng nhập: section cuối nút `profile_logout` `role: .destructive` (id `profile_logout`) → `isConfirmingLogout = true` → `.confirmationDialog(profile_logout_confirm_title, message: profile_logout_confirm_message)` nút `profile_logout` (destructive) + `designsystem_cancel`.
 

@@ -41,7 +41,7 @@ public final class Router {
     public var isFeaturePausedPresented = false
 
     @ObservationIgnored private let isLoggedIn: @MainActor () -> Bool
-    @ObservationIgnored private let isOnboardingCompleted: @MainActor () -> Bool
+    @ObservationIgnored let isOnboardingCompleted: @MainActor () -> Bool
     @ObservationIgnored private var afterLogin: Destination?
     @ObservationIgnored private var afterOnboarding: Destination?
     @ObservationIgnored private let featureOfRoute: @MainActor (Route) -> AppFeature?

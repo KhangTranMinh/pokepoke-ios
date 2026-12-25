@@ -16,19 +16,27 @@ public final class ProfileViewModel {
     @ObservationIgnored private let router: Router
     @ObservationIgnored private let featureFlags: FeatureFlagsStore
     @ObservationIgnored private let credit: CreditStore
+    @ObservationIgnored private let events: EventTracker
     @ObservationIgnored private let openSettings: @MainActor () -> Void
 
     public init(
-        session: SessionStore, featureFlags: FeatureFlagsStore, credit: CreditStore, router: Router, appVersion: String,
-        openSettings: @escaping @MainActor () -> Void
+        session: SessionStore, featureFlags: FeatureFlagsStore, credit: CreditStore, events: EventTracker, router: Router,
+        appVersion: String, openSettings: @escaping @MainActor () -> Void
     ) {
         sessionStore = session
         self.featureFlags = featureFlags
         self.credit = credit
+        self.events = events
         self.router = router
         self.appVersion = appVersion
         self.openSettings = openSettings
         languageName = L10n.string(L10n.language == "vi" ? "profile_language_vi" : "profile_language_en")
+    }
+
+    /// Công tắc "Chia sẻ dữ liệu sử dụng" (api.md §15.5).
+    public var sharesUsageData: Bool {
+        get { events.isSharingEnabled }
+        set { events.setSharing(newValue) }
     }
 
     public var session: Session? { sessionStore.session }
