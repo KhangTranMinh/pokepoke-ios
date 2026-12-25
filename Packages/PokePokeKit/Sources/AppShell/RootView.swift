@@ -34,9 +34,13 @@ public struct RootView: View {
         }
         .onOpenURL { container.open($0) }
         .task { await container.checkForUpdate() }
+        .task { await container.featureFlags.refresh() }
         // initial: true — lúc mở app nguội không chắc có lần đổi sang .active để onChange bắt được.
         .onChange(of: scenePhase, initial: true) { _, phase in
-            if phase == .active { Task { await container.sendHeartbeatIfNeeded() } }
+            if phase == .active {
+                Task { await container.sendHeartbeatIfNeeded() }
+                Task { await container.featureFlags.refreshIfStale() }
+            }
         }
         .onChange(of: container.session.session?.userId) { _, _ in
             Task { await container.sendHeartbeatIfNeeded() }
@@ -79,6 +83,9 @@ public struct RootView: View {
         .sheet(isPresented: $router.isLoginPresented, onDismiss: { router.loginDismissed() }) {
             LoginView(viewModel: container.makeLoginViewModel())
                 .tint(PokeColor.primary)
+        }
+        .alert(L10n.string("featureflag_paused"), isPresented: $router.isFeaturePausedPresented) {
+            Button(L10n.string("designsystem_ok"), role: .cancel) {}
         }
         .onChange(of: container.session.isLoggedIn) { _, isLoggedIn in
             // Đăng xuất / 401: route cần đăng nhập không còn hợp lệ → xóa path của tab đang chọn.

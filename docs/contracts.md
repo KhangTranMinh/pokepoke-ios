@@ -2760,3 +2760,21 @@ Hợp đồng server: api.md §12. Khác với code mẫu các mục trên:
 | `DesignSystem/UpdateViews.swift` | `UpdateRequiredView(updateURL:)`, `UpdateAvailableBanner(updateURL:dismiss:)` |
 
 UI test: `UITestNetworkStub` nhận thêm `-uitest-update-required` / `-uitest-update-available` (chỉ Debug).
+
+---
+
+## 13. Tính năng bật/tắt (đặc tả, I22)
+
+Hợp đồng server: api.md §13. Khác với code mẫu các mục trên:
+
+| Chỗ | Nội dung |
+|---|---|
+| `Core/AppFeature` | enum, `rawValue` = key của `GET v1/features` |
+| `Networking/ClientHeaders.make` | thêm tham số `installationId` → header `X-Installation-Id` (cùng giá trị heartbeat: `HeartbeatRepositoryImpl.installationId(in:)`) |
+| `Networking/HTTPClient.init` | thêm `onFeatureDisabled: (String?) async -> Void`; gọi khi `403` + `error.code == "feature_disabled"` (tham số = `error.feature`), rồi vẫn throw |
+| `Domain` | `FeatureFlagsRepository`: `fetch()`, `cached()` / `save(_:)`, `overrides()` / `saveOverrides(_:)` |
+| `AppData/FeatureFlagsRepositoryImpl` | `GET v1/features`; UserDefaults `feature_flags.values`, `feature_flags.overrides` (JSON) |
+| `AppState/FeatureFlagsStore` | `isEnabled(_:)` (cờ ép > server > tắt), `refresh()`, `refreshIfStale()` (5 phút), `reload()`, `disable(key:)`, `waitForPendingLoad(timeout:)`, `setOverride(_:for:)`, `onChange` |
+| `AppState/SessionStore` | `onUserChange`: gọi khi đăng nhập / đăng xuất / 401 → `reload()` |
+| `Navigation` | `Route.feature`; `Router.isFeaturePausedPresented`, `featuresChanged()`; `init` thêm `isFeatureEnabled`, `waitForFeatures`, `featureOfRoute` (có giá trị mặc định) |
+| `AppShell` | `AppContainer.featureFlags`, `init(..., featureFlagsRepository:)`; `FeatureDisabledRelay`; `RootView` tải lúc mở app, khi foreground, alert `featureflag_paused` |

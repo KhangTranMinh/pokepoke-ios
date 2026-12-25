@@ -150,7 +150,7 @@
 
 **Chạy song song với backend và Android, bắt đầu khi user yêu cầu.** Đọc trước mọi task: [phase3.md](phase3.md) và mục api.md ghi trong task (`../pokepoke-backend/docs/api.md`).
 
-- Một task bắt đầu khi task backend trong ngoặc (`Bxx`) đã merge và chạy trên dev. Chưa có thì **dừng, báo user**; không tự làm mock.
+- Một task bắt đầu được khi task backend trong ngoặc (`Bxx`) đã review xong (chưa cần merge / chạy trên dev): test bằng stub và JSON mẫu của api.md, **không** làm lớp mock trong app. Kiểm với API thật ở task cuối mỗi đợt.
 - Android gặp chỗ hợp đồng sai thì sửa api.md trước, iOS viết theo bản đã sửa.
 - Máy dùng chung với Android: viết code song song được, nhưng **mỗi lúc chỉ một bên chạy check đầy đủ** (`make check-fast` / `make check` hoặc lệnh "Giống CI" của Android), để UI test không bị timeout.
 - Chạy `make check` đầy đủ ở task cuối mỗi đợt: I26, I27, I28, I29 (và I30 khi làm), I34, I35; thêm I25 vì gắn framework mới.
@@ -159,7 +159,7 @@ DoD chung như đầu file; thêm: cờ tắt thì app như trước phase này.
 
 ### Đợt 0: nền
 
-- [ ] **I22: Tính năng bật/tắt.** *(Cần B25.)* Đọc: phase3.md §1, §2; api.md §13. Header `X-Installation-Id`, `FeatureFlagsStore`, `403 feature_disabled`, route sau cờ, ép cờ trong debug tool.
+- [x] **I22: Tính năng bật/tắt.** *(Cần B25.)* Đọc: phase3.md §1, §2; api.md §13. Header `X-Installation-Id`, `FeatureFlagsStore`, `403 feature_disabled`, route sau cờ, ép cờ trong debug tool.
   Test: chưa có bản lưu → tắt hết; mất mạng dùng bản lưu; đăng nhập / đăng xuất tải lại; key lạ; không gọi lại trong 5 phút; cờ tắt khi đang ở trong màn; installation ID cũ không đổi.
 - [ ] **I23: Credit trong màn Me.** *(Cần B26.)* Đọc: phase3.md §2; api.md §14. `CreditStore`, hàng trong tab Me, màn lịch sử phân trang, deeplink `me/credit`.
   Test: đủ trạng thái, phân trang, `isStale`, lý do lạ, đăng xuất xóa bản lưu, cờ tắt thì ẩn.

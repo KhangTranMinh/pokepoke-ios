@@ -26,6 +26,7 @@ public final class AppContainer {
     public let notificationPermission: any NotificationPermission
     public let heartbeat: HeartbeatScheduler
     public let update: AppUpdateStore
+    public let featureFlags: FeatureFlagsStore
     private let device: DeviceEnvironment
 
     /// ViewModel của tab gốc: tạo một lần, giữ vị trí cuộn / dữ liệu khi đổi tab.
@@ -46,6 +47,8 @@ public final class AppContainer {
         notificationPermission: any NotificationPermission,
         heartbeatRepository: any HeartbeatRepository,
         appConfigRepository: any AppConfigRepository,
+        featureFlagsRepository: any FeatureFlagsRepository,
+        featureFlagsNow: @escaping @Sendable () -> Date = Date.init,
         heartbeatNow: @escaping @Sendable () -> Date = Date.init,
         device: DeviceEnvironment = .current
     ) {
@@ -61,7 +64,14 @@ public final class AppContainer {
         let session = SessionStore(auth: auth, favourites: favourites)
         self.favourites = favourites
         self.session = session
-        router = Router(isLoggedIn: { session.isLoggedIn }, isOnboardingCompleted: { settings.onboardingCompleted })
+        let flags = FeatureFlagsStore(repository: featureFlagsRepository, now: featureFlagsNow)
+        featureFlags = flags
+        let router = Router(
+            isLoggedIn: { session.isLoggedIn }, isOnboardingCompleted: { settings.onboardingCompleted },
+            isFeatureEnabled: { flags.isEnabled($0) }, waitForFeatures: { await flags.waitForPendingLoad() })
+        self.router = router
+        flags.onChange = { [weak router] in router?.featuresChanged() }
+        session.onUserChange = { flags.reload() }
     }
 
     /// RootView `.task`: việc lúc khởi động.

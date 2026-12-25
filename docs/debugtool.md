@@ -10,6 +10,7 @@
 | App info | Môi trường, version (build), base URL, bundle ID, deeplink scheme |
 | Network log | Mọi request của `HTTPClient` (bọc `HTTPTransport`): method, status (xanh 2xx / cam 4xx / đỏ 5xx + lỗi mạng), thời gian, header (token che), body request / response (JSON in đẹp, cắt ở 64 000 ký tự). Tối đa 200 dòng, trong bộ nhớ. Nút Clear |
 | Storage | UserDefaults của app (`persistentDomain`), Keychain service `<bundleId>.auth` (giá trị che, nút Reveal), file trong `Caches` + `Application Support` (bấm xem nội dung). Chỉ đọc |
+| Feature flags (I22) | Mọi cờ `AppFeature`: giá trị server, ép bật / tắt (lưu trên máy, thắng server), nút tải lại (`FeatureFlagsView.swift`) |
 | Deeplink tester | Ô nhập URL + mẫu (bảng navigation.md §2). Open → đóng menu rồi gọi `AppContainer.open` (đúng đường `.onOpenURL`) |
 | Notification | Hẹn notification local sau 3 giây với payload `random_pokemon` (hoặc payload sai `type: other`) — thay `simctl push`; tự xin quyền nếu chưa hỏi |
 

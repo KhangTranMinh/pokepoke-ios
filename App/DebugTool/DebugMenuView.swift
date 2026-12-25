@@ -42,6 +42,16 @@ struct DebugMenuView: View {
                     }
                     .accessibilityIdentifier("debugtool_storage")
                     NavigationLink {
+                        FeatureFlagsView(flags: context.featureFlags)
+                    } label: {
+                        Label {
+                            Text(verbatim: "Feature flags")
+                        } icon: {
+                            Image(systemName: "flag")
+                        }
+                    }
+                    .accessibilityIdentifier("debugtool_flags")
+                    NavigationLink {
                         DeeplinkTesterView(scheme: context.config.deeplinkScheme, open: openURL)
                     } label: {
                         Label {

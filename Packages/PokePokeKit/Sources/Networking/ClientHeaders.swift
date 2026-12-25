@@ -1,11 +1,13 @@
 import Foundation
 
 public enum ClientHeaders {
-    /// Header chung mọi request (api.md đầu file, §12.2). `language`: "en" | "vi"; `appVersion`: CFBundleShortVersionString.
-    public static func make(language: String, deviceName: String, appVersion: String) -> [String: String] {
+    /// Header chung mọi request (api.md đầu file, §12.2). `language`: "en" | "vi"; `appVersion`: CFBundleShortVersionString;
+    /// `installationId`: cùng giá trị với heartbeat (§11).
+    public static func make(language: String, deviceName: String, appVersion: String, installationId: String) -> [String: String] {
         [
             "Accept-Language": language, "X-Device-Name": deviceName,
             "X-App-Platform": "ios", "X-App-Version": appVersion,
+            "X-Installation-Id": installationId,
         ]
     }
 

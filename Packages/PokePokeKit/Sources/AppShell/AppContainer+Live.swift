@@ -40,15 +40,23 @@ extension AppContainer {
         let unauthorized = UnauthorizedRelay()
         let refreshRelay = TokenRefreshRelay()
         let updateRequired = UpdateRequiredRelay()
+        let featureDisabled = FeatureDisabledRelay()
+        // Sinh id (nếu chưa có) trước request đầu tiên: header và heartbeat luôn cùng một giá trị.
+        _ = HeartbeatRepositoryImpl.installationId(in: defaults)
         let deviceName = ClientHeaders.deviceName(model: UIDevice.current.model)
         let client = HTTPClient(
             baseURL: config.baseURL,
             transport: wrapTransport(URLSessionTransport()),
-            headers: { ClientHeaders.make(language: L10n.language, deviceName: deviceName, appVersion: config.appVersion) },
+            headers: {
+                ClientHeaders.make(
+                    language: L10n.language, deviceName: deviceName, appVersion: config.appVersion,
+                    installationId: HeartbeatRepositoryImpl.installationId(in: defaults))
+            },
             token: { tokens.current },
             onUnauthorized: { token in await unauthorized.notify(token) },
             refresh: { await refreshRelay.refresh($0) },
-            onUpdateRequired: { await updateRequired.notify($0) }
+            onUpdateRequired: { await updateRequired.notify($0) },
+            onFeatureDisabled: { await featureDisabled.notify($0) }
         )
         let auth = AuthRepositoryImpl(client: client, secure: secure, tokens: tokens)
         refreshRelay.set { await auth.refreshTokens(expired: $0) }
@@ -62,12 +70,15 @@ extension AppContainer {
             // UI test: không hiện hộp thoại quyền của hệ thống (nó chặn UI test sau onboarding).
             notificationPermission: resetForUITest ? UITestNotificationPermission() : LiveNotificationPermission(),
             heartbeatRepository: HeartbeatRepositoryImpl(client: client, store: defaults),
-            appConfigRepository: AppConfigRepositoryImpl(client: client)
+            appConfigRepository: AppConfigRepositoryImpl(client: client),
+            featureFlagsRepository: FeatureFlagsRepositoryImpl(client: client, store: defaults)
         )
         let session = container.session
         unauthorized.set { token in await session.handleUnauthorized(token: token) }
         let update = container.update
         updateRequired.set { url in await update.requireUpdate(updateURL: url) }
+        let flags = container.featureFlags
+        featureDisabled.set { key in await flags.disable(key: key) }
         return container
     }
 }

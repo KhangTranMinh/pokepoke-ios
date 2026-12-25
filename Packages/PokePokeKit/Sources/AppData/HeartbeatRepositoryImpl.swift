@@ -31,7 +31,10 @@ public struct HeartbeatRepositoryImpl: HeartbeatRepository {
         self.store = store
     }
 
-    public func installationId() async -> String {
+    public func installationId() async -> String { Self.installationId(in: store) }
+
+    /// Một id cho mỗi bản cài, dùng chung cho heartbeat và header `X-Installation-Id`. Chưa có → sinh và lưu.
+    public static func installationId(in store: any KeyValueStore) -> String {
         if let id = store.string(Key.installationId), !id.isEmpty { return id }
         let id = UUID().uuidString.lowercased()
         store.set(id, Key.installationId)
