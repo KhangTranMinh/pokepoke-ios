@@ -1,6 +1,6 @@
-import Core
-import Domain
+import ChatDomain
 import Synchronization
+import Types
 
 /// Không MainActor, như `FakeQuizRepository`.
 public final class FakeChatRepository: ChatRepository {

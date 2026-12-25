@@ -1,5 +1,5 @@
-import Core
 import Foundation
+import Types
 
 /// Favourite: server là nguồn chuẩn, SwiftData là cache. Logic lạc quan / hoàn tác nằm ở FavouritesStore.
 public protocol FavouritesRepository: Sendable {

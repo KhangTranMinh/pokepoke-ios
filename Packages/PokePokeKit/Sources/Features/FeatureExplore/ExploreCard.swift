@@ -1,6 +1,6 @@
-import Core
 import Domain
 import Navigation
+import Types
 
 /// Một lối vào của tab Explore. Text lấy theo `id`: `explore_<id>_title` / `_text` / `_action`.
 public struct ExploreCard: Identifiable, Equatable, Sendable {

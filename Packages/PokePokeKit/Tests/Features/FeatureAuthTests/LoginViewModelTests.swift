@@ -1,10 +1,10 @@
-import AppState
-import Core
 import Domain
 import Foundation
 import Navigation
+import SharedState
 import TestSupport
 import Testing
+import Types
 
 @testable import FeatureAuth
 

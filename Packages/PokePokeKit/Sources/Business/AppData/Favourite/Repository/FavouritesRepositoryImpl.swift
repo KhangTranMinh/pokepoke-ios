@@ -1,8 +1,8 @@
-import Core
 import Domain
 import Foundation
 import Networking
 import SwiftData
+import Types
 import os
 
 public struct FavouritesRepositoryImpl: FavouritesRepository {

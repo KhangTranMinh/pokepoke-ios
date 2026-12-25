@@ -1,4 +1,4 @@
-import Core
+import Storage
 import Synchronization
 
 /// Store giả trong bộ nhớ cho test (I18.4: tách khỏi `Core`).

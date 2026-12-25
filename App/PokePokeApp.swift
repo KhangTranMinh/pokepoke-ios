@@ -1,7 +1,6 @@
-import AppCommon
 import AppShell
-import Core
 import SwiftUI
+import Types
 import UserNotifications
 
 @main

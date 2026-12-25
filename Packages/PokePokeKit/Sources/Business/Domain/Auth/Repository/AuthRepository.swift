@@ -1,4 +1,4 @@
-import Core
+import Types
 
 public protocol AuthRepository: Sendable {
     /// Đọc Keychain đồng bộ (gọi lúc khởi động). nil = chưa đăng nhập.

@@ -1,11 +1,12 @@
 import Domain
 import Foundation
 
-struct PokemonDetailDTO: Decodable, Sendable {
+/// `public` (cùng `Stat`, `Node`, `stage`): `ChatData` đọc cùng JSON này trong bubble.
+public struct PokemonDetailDTO: Decodable, Sendable {
     struct Ability: Decodable, Sendable { let name: String; let isHidden: Bool }
-    struct Stat: Decodable, Sendable { let name: String; let baseValue: Int }
+    public struct Stat: Decodable, Sendable { public let name: String; public let baseValue: Int }
     struct Condition: Decodable, Sendable { let trigger: String; let minLevel: Int?; let item: String? }
-    struct Node: Decodable, Sendable { let pokemon: PokemonItemDTO; let condition: Condition?; let evolvesTo: [Node] }
+    public struct Node: Decodable, Sendable { let pokemon: PokemonItemDTO; let condition: Condition?; let evolvesTo: [Node] }
 
     let id: Int
     let name: String
@@ -32,7 +33,7 @@ struct PokemonDetailDTO: Decodable, Sendable {
         )
     }
 
-    static func stage(_ node: Node, isRoot: Bool) -> EvolutionStage {
+    public static func stage(_ node: Node, isRoot: Bool) -> EvolutionStage {
         EvolutionStage(
             pokemon: node.pokemon.model,
             condition: isRoot

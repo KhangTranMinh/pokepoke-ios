@@ -113,6 +113,8 @@ schemes:
 
 ## 3. `Packages/PokePokeKit/Package.swift`
 
+> Khối code dưới đây là bản I01. Cây thư mục và tên module hiện tại (từ I31c): [plan.md](plan.md) §4, §4.1; đúng nhất là file `Package.swift` trong repo.
+
 - `swift-tools-version: 6.2` (cần cho `.defaultIsolation(MainActor.self)`): target UI / ViewModel mặc định chạy trên MainActor, không phải viết `@MainActor` khắp nơi. Target **không** có setting này (`Core`, `Localization`, `Networking`, `Domain`, `AppData`, `AppState`, `TestSupport`) là code thường: kiểu public phải `Sendable` khi đi qua actor.
 - **Từ I25 có hai product** (`AppShell`, `RewardsHost`) → scheme của package tên `PokePokeKit-Package` (Makefile dùng). Các file mẫu bên dưới là bản I00, chưa có phần này (decisions.md, I25).
 - Tên target: không dùng `Network` (trùng framework Apple) hay `Data` (trùng `Foundation.Data`).
@@ -205,7 +207,7 @@ func fixtureReadable() throws {
 }
 ```
 
-`Localization` có `Sources/Common/Localization/Resources/Localizable.xcstrings` = copy [`docs/resources/Localizable.xcstrings`](resources/Localizable.xcstrings) ngay từ I01 (`.process("Resources")` cần thư mục có file).
+`Localization` có `Sources/Localization/Resources/Localizable.xcstrings` = copy [`docs/resources/Localizable.xcstrings`](resources/Localizable.xcstrings) ngay từ I01 (`.process("Resources")` cần thư mục có file).
 
 ## 4. Cấu hình môi trường
 
@@ -301,7 +303,7 @@ GOOGLE_REVERSED_CLIENT_ID =
 </plist>
 ```
 
-`Packages/PokePokeKit/Sources/Common/AppCommon/AppConfig.swift`:
+`Packages/PokePokeKit/Sources/App/AppShell/Config/AppConfig.swift` (khối code là bản I01: nay là `public nonisolated struct` trong `AppShell`):
 
 ```swift
 import Foundation

@@ -6,6 +6,8 @@
 
 > **Đường dẫn từ I31b:** target nằm trong thư mục nhóm `Sources/<Core|Common|Business|Features|App>/<Target>/` (`TestSupport` đứng riêng), test cùng nhóm. `AppSettings`, `UsageSessionID` → `AppState`; `AppConfig`, `ClientHeaders`, `UpdateURL` → `AppCommon`; `AppScreen`, `AppFeature` → `Domain`. `HTTPClient` không còn `onUpdateRequired` / `onFeatureDisabled` và không tự đọc body lỗi: nhận `errorRules: HTTPErrorRules` (bắt buộc; app dùng `.backend(onUpdateRequired:onFeatureDisabled:)`), đường dẫn `v1/heartbeat` thay bằng `HTTPRequest(reportsUnauthorized: false)`. Khối code `HTTPClient` / `AppContainer` bên dưới là bản trước I31b.
 
+> **Đường dẫn từ I31c** (thay ghi chú I31b ở trên khi khác): nhóm `Common` không còn — `DesignSystem`, `Localization`, `Navigation` đứng thẳng dưới `Sources/`; `AppState` → `SharedState` (`Business/`); `Core` tách thành `Types` (lỗi, đồng hồ, phiên bản) và `Storage` (`KeyValueStore`, `SecureStore`); `AppCommon` không còn: `ClientHeaders`, `HTTPErrorRules.backend`, `UpdateURL` → `AppData/Shared/Backend/`, `AppConfig` → `AppShell/Config/`; model / repository quiz và chat → `Features/Feature{Quiz,Chat}/{Domain,Data}`; `FeatureStore` → `FeatureShop`. Cây đầy đủ: plan.md §4.1.
+
 ## 0. Ba mẫu cần nhớ
 
 ```swift

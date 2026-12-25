@@ -1,7 +1,7 @@
-import Core
 import Domain
 import Navigation
 import Observation
+import Types
 
 @MainActor @Observable
 public final class HomeViewModel {

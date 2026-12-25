@@ -1,4 +1,4 @@
-import Core
+import Types
 
 // Protocol của tầng Data (một file một protocol, theo feature). Cài đặt ở AppData, fake ở TestSupport.
 // Mọi lỗi là AppError (typed throws). Luật offline nằm trong repository (offline-first).

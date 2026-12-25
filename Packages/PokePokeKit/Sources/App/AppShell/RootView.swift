@@ -5,7 +5,7 @@ import FeatureFavourite
 import FeatureHome
 import FeatureOnboarding
 import FeatureProfile
-import FeatureStore
+import FeatureShop
 import Localization
 import Navigation
 import SwiftUI

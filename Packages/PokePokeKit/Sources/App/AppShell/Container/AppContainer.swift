@@ -1,6 +1,4 @@
-import AppCommon
-import AppState
-import Core
+import ChatDomain
 import Domain
 import FeatureAuth
 import FeatureChat
@@ -12,11 +10,14 @@ import FeatureHome
 import FeatureOnboarding
 import FeatureProfile
 import FeatureQuiz
-import FeatureStore
+import FeatureShop
 import Foundation
 import Localization
 import Navigation
 import Networking
+import QuizDomain
+import SharedState
+import Types
 import UIKit
 
 /// Composition root: dựng mọi object bằng tay, giữ các object sống suốt app (store, router, ViewModel của tab).
@@ -200,8 +201,8 @@ public final class AppContainer {
     }
 
     /// Tạo mới mỗi lần mở màn nạp.
-    func makeStoreViewModel() -> StoreViewModel {
-        StoreViewModel(
+    func makeStoreViewModel() -> ShopViewModel {
+        ShopViewModel(
             repository: storeRepository, payments: payments, session: session, credit: credit,
             featureFlags: featureFlags)
     }

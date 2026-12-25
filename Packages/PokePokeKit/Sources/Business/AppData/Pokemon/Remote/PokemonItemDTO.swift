@@ -3,10 +3,11 @@ import Foundation
 
 // JSON của backend (api.md §2–§6). Tên field y hệt JSON. Field không dùng bỏ qua.
 
-struct PokemonItemDTO: Decodable, Sendable {
+/// `public`: `QuizData` / `ChatData` đọc cùng JSON này.
+public struct PokemonItemDTO: Decodable, Sendable {
     let id: Int
     let name: String
     let imageUrl: URL
     let thumbnailUrl: URL
-    var model: PokemonSummary { PokemonSummary(id: id, name: name, imageURL: imageUrl, thumbnailURL: thumbnailUrl) }
+    public var model: PokemonSummary { PokemonSummary(id: id, name: name, imageURL: imageUrl, thumbnailURL: thumbnailUrl) }
 }

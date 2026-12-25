@@ -1,4 +1,4 @@
-import Core
+import Types
 
 /// Kết quả refresh, AppData trả cho HTTPClient.
 public enum TokenRefreshResult: Sendable, Equatable {

@@ -1,8 +1,8 @@
-import Core
 import Domain
 import Foundation
 import Networking
 import SwiftData
+import Types
 import os
 
 /// Mạng trước, cache sau (offline-first). Ghi cache lỗi → chỉ log, vẫn trả dữ liệu mạng.

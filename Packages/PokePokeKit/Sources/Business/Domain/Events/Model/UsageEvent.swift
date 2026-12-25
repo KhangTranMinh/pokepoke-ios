@@ -1,5 +1,5 @@
-import Core
 import Foundation
+import Types
 
 /// Sự kiện client được gửi (api.md §15.3).
 public enum UsageEventName: String, Sendable {

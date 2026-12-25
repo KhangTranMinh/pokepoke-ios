@@ -1,9 +1,9 @@
-import Core
 import Domain
 import FeatureExplore
 import Foundation
 import TestSupport
 import Testing
+import Types
 
 @testable import AppShell
 @testable import Navigation

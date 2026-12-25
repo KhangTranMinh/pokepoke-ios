@@ -1,8 +1,9 @@
-import Core
 import Domain
 import Foundation
 import Networking
+import Storage
 import SwiftData
+import Types
 import os
 
 /// Sự kiện (api.md §15): hàng chờ ở SwiftData, công tắc ở UserDefaults.

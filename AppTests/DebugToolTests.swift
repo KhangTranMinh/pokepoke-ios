@@ -1,7 +1,7 @@
-import Core
 import Foundation
 import Navigation
 import Networking
+import Storage
 import Synchronization
 import Testing
 import UIKit

@@ -1,12 +1,11 @@
-import AppCommon
-import AppState
-import Core
 import Domain
 import Foundation
 import Networking
+import SharedState
 import SwiftData
 import TestSupport
 import Testing
+import Types
 
 @testable import AppData
 

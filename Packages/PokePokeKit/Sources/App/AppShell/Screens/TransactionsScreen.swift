@@ -1,4 +1,4 @@
-import FeatureStore
+import FeatureShop
 import SwiftUI
 
 /// Giữ ViewModel của lịch sử giao dịch suốt đời màn (cùng lý do với `DetailsScreen`).

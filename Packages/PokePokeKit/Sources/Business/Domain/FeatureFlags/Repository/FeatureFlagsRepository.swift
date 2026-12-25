@@ -1,4 +1,4 @@
-import Core
+import Types
 
 /// Cờ tính năng (api.md §13). Giá trị là `[key: bật]` đúng như server trả; key lạ giữ nguyên, app bỏ qua.
 public protocol FeatureFlagsRepository: Sendable {

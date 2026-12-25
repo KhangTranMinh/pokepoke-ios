@@ -1,7 +1,7 @@
-import Core
 import DesignSystem
 import Domain
 import SwiftUI
+import Types
 
 struct CreditHistoryList: View {
     let items: [CreditEntry]

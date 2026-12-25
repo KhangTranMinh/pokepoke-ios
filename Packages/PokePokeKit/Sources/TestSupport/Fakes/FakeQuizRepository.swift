@@ -1,6 +1,6 @@
-import Core
-import Domain
+import QuizDomain
 import Synchronization
+import Types
 
 /// Không MainActor, như `FakeCreditRepository`.
 public final class FakeQuizRepository: QuizRepository {

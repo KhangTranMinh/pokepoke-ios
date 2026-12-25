@@ -1,6 +1,6 @@
-import Core
 import Domain
 import Synchronization
+import Types
 
 /// Không MainActor: protocol có hàm đồng bộ.
 public final class FakeCreditRepository: CreditRepository {

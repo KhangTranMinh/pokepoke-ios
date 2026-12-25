@@ -1,9 +1,8 @@
-import AppCommon
 import AppShell
-import AppState
-import Core
 import Localization
 import Networking
+import SharedState
+import Types
 import UIKit
 
 /// Điểm vào debug tool. Chỉ biên dịch ở Dev + QA (Prod loại cả thư mục App/DebugTool, docs/debugtool.md §1).

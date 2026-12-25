@@ -1,8 +1,8 @@
-import Core
 import Domain
 import Navigation
 import TestSupport
 import Testing
+import Types
 
 @testable import FeatureHome
 
