@@ -365,6 +365,12 @@ done
 Simulator: tự lấy iPhone đầu tiên có sẵn; ghi đè `make check SIM="iPhone 17"`. Chọn tên trong `Makefile` bằng script riêng vì dấu `(` trong `$(shell ...)` làm `make` báo lỗi "unterminated call".
 
 > **I18:** `Makefile` thêm `make format` / `make lint` (swift-format, cấu hình `.swift-format`) và `check` chạy `lint` đầu tiên; bản dưới là bản gốc I01.
+>
+> **2026-12-25, rút ngắn test** (`make test-ui` 251 → 128 giây, máy M-series 10 nhân, không bỏ test nào):
+> - `make boot` bật sẵn simulator và để bật giữa các lệnh.
+> - `debugEnabled: false` ở `test` của scheme Dev (`project.yml`): không gắn LLDB.
+> - UI test chờ bằng `appears(timeout:)` (`UITests/UITestSupport.swift`), không gọi thẳng `waitForExistence`; chờ biến mất bằng `waitForNonExistence`.
+> - Đã thử `-parallel-testing-worker-count 3`: 353 giây, chậm hơn, vì mỗi lần chạy Xcode tạo và khởi động lại các bản sao simulator. Không dùng.
 
 ```make
 SIM ?= $(shell scripts/simulator.sh)
@@ -453,7 +459,7 @@ Từ I06 `App/PokePokeApp.swift` đổi sang dạng có `AppDelegate` (contracts
 
 ## 7. CI — `.github/workflows/ci.yml`
 
-Repo public nên runner macOS miễn phí, nhưng một lần `make check` mất ~15 phút, và máy Mac của GitHub có lúc phải xếp hàng rất lâu → **build trên GitHub đang tắt** (CI_SKIP): PR / push chạy job `build` trên `ubuntu-latest`, chỉ in một dòng, xanh trong vài giây (luật bảo vệ `main` vẫn cần check này). Mỗi PR bắt buộc chạy `make check` ở máy và dán kết quả vào body; reviewer chạy lại. Muốn build thật: tab Actions → CI → Run workflow (chọn branch), hoặc
+Repo public nên runner macOS miễn phí, nhưng một lần `make check` mất ~15 phút, và máy Mac của GitHub có lúc phải xếp hàng rất lâu → **build trên GitHub đang tắt** (CI_SKIP): PR / push chạy job `build` trên `ubuntu-latest`, chỉ in một dòng, xanh trong vài giây (luật bảo vệ `main` vẫn cần check này). Mỗi PR bắt buộc kiểm ở máy (`make check-fast` hoặc `make check`, xem `CLAUDE.md`) và dán kết quả vào body; reviewer chạy lại. Muốn build thật: tab Actions → CI → Run workflow (chọn branch), hoặc
 `GH_TOKEN=... gh workflow run ci.yml --ref <branch>` (luôn chạy trên macOS). Bật lại hẳn: đổi `'ubuntu-latest'` trong `runs-on` thành `'macos-latest'` + ghi `decisions.md`.
 
 ```yaml
@@ -496,6 +502,20 @@ jobs:
         if: runner.os == 'macOS'
         run: make check
 ```
+
+### Bảo vệ nhánh và cách merge (GitHub, từ 2026-12-25)
+
+Giống Android. Đủ ở đây, không cần mở GitHub. Đổi cài đặt trên GitHub thì sửa mục này cùng lúc.
+
+| Nơi | Nội dung |
+|---|---|
+| Ruleset `protect-main` (id `29566471`), áp dụng cho `main` và `release/**` | Bắt buộc PR (0 approval), check `build` xanh, branch phải cập nhật theo `main` (strict); cấm push thẳng, force push, xoá; không ai được bypass, kể cả admin |
+| Settings → General → Pull Requests | Chỉ **Create a merge commit** (tắt squash, rebase); tự xoá branch của PR sau khi merge (`release/**` không bị vì ruleset cấm xoá) |
+| Workflow | Chỉ `ci.yml`. Không có phát hành |
+
+- `main` có commit mới trong lúc chờ: `git rebase main` rồi `git push --force-with-lease` trên branch của task.
+- Đổi tên job `build` trong `ci.yml` → phải sửa ruleset cùng lúc, nếu không mọi PR bị khoá.
+- Sửa: `gh api repos/KhangTranMinh/pokepoke-ios/rulesets/29566471` (token cần quyền Administration).
 
 ## 8. `.gitignore`
 

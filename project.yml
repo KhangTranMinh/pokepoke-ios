@@ -76,7 +76,8 @@ schemes:
   PokePoke-Dev:
     build: { targets: { PokePoke: all, PokePokeTests: [test], PokePokeUITests: [test] } }
     run: { config: Dev Debug }
-    test: { config: Dev Debug, targets: [PokePokeTests, PokePokeUITests] }
+    # debugEnabled: false → không gắn LLDB khi chạy test (gắn debugger làm chậm lúc khởi động test).
+    test: { config: Dev Debug, debugEnabled: false, targets: [PokePokeTests, PokePokeUITests] }
     profile: { config: Dev Release }
     analyze: { config: Dev Debug }
     archive: { config: Dev Release }

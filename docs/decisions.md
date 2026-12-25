@@ -69,3 +69,6 @@
 | 2026-12-25 | Docs Phase 3 | Trang thanh toán không gọi lại app: app hỏi server mỗi 3 giây khi trang mở và khi sheet đóng (`onDismiss`) | User chốt 2026-12-25: chỉ app biết trang thanh toán. Đóng trang có sự kiện nhưng không kèm kết quả |
 | 2026-12-25 | Docs Phase 3 | XCFramework CMP / Flutter gắn vào App target, không vào `PokePokeKit` | Giữ package build và test nhanh, không kéo Kotlin / Flutter vào unit test |
 | 2026-12-25 | Docs Phase 3 | Tab mới Explore (Home · Explore · Favourite · Me) chứa quiz, kho quà, bộ sưu tập; xem không cần đăng nhập. Nạp / mua gói ở Me, chỉ hiện khi đã đăng nhập | User chốt 2026-12-25 |
+| 2026-12-25 | Quy trình | `make check-fast` (lint + test bản Dev) cho từng task; `make check` đầy đủ ở cuối đợt và khi đổi cấu hình build | User chốt. `check-fast` khoảng 2,5 phút, `check` khoảng 4 phút (chưa tính biên dịch code mới); đổi lại lỗi chỉ có ở QA / Prod có thể lộ muộn hơn |
+| 2026-12-25 | Quy trình | Bật ruleset `protect-main`, chỉ merge commit, tự xoá branch sau merge, giống Android | User chốt. Trước đó ruleset để tắt nên `main` không được bảo vệ |
+| 2026-12-25 | Quy trình | Rút ngắn UI test: không gắn debugger, giữ simulator bật, `appears(timeout:)` thay `waitForExistence`; tách `LoggedOutFlowUITests` khỏi `HomeFlowUITests`. Không chạy song song nhiều simulator | User yêu cầu. Số đo: scaffold.md §5 |

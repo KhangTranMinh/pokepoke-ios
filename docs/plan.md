@@ -184,7 +184,7 @@ Kết quả nghiệp vụ dùng giá trị, không dùng lỗi, khi có nhánh r
 
 ## 10. Checklist trước mỗi commit
 
-1. `make check` xanh (in `make check: OK`). Các dòng `error: the following command failed with exit code 0 but produced no further output` là nhiễu của `xcodebuild -quiet`, bỏ qua nếu lệnh kết thúc OK. Cảnh báo `ld: warning: ... AppCheckCore.o` của GoogleSignIn cũng bỏ qua.
+1. `make check-fast` xanh, hoặc `make check` khi `CLAUDE.md` ("Kiểm ở máy") yêu cầu. Các dòng `error: the following command failed with exit code 0 but produced no further output` là nhiễu của `xcodebuild -quiet`, bỏ qua nếu lệnh kết thúc OK. Cảnh báo `ld: warning: ... AppCheckCore.o` của GoogleSignIn cũng bỏ qua.
 2. `grep -rn 'Text("' Packages/PokePokeKit/Sources` không ra chuỗi hiển thị cố định.
 3. `grep -rnE 'try!|as!|print\(|DispatchQueue|@unchecked' Packages/PokePokeKit/Sources App` rỗng.
 4. `grep -rnE '^import (AppData|Networking|SwiftData)' Packages/PokePokeKit/Sources/Feature*` rỗng.

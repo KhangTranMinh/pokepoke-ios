@@ -15,7 +15,7 @@ final class AppUpdateUITests: XCTestCase {
     @MainActor
     func testRequiredUpdateBlocksTheApp() {
         let app = launch("-uitest-update-required")
-        XCTAssertTrue(app.buttons["update_required_button"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["update_required_button"].appears(timeout: 10))
         XCTAssertFalse(app.tabBars.firstMatch.exists)
         XCTAssertFalse(app.buttons["onboarding_skip"].exists)
     }
@@ -23,11 +23,11 @@ final class AppUpdateUITests: XCTestCase {
     @MainActor
     func testAvailableUpdateBannerCanBeDismissed() {
         let app = launch("-uitest-update-available")
-        XCTAssertTrue(app.buttons["onboarding_skip"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["onboarding_skip"].appears(timeout: 10))
         app.buttons["onboarding_skip"].tap()
         let dismiss = app.buttons["update_banner_dismiss"]
-        XCTAssertTrue(dismiss.waitForExistence(timeout: 10))
+        XCTAssertTrue(dismiss.appears(timeout: 10))
         dismiss.tap()
-        XCTAssertFalse(dismiss.waitForExistence(timeout: 2))
+        XCTAssertTrue(dismiss.waitForNonExistence(timeout: 5))
     }
 }
