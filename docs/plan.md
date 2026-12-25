@@ -97,7 +97,7 @@ Luật bắt buộc (checklist §10):
 | `FeatureChat` | (như trên) | Chatbot, nút nổi | `FeatureChatTests` |
 | `FeatureStore` | (như trên) | Nạp credit, trang thanh toán, lịch sử giao dịch | `FeatureStoreTests` |
 | `FeatureProfile` | (như trên) | Tab Me, Sessions | `FeatureProfileTests` |
-| `RewardsHost` | Core, Networking, `PokePokeRewards` (binary) | Trang CMP (I25): cầu nối `IosHostApi` qua `HTTPClient`, `RewardsPageViewController`. Target duy nhất link framework ở `Frameworks/`; product riêng, chỉ App target dùng (debug tool, tới I29) | `RewardsHostTests` |
+| `RewardsHost` | Core, Networking, `PokePokeRewards` (binary) | Trang CMP (I25): cầu nối `IosHostApi` qua `HTTPClient`, `RewardsPageViewController`. Target duy nhất link framework ở `Frameworks/`; product riêng, chỉ App target dùng (`App/CrossPlatform/`) | `RewardsHostTests` |
 | `AppShell` | **tất cả** trừ `RewardsHost` | `AppContainer`, `RootView`, `AdaptiveSplit`, xin quyền notification, trigger heartbeat | `AppShellTests` |
 | `TestSupport` | Core, Domain, Networking, Navigation | `FakeTransport`, fake repository, `InMemoryKeyValueStore`, `InMemorySecureStore`, `Fixtures` (**chỉ test target được phụ thuộc**) | — |
 

@@ -15,7 +15,7 @@
 | `AppState` | `FeatureFlagsStore`, `CreditStore`, `EventTracker`, `SubscriptionStore`, `AppearanceStore`, `InAppMessageStore` |
 | `Navigation` | `AppTab.explore` (Home · Explore · Favourite · Me), `Router.explorePath`; `Route`: `creditHistory`, `quiz`, `chat`, `rewards`, `collection`, `store`, `transactions`, `appearance`; `Route.feature: AppFeature?`; deeplink api.md §22 |
 | Target mới | `FeatureCredit`, `FeatureExplore`, `FeatureQuiz`, `FeatureChat`, `FeatureStore`, `FeatureAppearance` (phụ thuộc như các Feature khác) |
-| App target | `CrossPlatform/`: XCFramework CMP / Flutter và cầu nối `HostApi`. Không đưa vào package để `PokePokeKit` vẫn build và test nhanh |
+| App target | `CrossPlatform/`: nối trang nhúng vào `RootView`. Framework CMP và cầu nối ở product riêng `RewardsHost` của package (I25) |
 
 `installationId` dùng lại giá trị của heartbeat, không sinh mới.
 
@@ -43,9 +43,9 @@
 ## 4. Kho quà (CMP), bộ sưu tập (Flutter)
 
 - Hợp đồng `HostApi`: `../pokepoke-backend/docs/ideas-261225/crossplatform-tasks.md` (chuyển sang repo `pokepoke-crossplatform` khi có).
-- Target `RewardsHost` (I25) chứa cầu nối và `RewardsPageViewController`; I29 dùng lại, thêm callback nạp credit / số dư / `screen_viewed` và `403 feature_disabled`.
+- Target `RewardsHost` (I25) chứa cầu nối và `RewardsPageViewController`; I29 thêm callback nạp credit / số dư / `screen_viewed`. `AppShell` không link framework: App target đưa hàm dựng trang (`App/CrossPlatform/RewardsHosting.swift`) vào `RootView`.
 - Cầu nối gọi qua `HTTPClient` nên có đủ Bearer, refresh, header. `suspend` của Kotlin thành `async` ở Swift: hủy `Task` phải hủy request.
-- Mở bằng `fullScreenCover` từ tab Explore; đóng thì về Explore. Mất phiên → đóng trang, mở sheet Login.
+- Kho quà (I29): **push** toàn màn hình trong stack của tab Explore, không `fullScreenCover` (màn nạp phải đè lên được rồi Back về trang, và sheet thanh toán nằm ở `RootView`). Đóng thì về Explore. Mất phiên → đóng trang, mở sheet Login. Chi tiết: screens.md §12.
 
 ## 5. Thanh toán và gói
 

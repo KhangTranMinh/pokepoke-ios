@@ -83,6 +83,20 @@ struct RewardsBridgeTests {
         #expect(replies.values == [.response(status: status, body: body)])
     }
 
+    @Test(
+        "a refused checkout keeps every extra field of the error",
+        arguments: [
+            #"{"error":{"code":"price_changed","message":"x","rewardIds":[7,3]}}"#,
+            #"{"error":{"code":"insufficient_credit","message":"x","balance":45,"required":475}}"#,
+        ])
+    func checkoutErrorBody(body: String) async throws {
+        transport.on("POST v1/me/checkout", .json(status: 409, body: body))
+
+        await send(RewardsBridge(client: try makeClient()), "POST", "v1/me/checkout", body: "{}")
+
+        #expect(replies.values == [.response(status: 409, body: body)])
+    }
+
     @Test("empty body becomes nil")
     func emptyBody() async throws {
         transport.on("DELETE v1/me/cart/items/1", .json(status: 204, body: ""))

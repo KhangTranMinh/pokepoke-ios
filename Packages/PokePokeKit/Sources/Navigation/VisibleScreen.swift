@@ -7,8 +7,11 @@ public struct VisibleScreen: Equatable, Sendable {
     public let pokemonId: Int?
     let tab: AppTab?
     let depth: Int
+    /// Trang nhúng chưa báo màn của nó: chưa ghi gì.
+    public let isPending: Bool
 
-    public init(_ screen: AppScreen, pokemonId: Int? = nil, tab: AppTab? = nil, depth: Int = 0) {
+    public init(_ screen: AppScreen, pokemonId: Int? = nil, tab: AppTab? = nil, depth: Int = 0, isPending: Bool = false) {
+        self.isPending = isPending
         self.screen = screen
         self.pokemonId = pokemonId
         self.tab = tab
@@ -40,6 +43,10 @@ extension Router {
         case .store: return VisibleScreen(.store, tab: selectedTab, depth: routes.count)
         case .transactions: return VisibleScreen(.transactions, tab: selectedTab, depth: routes.count)
         case .creditHistory: return VisibleScreen(.creditHistory, tab: selectedTab, depth: routes.count)
+        // Tên màn do trang báo, route không tự ghi (không ghi hai lần).
+        case .rewards, .rewardsCart:
+            return VisibleScreen(
+                rewardsScreen ?? .rewards, tab: selectedTab, depth: routes.count, isPending: rewardsScreen == nil)
         }
     }
 }

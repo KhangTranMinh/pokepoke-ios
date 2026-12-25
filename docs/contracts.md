@@ -2387,7 +2387,7 @@ struct PokePokeApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView(container: appDelegate.container)     // RootView.onOpenURL → AppContainer.open (Google trước, rồi deeplink)
+            RootView(container: appDelegate.container, makeRewardsPage: RewardsHosting.makePage)  // RootView.onOpenURL → AppContainer.open (Google trước, rồi deeplink)
             #if DEBUGTOOL
                 .onAppear { DebugTool.install(appDelegate.container) }   // con bọ (Dev / QA)
             #endif

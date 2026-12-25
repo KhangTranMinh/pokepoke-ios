@@ -6,7 +6,6 @@ struct DebugMenuView: View {
     let log: NetworkLog
     let close: () -> Void
     let openURL: (URL) -> Void
-    let openRewardsTrial: () -> Void
 
     var body: some View {
         NavigationStack {
@@ -72,14 +71,6 @@ struct DebugMenuView: View {
                         }
                     }
                     .accessibilityIdentifier("debugtool_notification")
-                    Button(action: openRewardsTrial) {
-                        Label {
-                            Text(verbatim: "Rewards trial (CMP)")
-                        } icon: {
-                            Image(systemName: "gift")
-                        }
-                    }
-                    .accessibilityIdentifier("debugtool_rewards")
                 } header: {
                     Text(verbatim: "Tools")
                 } footer: {
@@ -123,7 +114,8 @@ struct DeeplinkTesterView: View {
 
     private var samples: [String] {
         [
-            "home", "explore", "quiz", "chat", "favourite", "me", "me/sessions", "me/credit", "pokemon/25", "pokemon/133", "unknown",
+            "home", "explore", "quiz", "rewards", "rewards/cart", "chat", "favourite", "me", "me/sessions", "me/credit", "store",
+            "pokemon/25", "pokemon/133", "unknown",
         ].map {
             "\(scheme)://\($0)"
         }

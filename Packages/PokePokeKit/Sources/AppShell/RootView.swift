@@ -19,7 +19,13 @@ public struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var sizeClass
 
-    public init(container: AppContainer) { self.container = container }
+    private let makeRewardsPage: RewardsPageFactory
+
+    /// `makeRewardsPage`: App target dựng trang CMP (`RewardsHost`), để `AppShell` không link framework.
+    public init(container: AppContainer, makeRewardsPage: @escaping RewardsPageFactory) {
+        self.container = container
+        self.makeRewardsPage = makeRewardsPage
+    }
 
     /// Bắt buộc cập nhật → thay cả cây view (sheet / cover / alert đang mở bị gỡ theo), không đóng được.
     /// Phiên đăng nhập, dữ liệu, path giữ nguyên trong container.
@@ -155,6 +161,9 @@ public struct RootView: View {
         case .quiz: QuizScreen(container: container)
         case .store: StoreScreen(container: container)
         case .transactions: TransactionsScreen(container: container)
+        // Hai nhánh riêng: deeplink đổi điểm vào thì dựng trang mới.
+        case .rewards: RewardsScreen(container: container, startPath: "rewards", make: makeRewardsPage)
+        case .rewardsCart: RewardsScreen(container: container, startPath: "rewards/cart", make: makeRewardsPage)
         case .chat:
             // Ô nhập nằm sát đáy: iPhone ẩn thanh tab.
             ChatScreen(container: container)

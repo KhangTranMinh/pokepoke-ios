@@ -13,11 +13,16 @@ public enum Route: Hashable, Sendable {
     case chat
     case store
     case transactions
+    /// Kho quà (trang CMP, I29): hai điểm vào của cùng một trang.
+    case rewards
+    case rewardsCart
+
+    public var isRewards: Bool { self == .rewards || self == .rewardsCart }
 
     /// Cần đăng nhập trước khi mở (giống app Android).
     public var requiresLogin: Bool {
         switch self {
-        case .details, .sessions, .creditHistory, .quiz, .chat, .store, .transactions: true
+        case .details, .sessions, .creditHistory, .quiz, .chat, .store, .transactions, .rewards, .rewardsCart: true
         }
     }
 
@@ -29,6 +34,7 @@ public enum Route: Hashable, Sendable {
         case .quiz: .quiz
         case .chat: .chatbot
         case .store: .topup
+        case .rewards, .rewardsCart: .rewards
         }
     }
 }
@@ -43,11 +49,16 @@ public final class Router {
     public var selectedTab: AppTab = .home
     /// Mỗi tab một path, RootView bind `$router.homePath`...
     public var homePath: [Route] = []
-    public var explorePath: [Route] = []
+    public var explorePath: [Route] = [] {
+        // Rời kho quà (hoặc đổi điểm vào) → trang sau là trang mới, chưa báo màn nào.
+        didSet { if oldValue.first(where: \.isRewards) != explorePath.first(where: \.isRewards) { rewardsScreen = nil } }
+    }
     public var favouritePath: [Route] = []
     public var mePath: [Route] = []
     public var isLoginPresented = false
     public var isFeaturePausedPresented = false
+    /// Màn bên trong trang kho quà, do trang báo (`onScreenViewed`); nil = chưa báo.
+    public var rewardsScreen: AppScreen?
 
     @ObservationIgnored private let isLoggedIn: @MainActor () -> Bool
     @ObservationIgnored let isOnboardingCompleted: @MainActor () -> Bool
@@ -86,6 +97,9 @@ public final class Router {
         self.featureOfRoute = featureOfRoute
         self.isTabAvailable = isTabAvailable
     }
+
+    /// Trang kho quà đang là màn trên cùng của tab đang chọn.
+    public var isRewardsShown: Bool { path(selectedTab).last?.isRewards ?? false }
 
     public func path(_ tab: AppTab) -> [Route] {
         switch tab {
@@ -180,7 +194,9 @@ public final class Router {
     public func signedOut() {
         for tab in AppTab.allCases {
             let routes = path(tab)
-            if let index = routes.firstIndex(where: { [.creditHistory, .quiz, .chat, .store, .transactions].contains($0) }) {
+            if let index = routes.firstIndex(where: {
+                [.creditHistory, .quiz, .chat, .store, .transactions, .rewards, .rewardsCart].contains($0)
+            }) {
                 setPath(Array(routes[..<index]), for: tab)
             }
         }
