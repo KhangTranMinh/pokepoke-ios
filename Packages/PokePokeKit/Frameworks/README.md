@@ -2,7 +2,7 @@
 
 Trang kho quà Compose Multiplatform, build từ repo [`pokepoke-crossplatform`](https://github.com/KhangTranMinh/pokepoke-crossplatform). Chỉ target `RewardsHost` dùng.
 
-- Commit nguồn: `ff4a0752c5f2c9f80a51f61e7906f0ff01a6bc96` (C01).
+- Commit nguồn: `d5ecb69f214686aa36974ba8bb69f1ba988693b2` (C03, thư viện 0.3.0).
 - Framework động, bản release, **chỉ slice `arm64` cho simulator** (build phải loại `x86_64`, `project.yml` / `Makefile`).
 - Bỏ `dSYMs` (và khóa `DebugSymbolsPath` trong `Info.plist`): không dùng để gỡ lỗi Kotlin.
 

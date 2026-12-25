@@ -137,7 +137,10 @@ public final class AppContainer {
             payments.userChanged()
             Task { await payments.refresh() }
             if !session.isLoggedIn {
+                // Mất phiên khi trang nhúng đang hiện: gỡ trang và hiện Login (phase3.md §4).
+                let lostOnPage = router?.isRewardsShown == true
                 router?.signedOut()
+                if lostOnPage { router?.presentLogin() }
                 events.startSession()  // sau đăng xuất là phiên sử dụng mới (api.md §15.2)
             }
             flags.reload()
@@ -156,7 +159,7 @@ public final class AppContainer {
 
     /// Màn đang hiện đổi (RootView); nil = không ghi (màn bắt buộc cập nhật).
     func screenChanged(_ screen: VisibleScreen?) {
-        guard let screen, screen != lastScreen else { return }
+        guard let screen, !screen.isPending, screen != lastScreen else { return }
         lastScreen = screen
         events.screenViewed(screen.screen, pokemonId: screen.pokemonId)
     }

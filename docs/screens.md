@@ -811,7 +811,7 @@ Test: tải / lỗi / sắp xếp; revoke phiên hiện tại bị bỏ qua; rev
 
 Tab `.explore`, `.navigationTitle(explore_title)`, `NavigationStack` (iPhone và iPad). ViewModel giữ trong `AppContainer.explore`. Không gọi API nào; xem được khi chưa đăng nhập.
 
-- **Thẻ** (`ExploreCard.all`, theo thứ tự hiển thị): `id`, `route`, `systemImage`; text `explore_<id>_title` / `_text` / `_action`. Thẻ ẩn khi cờ `route.feature` tắt. Đang có `quiz` (`questionmark.circle`, §9); I29 thêm `rewards` (`gift`), text đã có sẵn.
+- **Thẻ** (`ExploreCard.all`, theo thứ tự hiển thị): `id`, `route`, `systemImage`; text `explore_<id>_title` / `_text` / `_action`. Thẻ ẩn khi cờ `route.feature` tắt. Đang có `quiz` (`questionmark.circle`, §9), `rewards` (`gift`, §12).
 - **Layout**: `ScrollView` + lưới `adaptive(minimum: 320)`, rộng tối đa 900 (iPhone một cột, iPad hai cột). Mỗi thẻ: hình SF Symbol trên nền `primaryContainer` (ẩn với VoiceOver), tên, giới thiệu, nút hành động, "Cần đăng nhập" khi chưa đăng nhập. Cả thẻ là một nút (id `explore_card_<id>`).
 - **Bấm thẻ**: `router.show(card.route, in: .explore)`. Chưa đăng nhập → sheet Login → đăng nhập xong vào thẳng màn đích; đóng sheet → ở lại Explore.
 - **Không còn thẻ**: ẩn tab (navigation.md §1).
@@ -880,3 +880,15 @@ Hợp đồng: api.md §19. Mọi màn ghi "Thanh toán mô phỏng: không có 
 **Lịch sử giao dịch** (`Route.transactions`): phân trang cursor như lịch sử credit. Mỗi dòng: loại (lạ → "Khác"), gói, "Thất bại: lý do" nếu `failed`, kỳ gói, ngày + 4 số cuối thẻ, số tiền (âm khi hoàn). Dòng credit ("+300" / "-300") chỉ khi `succeeded`.
 
 Test: `PaymentStoreTests`, `StoreViewModelTests`, `TransactionsViewModelTests`, `StoreRepositoryTests`, `StoreContainerTests`. Không có UI test (cần đăng nhập và API).
+
+## 12. Kho quà — trang CMP (I29)
+
+Trang của `pokepoke-crossplatform` (`cmp/`, hợp đồng `docs/host-api.md`); app chỉ dựng khung và cầu nối. `Route.rewards` (kho) và `.rewardsCart` (giỏ) trong tab Explore.
+
+- **Khung**: push trong stack của tab (không `fullScreenCover`), ẩn thanh điều hướng và thanh tab, trang phủ cả safe area và tự chừa. Nút ✕ / quay lại là của trang. Vuốt để quay lại bị tắt (sẽ gỡ cả trang từ màn trong, kể cả khi đơn đang gửi).
+- **Cầu nối** (`RewardsBridge`): chỉ đúng cặp method + đường dẫn của api.md §18, `GET v1/me/credit`, `GET v1/features`; gọi qua `HTTPClient` (Bearer, refresh, header); trang nhận nguyên mã và body. Trang bị gỡ khỏi stack → hủy request.
+- **Callback**: `onClose` → gỡ route; `onOpenTopup` → push `.store` đè lên trang (Back về trang, trang tự tải lại), cờ `topup` tắt → ở lại và báo "tạm dừng"; `onCreditChanged` → `CreditStore`; `onScreenViewed` (`rewards`, `cart`) → `screen_viewed` (route không tự ghi).
+- **Đóng trang** → tải lại số dư (cờ `credit_balance` bật): đơn có thể đã gửi mà trang chưa kịp báo.
+- **App chặn**: `403 feature_disabled` / cờ tắt → Home + alert; mất phiên khi trang đang hiện → gỡ trang, mở sheet Login; bắt buộc cập nhật → cả cây view bị thay.
+- **Giao diện**: ngôn ngữ và sáng / tối lấy lúc mở trang, không đổi khi trang đang mở.
+- Test: `RewardsBridgeTests`, `RewardsPageTests` (`RewardsHostTests`), `RewardsContainerTests` (`AppShellTests`). Không có UI test (cần đăng nhập và API).

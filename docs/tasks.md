@@ -173,7 +173,7 @@ DoD chung như đầu file; thêm: cờ tắt thì app như trước phase này.
 - [x] **I26a: Tab Explore.** Đọc: phase3.md §3; api.md §22. `AppTab.explore`, `FeatureExplore`, deeplink `explore`. Test: chưa đăng nhập vẫn xem được; bấm thẻ → sheet Login → vào thẳng màn đích; đóng sheet ở lại Explore; ẩn thẻ / ẩn tab theo cờ; iPad.
 - [x] **I27: Quiz.** *(Cần B28, B29.)* Đọc: phase3.md §3; api.md §16. Test: đủ `Phase`; bấm nhanh hai nút chỉ gửi một; thử lại cùng lựa chọn; đếm ngược về 0; số dư cập nhật.
 - [x] **I28: Chatbot.** *(Cần B31.)* Đọc: phase3.md §3; api.md §17. Nút nổi, màn chat, đủ 7 loại bubble, hết credit. Test: giải mã từng bubble từ JSON của api.md; bubble lạ; thử lại giữ `messageId`; `context` gửi tiếp; đăng nhập xong vào thẳng chat.
-- [ ] **I29: Kho quà (CMP).** *(Cần B33, I25, C02, C03.)* Đọc: phase3.md §4; api.md §18. Test: hủy request khi đóng; đường dẫn ngoài danh sách bị từ chối; mất phiên; số dư trong Me đổi sau khi đổi quà.
+- [x] **I29: Kho quà (CMP).** *(Cần B33, I25, C02, C03.)* Đọc: phase3.md §4; api.md §18. Test: hủy request khi đóng; đường dẫn ngoài danh sách bị từ chối; mất phiên; số dư trong Me đổi sau khi đổi quà.
 - [ ] **I30: Bộ sưu tập (Flutter), đợt 3b.** *(Cần B33, F01.)* Đọc: phase3.md §4; api.md §18.4. Ghi so sánh CMP và Flutter vào `decisions.md`.
 
 ### Đợt 4: thanh toán và gói
