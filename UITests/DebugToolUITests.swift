@@ -9,15 +9,15 @@ final class DebugToolUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-uitest-reset", "-AppleLanguages", "(en)"]
         app.launch()
-        XCTAssertTrue(app.buttons["onboarding_skip"].waitForExistence(timeout: 10))  // đang có cover
+        XCTAssertTrue(app.buttons["onboarding_skip"].appears(timeout: 10))  // đang có cover
         let bug = app.buttons["debugtool_bug"]
-        XCTAssertTrue(bug.waitForExistence(timeout: 5))  // nằm trên cover
+        XCTAssertTrue(bug.appears(timeout: 5))  // nằm trên cover
         bug.tap()
-        XCTAssertTrue(app.navigationBars["Debug tool"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Debug tool"].appears(timeout: 5))
         app.buttons["debugtool_close"].tap()
-        XCTAssertTrue(app.buttons["onboarding_skip"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["onboarding_skip"].appears(timeout: 5))
         app.buttons["onboarding_skip"].tap()  // chạm xuyên window con bọ
-        XCTAssertTrue(app.navigationBars["Home"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["Home"].appears(timeout: 10))
     }
 
     @MainActor
@@ -26,7 +26,7 @@ final class DebugToolUITests: XCTestCase {
         app.launchArguments = ["-uitest-reset", "-AppleLanguages", "(en)"]
         app.launch()
         let bug = app.buttons["debugtool_bug"]
-        XCTAssertTrue(bug.waitForExistence(timeout: 10))
+        XCTAssertTrue(bug.appears(timeout: 10))
         let width = app.windows.firstMatch.frame.width
         XCTAssertGreaterThan(bug.frame.midX, width / 2)  // mặc định mép phải
         bug.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
@@ -37,7 +37,7 @@ final class DebugToolUITests: XCTestCase {
         app.terminate()
         app.launchArguments = ["-AppleLanguages", "(en)"]
         app.launch()
-        XCTAssertTrue(bug.waitForExistence(timeout: 10))
+        XCTAssertTrue(bug.appears(timeout: 10))
         XCTAssertLessThan(bug.frame.midX, width / 2)  // nhớ vị trí
     }
 
@@ -46,16 +46,16 @@ final class DebugToolUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-uitest-reset", "-AppleLanguages", "(en)"]
         app.launch()
-        XCTAssertTrue(app.buttons["onboarding_skip"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["onboarding_skip"].appears(timeout: 10))
         app.buttons["onboarding_skip"].tap()
-        XCTAssertTrue(app.navigationBars["Home"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["Home"].appears(timeout: 10))
         app.buttons["debugtool_bug"].tap()
         app.buttons["debugtool_deeplink"].tap()
         let field = app.textFields["debugtool_deeplink_field"]
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertTrue(field.appears(timeout: 5))
         app.buttons["pokepoke-dev://me"].tap()  // điền mẫu
         app.buttons["debugtool_deeplink_open"].tap()
-        XCTAssertTrue(app.buttons["profile_login"].waitForExistence(timeout: 10))  // tab Me (I11a), chưa đăng nhập
+        XCTAssertTrue(app.buttons["profile_login"].appears(timeout: 10))  // tab Me (I11a), chưa đăng nhập
         XCTAssertFalse(app.navigationBars["Debug tool"].exists)
     }
 }

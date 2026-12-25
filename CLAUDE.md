@@ -5,6 +5,7 @@ App iOS (SwiftUI) của Poke Poke. Tài liệu: [`docs/`](docs/). App Android: `
 ## Git / GitHub authentication (BẮT BUỘC)
 
 - Remote: `https://github.com/KhangTranMinh/pokepoke-ios.git` (branch chính: `main`).
+- **`main` và `release/**` được bảo vệ (ruleset, không có bypass):** chỉ merge qua PR khi check `build` xanh và branch đã cập nhật theo `main`, chỉ **Create a merge commit**, cấm force push / xoá. Đủ thông tin ở `docs/scaffold.md` §7, không cần mở GitHub.
 - **Chỉ user merge PR** — agent không bao giờ merge, không push thẳng `main` (trừ commit khởi tạo repo), không force push `main`.
 - **Không bao giờ xoá branch `release/*`**, ở local lẫn remote, kể cả khi đã merge, đã phát hành, hoặc khi được nhờ dọn branch cũ / branch đã merge (khi dọn thì bỏ qua các branch này).
 - **Chỉ được dùng token trong `configs/credentials/.env` (biến `GITHUB_TOKEN`)** cho mọi thao tác với GitHub của project này. KHÔNG dùng token/credential global (osxkeychain, `gh auth`, `GITHUB_TOKEN`/`GH_TOKEN` có sẵn trong shell, ...).
@@ -31,10 +32,14 @@ Code đánh dấu **"(đã chạy thử)"** trong docs đã compile + test xanh 
 - Task gắn **(user)** do user làm; agent chỉ kiểm tra kết quả, thiếu thì dừng và báo.
 - **Mỗi lần chỉ làm 1 task**, mỗi task một branch + một PR:
   1. `git switch main && git pull --ff-only`, rồi `git switch -c task/Ixx-<slug>` (vd. `task/I06-app-shell`). Commit docs-only: branch `docs/<slug>`.
-  2. Implement → `make format` (tự định dạng; `make lint` phải sạch) → `make check` in `make check: OK` → rà checklist `docs/plan.md` §10 → tick `[x]` trong `docs/tasks.md` → commit.
-  3. `git push -u origin <branch>` → `gh pr create` vào `main` (token theo mục trên). Tiêu đề PR = dòng đầu commit; body: tóm tắt, **output cuối của `make check`**, kiểm tay đã làm, quyết định đã ghi vào `decisions.md`, cuối body có dòng attribution theo quy định của harness.
-  4. ⏸ CI đang **tắt build** (CI_SKIP: job `build` chạy trên `ubuntu-latest` chỉ in một dòng — `ci.yml`, `docs/scaffold.md` §7): check `build` xanh trong vài giây, nên **bắt buộc** chạy `make check` ở máy trước khi push và dán phần cuối output (dòng `make check: OK`) vào body PR. Vẫn chờ `gh pr checks <số PR> --watch` cho tới khi xanh. Muốn build thật trên GitHub: `gh workflow run ci.yml --ref <branch>` (token theo mục trên).
+  2. Implement → `make format` (tự định dạng; `make lint` phải sạch) → kiểm (mục dưới) in `OK` → rà checklist `docs/plan.md` §10 → tick `[x]` trong `docs/tasks.md` → commit.
+  3. `git push -u origin <branch>` → `gh pr create` vào `main` (token theo mục trên). Tiêu đề PR = dòng đầu commit; body: tóm tắt, **output cuối của lệnh kiểm**, kiểm tay đã làm, quyết định đã ghi vào `decisions.md`, cuối body có dòng attribution theo quy định của harness.
+  4. ⏸ CI đang **tắt build** (CI_SKIP: job `build` chạy trên `ubuntu-latest` chỉ in một dòng — `ci.yml`, `docs/scaffold.md` §7): check `build` xanh trong vài giây, nên **bắt buộc** kiểm ở máy trước khi push và dán dòng `make check-fast: OK` hoặc `make check: OK` vào body PR. Vẫn chờ `gh pr checks <số PR> --watch` cho tới khi xanh. Muốn build thật trên GitHub: `gh workflow run ci.yml --ref <branch>` (token theo mục trên).
   5. **Dừng lại**: báo user link PR + tóm tắt + DoD / CI + quyết định. **Không merge.**
+- **Kiểm ở máy:**
+  - Mặc định mỗi task: `make check-fast` (lint + unit test + UI test, chỉ bản Dev).
+  - **`make check` đầy đủ** (thêm build QA, Prod, Prod Release và kiểm Prod không có debug tool) khi: task là task cuối của một đợt trong `docs/tasks.md`; hoặc có sửa `project.yml`, `Makefile`, `scripts/`, `configs/`, `Package.swift`, `Info.plist`, `App/DebugTool/`, icon / asset của app, `#if` theo cấu hình, hay thêm thư viện / framework. Không chắc thì chạy đầy đủ.
+  - UI test mới: chờ bằng `appears(timeout:)`, không dùng thẳng `waitForExistence`, không `sleep`. Logic kiểm được bằng unit test thì không viết UI test.
 - **Mỗi task = đúng 1 commit**: dòng đầu `Ixx: <tóm tắt>` (2 chữ số); body liệt kê ý chính + quyết định; cuối có `Co-Authored-By` theo harness. Lỗi của task trước phát hiện khi làm task sau: sửa trong commit hiện tại, ghi `Fix Iyy: <mô tả>`. Branch chưa merge cần sửa: `git commit --fixup=<commit>` → `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash main` → `git push --force-with-lease`.
 - Không commit `PokePoke.xcodeproj`, `build/`, `configs/credentials/`.
 - Tài liệu (ưu tiên khi mâu thuẫn): backend `api.md` > `docs/contracts.md` > `docs/navigation.md` > `docs/screens.md` > `docs/plan.md` > `docs/requirements.md` > tài liệu Android. Chỗ chưa rõ: chọn phương án đơn giản nhất, nhất quán với docs, ghi `docs/decisions.md`. **Không dừng lại để hỏi.**

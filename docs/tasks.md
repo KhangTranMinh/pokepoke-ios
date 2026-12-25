@@ -6,7 +6,7 @@
 >
 > **Code "(đã chạy thử)" trong docs: copy nguyên văn**, kể cả test. I01–I06 gần như chỉ là chép code mẫu theo đúng đường dẫn; từ I07 viết code mới theo cùng mẫu.
 >
-> **DoD chung (mọi task từ I01):** `make check` in `make check: OK`; checklist plan.md §10 sạch; code mới có test (Swift Testing) theo mục "Test"; không chuỗi hiển thị hardcode; task được tick `[x]`; quyết định mới ghi `decisions.md`; check CI `build` xanh; đang `CI_SKIP` (scaffold.md §7) nên body PR phải có output `make check` ở máy.
+> **DoD chung (mọi task từ I01):** kiểm ở máy xanh: `make check-fast`, hoặc `make check` đầy đủ khi `CLAUDE.md` ("Kiểm ở máy") yêu cầu; checklist plan.md §10 sạch; code mới có test (Swift Testing) theo mục "Test"; không chuỗi hiển thị hardcode; task được tick `[x]`; quyết định mới ghi `decisions.md`; check CI `build` xanh; đang `CI_SKIP` (scaffold.md §7) nên body PR phải có output lệnh kiểm ở máy.
 >
 > Bị kẹt > 3 lần sửa cùng một lỗi compile / test: xem bảng lỗi scaffold.md §9, "Bẫy Swift 6" trong `CLAUDE.md`, navigation.md §6; vẫn kẹt thì ghi lỗi và cách đã thử vào body PR, chọn phương án đơn giản hơn nhất quán với docs, ghi `decisions.md`. Không tắt test, không xóa luật để cho xanh.
 
@@ -152,7 +152,8 @@
 
 - Một task bắt đầu khi task backend trong ngoặc (`Bxx`) đã merge và chạy trên dev. Chưa có thì **dừng, báo user**; không tự làm mock.
 - Android gặp chỗ hợp đồng sai thì sửa api.md trước, iOS viết theo bản đã sửa.
-- Máy dùng chung với Android: viết code song song được, nhưng **mỗi lúc chỉ một bên chạy check đầy đủ** (`make check` hoặc lệnh "Giống CI" của Android), để UI test không bị timeout.
+- Máy dùng chung với Android: viết code song song được, nhưng **mỗi lúc chỉ một bên chạy check đầy đủ** (`make check-fast` / `make check` hoặc lệnh "Giống CI" của Android), để UI test không bị timeout.
+- Chạy `make check` đầy đủ ở task cuối mỗi đợt: I26, I27, I28, I29 (và I30 khi làm), I34, I35; thêm I25 vì gắn framework mới.
 
 DoD chung như đầu file; thêm: cờ tắt thì app như trước phase này.
 
