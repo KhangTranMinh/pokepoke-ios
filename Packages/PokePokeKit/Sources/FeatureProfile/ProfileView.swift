@@ -1,5 +1,6 @@
 import DesignSystem
 import Domain
+import Foundation
 import Localization
 import SwiftUI
 
@@ -13,17 +14,26 @@ public struct ProfileView: View {
             session: viewModel.session, appVersion: viewModel.appVersion, languageName: viewModel.languageName,
             isLoggingOut: viewModel.isLoggingOut, login: viewModel.login, openSessions: viewModel.openSessions,
             openLanguageSettings: viewModel.openLanguageSettings,
+            credit: viewModel.showsCredit ? CreditSummary(balance: viewModel.creditBalance, isStale: viewModel.isCreditStale) : nil,
+            openCredit: viewModel.openCredit,
             isConfirmingLogout: $viewModel.isConfirmingLogout,
             logout: { Task { await viewModel.logout() } }
         )
         .navigationTitle(L10n.string("profile_title"))
         .task { await viewModel.refreshAccount() }
+        .task(id: viewModel.showsCredit) { await viewModel.refreshCredit() }
     }
 }
 
 /// Ngày giờ theo ngôn ngữ app.
 func profileDateTime(_ date: Date) -> String {
     date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(Locale(identifier: L10n.language)))
+}
+
+/// Nội dung hàng Credit; nil ở `ProfileContent` = ẩn.
+struct CreditSummary {
+    let balance: Int?
+    let isStale: Bool
 }
 
 /// Không biết ViewModel → preview được.
@@ -35,6 +45,8 @@ struct ProfileContent: View {
     let login: () -> Void
     let openSessions: () -> Void
     let openLanguageSettings: () -> Void
+    var credit: CreditSummary? = nil
+    var openCredit: () -> Void = {}
     @Binding var isConfirmingLogout: Bool
     let logout: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -62,6 +74,13 @@ struct ProfileContent: View {
                             .accessibilityIdentifier("profile_login")
                     }
                     .padding(.vertical, 4)
+                }
+            }
+            if let credit {
+                Section {
+                    Button(action: openCredit) { CreditRow(credit: credit) }
+                        .foregroundStyle(.primary)
+                        .accessibilityIdentifier("profile_credit")
                 }
             }
             Section {
@@ -121,6 +140,28 @@ struct ProfileContent: View {
         .listStyle(.insetGrouped)
         .frame(maxWidth: 700)
         .frame(maxWidth: .infinity)
+    }
+}
+
+struct CreditRow: View {
+    let credit: CreditSummary
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Label(L10n.string("profile_credit"), systemImage: "bitcoinsign.circle")
+                if credit.isStale {
+                    Text(L10n.string("profile_credit_stale")).font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            Spacer()
+            if let balance = credit.balance {
+                Text(verbatim: balance.formatted(.number.locale(Locale(identifier: L10n.language))))
+                    .foregroundStyle(.secondary).monospacedDigit()
+            }
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+        }
+        .contentShape(Rectangle())
     }
 }
 

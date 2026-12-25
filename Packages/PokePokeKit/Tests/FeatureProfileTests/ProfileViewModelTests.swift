@@ -26,7 +26,11 @@ struct ProfileViewModelTests {
 
     func makeViewModel() -> ProfileViewModel {
         let counter = settingsOpened
-        return ProfileViewModel(session: session, router: router, appVersion: "0.1.0 (1)", openSettings: { counter.increment() })
+        let session = self.session
+        return ProfileViewModel(
+            session: session, featureFlags: FeatureFlagsStore(repository: FakeFeatureFlagsRepository()),
+            credit: CreditStore(repository: FakeCreditRepository(), userId: { session.session?.userId }),
+            router: router, appVersion: "0.1.0 (1)", openSettings: { counter.increment() })
     }
 
     @Test("language name follows the app language and exposes the version")

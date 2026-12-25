@@ -20,7 +20,8 @@ func makeContainer(
     store: InMemoryKeyValueStore? = nil,
     heartbeat: any HeartbeatRepository = FakeHeartbeatRepository(),
     appConfig: any AppConfigRepository = FakeAppConfigRepository(),
-    featureFlags: any FeatureFlagsRepository = FakeFeatureFlagsRepository()
+    featureFlags: any FeatureFlagsRepository = FakeFeatureFlagsRepository(),
+    credit: any CreditRepository = FakeCreditRepository()
 ) throws -> AppContainer {
     let store = store ?? InMemoryKeyValueStore(onboarded ? ["onboarding.completed": "true"] : [:])
     let config = AppConfig(
@@ -32,7 +33,7 @@ func makeContainer(
         favouritesRepository: FakeFavouritesRepository(),
         auth: auth ?? FakeAuthRepository(session: loggedIn ? Fixtures.session() : nil), google: google,
         notificationPermission: permission, heartbeatRepository: heartbeat,
-        appConfigRepository: appConfig, featureFlagsRepository: featureFlags,
+        appConfigRepository: appConfig, featureFlagsRepository: featureFlags, creditRepository: credit,
         device: DeviceEnvironment(osVersion: "27.0", deviceModel: "iPhone 17 (Simulator)"))
 }
 

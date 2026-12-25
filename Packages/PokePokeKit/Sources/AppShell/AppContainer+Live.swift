@@ -71,7 +71,8 @@ extension AppContainer {
             notificationPermission: resetForUITest ? UITestNotificationPermission() : LiveNotificationPermission(),
             heartbeatRepository: HeartbeatRepositoryImpl(client: client, store: defaults),
             appConfigRepository: AppConfigRepositoryImpl(client: client),
-            featureFlagsRepository: FeatureFlagsRepositoryImpl(client: client, store: defaults)
+            featureFlagsRepository: FeatureFlagsRepositoryImpl(client: client, store: defaults),
+            creditRepository: CreditRepositoryImpl(client: client, store: defaults)
         )
         let session = container.session
         unauthorized.set { token in await session.handleUnauthorized(token: token) }

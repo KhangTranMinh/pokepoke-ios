@@ -7,7 +7,7 @@
 | Thành phần | Cách làm | Ai điều khiển |
 |---|---|---|
 | 3 tab Home / Favourite / Me | `TabView(selection: $router.selectedTab)` + `.tabViewStyle(.sidebarAdaptable)` (iPad: thanh tab nổi, đổi được thành sidebar) | `router.selectedTab` |
-| Màn trong tab | Mỗi tab một path `[Route]` (`router.homePath`, `favouritePath`, `mePath`). `Route`: `.details(pokemonId:)`, `.sessions` | `router.show` / `push` / `open` |
+| Màn trong tab | Mỗi tab một path `[Route]` (`router.homePath`, `favouritePath`, `mePath`). `Route`: `.details(pokemonId:)`, `.sessions`, `.creditHistory` (sau cờ `credit_balance`) | `router.show` / `push` / `open` |
 | iPad | Tab Home, Favourite: `NavigationSplitView` — cột trái là màn gốc, cột phải là `path[0]` (Details) và các màn push tiếp. Tab Me: `NavigationStack` (dạng form) | `AdaptiveSplit` tự chọn theo `horizontalSizeClass` |
 | Onboarding | `.fullScreenCover` hiện khi `!settings.onboardingCompleted` | `OnboardingViewModel.finish()` đặt `onboardingCompleted = true` |
 | Login | `.sheet(isPresented: $router.isLoginPresented)` | `Router` mở khi cần đăng nhập; `LoginViewModel` gọi `loginSucceeded()` / `loginDismissed()` |
@@ -21,7 +21,7 @@ ViewModel **không** tự đổi path: luôn gọi hàm của `Router`.
 | `open(Destination)` | deeplink, notification | chọn tab + đặt cả path; chưa xong onboarding → để dành tới `onboardingFinished()` |
 | `presentLogin()` | nút "Đăng nhập" ở Favourite / Me | mở sheet, không có đích chờ |
 
-**Luật đăng nhập** (giống Android): `Route.details` và `.sessions` cần đăng nhập. Mở khi chưa đăng nhập → path dừng trước route đó, sheet Login hiện; đăng nhập xong (`loginSucceeded`) → mở đủ đích; đóng sheet (`loginDismissed`, nút X hoặc vuốt xuống) → bỏ đích.
+**Luật đăng nhập** (giống Android): `Route.details`, `.sessions` và `.creditHistory` cần đăng nhập. Mở khi chưa đăng nhập → path dừng trước route đó, sheet Login hiện; đăng nhập xong (`loginSucceeded`) → mở đủ đích; đóng sheet (`loginDismissed`, nút X hoặc vuốt xuống) → bỏ đích.
 
 Ví dụ (test mẫu `AppShellTests.coldStart`, đã chạy thử): app chưa onboarding, mở bằng `pokepoke-dev://pokemon/25` → Onboarding (link để dành) → Skip → sheet Login (tab Home, path rỗng) → đăng nhập → Details #25.
 
@@ -33,6 +33,7 @@ Ví dụ (test mẫu `AppShellTests.coldStart`, đã chạy thử): app chưa on
 | `favourite` | tab Favourite | không (tab tự hiện nút đăng nhập) |
 | `me` | tab Me | không |
 | `me/sessions` | tab Me, `[.sessions]` | **có** |
+| `me/credit` | tab Me, `[.creditHistory]`; cờ tắt → Home + alert | **có** |
 | `pokemon/{id}` (id nguyên dương) | tab Home, `[.details(pokemonId: id)]` | **có** |
 | khác | bỏ qua (giữ màn hiện tại) | — |
 
@@ -44,6 +45,7 @@ Ví dụ (test mẫu `AppShellTests.coldStart`, đã chạy thử): app chưa on
 xcrun simctl openurl booted "pokepoke-dev://pokemon/25"
 xcrun simctl openurl booted "pokepoke-dev://favourite"
 xcrun simctl openurl booted "pokepoke-dev://me/sessions"
+xcrun simctl openurl booted "pokepoke-dev://me/credit"
 xcrun simctl openurl booted "pokepoke-dev://unknown"      # không làm gì
 # QA: pokepoke-qa://..., Prod: pokepoke://...
 ```

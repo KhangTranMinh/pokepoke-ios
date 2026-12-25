@@ -1,4 +1,5 @@
 import Core
+import Foundation
 import Testing
 
 @testable import Navigation
@@ -85,6 +86,8 @@ import Testing
     gated.onWait = { gated.enabled = enabledForUser }
     router.loginSucceeded()
     await router.pendingNavigation?.value
+    #expect(!router.isFeaturePausedPresented)  // sheet Login chưa đóng xong
+    router.loginDismissed()  // `onDismiss` của sheet
     #expect(router.homePath == (enabledForUser ? [Gated.route] : []))
     #expect(router.isFeaturePausedPresented == !enabledForUser)
 }
@@ -102,4 +105,45 @@ import Testing
     await router.pendingNavigation?.value
     #expect(router.selectedTab == .favourite)
     #expect(router.homePath.isEmpty)
+}
+
+@Test("credit history is behind credit_balance and needs login")
+@MainActor func creditRoute() {
+    #expect(Route.creditHistory.feature == .creditBalance)
+    #expect(Route.creditHistory.requiresLogin)
+}
+
+@Test("me/credit waits for login and the flags; the paused alert waits for the sheet", arguments: [true, false])
+@MainActor func creditDeeplink(enabledForUser: Bool) async throws {
+    let gated = Gated()
+    gated.loggedIn = false
+    let router = Router(
+        isLoggedIn: { gated.loggedIn }, isOnboardingCompleted: { true },
+        isFeatureEnabled: { $0 == .creditBalance && gated.enabled }, waitForFeatures: { gated.enabled = enabledForUser })
+    let url = try #require(URL(string: "pokepoke-dev://me/credit"))
+    let link = try #require(DeepLinkParser.parse(url, scheme: "pokepoke-dev"))
+    router.open(try #require(DeepLinkParser.destination(for: link)))
+    #expect(router.isLoginPresented)
+    #expect(router.mePath.isEmpty)
+
+    gated.loggedIn = true
+    router.loginSucceeded()
+    await router.pendingNavigation?.value
+    #expect(!router.isFeaturePausedPresented)
+    router.loginDismissed()
+
+    #expect(router.selectedTab == (enabledForUser ? .me : .home))
+    #expect(router.mePath == (enabledForUser ? [.creditHistory] : []))
+    #expect(router.isFeaturePausedPresented == !enabledForUser)
+}
+
+@Test("signing out removes credit history from every tab")
+@MainActor func signedOutRemovesCredit() {
+    let gated = Gated()
+    let router = Router(isLoggedIn: { true }, isOnboardingCompleted: { true }, isFeatureEnabled: { _ in gated.enabled })
+    gated.enabled = true
+    router.show(.creditHistory, in: .me)
+    router.selectedTab = .favourite
+    router.signedOut()
+    #expect(router.mePath.isEmpty)
 }

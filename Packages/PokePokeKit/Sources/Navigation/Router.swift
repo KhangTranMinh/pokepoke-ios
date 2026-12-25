@@ -8,11 +8,12 @@ public enum AppTab: String, Hashable, Sendable, CaseIterable { case home, favour
 public enum Route: Hashable, Sendable {
     case details(pokemonId: Int)
     case sessions
+    case creditHistory
 
     /// Cần đăng nhập trước khi mở (giống app Android).
     public var requiresLogin: Bool {
         switch self {
-        case .details, .sessions: true
+        case .details, .sessions, .creditHistory: true
         }
     }
 
@@ -20,6 +21,7 @@ public enum Route: Hashable, Sendable {
     public var feature: AppFeature? {
         switch self {
         case .details, .sessions: nil
+        case .creditHistory: .creditBalance
         }
     }
 }
@@ -48,6 +50,9 @@ public final class Router {
     /// Đang chờ tải cờ sau đăng nhập để mở đích.
     @ObservationIgnored private(set) var pendingNavigation: Task<Void, Never>?
     @ObservationIgnored private var navigationCount = 0
+    /// Đăng nhập xong, sheet Login đang đóng: alert phải đợi sheet đóng hẳn, nếu không SwiftUI bỏ qua.
+    @ObservationIgnored private var isClosingLogin = false
+    @ObservationIgnored private var isPauseAlertDeferred = false
 
     /// Đích điều hướng: một tab + các route trong tab đó.
     public struct Destination: Equatable, Sendable {
@@ -109,6 +114,7 @@ public final class Router {
     /// Sheet Login báo đăng nhập xong: đóng sheet, mở đích đang chờ.
     /// Đích có route sau cờ: cờ xét theo user nên chờ lần tải đang chạy (`waitForFeatures`) rồi mới mở.
     public func loginSucceeded() {
+        isClosingLogin = isLoginPresented
         isLoginPresented = false
         guard let pending = afterLogin else { return }
         afterLogin = nil
@@ -139,13 +145,27 @@ public final class Router {
     private func pause() {
         selectedTab = .home
         homePath = []
-        isFeaturePausedPresented = true
+        if isClosingLogin { isPauseAlertDeferred = true } else { isFeaturePausedPresented = true }
     }
 
-    /// Đóng sheet Login (nút đóng hoặc vuốt xuống): bỏ đích đang chờ.
+    /// Sheet Login đã đóng (nút đóng, vuốt xuống, hoặc `onDismiss` sau khi đăng nhập): bỏ đích đang chờ đăng nhập,
+    /// hiện alert "tạm dừng" đang hoãn.
     public func loginDismissed() {
         isLoginPresented = false
         afterLogin = nil
+        isClosingLogin = false
+        if isPauseAlertDeferred {
+            isPauseAlertDeferred = false
+            isFeaturePausedPresented = true
+        }
+    }
+
+    /// Đăng xuất / 401: gỡ màn chứa dữ liệu của user cũ khỏi mọi tab, kể cả tab không xem.
+    public func signedOut() {
+        for tab in AppTab.allCases {
+            let routes = path(tab)
+            if let index = routes.firstIndex(of: .creditHistory) { setPath(Array(routes[..<index]), for: tab) }
+        }
     }
 
     /// Onboarding xong: mở deeplink đã để dành (nếu có).

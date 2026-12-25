@@ -45,7 +45,12 @@ public final class HTTPClient: Sendable {
 
     private func send(_ request: HTTPRequest, isRetry: Bool) async throws(AppError) -> Data {
         var components = URLComponents(url: baseURL.appendingPathComponent(request.path), resolvingAgainstBaseURL: false)
-        if !request.query.isEmpty { components?.queryItems = request.query }
+        if !request.query.isEmpty {
+            components?.queryItems = request.query
+            // URLComponents để nguyên "+" mà server đọc thành dấu cách (vd. cursor mờ phải gửi lại nguyên văn).
+            let query = components?.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+            components?.percentEncodedQuery = query
+        }
         guard let url = components?.url else { throw .unknown }
         var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = request.method.rawValue
