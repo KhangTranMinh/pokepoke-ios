@@ -2,6 +2,7 @@ import AppState
 import Core
 import Domain
 import FeatureAuth
+import FeatureCredit
 import FeatureDetails
 import FeatureFavourite
 import FeatureHome
@@ -27,6 +28,8 @@ public final class AppContainer {
     public let heartbeat: HeartbeatScheduler
     public let update: AppUpdateStore
     public let featureFlags: FeatureFlagsStore
+    public let credit: CreditStore
+    private let creditRepository: any CreditRepository
     private let device: DeviceEnvironment
 
     /// ViewModel của tab gốc: tạo một lần, giữ vị trí cuộn / dữ liệu khi đổi tab.
@@ -34,7 +37,8 @@ public final class AppContainer {
     public private(set) lazy var favourite = FavouriteViewModel(session: session, favourites: favourites, router: router)
 
     public private(set) lazy var profile = ProfileViewModel(
-        session: session, router: router, appVersion: "\(config.appVersion) (\(config.buildNumber))",
+        session: session, featureFlags: featureFlags, credit: credit, router: router,
+        appVersion: "\(config.appVersion) (\(config.buildNumber))",
         openSettings: {
             if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
         })
@@ -48,6 +52,7 @@ public final class AppContainer {
         heartbeatRepository: any HeartbeatRepository,
         appConfigRepository: any AppConfigRepository,
         featureFlagsRepository: any FeatureFlagsRepository,
+        creditRepository: any CreditRepository,
         featureFlagsNow: @escaping @Sendable () -> Date = Date.init,
         heartbeatNow: @escaping @Sendable () -> Date = Date.init,
         device: DeviceEnvironment = .current
@@ -66,12 +71,19 @@ public final class AppContainer {
         self.session = session
         let flags = FeatureFlagsStore(repository: featureFlagsRepository, now: featureFlagsNow)
         featureFlags = flags
+        self.creditRepository = creditRepository
+        let credit = CreditStore(repository: creditRepository, userId: { session.session?.userId })
+        self.credit = credit
         let router = Router(
             isLoggedIn: { session.isLoggedIn }, isOnboardingCompleted: { settings.onboardingCompleted },
             isFeatureEnabled: { flags.isEnabled($0) }, waitForFeatures: { await flags.waitForPendingLoad() })
         self.router = router
         flags.onChange = { [weak router] in router?.featuresChanged() }
-        session.onUserChange = { flags.reload() }
+        session.onUserChange = { [weak router] in
+            credit.userChanged()
+            if !session.isLoggedIn { router?.signedOut() }
+            flags.reload()
+        }
     }
 
     /// RootView `.task`: việc lúc khởi động.
@@ -95,6 +107,11 @@ public final class AppContainer {
 
     /// Tạo mới mỗi lần mở Sessions.
     func makeSessionsViewModel() -> SessionsViewModel { SessionsViewModel(session: session) }
+
+    /// Tạo mới mỗi lần mở lịch sử credit.
+    func makeCreditHistoryViewModel() -> CreditHistoryViewModel {
+        CreditHistoryViewModel(repository: creditRepository, session: session)
+    }
 
     /// Tạo mới mỗi lần mở Details (có nút tim vì truyền `favourites`).
     func makeDetailsViewModel(pokemonId: Int) -> DetailsViewModel {

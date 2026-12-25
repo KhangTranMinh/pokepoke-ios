@@ -113,7 +113,7 @@ struct DeeplinkTesterView: View {
     }
 
     private var samples: [String] {
-        ["home", "favourite", "me", "me/sessions", "pokemon/25", "pokemon/133", "unknown"].map { "\(scheme)://\($0)" }
+        ["home", "favourite", "me", "me/sessions", "me/credit", "pokemon/25", "pokemon/133", "unknown"].map { "\(scheme)://\($0)" }
     }
 
     private var url: URL? { URL(string: text.trimmingCharacters(in: .whitespaces)) }

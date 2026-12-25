@@ -161,7 +161,7 @@ DoD chung như đầu file; thêm: cờ tắt thì app như trước phase này.
 
 - [x] **I22: Tính năng bật/tắt.** *(Cần B25.)* Đọc: phase3.md §1, §2; api.md §13. Header `X-Installation-Id`, `FeatureFlagsStore`, `403 feature_disabled`, route sau cờ, ép cờ trong debug tool.
   Test: chưa có bản lưu → tắt hết; mất mạng dùng bản lưu; đăng nhập / đăng xuất tải lại; key lạ; không gọi lại trong 5 phút; cờ tắt khi đang ở trong màn; installation ID cũ không đổi.
-- [ ] **I23: Credit trong màn Me.** *(Cần B26.)* Đọc: phase3.md §2; api.md §14. `CreditStore`, hàng trong tab Me, màn lịch sử phân trang, deeplink `me/credit`.
+- [x] **I23: Credit trong màn Me.** *(Cần B26.)* Đọc: phase3.md §2; api.md §14. `CreditStore`, hàng trong tab Me, màn lịch sử phân trang, deeplink `me/credit`.
   Test: đủ trạng thái, phân trang, `isStale`, lý do lạ, đăng xuất xóa bản lưu, cờ tắt thì ẩn.
 - [ ] **I24: Gửi sự kiện.** *(Cần B27.)* Đọc: phase3.md §2; api.md §15. `EventTracker`, hàng chờ SwiftData, `X-Session-Id`, công tắc trong tab Me, `PrivacyInfo.xcprivacy`.
   Test: như T38 của Android (phiên mới, user cũ gửi không Bearer, hàng đầy, `400` xóa, `401` / `5xx` giữ, tắt công tắc xóa hàng chờ).

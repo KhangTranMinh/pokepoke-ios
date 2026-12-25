@@ -23,7 +23,7 @@
 
 - **`FeatureFlagsStore`** (`@MainActor @Observable`): `isEnabled(_:)`, `refresh()`; vẽ từ bản lưu trong `KeyValueStore`, chưa có thì tắt hết. Làm mới theo api.md §13.3. Bị `403` → tắt cờ đó, tải lại.
 - **`Router`**: route có cờ tắt → về Home và hiện alert `featureflag_paused`; đang ở trong màn mà cờ tắt thì cũng vậy. Vừa đăng nhập thì chờ lần tải cờ đang chạy, tối đa 3 giây, rồi mới xét.
-- **`CreditStore`**: `balance`, `isStale`, `refresh()`, `update(balance:)`; xóa khi đăng xuất.
+- **`CreditStore`**: `balance`, `isStale`, `refresh()`, `ticket()` + `update(balance:ticket:)`; xóa khi đăng xuất.
 - **Tab Me**: section mới, mỗi hàng ẩn khi cờ tắt: Credit · Nạp credit và gói · Avatar và giao diện. **Chưa đăng nhập: không thấy section này.** Hàng chưa có màn thì chưa thêm.
 - **`EventTracker`**: phiên, `seq`, hàng chờ 500, gửi theo api.md §15.5. `screen_viewed` ghi ở `RootView` khi route trên cùng của tab đang chọn đổi, không rải trong từng màn. Trên iPad tính theo cột Details. Công tắc "Chia sẻ dữ liệu sử dụng" ở tab Me, mặc định bật.
 - **`PrivacyInfo.xcprivacy`**: thêm `NSPrivacyCollectedDataTypeProductInteraction` và `NSPrivacyCollectedDataTypeDeviceID` (liên kết user: có; tracking: không; mục đích: Analytics, AppFunctionality).

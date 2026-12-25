@@ -2778,3 +2778,17 @@ Hợp đồng server: api.md §13. Khác với code mẫu các mục trên:
 | `AppState/SessionStore` | `onUserChange`: gọi khi đăng nhập / đăng xuất / 401 → `reload()` |
 | `Navigation` | `Route.feature`; `Router.isFeaturePausedPresented`, `featuresChanged()`; `init` thêm `isFeatureEnabled`, `waitForFeatures`, `featureOfRoute` (có giá trị mặc định) |
 | `AppShell` | `AppContainer.featureFlags`, `init(..., featureFlagsRepository:)`; `FeatureDisabledRelay`; `RootView` tải lúc mở app, khi foreground, alert `featureflag_paused` |
+
+## 14. Credit (đặc tả, I23)
+
+Hợp đồng server: api.md §14.
+
+| Chỗ | Nội dung |
+|---|---|
+| `Domain` | `CreditEntry`, `CreditPage`, `CreditReason` (lạ → `.other`); `CreditRepository`: `balance()`, `entries(cursor:)`, `savedBalance(userId:)`, `saveBalance(_:userId:)`, `clearSavedBalance()` |
+| `AppData/CreditRepositoryImpl` | `GET v1/me/credit`, `GET v1/me/credit/entries?limit=20&cursor=`; UserDefaults `credit.balance` (JSON, kèm userId) |
+| `AppState/CreditStore` | `balance`, `isStale`, `refresh()`, `userChanged()`; tính năng khác: lấy `ticket()` **trước** request, rồi `update(balance: creditBalance, ticket:)` |
+| `FeatureCredit` | `CreditHistoryViewModel` (`phase`, `items`, `load()`, `loadMore()`, `retryLoadMore()`) + `CreditHistoryView` |
+| `FeatureProfile` | hàng Credit khi đã đăng nhập và cờ `credit_balance` bật |
+| `Navigation` | `Route.creditHistory`; `me/credit`; `Router.signedOut()` gỡ màn này khỏi mọi tab. Route bị tạm dừng ngay sau đăng nhập: alert hiện khi sheet Login đã đóng (`loginDismissed()` từ `onDismiss`) |
+| `Networking` | query: "+" gửi thành `%2B` để cursor tới server nguyên văn |

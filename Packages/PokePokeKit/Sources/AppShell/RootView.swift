@@ -1,5 +1,6 @@
 import DesignSystem
 import FeatureAuth
+import FeatureCredit
 import FeatureDetails
 import FeatureFavourite
 import FeatureHome
@@ -99,6 +100,7 @@ public struct RootView: View {
         switch route {
         case .details(let id): DetailsScreen(container: container, pokemonId: id)
         case .sessions: SessionsScreen(container: container)
+        case .creditHistory: CreditHistoryScreen(container: container)
         }
     }
 }
@@ -153,4 +155,13 @@ struct SessionsScreen: View {
     init(container: AppContainer) { _viewModel = State(initialValue: container.makeSessionsViewModel()) }
 
     var body: some View { SessionsView(viewModel: viewModel) }
+}
+
+/// Giữ ViewModel của lịch sử credit suốt đời màn (cùng lý do với `DetailsScreen`).
+struct CreditHistoryScreen: View {
+    @State private var viewModel: CreditHistoryViewModel
+
+    init(container: AppContainer) { _viewModel = State(initialValue: container.makeCreditHistoryViewModel()) }
+
+    var body: some View { CreditHistoryView(viewModel: viewModel) }
 }

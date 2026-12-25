@@ -1,4 +1,5 @@
 import AppState
+import Core
 import Domain
 import Localization
 import Navigation
@@ -13,10 +14,17 @@ public final class ProfileViewModel {
 
     @ObservationIgnored private let sessionStore: SessionStore
     @ObservationIgnored private let router: Router
+    @ObservationIgnored private let featureFlags: FeatureFlagsStore
+    @ObservationIgnored private let credit: CreditStore
     @ObservationIgnored private let openSettings: @MainActor () -> Void
 
-    public init(session: SessionStore, router: Router, appVersion: String, openSettings: @escaping @MainActor () -> Void) {
+    public init(
+        session: SessionStore, featureFlags: FeatureFlagsStore, credit: CreditStore, router: Router, appVersion: String,
+        openSettings: @escaping @MainActor () -> Void
+    ) {
         sessionStore = session
+        self.featureFlags = featureFlags
+        self.credit = credit
         self.router = router
         self.appVersion = appVersion
         self.openSettings = openSettings
@@ -24,6 +32,18 @@ public final class ProfileViewModel {
     }
 
     public var session: Session? { sessionStore.session }
+    /// Hàng Credit: đã đăng nhập và cờ `credit_balance` bật.
+    public var showsCredit: Bool { sessionStore.isLoggedIn && featureFlags.isEnabled(.creditBalance) }
+    public var creditBalance: Int? { credit.balance }
+    public var isCreditStale: Bool { credit.isStale }
+
+    /// Mỗi lần mở màn Me (api.md §14.3). Hàng đang ẩn thì không gọi.
+    public func refreshCredit() async {
+        guard showsCredit else { return }
+        await credit.refresh()
+    }
+
+    public func openCredit() { router.push(.creditHistory) }
 
     /// `.task` của view: làm mới tên / email khi đã đăng nhập (lỗi bỏ qua).
     public func refreshAccount() async {
