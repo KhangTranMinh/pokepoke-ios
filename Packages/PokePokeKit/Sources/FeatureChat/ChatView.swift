@@ -53,6 +53,7 @@ public struct ChatView: View {
                     resend: { Task { await viewModel.resend() } },
                     visible: viewModel.visibleActions,
                     openQuiz: viewModel.openQuiz,
+                    openTopup: viewModel.openTopup,
                     showPokemon: viewModel.showPokemon,
                     finishedTyping: viewModel.finishedTyping))
         }
@@ -92,6 +93,7 @@ struct ChatContent: View {
         var resend: () -> Void = {}
         var visible: ([ChatAction]) -> [ChatAction] = { $0 }
         var openQuiz: () -> Void = {}
+        var openTopup: () -> Void = {}
         var showPokemon: (Int) -> Void = { _ in }
         var finishedTyping: (Int) -> Void = { _ in }
     }
@@ -182,7 +184,9 @@ struct ChatContent: View {
                             .pokeProminentButton()
                             .accessibilityIdentifier("chat_play_quiz")
                     case .openTopup:
-                        EmptyView()  // chưa có màn nạp (I31)
+                        Button(L10n.string("chat_topup"), action: actions.openTopup)
+                            .pokeProminentButton()
+                            .accessibilityIdentifier("chat_topup")
                     }
                 }
                 if state.resendableRow == message.id {

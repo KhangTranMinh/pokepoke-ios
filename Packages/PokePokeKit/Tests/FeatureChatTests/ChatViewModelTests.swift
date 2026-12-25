@@ -39,14 +39,14 @@ private nonisolated final class IDs: Sendable {
     let router: Router
     let viewModel: ChatViewModel
 
-    init(quiz: Bool = true, creditFlag: Bool = true) {
+    init(quiz: Bool = true, creditFlag: Bool = true, topup: Bool = false) {
         let session = SessionStore(
             auth: FakeAuthRepository(session: Fixtures.session(), token: "t"),
             favourites: FavouritesStore(repository: FakeFavouritesRepository()))
         let credit = CreditStore(repository: FakeCreditRepository(), userId: { session.session?.userId })
         session.onUserChange = { credit.userChanged() }
         let flags = FeatureFlagsStore(
-            repository: FakeFeatureFlagsRepository(cached: ["quiz": quiz, "credit_balance": creditFlag]))
+            repository: FakeFeatureFlagsRepository(cached: ["quiz": quiz, "credit_balance": creditFlag, "topup": topup]))
         let router = Router(
             isLoggedIn: { true }, isOnboardingCompleted: { true }, isFeatureEnabled: { _ in true })
         self.session = session
@@ -260,6 +260,16 @@ private nonisolated final class IDs: Sendable {
         await test.open()
         #expect(test.viewModel.balance == nil)
         #expect(test.viewModel.visibleActions([.openQuiz, .openTopup]).isEmpty)
+    }
+
+    @Test("open_topup gets a button when top-up is on and pushes the store on top of the chat")
+    func topup() async {
+        let test = Setup(topup: true)
+        await test.open()
+        #expect(test.viewModel.visibleActions([.openQuiz, .openTopup]) == [.openQuiz, .openTopup])
+        test.router.push(.chat)
+        test.viewModel.openTopup()
+        #expect(test.router.path(test.router.selectedTab) == [.chat, .store])
     }
 
     @Test("Pokémon and quiz push on top of the chat; coming back keeps the conversation")

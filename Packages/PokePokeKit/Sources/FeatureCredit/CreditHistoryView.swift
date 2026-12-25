@@ -8,11 +8,21 @@ import SwiftUI
 public struct CreditHistoryView: View {
     @Bindable var viewModel: CreditHistoryViewModel
 
-    public init(viewModel: CreditHistoryViewModel) { self.viewModel = viewModel }
+    let openTransactions: () -> Void
+
+    public init(viewModel: CreditHistoryViewModel, openTransactions: @escaping () -> Void) {
+        self.viewModel = viewModel
+        self.openTransactions = openTransactions
+    }
 
     public var body: some View {
         content
             .navigationTitle(L10n.string("credit_history_title"))
+            // Lịch sử giao dịch đọc được cả khi cờ nạp tắt (api.md §13.4) nên có lối vào ở đây.
+            .toolbar {
+                Button(L10n.string("transactions_title"), systemImage: "creditcard", action: openTransactions)
+                    .accessibilityIdentifier("credit_history_transactions")
+            }
             .task { await viewModel.load() }
             .errorAlert($viewModel.error)
     }

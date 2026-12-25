@@ -858,3 +858,25 @@ Hợp đồng: api.md §17. `Route.chat`, title `chat_title`; câu trả lời c
 - Chữ trợ lý hiện dần (tắt khi Reduce Motion). Chữ cỡ accessibility: gợi ý xếp dọc trong phần cuộn, so sánh xếp dọc.
 - VoiceOver: mỗi bubble chữ đọc kèm "Bạn:" / "Trợ lý:"; câu trả lời mới và lỗi gửi được thông báo (bubble khác chữ đọc `fallbackText`).
 - Test: `ChatViewModelTests`, `ChatRepositoryTests`, `ChatContainerTests`. Không có UI test (cần đăng nhập và API).
+
+## 11. Nạp credit và lịch sử giao dịch — `FeatureStore` (I31)
+
+Hợp đồng: api.md §19. Mọi màn ghi "Thanh toán mô phỏng: không có tiền thật".
+
+**Tab Me** (đã đăng nhập, cờ `topup` bật): hàng "Nạp credit" (ghi thêm "Có thanh toán đang chờ" khi có) và "Lịch sử giao dịch". Lịch sử credit có nút mở lịch sử giao dịch ở thanh trên (dùng được cả khi cờ nạp tắt).
+
+**Màn nạp** (`Route.store`): số dư (cờ `credit_balance` bật); thẻ kết quả; thẻ đang chờ; lỗi tạo thanh toán + "Thử lại" (cùng `requestId`); các gói (`credit`, giá VND); hàng "Lịch sử giao dịch". Danh sách rỗng: "Hiện chưa bán gói credit nào".
+
+| Trạng thái thanh toán | Màn nạp |
+|---|---|
+| `pending` (đã đóng trang) | "Chưa thanh toán xong" + lý do `lastFailureCode` nếu có, "Tiếp tục" (mở lại link), "Kiểm tra lại" |
+| `processing` | "Đang xử lý", "Kiểm tra lại"; khóa nút mua |
+| hỏi lỗi | thêm "Chưa kiểm tra được trạng thái" |
+| `succeeded` | "Thanh toán thành công" + số dư mới |
+| `canceled` / `expired` | "Đã hủy" / "Đã hết hạn" (+ lý do) |
+
+**Trang thanh toán**: `CheckoutView` trong sheet của `RootView`. Trang mở: hỏi mỗi 3 giây, có kết quả cuối thì tự đóng. Đóng (Done hoặc vuốt xuống): hỏi ngay; `processing` thì hỏi tiếp tối đa 60 giây. Mở lại app / vào foreground: hỏi nếu còn chờ.
+
+**Lịch sử giao dịch** (`Route.transactions`): phân trang cursor như lịch sử credit. Mỗi dòng: loại (lạ → "Khác"), gói, "Thất bại: lý do" nếu `failed`, kỳ gói, ngày + 4 số cuối thẻ, số tiền (âm khi hoàn). Dòng credit ("+300" / "-300") chỉ khi `succeeded`.
+
+Test: `PaymentStoreTests`, `StoreViewModelTests`, `TransactionsViewModelTests`, `StoreRepositoryTests`, `StoreContainerTests`. Không có UI test (cần đăng nhập và API).

@@ -2849,3 +2849,19 @@ Hợp đồng server: api.md §17.
 | `Navigation` | `Route.chat` (cần đăng nhập, cờ `chatbot`); deeplink `chat` → tab Home + `[.chat]`; `Router.signedOut()` gỡ màn này |
 | `AppShell` | `AppContainer.init(..., chatRepository:)`, `showsChatButton(in:)`, `currentChatViewModel()`, `isChatOpen`, `chatOpenChanged()`; `RootView.ChatScreen`, `ChatButtonPlacement` |
 | `App/DebugTool` | `BugPlacement.chatReserve`: con bọ mép phải không xuống vùng nút chat |
+
+## 19. Nạp credit và lịch sử giao dịch (đặc tả, I31)
+
+Hợp đồng server: api.md §19.1, §19.2, §19.4.
+
+| Chỗ | Nội dung |
+|---|---|
+| `Core/AppScreen` | thêm `store`, `transactions` |
+| `Domain` | `CreditPack`, `StoreCatalog`, `Payment`, `PaymentStatus` (`isFinal`), `PaymentFailure`, `PaymentCheckout`, `PendingPayment`, `StoreTransaction` (`creditChange`), `TransactionKind`, `TransactionPage`; `StoreRepository` |
+| `AppData/StoreRepositoryImpl` | `GET v1/store`, `POST v1/payments`, `GET v1/payments/{id}`, `GET v1/me/transactions`; thanh toán đang chờ ở UserDefaults (`store.pending_payment`) |
+| `AppState/PaymentStore` | `pending`, `latest`, `result`, `checkout`, `canPurchase`; `purchase(productId:)`, `retryPurchase()`, `openPage()`, `pageClosed()`, `refresh()`, `userChanged()` |
+| `FeatureStore` | `StoreViewModel` / `StoreView`, `CheckoutView` (SFSafariViewController), `TransactionsViewModel` / `TransactionsView` |
+| `Navigation` | `Route.store` (cần đăng nhập, cờ `topup`), `Route.transactions` (cần đăng nhập, không cờ); deeplink `store` → tab Me + `[.store]`; `Router.signedOut()` gỡ cả hai |
+| `AppShell` | `AppContainer.init(..., storeRepository:, paymentSleep:)`, `payments`, `makeStoreViewModel()`, `makeTransactionsViewModel()`; `RootView` giữ sheet thanh toán |
+
+I32 thêm vào: `plans` / `benefits` trong `StoreCatalog`; mua gói qua `PaymentStore.purchase(productId:)` (`409 subscription_exists` đến ở `purchaseFailure`); route riêng cho `store/subscription`.

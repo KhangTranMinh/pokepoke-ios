@@ -23,6 +23,7 @@ public enum DeepLinkParser {
         case ["explore"]: Router.Destination(tab: .explore)
         case ["quiz"]: Router.Destination(tab: .explore, routes: [.quiz])
         case ["chat"]: Router.Destination(tab: .home, routes: [.chat])
+        case ["store"]: Router.Destination(tab: .me, routes: [.store])
         case ["favourite"]: Router.Destination(tab: .favourite)
         case ["me"]: Router.Destination(tab: .me)
         case ["me", "sessions"]: Router.Destination(tab: .me, routes: [.sessions])

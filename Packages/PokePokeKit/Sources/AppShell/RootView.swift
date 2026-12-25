@@ -9,6 +9,7 @@ import FeatureHome
 import FeatureOnboarding
 import FeatureProfile
 import FeatureQuiz
+import FeatureStore
 import Localization
 import Navigation
 import SwiftUI
@@ -52,6 +53,7 @@ public struct RootView: View {
                 container.events.enterForeground()
                 Task { await container.sendHeartbeatIfNeeded() }
                 Task { await container.featureFlags.refreshIfStale() }
+                Task { await container.payments.refresh() }
             }
         }
         .onChange(of: container.session.session?.userId) { _, _ in
@@ -65,6 +67,7 @@ public struct RootView: View {
 
     private var tabs: some View {
         @Bindable var router = container.router
+        @Bindable var payments = container.payments
         return TabView(selection: $router.selectedTab) {
             Tab(L10n.string("home_tab"), systemImage: "house", value: AppTab.home) {
                 AdaptiveSplit(path: $router.homePath, placeholderKey: "home_select_pokemon") {
@@ -118,6 +121,13 @@ public struct RootView: View {
             LoginView(viewModel: container.makeLoginViewModel())
                 .tint(PokeColor.primary)
         }
+        // Ở RootView: rời màn nạp hay đổi bố cục iPad không làm mất trang đang mở. Trên view riêng vì đã có sheet Login.
+        .background {
+            Color.clear.sheet(item: $payments.checkout, onDismiss: { Task { await payments.pageClosed() } }) { page in
+                CheckoutView(url: page.url) { payments.checkout = nil }
+                    .ignoresSafeArea()
+            }
+        }
         .alert(L10n.string("featureflag_paused"), isPresented: $router.isFeaturePausedPresented) {
             Button(L10n.string("designsystem_ok"), role: .cancel) {}
         }
@@ -143,6 +153,8 @@ public struct RootView: View {
         case .sessions: SessionsScreen(container: container)
         case .creditHistory: CreditHistoryScreen(container: container)
         case .quiz: QuizScreen(container: container)
+        case .store: StoreScreen(container: container)
+        case .transactions: TransactionsScreen(container: container)
         case .chat:
             // Ô nhập nằm sát đáy: iPhone ẩn thanh tab.
             ChatScreen(container: container)
@@ -207,9 +219,36 @@ struct SessionsScreen: View {
 struct CreditHistoryScreen: View {
     @State private var viewModel: CreditHistoryViewModel
 
-    init(container: AppContainer) { _viewModel = State(initialValue: container.makeCreditHistoryViewModel()) }
+    private let openTransactions: () -> Void
 
-    var body: some View { CreditHistoryView(viewModel: viewModel) }
+    init(container: AppContainer) {
+        _viewModel = State(initialValue: container.makeCreditHistoryViewModel())
+        openTransactions = { container.router.push(.transactions) }
+    }
+
+    var body: some View { CreditHistoryView(viewModel: viewModel, openTransactions: openTransactions) }
+}
+
+/// Giữ ViewModel của màn nạp suốt đời màn (cùng lý do với `DetailsScreen`).
+struct StoreScreen: View {
+    @State private var viewModel: StoreViewModel
+    private let openTransactions: () -> Void
+
+    init(container: AppContainer) {
+        _viewModel = State(initialValue: container.makeStoreViewModel())
+        openTransactions = { container.router.push(.transactions) }
+    }
+
+    var body: some View { StoreView(viewModel: viewModel, openTransactions: openTransactions) }
+}
+
+/// Giữ ViewModel của lịch sử giao dịch suốt đời màn (cùng lý do với `DetailsScreen`).
+struct TransactionsScreen: View {
+    @State private var viewModel: TransactionsViewModel
+
+    init(container: AppContainer) { _viewModel = State(initialValue: container.makeTransactionsViewModel()) }
+
+    var body: some View { TransactionsView(viewModel: viewModel) }
 }
 
 /// Giữ ViewModel của quiz suốt đời màn (cùng lý do với `DetailsScreen`).

@@ -16,16 +16,19 @@ public final class ProfileViewModel {
     @ObservationIgnored private let router: Router
     @ObservationIgnored private let featureFlags: FeatureFlagsStore
     @ObservationIgnored private let credit: CreditStore
+    private let payments: PaymentStore
     @ObservationIgnored private let events: EventTracker
     @ObservationIgnored private let openSettings: @MainActor () -> Void
 
     public init(
-        session: SessionStore, featureFlags: FeatureFlagsStore, credit: CreditStore, events: EventTracker, router: Router,
+        session: SessionStore, featureFlags: FeatureFlagsStore, credit: CreditStore, payments: PaymentStore,
+        events: EventTracker, router: Router,
         appVersion: String, openSettings: @escaping @MainActor () -> Void
     ) {
         sessionStore = session
         self.featureFlags = featureFlags
         self.credit = credit
+        self.payments = payments
         self.events = events
         self.router = router
         self.appVersion = appVersion
@@ -52,6 +55,12 @@ public final class ProfileViewModel {
     }
 
     public func openCredit() { router.push(.creditHistory) }
+
+    /// Hàng Nạp credit và Lịch sử giao dịch: đã đăng nhập và cờ `topup` bật.
+    public var showsStore: Bool { sessionStore.isLoggedIn && featureFlags.isEnabled(.topup) }
+    public var hasPendingPayment: Bool { payments.pending != nil }
+    public func openStore() { router.push(.store) }
+    public func openTransactions() { router.push(.transactions) }
 
     /// `.task` của view: làm mới tên / email khi đã đăng nhập (lỗi bỏ qua).
     public func refreshAccount() async {

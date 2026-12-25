@@ -16,6 +16,8 @@ public struct ProfileView: View {
             openLanguageSettings: viewModel.openLanguageSettings,
             credit: viewModel.showsCredit ? CreditSummary(balance: viewModel.creditBalance, isStale: viewModel.isCreditStale) : nil,
             openCredit: viewModel.openCredit,
+            store: viewModel.showsStore ? StoreRows(hasPending: viewModel.hasPendingPayment) : nil,
+            openStore: viewModel.openStore, openTransactions: viewModel.openTransactions,
             sharesUsageData: $viewModel.sharesUsageData,
             isConfirmingLogout: $viewModel.isConfirmingLogout,
             logout: { Task { await viewModel.logout() } }
@@ -37,6 +39,11 @@ struct CreditSummary {
     let isStale: Bool
 }
 
+/// Hàng nạp credit và lịch sử giao dịch; nil ở `ProfileContent` = ẩn.
+struct StoreRows {
+    let hasPending: Bool
+}
+
 /// Không biết ViewModel → preview được.
 struct ProfileContent: View {
     let session: Session?
@@ -48,6 +55,9 @@ struct ProfileContent: View {
     let openLanguageSettings: () -> Void
     var credit: CreditSummary? = nil
     var openCredit: () -> Void = {}
+    var store: StoreRows? = nil
+    var openStore: () -> Void = {}
+    var openTransactions: () -> Void = {}
     var sharesUsageData: Binding<Bool> = .constant(true)
     @Binding var isConfirmingLogout: Bool
     let logout: () -> Void
@@ -78,11 +88,27 @@ struct ProfileContent: View {
                     .padding(.vertical, 4)
                 }
             }
-            if let credit {
+            if credit != nil || store != nil {
                 Section {
-                    Button(action: openCredit) { CreditRow(credit: credit) }
+                    if let credit {
+                        Button(action: openCredit) { CreditRow(credit: credit) }
+                            .foregroundStyle(.primary)
+                            .accessibilityIdentifier("profile_credit")
+                    }
+                    if let store {
+                        Button(action: openStore) {
+                            LinkRow(
+                                title: L10n.string("profile_store"), systemImage: "cart",
+                                detail: store.hasPending ? L10n.string("profile_store_pending") : nil)
+                        }
                         .foregroundStyle(.primary)
-                        .accessibilityIdentifier("profile_credit")
+                        .accessibilityIdentifier("profile_store")
+                        Button(action: openTransactions) {
+                            LinkRow(title: L10n.string("transactions_title"), systemImage: "list.bullet.rectangle")
+                        }
+                        .foregroundStyle(.primary)
+                        .accessibilityIdentifier("profile_transactions")
+                    }
                 }
             }
             Section {
@@ -169,6 +195,26 @@ struct CreditRow: View {
                 Text(verbatim: balance.formatted(.number.locale(Locale(identifier: L10n.language))))
                     .foregroundStyle(.secondary).monospacedDigit()
             }
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+        }
+        .contentShape(Rectangle())
+    }
+}
+
+struct LinkRow: View {
+    let title: String
+    let systemImage: String
+    var detail: String? = nil
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Label(title, systemImage: systemImage)
+                if let detail {
+                    Text(verbatim: detail).font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            Spacer()
             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
         }
         .contentShape(Rectangle())
