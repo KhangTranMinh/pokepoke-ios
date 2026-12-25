@@ -2835,3 +2835,17 @@ Hợp đồng server: api.md §16.
 | `Navigation` | `Route.quiz` (cần đăng nhập, cờ `quiz`); deeplink `quiz` → tab Explore + `[.quiz]`; `Router.signedOut()` gỡ màn này |
 | `FeatureExplore` | `ExploreCard.all` có thẻ `quiz` |
 | `AppShell` | `AppContainer.init(..., quizRepository:)`, `makeQuizViewModel()`; `RootView.QuizScreen` |
+
+## 18. Chatbot (đặc tả, I28)
+
+Hợp đồng server: api.md §17.
+
+| Chỗ | Nội dung |
+|---|---|
+| `Core/AppScreen` | thêm `chat` |
+| `Domain` | `ChatBubble` (`text`, `image`, `pokemonCard`, `pokemonList`, `stats`, `evolutionChain`, `compare`, `unknown`; `spokenText`), `ChatPokemon`, `ChatCompareSide`, `ChatAction`, `ChatIntro`, `ChatReply`; `ChatRepository`: `intro()`, `send(messageId:text:context:)` |
+| `AppData/ChatRepositoryImpl` | `GET v1/chat/intro`, `POST v1/chat`; bubble giải mã từng cái, không throw; action lạ bị bỏ |
+| `FeatureChat` | `ChatViewModel` (`phase`, `messages`, `suggestions`, `draft`, `canSend`, `isSending`, `sendError`, `resendableRow`, `balance`; `start()`, `load()`, `send()`, `send(suggestion:)`, `retry()`, `resend()`, `visibleActions(_:)`, `openQuiz()`, `showPokemon(_:)`), `ChatView`, `ChatButton` |
+| `Navigation` | `Route.chat` (cần đăng nhập, cờ `chatbot`); deeplink `chat` → tab Home + `[.chat]`; `Router.signedOut()` gỡ màn này |
+| `AppShell` | `AppContainer.init(..., chatRepository:)`, `showsChatButton(in:)`, `currentChatViewModel()`, `isChatOpen`, `chatOpenChanged()`; `RootView.ChatScreen`, `ChatButtonPlacement` |
+| `App/DebugTool` | `BugPlacement.chatReserve`: con bọ mép phải không xuống vùng nút chat |

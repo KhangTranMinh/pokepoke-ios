@@ -2,6 +2,7 @@ import AppState
 import Core
 import Domain
 import FeatureAuth
+import FeatureChat
 import FeatureCredit
 import FeatureDetails
 import FeatureExplore
@@ -38,6 +39,9 @@ public final class AppContainer {
     private let exploreCards: [ExploreCard]
     private let creditRepository: any CreditRepository
     private let quizRepository: any QuizRepository
+    private let chatRepository: any ChatRepository
+    /// Hội thoại đang mở: giữ ở đây để không mất khi iPad / iPhone lớn đổi bố cục; bỏ khi rời màn chat.
+    private var chatViewModel: ChatViewModel?
     private let backgroundTasks: any BackgroundTaskRunner
     /// Màn đã ghi `screen_viewed` gần nhất: SwiftUI dựng lại view hay quay lại từ nền không ghi lại.
     private var lastScreen: VisibleScreen?
@@ -68,6 +72,7 @@ public final class AppContainer {
         creditRepository: any CreditRepository,
         eventRepository: any EventRepository,
         quizRepository: any QuizRepository,
+        chatRepository: any ChatRepository,
         usageSessionId: UsageSessionID = UsageSessionID(),
         backgroundTasks: any BackgroundTaskRunner = LiveBackgroundTaskRunner(),
         eventsNow: @escaping @Sendable () -> Date = Date.init,
@@ -94,6 +99,7 @@ public final class AppContainer {
         featureFlags = flags
         self.creditRepository = creditRepository
         self.quizRepository = quizRepository
+        self.chatRepository = chatRepository
         let credit = CreditStore(repository: creditRepository, userId: { session.session?.userId })
         self.credit = credit
         let events = EventTracker(
@@ -115,7 +121,8 @@ public final class AppContainer {
             router?.featuresChanged()
             events.availabilityChanged()
         }
-        session.onUserChange = { [weak router] in
+        session.onUserChange = { [weak self, weak router] in
+            self?.chatViewModel = nil
             credit.userChanged()
             if !session.isLoggedIn {
                 router?.signedOut()
@@ -170,6 +177,27 @@ public final class AppContainer {
     func makeQuizViewModel() -> QuizViewModel {
         QuizViewModel(
             repository: quizRepository, session: session, credit: credit, featureFlags: featureFlags, router: router)
+    }
+
+    /// Nút nổi: cờ chatbot bật và tab đang ở gốc (bàn phím do View xét). Chưa đăng nhập vẫn hiện.
+    func showsChatButton(in tab: AppTab) -> Bool {
+        featureFlags.isEnabled(.chatbot) && router.path(tab).isEmpty
+    }
+
+    /// Cùng một hội thoại cho tới khi rời màn chat hoặc đổi user.
+    func currentChatViewModel() -> ChatViewModel {
+        if let chatViewModel, chatViewModel.owner == session.session?.userId { return chatViewModel }
+        let new = ChatViewModel(
+            repository: chatRepository, session: session, credit: credit, featureFlags: featureFlags, router: router)
+        chatViewModel = new
+        return new
+    }
+
+    var isChatOpen: Bool { AppTab.allCases.contains { router.path($0).contains(.chat) } }
+
+    /// RootView gọi khi `isChatOpen` đổi: mở lại là hội thoại trống.
+    func chatOpenChanged() {
+        if !isChatOpen { chatViewModel = nil }
     }
 
     /// Tạo mới mỗi lần mở Details (có nút tim vì truyền `favourites`).

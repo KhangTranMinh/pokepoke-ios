@@ -1,5 +1,6 @@
 import DesignSystem
 import FeatureAuth
+import FeatureChat
 import FeatureCredit
 import FeatureDetails
 import FeatureExplore
@@ -15,6 +16,7 @@ import SwiftUI
 public struct RootView: View {
     private let container: AppContainer
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     public init(container: AppContainer) { self.container = container }
 
@@ -67,9 +69,11 @@ public struct RootView: View {
             Tab(L10n.string("home_tab"), systemImage: "house", value: AppTab.home) {
                 AdaptiveSplit(path: $router.homePath, placeholderKey: "home_select_pokemon") {
                     HomeView(viewModel: container.home)
+                        .chatButton(isVisible: showsChatButton(.home, split: false)) { openChat() }
                 } destination: { route in
                     destination(route)
                 }
+                .chatButton(isVisible: showsChatButton(.home, split: true), inset: false) { openChat() }
             }
             .accessibilityIdentifier("tab_home")
             // Không còn thẻ nào → không có tab (Router đưa về Home nếu đang đứng ở đó).
@@ -77,6 +81,7 @@ public struct RootView: View {
                 Tab(L10n.string("explore_tab"), systemImage: "sparkles", value: AppTab.explore) {
                     NavigationStack(path: $router.explorePath) {
                         ExploreView(viewModel: container.explore)
+                            .chatButton(isVisible: container.showsChatButton(in: .explore)) { openChat() }
                             .navigationDestination(for: Route.self) {
                                 destination($0).toolbarVisibility(.hidden, for: .tabBar)
                             }
@@ -87,14 +92,17 @@ public struct RootView: View {
             Tab(L10n.string("favourite_tab"), systemImage: "heart", value: AppTab.favourite) {
                 AdaptiveSplit(path: $router.favouritePath, placeholderKey: "home_select_pokemon") {
                     FavouriteView(viewModel: container.favourite)
+                        .chatButton(isVisible: showsChatButton(.favourite, split: false)) { openChat() }
                 } destination: { route in
                     destination(route)
                 }
+                .chatButton(isVisible: showsChatButton(.favourite, split: true), inset: false) { openChat() }
             }
             .accessibilityIdentifier("tab_favourite")
             Tab(L10n.string("profile_tab"), systemImage: "person", value: AppTab.me) {
                 NavigationStack(path: $router.mePath) {
                     ProfileView(viewModel: container.profile)
+                        .chatButton(isVisible: container.showsChatButton(in: .me)) { openChat() }
                         .navigationDestination(for: Route.self) { destination($0) }
                 }
             }
@@ -118,8 +126,16 @@ public struct RootView: View {
             if !isLoggedIn { router.open(.init(tab: router.selectedTab)) }
         }
         .task { await container.start() }
+        .onChange(of: container.isChatOpen) { _, _ in container.chatOpenChanged() }
         .task(id: container.settings.onboardingCompleted) { await container.requestNotificationPermissionIfNeeded() }
     }
+
+    /// Home / Favourite trên iPad là split view: nút nằm ở góc màn hình (ngoài split), không ở cột trái.
+    private func showsChatButton(_ tab: AppTab, split: Bool) -> Bool {
+        (sizeClass == .regular) == split && container.showsChatButton(in: tab)
+    }
+
+    private func openChat() { container.router.push(.chat) }
 
     @ViewBuilder private func destination(_ route: Route) -> some View {
         switch route {
@@ -127,6 +143,10 @@ public struct RootView: View {
         case .sessions: SessionsScreen(container: container)
         case .creditHistory: CreditHistoryScreen(container: container)
         case .quiz: QuizScreen(container: container)
+        case .chat:
+            // Ô nhập nằm sát đáy: iPhone ẩn thanh tab.
+            ChatScreen(container: container)
+                .toolbarVisibility(sizeClass == .regular ? .automatic : .hidden, for: .tabBar)
         }
     }
 }
@@ -199,4 +219,49 @@ struct QuizScreen: View {
     init(container: AppContainer) { _viewModel = State(initialValue: container.makeQuizViewModel()) }
 
     var body: some View { QuizView(viewModel: viewModel) }
+}
+
+/// Giữ ViewModel của chat suốt đời màn; container giữ cùng object khi màn bị dựng lại.
+struct ChatScreen: View {
+    @State private var viewModel: ChatViewModel
+
+    init(container: AppContainer) { _viewModel = State(initialValue: container.currentChatViewModel()) }
+
+    var body: some View { ChatView(viewModel: viewModel) }
+}
+
+extension View {
+    fileprivate func chatButton(isVisible: Bool, inset: Bool = true, action: @escaping () -> Void) -> some View {
+        modifier(ChatButtonPlacement(isVisible: isVisible, inset: inset, action: action))
+    }
+}
+
+/// Góc dưới phải, ẩn khi bàn phím mở. `inset`: chừa chỗ cuối danh sách để nút không che nội dung.
+private struct ChatButtonPlacement: ViewModifier {
+    let isVisible: Bool
+    let inset: Bool
+    let action: () -> Void
+    @State private var isKeyboardShown = false
+
+    func body(content: Content) -> some View {
+        Group {
+            if inset {
+                content.safeAreaInset(edge: .bottom, alignment: .trailing, spacing: 0) { button }
+            } else {
+                content.overlay(alignment: .bottomTrailing) { button }
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            isKeyboardShown = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            isKeyboardShown = false
+        }
+    }
+
+    @ViewBuilder private var button: some View {
+        if isVisible && !isKeyboardShown {
+            ChatButton(action: action).padding(.trailing, 16).padding(.vertical, 8)
+        }
+    }
 }
