@@ -9,6 +9,7 @@ import FeatureFavourite
 import FeatureHome
 import FeatureOnboarding
 import FeatureProfile
+import FeatureQuiz
 import Foundation
 import Localization
 import Navigation
@@ -36,6 +37,7 @@ public final class AppContainer {
     /// Thẻ của tab Explore. Test truyền thẻ giả.
     private let exploreCards: [ExploreCard]
     private let creditRepository: any CreditRepository
+    private let quizRepository: any QuizRepository
     private let backgroundTasks: any BackgroundTaskRunner
     /// Màn đã ghi `screen_viewed` gần nhất: SwiftUI dựng lại view hay quay lại từ nền không ghi lại.
     private var lastScreen: VisibleScreen?
@@ -65,6 +67,7 @@ public final class AppContainer {
         featureFlagsRepository: any FeatureFlagsRepository,
         creditRepository: any CreditRepository,
         eventRepository: any EventRepository,
+        quizRepository: any QuizRepository,
         usageSessionId: UsageSessionID = UsageSessionID(),
         backgroundTasks: any BackgroundTaskRunner = LiveBackgroundTaskRunner(),
         eventsNow: @escaping @Sendable () -> Date = Date.init,
@@ -90,6 +93,7 @@ public final class AppContainer {
         let flags = FeatureFlagsStore(repository: featureFlagsRepository, now: featureFlagsNow)
         featureFlags = flags
         self.creditRepository = creditRepository
+        self.quizRepository = quizRepository
         let credit = CreditStore(repository: creditRepository, userId: { session.session?.userId })
         self.credit = credit
         let events = EventTracker(
@@ -160,6 +164,12 @@ public final class AppContainer {
     /// Tạo mới mỗi lần mở lịch sử credit.
     func makeCreditHistoryViewModel() -> CreditHistoryViewModel {
         CreditHistoryViewModel(repository: creditRepository, session: session)
+    }
+
+    /// Tạo mới mỗi lần mở quiz.
+    func makeQuizViewModel() -> QuizViewModel {
+        QuizViewModel(
+            repository: quizRepository, session: session, credit: credit, featureFlags: featureFlags, router: router)
     }
 
     /// Tạo mới mỗi lần mở Details (có nút tim vì truyền `favourites`).

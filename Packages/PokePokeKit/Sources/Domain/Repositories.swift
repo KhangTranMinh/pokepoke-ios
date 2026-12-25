@@ -82,6 +82,14 @@ public protocol CreditRepository: Sendable {
     func clearSavedBalance()
 }
 
+/// Quiz (api.md §16). Cần đăng nhập và cờ `quiz`.
+public protocol QuizRepository: Sendable {
+    /// GET v1/quizzes/random: quiz làm dở đứng trước.
+    func random() async throws(AppError) -> QuizBatch
+    /// POST v1/quizzes/{id}/answer. Gửi lại cùng `optionId` an toàn (không tính thêm lượt / credit).
+    func answer(quizId: Int, optionId: Int) async throws(AppError) -> QuizAnswerOutcome
+}
+
 /// Hàng chờ sự kiện trên máy và `POST v1/events` (api.md §15).
 public protocol EventRepository: Sendable {
     /// Thêm vào cuối hàng; quá `capacity` thì bỏ cái cũ nhất. Lỗi lưu chỉ ghi log.

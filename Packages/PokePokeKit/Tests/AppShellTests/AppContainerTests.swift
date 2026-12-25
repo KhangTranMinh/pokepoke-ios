@@ -24,6 +24,7 @@ func makeContainer(
     featureFlags: any FeatureFlagsRepository = FakeFeatureFlagsRepository(),
     credit: any CreditRepository = FakeCreditRepository(),
     events: any EventRepository = FakeEventRepository(),
+    quiz: any QuizRepository = FakeQuizRepository(),
     backgroundTasks: any BackgroundTaskRunner = LiveBackgroundTaskRunner(),
     exploreCards: [ExploreCard] = ExploreCard.all
 ) throws -> AppContainer {
@@ -38,7 +39,7 @@ func makeContainer(
         auth: auth ?? FakeAuthRepository(session: loggedIn ? Fixtures.session() : nil), google: google,
         notificationPermission: permission, heartbeatRepository: heartbeat,
         appConfigRepository: appConfig, featureFlagsRepository: featureFlags, creditRepository: credit,
-        eventRepository: events, backgroundTasks: backgroundTasks, exploreCards: exploreCards,
+        eventRepository: events, quizRepository: quiz, backgroundTasks: backgroundTasks, exploreCards: exploreCards,
         device: DeviceEnvironment(osVersion: "27.0", deviceModel: "iPhone 17 (Simulator)"))
 }
 

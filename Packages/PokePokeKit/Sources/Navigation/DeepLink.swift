@@ -21,6 +21,7 @@ public enum DeepLinkParser {
         switch link.segments {
         case [], ["home"]: Router.Destination(tab: .home)
         case ["explore"]: Router.Destination(tab: .explore)
+        case ["quiz"]: Router.Destination(tab: .explore, routes: [.quiz])
         case ["favourite"]: Router.Destination(tab: .favourite)
         case ["me"]: Router.Destination(tab: .me)
         case ["me", "sessions"]: Router.Destination(tab: .me, routes: [.sessions])

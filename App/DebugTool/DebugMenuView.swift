@@ -122,7 +122,9 @@ struct DeeplinkTesterView: View {
     }
 
     private var samples: [String] {
-        ["home", "explore", "favourite", "me", "me/sessions", "me/credit", "pokemon/25", "pokemon/133", "unknown"].map {
+        [
+            "home", "explore", "quiz", "favourite", "me", "me/sessions", "me/credit", "pokemon/25", "pokemon/133", "unknown",
+        ].map {
             "\(scheme)://\($0)"
         }
     }
