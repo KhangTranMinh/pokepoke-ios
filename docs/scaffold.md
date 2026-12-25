@@ -12,8 +12,8 @@ configs/Dev.xcconfig  configs/QA.xcconfig  configs/Prod.xcconfig
 App/Info.plist  App/PokePokeApp.swift
 UITests/LaunchTests.swift
 Packages/PokePokeKit/Package.swift
-Packages/PokePokeKit/Sources/<Target>/...        (16 target, §3)
-Packages/PokePokeKit/Tests/<Target>Tests/...     (14 test target)
+Packages/PokePokeKit/Sources/<Target>/...        (16 target, §3; từ I31b: Sources/<Nhóm>/<Target>/, plan.md §4.1)
+Packages/PokePokeKit/Tests/<Target>Tests/...     (14 test target; từ I31b: Tests/<Nhóm>/<Target>Tests/)
 .github/workflows/ci.yml
 .gitignore                                       (thêm dòng build/ — §8)
 ```
@@ -205,7 +205,7 @@ func fixtureReadable() throws {
 }
 ```
 
-`Localization` có `Sources/Localization/Resources/Localizable.xcstrings` = copy [`docs/resources/Localizable.xcstrings`](resources/Localizable.xcstrings) ngay từ I01 (`.process("Resources")` cần thư mục có file).
+`Localization` có `Sources/Common/Localization/Resources/Localizable.xcstrings` = copy [`docs/resources/Localizable.xcstrings`](resources/Localizable.xcstrings) ngay từ I01 (`.process("Resources")` cần thư mục có file).
 
 ## 4. Cấu hình môi trường
 
@@ -301,7 +301,7 @@ GOOGLE_REVERSED_CLIENT_ID =
 </plist>
 ```
 
-`Packages/PokePokeKit/Sources/Core/AppConfig.swift`:
+`Packages/PokePokeKit/Sources/Common/AppCommon/AppConfig.swift`:
 
 ```swift
 import Foundation

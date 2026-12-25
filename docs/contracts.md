@@ -1,8 +1,10 @@
 # Contracts — kiểu và protocol Swift
 
-> Code đánh dấu **(đã chạy thử)** đã compile + test xanh trên Xcode 27.3 (Swift 6.4, strict concurrency) trong project nháp, cùng `make check` (47 test package + 14 test app). **Copy nguyên văn** vào đúng đường dẫn (`Packages/PokePokeKit/Sources/<Target>/<File>`), đừng "cải tiến". Phần **đặc tả** (bảng, chữ ký) viết theo đúng tên / chữ ký ghi ở đây. Luật tầng: [plan.md](plan.md) §3.
+> Code đánh dấu **(đã chạy thử)** đã compile + test xanh trên Xcode 27.3 (Swift 6.4, strict concurrency) trong project nháp, cùng `make check` (47 test package + 14 test app). **Copy nguyên văn** vào đúng đường dẫn (`Packages/PokePokeKit/Sources/<Nhóm>/<Target>/<File>`), đừng "cải tiến". Phần **đặc tả** (bảng, chữ ký) viết theo đúng tên / chữ ký ghi ở đây. Luật tầng: [plan.md](plan.md) §3.
 >
 > **Đường dẫn từ I31a:** mỗi file một kiểu chính, `Domain` / `AppData` chia thư mục theo tính năng (CLAUDE.md, "Cấu trúc thư mục"). Khối code dài cũ gộp nhiều kiểu: tên file thật ghi ở tiêu đề / ghi chú của từng mục; **đừng gộp lại khi chép**.
+
+> **Đường dẫn từ I31b:** target nằm trong thư mục nhóm `Sources/<Core|Common|Business|Features|App>/<Target>/` (`TestSupport` đứng riêng), test cùng nhóm. `AppSettings`, `UsageSessionID` → `AppState`; `AppConfig`, `ClientHeaders`, `UpdateURL` → `AppCommon`; `AppScreen`, `AppFeature` → `Domain`. `HTTPClient` không còn `onUpdateRequired` / `onFeatureDisabled` và không tự đọc body lỗi: nhận `errorRules: HTTPErrorRules` (bắt buộc; app dùng `.backend(onUpdateRequired:onFeatureDisabled:)`), đường dẫn `v1/heartbeat` thay bằng `HTTPRequest(reportsUnauthorized: false)`. Khối code `HTTPClient` / `AppContainer` bên dưới là bản trước I31b.
 
 ## 0. Ba mẫu cần nhớ
 
@@ -64,7 +66,7 @@ public func appErrorOf<T>(_ operation: () async throws -> T) async throws(AppErr
 }
 ```
 
-### 1.2. `Core/AppSettings.swift` (đã chạy thử)
+### 1.2. `AppState/AppSettings.swift` (đã chạy thử)
 
 Cài đặt nhỏ quan sát được (RootView đọc `onboardingCompleted` để hiện / đóng Onboarding).
 
@@ -207,7 +209,7 @@ public struct SystemClock: AppClock {
 }
 ```
 
-### 1.4. `Core/AppConfig.swift` (đã chạy thử, I01)
+### 1.4. `AppCommon/AppConfig.swift` (đã chạy thử, I01)
 
 ```swift
 import Foundation
@@ -1853,10 +1855,10 @@ struct AccountRepositoryTests {
 }
 ```
 
-Fixture: `Tests/AppDataTests/Fixtures/backend_list_0_20.json`, `backend_detail_25.json`, `backend_detail_133.json`, `backend_search_pikahcu.json` — tải bằng:
+Fixture: `Tests/Business/AppDataTests/Fixtures/backend_list_0_20.json`, `backend_detail_25.json`, `backend_detail_133.json`, `backend_search_pikahcu.json` — tải bằng:
 
 ```sh
-cd Packages/PokePokeKit/Tests/AppDataTests/Fixtures && B=https://dev.pokepoke-khang.duckdns.org
+cd Packages/PokePokeKit/Tests/Business/AppDataTests/Fixtures && B=https://dev.pokepoke-khang.duckdns.org
 curl -sf "$B/v1/pokemon?offset=0&limit=20" -o backend_list_0_20.json
 curl -sf "$B/v1/pokemon/25" -o backend_detail_25.json
 curl -sf "$B/v1/pokemon/133" -o backend_detail_133.json
@@ -2788,9 +2790,9 @@ Hợp đồng server: api.md §12. Khác với code mẫu các mục trên:
 | Chỗ | Nội dung |
 |---|---|
 | `Core/AppVersion` | `init?(_ text)`: `MAJOR.MINOR.PATCH` (+ `-hậu_tố` / `+build`), ≤ 64 ký tự; `Comparable` theo ba số. Sai → nil → không chặn |
-| `Networking/ClientHeaders.make(language:deviceName:appVersion:)` | thêm `X-App-Platform: ios`, `X-App-Version` (= `CFBundleShortVersionString`). Mọi request đi qua `HTTPClient` nên có đủ (cả refresh, heartbeat) |
+| `AppCommon/ClientHeaders.make(language:deviceName:appVersion:)` | thêm `X-App-Platform: ios`, `X-App-Version` (= `CFBundleShortVersionString`). Mọi request đi qua `HTTPClient` nên có đủ (cả refresh, heartbeat) |
 | `Networking/HTTPClient.init` | thêm `onUpdateRequired: (URL?) async -> Void`; gọi khi `426` + `error.code == "update_required"`, rồi vẫn throw `.server(426, "update_required")`. Không retry, không gọi `onUnauthorized` |
-| `Networking/UpdateURL.parse` | chỉ nhận `https://` |
+| `AppCommon/UpdateURL.parse` | chỉ nhận `https://` |
 | `Domain` | `AppUpdateInfo(minVersion:latestVersion:updateURL:)`, `AppConfigRepository.updateInfo()` |
 | `AppData/AppConfigRepositoryImpl` | `GET v1/app-config?platform=ios`, không token, không cache riêng |
 | `AppState/AppUpdateStore` | `status`: `upToDate` / `available` / `required`; `check()` (lỗi bỏ qua), `requireUpdate(updateURL:)`, `dismissBanner()`, `showsBanner`. `required` không bị gỡ tới khi mở lại app |
@@ -2807,8 +2809,8 @@ Hợp đồng server: api.md §13. Khác với code mẫu các mục trên:
 
 | Chỗ | Nội dung |
 |---|---|
-| `Core/AppFeature` | enum, `rawValue` = key của `GET v1/features` |
-| `Networking/ClientHeaders.make` | thêm tham số `installationId` → header `X-Installation-Id` (cùng giá trị heartbeat: `HeartbeatRepositoryImpl.installationId(in:)`) |
+| `Domain/…/AppFeature` | enum, `rawValue` = key của `GET v1/features` |
+| `AppCommon/ClientHeaders.make` | thêm tham số `installationId` → header `X-Installation-Id` (cùng giá trị heartbeat: `HeartbeatRepositoryImpl.installationId(in:)`) |
 | `Networking/HTTPClient.init` | thêm `onFeatureDisabled: (String?) async -> Void`; gọi khi `403` + `error.code == "feature_disabled"` (tham số = `error.feature`), rồi vẫn throw |
 | `Domain` | `FeatureFlagsRepository`: `fetch()`, `cached()` / `save(_:)`, `overrides()` / `saveOverrides(_:)` |
 | `AppData/FeatureFlagsRepositoryImpl` | `GET v1/features`; UserDefaults `feature_flags.values`, `feature_flags.overrides` (JSON) |
@@ -2840,7 +2842,7 @@ Hợp đồng server: api.md §15.
 | `Core` | `AppScreen` (`rawValue` = `screen` của api.md §15.3); `UsageSessionID` (hộp `Mutex` chứa id phiên, `EventTracker` ghi, header đọc) |
 | `Domain` | `UsageEvent`, `UsageEventName`; `EventRepository`: `add(_:capacity:)`, `pending()`, `delete(ids:)`, `clear()`, `batch(from:)`, `send(_:authorized:)`, `isSharingDisabled()` / `setSharingDisabled(_:)` |
 | `AppData` | `@Model CachedEvent` (cùng store SwiftData với cache), `@ModelActor EventCache`, `EventRepositoryImpl`: `POST v1/events`, tối đa 30 sự kiện và 16 KB; `authorized: false` = `sendsToken: false`; UserDefaults `analytics.sharing_disabled` |
-| `Networking/ClientHeaders.make` | thêm `sessionId` → `X-Session-Id`; nil thì không có header. `POST v1/auth/google` mang cả `X-Installation-Id` và `X-Session-Id` như mọi request |
+| `AppCommon/ClientHeaders.make` | thêm `sessionId` → `X-Session-Id`; nil thì không có header. `POST v1/auth/google` mang cả `X-Installation-Id` và `X-Session-Id` như mọi request |
 | `AppState/EventTracker` | tạo = khởi động (phiên mới, `app_opened`); `screenViewed`, `pushOpened`, `startSession()`, `enterBackground()` / `enterForeground()`, `availabilityChanged()`, `setSharing(_:)`, `flush()`, `runPeriodicSend()`; `Availability`: `on`, `unknown` (ghi, chưa gửi), `off` (xóa, ngừng ghi) |
 | `AppState/FeatureFlagsStore` | thêm `isUnknown(_:)` |
 | `Navigation` | `VisibleScreen`, `Router.visibleScreen` (onboarding > sheet Login > route trên cùng của tab đang chọn) |
@@ -2853,7 +2855,7 @@ Hợp đồng server: api.md §15.
 
 | Chỗ | Nội dung |
 |---|---|
-| `Core/AppScreen` | thêm `explore` |
+| `Domain/…/AppScreen` | thêm `explore` |
 | `Navigation` | `AppTab.explore` (thứ tự: home, explore, favourite, me), `Router.explorePath`, `init(..., isTabAvailable:)` (mặc định mọi tab); deeplink `explore` |
 | `FeatureExplore` | `ExploreCard` (`id`, `route`, `systemImage`, `isVisible(isEnabled:)`, `all`), `ExploreViewModel` (`cards`, `isVisible`, `showsLoginHint`, `open(_:)`), `ExploreView` |
 | `AppShell` | `AppContainer.explore`, `init(..., exploreCards: = ExploreCard.all)`; `RootView` chỉ dựng tab khi `explore.isVisible` |
@@ -2866,7 +2868,7 @@ Hợp đồng server: api.md §16.
 
 | Chỗ | Nội dung |
 |---|---|
-| `Core/AppScreen` | thêm `quiz` |
+| `Domain/…/AppScreen` | thêm `quiz` |
 | `Domain` | `Quiz`, `QuizOption`, `QuizDaily`, `QuizBatch`, `QuizEmptyReason`, `QuizVerdict` (lạ → `.unknown`), `QuizAnswer`, `QuizAnswerOutcome` (`answered`, `unavailable`, `dailyLimit(resetsAt:)`); `QuizRepository`: `random()`, `answer(quizId:optionId:)` |
 | `AppData/QuizRepositoryImpl` | `GET v1/quizzes/random?limit=10`, `POST v1/quizzes/{id}/answer` (dùng `sendRaw` để đọc `resetsAt`); `404`, `409 quiz_already_answered`, `400 invalid_parameter` → `.unavailable`; `409 quiz_daily_limit` → `.dailyLimit` |
 | `FeatureQuiz` | `QuizViewModel` (`phase`, `quiz`, `daily`, `attemptsLeft`, `wrongOptionIds`, `sendError`, `failedOptionId`, `balance`; `start()`, `load()`, `choose(_:)`, `retry()`, `next()`, `waitForReset()`, `showPokemon()`) + `QuizView` |
@@ -2880,7 +2882,7 @@ Hợp đồng server: api.md §17.
 
 | Chỗ | Nội dung |
 |---|---|
-| `Core/AppScreen` | thêm `chat` |
+| `Domain/…/AppScreen` | thêm `chat` |
 | `Domain` | `ChatBubble` (`text`, `image`, `pokemonCard`, `pokemonList`, `stats`, `evolutionChain`, `compare`, `unknown`; `spokenText`), `ChatPokemon`, `ChatCompareSide`, `ChatAction`, `ChatIntro`, `ChatReply`; `ChatRepository`: `intro()`, `send(messageId:text:context:)` |
 | `AppData/ChatRepositoryImpl` | `GET v1/chat/intro`, `POST v1/chat`; bubble giải mã từng cái, không throw; action lạ bị bỏ |
 | `FeatureChat` | `ChatViewModel` (`phase`, `messages`, `suggestions`, `draft`, `canSend`, `isSending`, `sendError`, `resendableRow`, `balance`; `start()`, `load()`, `send()`, `send(suggestion:)`, `retry()`, `resend()`, `visibleActions(_:)`, `openQuiz()`, `showPokemon(_:)`), `ChatView`, `ChatButton` |
@@ -2894,7 +2896,7 @@ Hợp đồng server: api.md §19.1, §19.2, §19.4.
 
 | Chỗ | Nội dung |
 |---|---|
-| `Core/AppScreen` | thêm `store`, `transactions` |
+| `Domain/…/AppScreen` | thêm `store`, `transactions` |
 | `Domain` | `CreditPack`, `StoreCatalog`, `Payment`, `PaymentStatus` (`isFinal`), `PaymentFailure`, `PaymentCheckout`, `PendingPayment`, `StoreTransaction` (`creditChange`), `TransactionKind`, `TransactionPage`; `StoreRepository` |
 | `AppData/StoreRepositoryImpl` | `GET v1/store`, `POST v1/payments`, `GET v1/payments/{id}`, `GET v1/me/transactions`; thanh toán đang chờ ở UserDefaults (`store.pending_payment`) |
 | `AppState/PaymentStore` | `pending`, `latest`, `result`, `checkout`, `canPurchase`; `purchase(productId:)`, `retryPurchase()`, `openPage()`, `pageClosed()`, `refresh()`, `userChanged()` |
