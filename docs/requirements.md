@@ -54,6 +54,7 @@ Cả ba cài song song được trên cùng simulator.
 | [navigation.md](navigation.md) | Router, luật đăng nhập, iPad split view, deeplink, notification, RootView mẫu |
 | [screens.md](screens.md) | Từng màn: state, action, logic, layout, test |
 | [debugtool.md](debugtool.md) | Debug tool (con bọ) Dev / QA, code đã chạy thử |
-| [tasks.md](tasks.md) | Thứ tự làm I00–I16 |
+| [phase3.md](phase3.md) | Phase 3 (I22–I35): quiz, credit, chatbot, kho quà, thanh toán, tin in-app |
+| [tasks.md](tasks.md) | Thứ tự làm các task |
 | [decisions.md](decisions.md) | Quyết định |
 | [resources/Localizable.xcstrings](resources/Localizable.xcstrings) | Toàn bộ chuỗi en + vi |
