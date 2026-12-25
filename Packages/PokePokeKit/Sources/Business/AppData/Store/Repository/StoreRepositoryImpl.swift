@@ -1,7 +1,8 @@
-import Core
 import Domain
 import Foundation
 import Networking
+import Storage
+import Types
 
 /// Cửa hàng, thanh toán, lịch sử giao dịch (api.md §19). Chỉ lưu thanh toán đang chờ, ở UserDefaults dạng JSON.
 public struct StoreRepositoryImpl: StoreRepository {

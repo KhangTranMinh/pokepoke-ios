@@ -1,8 +1,8 @@
-import Core
 import Foundation
 import Synchronization
 import TestSupport
 import Testing
+import Types
 
 @testable import Networking
 

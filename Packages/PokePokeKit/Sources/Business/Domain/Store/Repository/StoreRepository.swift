@@ -1,4 +1,4 @@
-import Core
+import Types
 
 /// Cửa hàng và thanh toán mô phỏng (api.md §19). Cần đăng nhập.
 public protocol StoreRepository: Sendable {

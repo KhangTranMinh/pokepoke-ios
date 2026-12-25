@@ -19,7 +19,7 @@ Packages/PokePokeKit/Tests/Features/Feature<X>Tests/<Screen>ViewModelTests.swift
 - ViewModel: dữ liệu `public private(set) var`; thứ View bind / đóng alert `public var` (`query`, `error`). Trạng thái màn là enum nhỏ (`Phase`) thay vì nhiều Bool. Lỗi một lần → `public var error: AppError?` + `.errorAlert($viewModel.error)`.
 - View: `.task { await viewModel.loadIfNeeded() }` tải lần đầu; nút gọi `Task { await viewModel.x() }`; `.refreshable { await viewModel.refresh() }`.
 - Test: `@MainActor struct XxxViewModelTests`, fake ở `TestSupport` (contracts.md §8.2), `Router(isLoggedIn: { true }, isOnboardingCompleted: { true })`. Mỗi gạch đầu dòng logic dưới đây là ít nhất một `@Test`.
-- Import: model / protocol repository ở `Domain`; store dùng chung (`SessionStore`, `FavouritesStore`) ở `AppState` → ViewModel / test nhận store thì thêm `import AppState`.
+- Import: model / protocol repository ở `Domain`; store dùng chung (`SessionStore`, `FavouritesStore`) ở `SharedState` → ViewModel / test nhận store thì thêm `import SharedState` (khối code cũ ghi `import AppState`: tên trước I31c). Model của quiz / chat ở `QuizDomain` / `ChatDomain`.
 - `accessibilityIdentifier` ghi trong từng màn là bắt buộc (UI test dùng).
 - Màn dạng form (Login, Me, Sessions) dùng `List` / `Form` chuẩn, tự đẹp trên iPad; nội dung tự vẽ giới hạn `.frame(maxWidth: 600)`.
 
@@ -863,7 +863,7 @@ Hợp đồng: api.md §17. `Route.chat`, title `chat_title`; câu trả lời c
 - VoiceOver: mỗi bubble chữ đọc kèm "Bạn:" / "Trợ lý:"; câu trả lời mới và lỗi gửi được thông báo (bubble khác chữ đọc `fallbackText`).
 - Test: `ChatViewModelTests`, `ChatRepositoryTests`, `ChatContainerTests`. Không có UI test (cần đăng nhập và API).
 
-## 11. Nạp credit và lịch sử giao dịch — `FeatureStore` (I31)
+## 11. Nạp credit và lịch sử giao dịch — `FeatureShop` (I31)
 
 Hợp đồng: api.md §19. Mọi màn ghi "Thanh toán mô phỏng: không có tiền thật".
 
@@ -883,7 +883,7 @@ Hợp đồng: api.md §19. Mọi màn ghi "Thanh toán mô phỏng: không có 
 
 **Lịch sử giao dịch** (`Route.transactions`): phân trang cursor như lịch sử credit. Mỗi dòng: loại (lạ → "Khác"), gói, "Thất bại: lý do" nếu `failed`, kỳ gói, ngày + 4 số cuối thẻ, số tiền (âm khi hoàn). Dòng credit ("+300" / "-300") chỉ khi `succeeded`.
 
-Test: `PaymentStoreTests`, `StoreViewModelTests`, `TransactionsViewModelTests`, `StoreRepositoryTests`, `StoreContainerTests`. Không có UI test (cần đăng nhập và API).
+Test: `PaymentStoreTests`, `ShopViewModelTests`, `TransactionsViewModelTests`, `StoreRepositoryTests`, `StoreContainerTests`. Không có UI test (cần đăng nhập và API).
 
 ## 12. Kho quà — trang CMP (I29)
 

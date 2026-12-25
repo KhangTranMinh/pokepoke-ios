@@ -1,8 +1,8 @@
-import Core
 import Foundation
 import Navigation
 import TestSupport
 import Testing
+import Types
 
 @testable import AppShell
 

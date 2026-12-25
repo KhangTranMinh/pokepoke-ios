@@ -1,4 +1,4 @@
-import Core
+import Types
 
 public protocol HeartbeatRepository: Sendable {
     func installationId() async -> String

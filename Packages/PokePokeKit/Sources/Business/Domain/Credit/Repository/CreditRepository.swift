@@ -1,4 +1,4 @@
-import Core
+import Types
 
 /// Credit (api.md §14). Số dư luôn là của server; bản lưu chỉ để hiện khi mất mạng.
 public protocol CreditRepository: Sendable {

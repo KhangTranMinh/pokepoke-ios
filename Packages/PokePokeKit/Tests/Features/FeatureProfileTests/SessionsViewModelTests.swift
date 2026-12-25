@@ -1,9 +1,9 @@
-import AppState
-import Core
 import Domain
 import Foundation
+import SharedState
 import TestSupport
 import Testing
+import Types
 
 @testable import FeatureProfile
 

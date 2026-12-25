@@ -1,9 +1,9 @@
-import AppState
-import Core
 import Domain
 import Foundation
 import Navigation
+import SharedState
 import SwiftUI
+import Types
 
 #Preview("Login signing in") { LoginPreviewSamples.signingIn }
 #Preview("Login signing in dark") { LoginPreviewSamples.signingIn.preferredColorScheme(.dark) }

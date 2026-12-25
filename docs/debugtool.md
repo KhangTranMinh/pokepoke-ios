@@ -1057,7 +1057,7 @@ final class DebugToolUITests: XCTestCase {
 |---|---|---|
 | Prod Release vẫn chứa chuỗi / symbol của debug tool | Làm debug tool thành product của package rồi App link | Đặt code trong `App/DebugTool/` + `EXCLUDED_SOURCE_FILE_NAMES` ở Prod (§1) |
 | `converting function value ... loses global actor 'MainActor'` | `live(google:wrapTransport:)` khai báo closure không `@MainActor` | `wrapTransport: @MainActor (any HTTPTransport) -> any HTTPTransport` |
-| `cannot find type 'AppConfig' in scope` | App target không thấy module chỉ vì `import AppShell` | `import Core` (App target import được mọi module của package dù chỉ link product `AppShell`) |
+| `cannot find type 'AppConfig' in scope` | App target không thấy module chỉ vì `import AppShell` | `import Types` / `import Storage`… (App target import được mọi module của package dù chỉ link product `AppShell`) |
 | `sending 'content' risks causing data races` | Truyền `UNMutableNotificationContent` (không Sendable) qua `await` | Truyền chuỗi, tạo content bên trong hàm async |
 | `call to main actor-isolated static method 'pokemonId(from:)'` trong test | Target `Navigation` mặc định MainActor | Đánh `@MainActor` cho struct test |
 | UI test: `press(forDuration:thenDragTo:)` không nhận `XCUICoordinate` | API kéo từ element chỉ nhận element | `bug.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.1, thenDragTo: <coordinate>)` |

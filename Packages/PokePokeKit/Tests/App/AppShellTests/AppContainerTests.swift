@@ -1,13 +1,14 @@
-import AppCommon
-import AppState
-import Core
+import ChatDomain
 import Domain
 import FeatureAuth
 import FeatureExplore
 import Foundation
 import Navigation
+import QuizDomain
+import SharedState
 import TestSupport
 import Testing
+import Types
 
 @testable import AppShell
 

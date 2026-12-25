@@ -4,41 +4,74 @@ import PackageDescription
 /// Target có UI / ViewModel: mặc định chạy trên MainActor.
 let mainActor: [SwiftSetting] = [.defaultIsolation(MainActor.self)]
 
-let featureDeps: [Target.Dependency] = ["Core", "Localization", "DesignSystem", "Domain", "AppState", "Navigation"]
-// Domain, Core, Networking, AppCommon, AppData KHÔNG dùng defaultIsolation: model / repository chạy ở mọi luồng.
-// AppState cũng không: store (SessionStore, FavouritesStore) tự ghi @MainActor, enum lồng bên trong vẫn nonisolated.
+let featureDeps: [Target.Dependency] = ["Types", "Localization", "DesignSystem", "Domain", "SharedState", "Navigation"]
+// Types, Storage, Networking, Domain, AppData, *Domain, *Data KHÔNG dùng defaultIsolation: model / repository chạy ở mọi
+// luồng. SharedState cũng không: store (SessionStore, FavouritesStore) tự ghi @MainActor, enum lồng bên trong vẫn nonisolated.
 
-/// Thư mục nhóm của target trong `Sources/` và `Tests/` (CLAUDE.md, "Cấu trúc thư mục"). Tên module không đổi.
+/// Thư mục nhóm của target trong `Sources/` và `Tests/` (CLAUDE.md, "Cấu trúc thư mục"). Tên module không phụ thuộc nhóm.
+/// `DesignSystem`, `Localization`, `Navigation` đứng thẳng dưới `Sources/`: không có nhóm (`nil`).
 enum Group: String {
     case core = "Core"  // hạ tầng không biết gì về app này
-    case common = "Common"  // dùng chung giữa các feature, biết về app
-    case business = "Business"  // model, repository
+    case business = "Business"  // model, repository, trạng thái chung
     case features = "Features"
+    case embedded = "Embedded"  // mỗi trang đa nền tảng nhúng vào app một target cầu nối
     case app = "App"  // dựng và ghép app
 }
 
+/// `folder` mặc định trùng tên target; chỉ khác ở tính năng chia `Domain` / `Data` / `Presentation`.
+func directory(_ group: Group?, _ folder: String) -> String {
+    group.map { "\($0.rawValue)/\(folder)" } ?? folder
+}
+
 func target(
-    _ group: Group, _ name: String, _ dependencies: [Target.Dependency] = [], resources: [Resource]? = nil,
-    swiftSettings: [SwiftSetting]? = nil
+    _ group: Group?, _ name: String, _ dependencies: [Target.Dependency] = [], folder: String? = nil,
+    resources: [Resource]? = nil, swiftSettings: [SwiftSetting]? = nil
 ) -> Target {
     .target(
-        name: name, dependencies: dependencies, path: "Sources/\(group.rawValue)/\(name)", resources: resources,
-        swiftSettings: swiftSettings)
+        name: name, dependencies: dependencies, path: "Sources/\(directory(group, folder ?? name))",
+        resources: resources, swiftSettings: swiftSettings)
 }
 
 /// Test của target `<name>`: `Tests/<nhóm>/<name>Tests`.
 func tests(
-    _ group: Group, _ name: String, _ dependencies: [Target.Dependency] = [], resources: [Resource]? = nil,
-    swiftSettings: [SwiftSetting]? = nil
+    _ group: Group?, _ name: String, _ dependencies: [Target.Dependency] = [], folder: String? = nil,
+    resources: [Resource]? = nil, swiftSettings: [SwiftSetting]? = nil
 ) -> Target {
     .testTarget(
         name: "\(name)Tests", dependencies: [.byName(name: name)] + dependencies,
-        path: "Tests/\(group.rawValue)/\(name)Tests", resources: resources, swiftSettings: swiftSettings)
+        path: "Tests/\(directory(group, folder ?? "\(name)Tests"))", resources: resources, swiftSettings: swiftSettings)
 }
 
+/// Tính năng gọn trong một target: `Features/Feature<X>/`.
 let featureNames = [
-    "Onboarding", "Auth", "Home", "Details", "Explore", "Favourite", "Profile", "Credit", "Quiz", "Chat", "Store",
+    "Onboarding", "Auth", "Home", "Details", "Explore", "Favourite", "Profile", "Credit", "Shop",
 ].map { "Feature\($0)" }
+
+/// Tính năng có dữ liệu riêng: ba target `<X>Domain`, `<X>Data`, `Feature<X>` trong `Features/Feature<X>/`.
+/// Chỉ `AppShell` phụ thuộc `<X>Data`.
+let dataFeatures = ["Quiz", "Chat"]
+let allFeatureNames = featureNames + dataFeatures.map { "Feature\($0)" }
+
+func dataFeatureTargets(_ name: String) -> [Target] {
+    let feature = "Feature\(name)"
+    return [
+        target(.features, "\(name)Domain", ["Types", "Domain"], folder: "\(feature)/Domain"),
+        target(
+            .features, "\(name)Data", ["Types", "Networking", "Domain", "AppData", .byName(name: "\(name)Domain")],
+            folder: "\(feature)/Data"),
+        target(
+            .features, feature, featureDeps + [.byName(name: "\(name)Domain")], folder: "\(feature)/Presentation",
+            swiftSettings: mainActor),
+    ]
+}
+
+func dataFeatureTests(_ name: String) -> [Target] {
+    let feature = "Feature\(name)"
+    return [
+        tests(.features, "\(name)Data", ["AppData", "TestSupport"], folder: "\(feature)/Data"),
+        tests(.features, feature, ["TestSupport"], folder: "\(feature)/Presentation", swiftSettings: mainActor),
+    ]
+}
 
 let package = Package(
     name: "PokePokeKit",
@@ -51,38 +84,45 @@ let package = Package(
         .library(name: "RewardsHost", targets: ["RewardsHost"]),
     ],
     targets: [
-        target(.core, "Core"),
-        target(.core, "Networking", ["Core"]),
+        target(.core, "Types"),
+        target(.core, "Storage"),
+        target(.core, "Networking", ["Types"]),
 
-        target(.common, "AppCommon", ["Networking"]),
-        target(.common, "AppState", ["Core", "Domain"]),
-        target(.common, "Navigation", ["Core", "Domain"], swiftSettings: mainActor),
-        target(.common, "DesignSystem", ["Core", "Localization"], swiftSettings: mainActor),
-        target(.common, "Localization", ["Core"], resources: [.process("Resources")]),
+        target(nil, "DesignSystem", ["Types", "Localization"], swiftSettings: mainActor),
+        target(nil, "Localization", ["Types"], resources: [.process("Resources")]),
+        target(nil, "Navigation", ["Types", "Domain"], swiftSettings: mainActor),
 
-        target(.business, "Domain", ["Core"]),
-        target(.business, "AppData", ["Core", "Networking", "AppCommon", "Domain"]),
-    ] + featureNames.map { target(.features, $0, featureDeps, swiftSettings: mainActor) } + [
-        target(
-            .app, "AppShell",
-            featureDeps + ["Networking", "AppCommon", "AppData"] + featureNames.map { .byName(name: $0) },
-            swiftSettings: mainActor),
-        // Trang CMP (I25): cầu nối IosHostApi qua HTTPClient. Target duy nhất dùng PokePokeRewards (Frameworks/README.md).
-        .binaryTarget(name: "PokePokeRewards", path: "Frameworks/PokePokeRewards.xcframework"),
-        target(.app, "RewardsHost", ["Core", "Networking", "PokePokeRewards"]),
-        // Chỉ test target được phụ thuộc: không thuộc nhóm nào.
-        .target(name: "TestSupport", dependencies: ["Core", "Domain", "Networking", "Navigation"], path: "Sources/TestSupport"),
+        target(.business, "Domain", ["Types"]),
+        target(.business, "AppData", ["Types", "Storage", "Networking", "Domain"]),
+        target(.business, "SharedState", ["Types", "Storage", "Domain"]),
+    ] + featureNames.map { target(.features, $0, featureDeps, swiftSettings: mainActor) }
+        + dataFeatures.flatMap(dataFeatureTargets) + [
+            target(
+                .app, "AppShell",
+                featureDeps + ["Storage", "Networking", "AppData"]
+                    + dataFeatures.flatMap { [.byName(name: "\($0)Domain"), .byName(name: "\($0)Data")] }
+                    + allFeatureNames.map { .byName(name: $0) },
+                swiftSettings: mainActor),
+            // Trang CMP (I25): cầu nối IosHostApi qua HTTPClient. Target duy nhất dùng PokePokeRewards (Frameworks/README.md).
+            .binaryTarget(name: "PokePokeRewards", path: "Frameworks/PokePokeRewards.xcframework"),
+            target(.embedded, "RewardsHost", ["Types", "Networking", "PokePokeRewards"]),
+            // Chỉ test target được phụ thuộc: không thuộc nhóm nào.
+            target(
+                nil, "TestSupport",
+                ["Types", "Storage", "Domain", "Networking"]
+                    + dataFeatures.map { .byName(name: "\($0)Domain") }),
 
-        tests(.core, "Core", ["TestSupport"]),
-        tests(.core, "Networking", ["TestSupport"]),
-        tests(.common, "AppCommon", ["Networking", "TestSupport"]),
-        tests(.common, "AppState", ["TestSupport"]),
-        tests(.common, "Navigation", ["Domain"], swiftSettings: mainActor),
-        tests(.common, "DesignSystem", swiftSettings: mainActor),
-        tests(.common, "Localization"),
-        tests(.business, "AppData", ["AppCommon", "AppState", "TestSupport"], resources: [.copy("Fixtures")]),
-    ] + featureNames.map { tests(.features, $0, ["TestSupport"], swiftSettings: mainActor) } + [
-        tests(.app, "AppShell", ["AppCommon", "TestSupport"], swiftSettings: mainActor),
-        tests(.app, "RewardsHost", ["AppCommon", "TestSupport"]),
-    ]
+            tests(.core, "Types"),
+            tests(.core, "Storage", ["TestSupport"]),
+            tests(.core, "Networking", ["TestSupport"]),
+            tests(nil, "DesignSystem", swiftSettings: mainActor),
+            tests(nil, "Localization"),
+            tests(nil, "Navigation", ["Domain"], swiftSettings: mainActor),
+            tests(.business, "AppData", ["SharedState", "TestSupport"], resources: [.copy("Fixtures")]),
+            tests(.business, "SharedState", ["TestSupport"]),
+        ] + featureNames.map { tests(.features, $0, ["TestSupport"], swiftSettings: mainActor) }
+        + dataFeatures.flatMap(dataFeatureTests) + [
+            tests(.app, "AppShell", ["AppData", "TestSupport"], swiftSettings: mainActor),
+            tests(.embedded, "RewardsHost", ["AppData", "TestSupport"]),
+        ]
 )

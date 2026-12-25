@@ -1,7 +1,8 @@
-import Core
 import Domain
 import Foundation
 import Networking
+import Storage
+import Types
 
 /// Heartbeat (api.md §11). Installation id + lần gửi cuối lưu ở UserDefaults (plan.md §7): gỡ app → id mới.
 public struct HeartbeatRepositoryImpl: HeartbeatRepository {

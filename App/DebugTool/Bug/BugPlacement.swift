@@ -1,4 +1,4 @@
-import Core
+import Storage
 import UIKit
 
 enum BugSide: String, Equatable { case left, right }

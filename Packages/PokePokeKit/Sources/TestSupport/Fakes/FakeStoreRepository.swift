@@ -1,6 +1,6 @@
-import Core
 import Domain
 import Synchronization
+import Types
 
 /// Không MainActor, như `FakeCreditRepository`. Lần gọi vượt quá số kết quả đã xếp thì lặp lại cái cuối.
 public final class FakeStoreRepository: StoreRepository {

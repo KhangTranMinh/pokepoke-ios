@@ -1,4 +1,4 @@
-import Core
+import Types
 
 /// Hàng chờ sự kiện trên máy và `POST v1/events` (api.md §15).
 public protocol EventRepository: Sendable {

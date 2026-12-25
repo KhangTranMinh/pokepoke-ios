@@ -1,7 +1,7 @@
-import AppState
-import Core
 import Navigation
 import Observation
+import SharedState
+import Types
 
 @MainActor @Observable
 public final class OnboardingViewModel {

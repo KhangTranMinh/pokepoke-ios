@@ -1,6 +1,6 @@
-import Core
 import Domain
 import Navigation
+import Types
 
 extension AppContainer {
     /// Tạo mới mỗi lần mở trang. Callback của trang đã đóng (chạy muộn) không điều hướng nữa.

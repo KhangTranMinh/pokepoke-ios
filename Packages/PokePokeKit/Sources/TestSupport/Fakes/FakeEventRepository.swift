@@ -1,6 +1,6 @@
-import Core
 import Domain
 import Synchronization
+import Types
 
 /// Hàng chờ sự kiện trong bộ nhớ. Không MainActor: protocol có hàm đồng bộ.
 public final class FakeEventRepository: EventRepository {

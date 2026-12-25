@@ -1,8 +1,8 @@
-import AppState
-import Core
 import Navigation
+import SharedState
 import TestSupport
 import Testing
+import Types
 
 @testable import FeatureOnboarding
 

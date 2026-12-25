@@ -1,10 +1,10 @@
-import AppCommon
-import Core
+import AppData
 import Domain
 import Foundation
 import Networking
 import TestSupport
 import Testing
+import Types
 
 @testable import AppShell
 

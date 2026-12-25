@@ -1,4 +1,4 @@
-import AppCommon
+import AppData
 import Foundation
 import Networking
 import UIKit

@@ -1,7 +1,7 @@
-import AppState
-import Core
 import Domain
 import Observation
+import SharedState
+import Types
 
 /// Lịch sử credit, phân trang theo cursor (api.md §14.2).
 @MainActor @Observable

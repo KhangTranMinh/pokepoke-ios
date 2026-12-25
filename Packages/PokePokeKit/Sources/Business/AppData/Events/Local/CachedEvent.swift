@@ -1,7 +1,7 @@
-import Core
 import Domain
 import Foundation
 import SwiftData
+import Types
 
 /// Một sự kiện đang chờ gửi. Chỉ dùng bên trong `EventCache`.
 @Model

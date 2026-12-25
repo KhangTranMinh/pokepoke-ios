@@ -1,13 +1,14 @@
-import AppCommon
 import AppData
-import AppState
-import Core
+import ChatData
 import Domain
 import FeatureAuth
 import Foundation
 import Localization
 import Navigation
 import Networking
+import QuizData
+import SharedState
+import Storage
 import SwiftData
 import UIKit
 

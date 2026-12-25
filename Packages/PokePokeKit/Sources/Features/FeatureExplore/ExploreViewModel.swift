@@ -1,6 +1,6 @@
-import AppState
 import Navigation
 import Observation
+import SharedState
 
 /// Tab Explore: giới thiệu tính năng, không gọi API nào. Đăng nhập do `Router` lo khi mở màn đích.
 @MainActor @Observable

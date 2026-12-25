@@ -1,6 +1,6 @@
-import Core
 import Domain
 import Foundation
+import Types
 
 // Fake repository cho test ViewModel / store. MainActor: test (@MainActor) đặt kết quả rồi gọi, không cần await.
 // Method async của class MainActor thỏa được requirement async của protocol Sendable.

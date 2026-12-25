@@ -1,7 +1,7 @@
-import AppState
-import Core
 import Domain
+import SharedState
 import SwiftUI
+import Types
 
 /// Xem cờ tính năng và ép bật / tắt trên máy này. Server vẫn tự kiểm khi gọi API.
 struct FeatureFlagsView: View {

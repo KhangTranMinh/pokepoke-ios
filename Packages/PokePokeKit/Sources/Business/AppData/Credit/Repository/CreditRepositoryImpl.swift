@@ -1,7 +1,8 @@
-import Core
 import Domain
 import Foundation
 import Networking
+import Storage
+import Types
 
 /// Credit (api.md §14). Số dư gần nhất lưu ở UserDefaults dạng JSON, kèm userId của chủ.
 public struct CreditRepositoryImpl: CreditRepository {

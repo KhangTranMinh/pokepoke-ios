@@ -1,5 +1,5 @@
-import Core
 import Foundation
+import Types
 
 public final class HTTPClient: Sendable {
     private let baseURL: URL

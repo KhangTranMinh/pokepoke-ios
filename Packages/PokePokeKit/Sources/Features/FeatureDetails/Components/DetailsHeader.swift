@@ -1,8 +1,8 @@
-import Core
 import DesignSystem
 import Domain
 import Localization
 import SwiftUI
+import Types
 
 struct DetailsHeader: View {
     let detail: PokemonDetail

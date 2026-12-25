@@ -1,4 +1,4 @@
-import Core
+import Storage
 import Synchronization
 
 public final class InMemorySecureStore: SecureStore {
