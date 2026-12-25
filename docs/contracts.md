@@ -1857,10 +1857,10 @@ struct AccountRepositoryTests {
 }
 ```
 
-Fixture: `Tests/Business/AppDataTests/Fixtures/backend_list_0_20.json`, `backend_detail_25.json`, `backend_detail_133.json`, `backend_search_pikahcu.json` — tải bằng:
+Fixture: `Tests/Business/DataTests/Fixtures/backend_list_0_20.json`, `backend_detail_25.json`, `backend_detail_133.json`, `backend_search_pikahcu.json` — tải bằng:
 
 ```sh
-cd Packages/PokePokeKit/Tests/Business/AppDataTests/Fixtures && B=https://dev.pokepoke-khang.duckdns.org
+cd Packages/PokePokeKit/Tests/Business/DataTests/Fixtures && B=https://dev.pokepoke-khang.duckdns.org
 curl -sf "$B/v1/pokemon?offset=0&limit=20" -o backend_list_0_20.json
 curl -sf "$B/v1/pokemon/25" -o backend_detail_25.json
 curl -sf "$B/v1/pokemon/133" -o backend_detail_133.json
@@ -2239,7 +2239,7 @@ public final class CallRecorder<Value: Sendable>: Sendable {
 
 ## 9. `AppShell/Container/AppContainer.swift` (đã chạy thử)
 
-> **I31a:** `AppContainer*.swift` ở `AppShell/Container/`, mỗi relay một file ở `AppShell/Relays/`, `DeviceEnvironment` / `NotificationPermission` / `BackgroundTaskRunner` ở `AppShell/System/`, wrapper giữ ViewModel ở `AppShell/Screens/`, trang nhúng ở `AppShell/Rewards/`, view con của `RootView` ở `AppShell/Components/`.
+> **I31a:** `AppContainer*.swift` ở `AppShell/Container/`, mỗi relay một file ở `AppShell/Relays/`, `DeviceEnvironment` / `NotificationPermission` / `BackgroundTaskRunner` ở `AppShell/System/`, wrapper giữ ViewModel ở `AppShell/Screens/`, trang nhúng ở `Embedded/Shared/`, `AdaptiveSplit` / nút chat nổi ở `DesignSystem/Components/` (I31d).
 
 > **I18: đã tách thành** `AppContainer.swift` (class + init + factory), `AppContainer+Live.swift` (`static func live`, `UITestNotificationPermission` cho `-uitest-reset`), `Relays.swift` (`UnauthorizedRelay`, `TokenRefreshRelay`), `DeviceEnvironment.swift`. `AppContainer.init` không còn giá trị mặc định cho `notificationPermission` / `heartbeatRepository` (`NoHeartbeatRepository` đã xoá, `NoNotificationPermission` đổi thành `UITestNotificationPermission`): test truyền fake rõ ràng.
 

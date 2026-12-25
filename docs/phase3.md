@@ -43,7 +43,7 @@
 ## 4. Kho quà (CMP), bộ sưu tập (Flutter)
 
 - Hợp đồng `HostApi`: `../pokepoke-backend/docs/ideas-261225/crossplatform-tasks.md` (chuyển sang repo `pokepoke-crossplatform` khi có).
-- Target `RewardsHost` (I25) chứa cầu nối và `RewardsPageViewController`; I29 thêm callback nạp credit / số dư / `screen_viewed`. `AppShell` không link framework: App target đưa hàm dựng trang (`App/CrossPlatform/RewardsHosting.swift`) vào `RootView`.
+- Target `RewardsHost` (I25) chứa cầu nối và `RewardsPageViewController`; I29 thêm callback nạp credit / số dư / `screen_viewed`. Phần giữ trang (`EmbeddedPage*`, `RewardsPageActions`) ở `Embedded/Shared`, `CollectionHost` dùng lại. `AppShell` không link framework: App target đưa hàm dựng trang (`App/CrossPlatform/RewardsHosting.swift`) vào `RootView`.
 - Cầu nối gọi qua `HTTPClient` nên có đủ Bearer, refresh, header. `suspend` của Kotlin thành `async` ở Swift: hủy `Task` phải hủy request.
 - Kho quà (I29): **push** toàn màn hình trong stack của tab Explore, không `fullScreenCover` (màn nạp phải đè lên được rồi Back về trang, và sheet thanh toán nằm ở `RootView`). Đóng thì về Explore. Mất phiên → đóng trang, mở sheet Login. Chi tiết: screens.md §12.
 

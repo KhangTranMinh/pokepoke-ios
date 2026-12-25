@@ -1,4 +1,5 @@
 import DesignSystem
+import EmbeddedShared
 import FeatureAuth
 import FeatureExplore
 import FeatureFavourite

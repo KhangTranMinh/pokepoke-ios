@@ -89,14 +89,14 @@ xcrun simctl push booted com.khangtm.pokepoke.dev scripts/push/random-pokemon-de
 
 ## 4. iPad (split view)
 
-- `AdaptiveSplit` (`AppShell/Components/AdaptiveSplit.swift`) dùng **cùng một path** cho iPhone và iPad: iPhone = `NavigationStack(path:)`; iPad = `NavigationSplitView`, cột phải hiển thị `path[0]` và push `path[1...]`. Xoay máy / Split View đa nhiệm đổi size class giữa chừng vẫn giữ màn đang xem.
+- `AdaptiveSplit` (`DesignSystem/Components/AdaptiveSplit.swift`) dùng **cùng một path** cho iPhone và iPad: iPhone = `NavigationStack(path:)`; iPad = `NavigationSplitView`, cột phải hiển thị `path[0]` và push `path[1...]`. Xoay máy / Split View đa nhiệm đổi size class giữa chừng vẫn giữ màn đang xem.
 - Cột phải khi chưa chọn: `ContentUnavailableView(home_select_pokemon)`. Cột trái rộng 340–520pt (đủ 2 cột card).
 - Chọn Pokémon khác ở cột trái → `router.show` thay path → cột phải dựng lại (`.id(first)`).
 - **Đã chạy thử** trên `iPad Pro 11-inch (M5)`: lưới bên trái tải dữ liệu thật, cột phải hiện placeholder, tiếng Việt khi chạy với `-AppleLanguages (vi)`.
 
 ## 5. `AppShell/RootView.swift` (đã chạy thử)
 
-> **I31a:** `RootView.swift` còn ở gốc `AppShell`; `AdaptiveSplit` ở `Components/`, các wrapper `XxxScreen` ở `Screens/`.
+> **I31a:** `RootView.swift` còn ở gốc `AppShell`; `AdaptiveSplit` ở `DesignSystem/Components/` (I31d), các wrapper `XxxScreen` ở `Screens/`.
 
 Bản nháp: tab Favourite / Me và các `destination` còn là `Text(verbatim:)` giữ chỗ — task tương ứng thay bằng view thật (ghi chú `// Ixx:` trong code).
 

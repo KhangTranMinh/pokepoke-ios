@@ -1,3 +1,4 @@
+import EmbeddedShared
 import Localization
 import SwiftUI
 

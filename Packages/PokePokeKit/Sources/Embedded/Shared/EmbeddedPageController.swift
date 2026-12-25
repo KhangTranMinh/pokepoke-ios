@@ -1,6 +1,6 @@
 import UIKit
 
-final class EmbeddedPageController: UIViewController {
+public final class EmbeddedPageController: UIViewController {
     private let page: EmbeddedPage
     private let closed: @MainActor () -> Void
     private var isClosed = false
@@ -16,7 +16,7 @@ final class EmbeddedPageController: UIViewController {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    override func viewDidLoad() {
+    public override func viewDidLoad() {
         super.viewDidLoad()
         let child = page.controller
         addChild(child)
@@ -27,7 +27,7 @@ final class EmbeddedPageController: UIViewController {
     }
 
     /// Vuốt cạnh sẽ gỡ cả trang từ màn trong (giỏ, đang gửi đơn): tắt, dùng nút của trang.
-    override func viewDidAppear(_ animated: Bool) {
+    public override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         guard let navigationController else { return }
         var gestures = [navigationController.interactivePopGestureRecognizer]
@@ -36,7 +36,7 @@ final class EmbeddedPageController: UIViewController {
         for gesture in disabledGestures { gesture.isEnabled = false }
     }
 
-    override func viewWillDisappear(_ animated: Bool) {
+    public override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         for gesture in disabledGestures { gesture.isEnabled = true }
         disabledGestures = []

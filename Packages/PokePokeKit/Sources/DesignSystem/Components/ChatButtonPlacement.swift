@@ -1,8 +1,7 @@
-import FeatureChat
 import SwiftUI
 
 extension View {
-    func chatButton(isVisible: Bool, inset: Bool = true, action: @escaping () -> Void) -> some View {
+    public func chatButton(isVisible: Bool, inset: Bool = true, action: @escaping () -> Void) -> some View {
         modifier(ChatButtonPlacement(isVisible: isVisible, inset: inset, action: action))
     }
 }
