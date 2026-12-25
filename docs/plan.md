@@ -93,6 +93,7 @@ Luật bắt buộc (checklist §10):
 | `FeatureDetails` | (như trên) | Details | `FeatureDetailsTests` |
 | `FeatureFavourite` | (như trên) | Tab Favourite | `FeatureFavouriteTests` |
 | `FeatureExplore` | (như trên) | Tab Explore, danh sách thẻ `ExploreCard` | `FeatureExploreTests` |
+| `FeatureQuiz` | (như trên) | Quiz (trong tab Explore) | `FeatureQuizTests` |
 | `FeatureProfile` | (như trên) | Tab Me, Sessions | `FeatureProfileTests` |
 | `RewardsHost` | Core, Networking, `PokePokeRewards` (binary) | Trang CMP (I25): cầu nối `IosHostApi` qua `HTTPClient`, `RewardsPageViewController`. Target duy nhất link framework ở `Frameworks/`; product riêng, chỉ App target dùng (debug tool, tới I29) | `RewardsHostTests` |
 | `AppShell` | **tất cả** trừ `RewardsHost` | `AppContainer`, `RootView`, `AdaptiveSplit`, xin quyền notification, trigger heartbeat | `AppShellTests` |

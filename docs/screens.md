@@ -811,8 +811,28 @@ Test: tải / lỗi / sắp xếp; revoke phiên hiện tại bị bỏ qua; rev
 
 Tab `.explore`, `.navigationTitle(explore_title)`, `NavigationStack` (iPhone và iPad). ViewModel giữ trong `AppContainer.explore`. Không gọi API nào; xem được khi chưa đăng nhập.
 
-- **Thẻ** (`ExploreCard.all`, theo thứ tự hiển thị): `id`, `route`, `systemImage`; text `explore_<id>_title` / `_text` / `_action`. Thẻ ẩn khi cờ `route.feature` tắt. Hiện `all` còn rỗng: I27 thêm `quiz` (`questionmark.circle`), I29 thêm `rewards` (`gift`); text của hai thẻ đã có sẵn.
+- **Thẻ** (`ExploreCard.all`, theo thứ tự hiển thị): `id`, `route`, `systemImage`; text `explore_<id>_title` / `_text` / `_action`. Thẻ ẩn khi cờ `route.feature` tắt. Đang có `quiz` (`questionmark.circle`, §9); I29 thêm `rewards` (`gift`), text đã có sẵn.
 - **Layout**: `ScrollView` + lưới `adaptive(minimum: 320)`, rộng tối đa 900 (iPhone một cột, iPad hai cột). Mỗi thẻ: hình SF Symbol trên nền `primaryContainer` (ẩn với VoiceOver), tên, giới thiệu, nút hành động, "Cần đăng nhập" khi chưa đăng nhập. Cả thẻ là một nút (id `explore_card_<id>`).
 - **Bấm thẻ**: `router.show(card.route, in: .explore)`. Chưa đăng nhập → sheet Login → đăng nhập xong vào thẳng màn đích; đóng sheet → ở lại Explore.
 - **Không còn thẻ**: ẩn tab (navigation.md §1).
-- Test: thẻ theo cờ, cổng đăng nhập, bấm hai lần, deeplink, ẩn tab (`ExploreViewModelTests`, `ExploreContainerTests`). Không có UI test: trong app chưa có thẻ nào.
+- Test: thẻ theo cờ, cổng đăng nhập, bấm hai lần, deeplink, ẩn tab (`ExploreViewModelTests`, `ExploreContainerTests`). Không có UI test.
+
+## 9. Quiz — `FeatureQuiz` (I27)
+
+`Route.quiz` trong tab Explore (ẩn thanh tab), title `quiz_title`. ViewModel tạo mới mỗi lần mở; quay lại từ Details giữ nguyên câu đang xem.
+
+| `Phase` | Hiển thị |
+|---|---|
+| `loading` | `ProgressView` |
+| `playing` | Lượt hôm nay `used/limit`, số dư (chỉ khi cờ `credit_balance` bật), câu hỏi, bóng đen, 4 nút tên (`PokemonFormat.displayName`). Lựa chọn sai bị khóa; sau khi sai hiện "Còn N lượt thử" |
+| `submitting(optionId)` | Khóa cả 4 nút, spinner ở nút đã bấm |
+| `result` | Ảnh màu mờ dần thay bóng đen, "Chính xác!" / "Chưa đúng", tên, `+N credit` khi được cộng, nút đúng viền xanh ✓, nút sai viền đỏ ✗, "Câu tiếp", "Xem Pokémon" (push Details) |
+| `dailyLimit(resetsAt)` | "Mai quay lại nhé", đếm ngược `HH:mm:ss`; về 0 thì tự tải lại **một lần** cho mỗi mốc, còn lại hiện nút "Tải lại" |
+| `noQuiz` | "Chưa có quiz mới" |
+| `failed` | `ErrorView` + Retry (tải danh sách lỗi) |
+
+- Gửi lỗi (mạng, 5xx...): ở `playing`, khóa 4 nút, giữ lựa chọn, hiện lỗi + "Thử lại" gửi **cùng** `optionId`.
+- Quiz không làm được nữa (`.unavailable`) hoặc `result` lạ: bỏ, sang câu sau; hết đợt thì tải đợt mới.
+- Số dư và lượt lấy từ response (thay, không cộng), qua `CreditStore.ticket()` + `update`.
+- Layout: một cột rộng tối đa 600; 2 cột nút, chữ cỡ accessibility thì 1 cột. Ảnh luôn trên nền sáng (kể cả dark mode). VoiceOver: ảnh là "Bóng đen của một Pokémon" tới khi lộ đáp án; kết quả được đọc lên; trạng thái nút có icon và giá trị đọc, không chỉ màu.
+- Test: `QuizViewModelTests`, `QuizRepositoryTests`, `QuizContainerTests`. Không có UI test (cần đăng nhập và API).

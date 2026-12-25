@@ -7,6 +7,7 @@ import FeatureFavourite
 import FeatureHome
 import FeatureOnboarding
 import FeatureProfile
+import FeatureQuiz
 import Localization
 import Navigation
 import SwiftUI
@@ -125,6 +126,7 @@ public struct RootView: View {
         case .details(let id): DetailsScreen(container: container, pokemonId: id)
         case .sessions: SessionsScreen(container: container)
         case .creditHistory: CreditHistoryScreen(container: container)
+        case .quiz: QuizScreen(container: container)
         }
     }
 }
@@ -188,4 +190,13 @@ struct CreditHistoryScreen: View {
     init(container: AppContainer) { _viewModel = State(initialValue: container.makeCreditHistoryViewModel()) }
 
     var body: some View { CreditHistoryView(viewModel: viewModel) }
+}
+
+/// Giữ ViewModel của quiz suốt đời màn (cùng lý do với `DetailsScreen`).
+struct QuizScreen: View {
+    @State private var viewModel: QuizViewModel
+
+    init(container: AppContainer) { _viewModel = State(initialValue: container.makeQuizViewModel()) }
+
+    var body: some View { QuizView(viewModel: viewModel) }
 }

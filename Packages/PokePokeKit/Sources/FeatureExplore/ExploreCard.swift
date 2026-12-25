@@ -18,6 +18,7 @@ public struct ExploreCard: Identifiable, Equatable, Sendable {
     public func isVisible(isEnabled: (AppFeature) -> Bool) -> Bool { route.feature.map(isEnabled) ?? true }
 
     /// Thẻ theo thứ tự hiển thị; thêm tính năng = thêm một dòng ở đây (quiz: I27, kho quà: I29).
-    /// Chưa có màn đích nào nên còn rỗng: tab Explore đang ẩn.
-    public static let all: [ExploreCard] = []
+    public static let all: [ExploreCard] = [
+        ExploreCard(id: "quiz", route: .quiz, systemImage: "questionmark.circle")
+    ]
 }

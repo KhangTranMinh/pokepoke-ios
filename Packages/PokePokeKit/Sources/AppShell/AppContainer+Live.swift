@@ -76,6 +76,7 @@ extension AppContainer {
             featureFlagsRepository: FeatureFlagsRepositoryImpl(client: client, store: defaults),
             creditRepository: CreditRepositoryImpl(client: client, store: defaults),
             eventRepository: EventRepositoryImpl(client: client, store: defaults, container: database),
+            quizRepository: QuizRepositoryImpl(client: client),
             usageSessionId: usageSessionId
         )
         container.httpClient = client

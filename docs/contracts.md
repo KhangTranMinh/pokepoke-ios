@@ -2821,3 +2821,17 @@ Hợp đồng server: api.md §15.
 | `AppShell` | `AppContainer.explore`, `init(..., exploreCards: = ExploreCard.all)`; `RootView` chỉ dựng tab khi `explore.isVisible` |
 
 Thêm một lối vào (I27, I29): `Route` mới (`requiresLogin`, `feature`, tên màn, `destination` ở `RootView`, `signedOut()` nếu có dữ liệu user) + **một dòng** trong `ExploreCard.all`.
+
+## 17. Quiz (đặc tả, I27)
+
+Hợp đồng server: api.md §16.
+
+| Chỗ | Nội dung |
+|---|---|
+| `Core/AppScreen` | thêm `quiz` |
+| `Domain` | `Quiz`, `QuizOption`, `QuizDaily`, `QuizBatch`, `QuizEmptyReason`, `QuizVerdict` (lạ → `.unknown`), `QuizAnswer`, `QuizAnswerOutcome` (`answered`, `unavailable`, `dailyLimit(resetsAt:)`); `QuizRepository`: `random()`, `answer(quizId:optionId:)` |
+| `AppData/QuizRepositoryImpl` | `GET v1/quizzes/random?limit=10`, `POST v1/quizzes/{id}/answer` (dùng `sendRaw` để đọc `resetsAt`); `404`, `409 quiz_already_answered`, `400 invalid_parameter` → `.unavailable`; `409 quiz_daily_limit` → `.dailyLimit` |
+| `FeatureQuiz` | `QuizViewModel` (`phase`, `quiz`, `daily`, `attemptsLeft`, `wrongOptionIds`, `sendError`, `failedOptionId`, `balance`; `start()`, `load()`, `choose(_:)`, `retry()`, `next()`, `waitForReset()`, `showPokemon()`) + `QuizView` |
+| `Navigation` | `Route.quiz` (cần đăng nhập, cờ `quiz`); deeplink `quiz` → tab Explore + `[.quiz]`; `Router.signedOut()` gỡ màn này |
+| `FeatureExplore` | `ExploreCard.all` có thẻ `quiz` |
+| `AppShell` | `AppContainer.init(..., quizRepository:)`, `makeQuizViewModel()`; `RootView.QuizScreen` |
