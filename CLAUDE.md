@@ -6,6 +6,7 @@ App iOS (SwiftUI) của Poke Poke. Tài liệu: [`docs/`](docs/). App Android: `
 
 - Remote: `https://github.com/KhangTranMinh/pokepoke-ios.git` (branch chính: `main`).
 - **Chỉ user merge PR** — agent không bao giờ merge, không push thẳng `main` (trừ commit khởi tạo repo), không force push `main`.
+- **Không bao giờ xoá branch `release/*`**, ở local lẫn remote, kể cả khi đã merge, đã phát hành, hoặc khi được nhờ dọn branch cũ / branch đã merge (khi dọn thì bỏ qua các branch này).
 - **Chỉ được dùng token trong `configs/credentials/.env` (biến `GITHUB_TOKEN`)** cho mọi thao tác với GitHub của project này. KHÔNG dùng token/credential global (osxkeychain, `gh auth`, `GITHUB_TOKEN`/`GH_TOKEN` có sẵn trong shell, ...).
 - `git push/pull/fetch`: repo đã cấu hình credential helper local (`git config --local credential.helper`) đọc token từ `configs/credentials/.env` và tắt helper global. Không sửa / không thêm helper khác; không nhúng token vào remote URL.
 - `gh` CLI / GitHub API: luôn truyền token từ file, ví dụ:
