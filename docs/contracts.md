@@ -1,6 +1,8 @@
 # Contracts — kiểu và protocol Swift
 
 > Code đánh dấu **(đã chạy thử)** đã compile + test xanh trên Xcode 27.3 (Swift 6.4, strict concurrency) trong project nháp, cùng `make check` (47 test package + 14 test app). **Copy nguyên văn** vào đúng đường dẫn (`Packages/PokePokeKit/Sources/<Target>/<File>`), đừng "cải tiến". Phần **đặc tả** (bảng, chữ ký) viết theo đúng tên / chữ ký ghi ở đây. Luật tầng: [plan.md](plan.md) §3.
+>
+> **Đường dẫn từ I31a:** mỗi file một kiểu chính, `Domain` / `AppData` chia thư mục theo tính năng (CLAUDE.md, "Cấu trúc thư mục"). Khối code dài cũ gộp nhiều kiểu: tên file thật ghi ở tiêu đề / ghi chú của từng mục; **đừng gộp lại khi chép**.
 
 ## 0. Ba mẫu cần nhớ
 
@@ -481,7 +483,7 @@ public let pokemonGridColumns = [GridItem(.adaptive(minimum: 150), spacing: 12)]
 }
 ```
 
-### 3.2. Màu — `DesignSystem/PokeColor.swift` (đặc tả, I03)
+### 3.2. Màu — `DesignSystem/Theme/PokeColor.swift` (đặc tả, I03)
 
 `public enum PokeColor` với `static let <role>: Color`, mỗi màu tạo bằng `Color(UIColor { $0.userInterfaceStyle == .dark ? dark : light })` từ hex (viết helper `UIColor(hex: 0xB8401F)`). **Bắt buộc:** hàm tạo màu động là `nonisolated` và closure ghi `@Sendable` (`private nonisolated static func adaptive(light:dark:)`, `UIColor { @Sendable trait in … }`) — DesignSystem có default isolation MainActor, closure mặc định thành `@MainActor` nhưng UIKit gọi nó ở render thread → crash `_dispatch_assert_queue_fail` (đã gặp ở I06a):
 
@@ -661,12 +663,14 @@ public enum ClientHeaders {
 
 `Domain` là Swift thuần, không biết luồng UI: model là `struct` `Sendable` **không `Codable`**, protocol repository trả `throws(AppError)`. Store `@MainActor @Observable` dùng chung toàn app (trạng thái đăng nhập, favourite, heartbeat) nằm ở target riêng **`AppState`** (phụ thuộc Core + Domain); Feature và `AppShell` import `AppState` khi cần store.
 
-### 5.1. `Domain/PokemonModels.swift` (đã chạy thử)
+### 5.1. Model Pokémon — `Domain/Pokemon/` (đã chạy thử)
+
+> **I31a:** mỗi kiểu một file cùng tên trong `Domain/Pokemon/` (`StatType` nằm cạnh `PokemonStat`, `EvolutionTrigger` cạnh `EvolutionCondition`, `pokemonPageSize` ở `PokemonPage.swift`, `pokemonSearchLimit` ở `SearchOutcome.swift`); `Snapshot` ở `Domain/Shared/`.
 
 ```swift
 import Foundation
 
-/// Model Domain KHÔNG Codable: cách lưu là việc của AppData (CacheRecords.swift).
+/// Model Domain KHÔNG Codable: cách lưu là việc của AppData (PokemonSummaryRecord, PokemonDetailRecord).
 /// thumbnailURL: list / grid / favourite / cây tiến hóa; imageURL: header Details. URL tuyệt đối do backend trả.
 public struct PokemonSummary: Equatable, Hashable, Sendable {
     public let id: Int
@@ -781,7 +785,9 @@ public enum SearchOutcome: Equatable, Sendable {
 }
 ```
 
-### 5.2. `Domain/AccountModels.swift` (đã chạy thử)
+### 5.2. Model tài khoản (đã chạy thử)
+
+> **I31a:** `Domain/Auth/` (`Session`, `DeviceSession`), `Domain/Favourite/FavouritePokemon.swift`, `Domain/Heartbeat/` (`HeartbeatDeviceInfo`, `HeartbeatRecord`); mỗi kiểu một file.
 
 ```swift
 import Foundation
@@ -839,7 +845,23 @@ public struct HeartbeatRecord: Equatable, Sendable {
 }
 ```
 
-### 5.3. `Domain/Repositories.swift` (đã chạy thử)
+### 5.3. Protocol repository — `Domain/<Tính năng>/<Tên>Repository.swift` (đã chạy thử)
+
+> **I31a:** một file một protocol (không còn `Domain/Repositories.swift`); khối code dưới gộp cho dễ đọc.
+>
+> | Protocol | File trong `Domain/` | Cài đặt trong `AppData/` |
+> |---|---|---|
+> | `PokemonRepository` | `Pokemon/` | `Pokemon/PokemonRepositoryImpl.swift` |
+> | `FavouritesRepository` | `Favourite/` | `Favourite/FavouritesRepositoryImpl.swift` |
+> | `AuthRepository` | `Auth/` | `Auth/AuthRepositoryImpl.swift` |
+> | `HeartbeatRepository` | `Heartbeat/` | `Heartbeat/HeartbeatRepositoryImpl.swift` |
+> | `FeatureFlagsRepository` | `FeatureFlags/` | `FeatureFlags/FeatureFlagsRepositoryImpl.swift` |
+> | `AppConfigRepository` | `AppUpdate/` | `AppUpdate/AppConfigRepositoryImpl.swift` |
+> | `CreditRepository` | `Credit/` | `Credit/CreditRepositoryImpl.swift` |
+> | `QuizRepository` | `Quiz/` | `Quiz/QuizRepositoryImpl.swift` |
+> | `EventRepository` | `Events/` | `Events/EventRepositoryImpl.swift` |
+> | `ChatRepository` | `Chat/` | `Chat/ChatRepositoryImpl.swift` |
+> | `StoreRepository` | `Store/` | `Store/StoreRepositoryImpl.swift` |
 
 ```swift
 import Core
@@ -1076,9 +1098,9 @@ Logic `trigger`: `signature = "\(userId ?? "null")|\(info.locale)|\(info.pushEna
 
 `@Model` chỉ dùng trong `@ModelActor` (actor có `modelContext` riêng) — ra ngoài luôn là struct Domain. Repository là `struct` / `final class` `Sendable`. Mạng trước, mất mạng đọc cache; ghi cache lỗi chỉ log.
 
-### 6.1. `AppData/DTO.swift` (đã chạy thử)
+### 6.1. DTO — `AppData/<Tính năng>/` (đã chạy thử)
 
-> **I18: đã tách thành** `PokemonDTO.swift`, `FavouriteDTO.swift`, `AuthDTO.swift` (user, session tokens, login / refresh / logout body, device session).
+> **I31a:** mỗi DTO một file cùng tên: `AppData/Pokemon/` (`PokemonItemDTO`, `PokemonListDTO`, `PokemonSearchDTO`, `PokemonDetailDTO`), `AppData/Favourite/FavouriteListDTO.swift` (kèm `FavouriteItemDTO`), `AppData/Auth/` (`UserDTO`, `SessionTokensDTO`, `LoginResultDTO`, `RefreshResultDTO`, `RefreshTokenBody`, `GoogleLoginBody`, `DeviceSessionListDTO` kèm `DeviceSessionDTO`).
 
 ```swift
 import Domain
@@ -1159,7 +1181,9 @@ struct DeviceSessionDTO: Decodable, Sendable {
 struct GoogleLoginBody: Encodable, Sendable { let idToken: String }
 ```
 
-### 6.2. `AppData/CacheModels.swift` (đã chạy thử)
+### 6.2. Bảng SwiftData và `AppDatabase` (đã chạy thử)
+
+> **I31a:** `AppData/Pokemon/CachedPokemon.swift`, `AppData/Favourite/CachedFavourite.swift`, `AppData/Shared/` (`CacheValue.swift`, `AppDatabase.swift`). Tên class `@Model` và schema không đổi.
 
 ```swift
 import Domain
@@ -1244,7 +1268,7 @@ public enum AppDatabase {
 }
 ```
 
-### 6.3. `AppData/CacheRecords.swift` (đã chạy thử)
+### 6.3. `AppData/Pokemon/PokemonSummaryRecord.swift`, `PokemonDetailRecord.swift` (đã chạy thử)
 
 ```swift
 import Domain
@@ -1323,7 +1347,7 @@ struct PokemonDetailRecord: Codable, Sendable, Equatable {
 }
 ```
 
-### 6.4. `AppData/PokemonCache.swift` (đã chạy thử)
+### 6.4. `AppData/Pokemon/PokemonCache.swift` (đã chạy thử)
 
 ```swift
 import Domain
@@ -1421,7 +1445,7 @@ actor PokemonCache {
 }
 ```
 
-### 6.5. `AppData/PokemonRepositoryImpl.swift` (đã chạy thử)
+### 6.5. `AppData/Pokemon/PokemonRepositoryImpl.swift` (đã chạy thử)
 
 ```swift
 import Core
@@ -1493,7 +1517,9 @@ public struct PokemonRepositoryImpl: PokemonRepository {
 }
 ```
 
-### 6.6. `AppData/FavouritesRepositoryImpl.swift` (đã chạy thử)
+### 6.6. `AppData/Favourite/FavouritesRepositoryImpl.swift` (đã chạy thử)
+
+> **I31a:** `actor FavouritesCache` nằm ở `AppData/Favourite/FavouritesCache.swift`.
 
 ```swift
 import Core
@@ -1570,7 +1596,9 @@ public struct FavouritesRepositoryImpl: FavouritesRepository {
 }
 ```
 
-### 6.7. `AppData/AuthRepositoryImpl.swift` (đã chạy thử; I17 đổi sang cặp token — §11)
+### 6.7. `AppData/Auth/AuthRepositoryImpl.swift` (đã chạy thử; I17 đổi sang cặp token — §11)
+
+> **I31a:** `TokenStore` nằm ở `AppData/Auth/TokenStore.swift`.
 
 ```swift
 import Core
@@ -1671,7 +1699,7 @@ public final class AuthRepositoryImpl: AuthRepository {
 }
 ```
 
-### 6.8. `AppData/HeartbeatRepositoryImpl.swift` (đặc tả, I14)
+### 6.8. `AppData/Heartbeat/HeartbeatRepositoryImpl.swift` (đặc tả, I14)
 
 `public struct HeartbeatRepositoryImpl: HeartbeatRepository`, init `(client: HTTPClient, store: any KeyValueStore)`:
 - `installationId()`: đọc `heartbeat.installation_id`; thiếu → `UUID().uuidString.lowercased()` rồi lưu.
@@ -1839,6 +1867,8 @@ curl -sf "$B/v1/pokemon/search?q=pikahcu&limit=20" -o backend_search_pikahcu.jso
 
 ### 7.1. `Navigation/Router.swift` (đã chạy thử)
 
+> **I31a:** `AppTab` và `Route` nằm ở `Navigation/AppTab.swift`, `Navigation/Route.swift`.
+
 ```swift
 import Observation
 
@@ -1962,6 +1992,8 @@ public final class Router {
 
 ### 7.2. `Navigation/DeepLink.swift` (đã chạy thử)
 
+> **I31a:** `RandomPokemonPush` nằm ở `Navigation/RandomPokemonPush.swift`.
+
 ```swift
 import Foundation
 
@@ -2011,7 +2043,9 @@ public enum RandomPokemonPush {
 
 ## 8. `TestSupport`
 
-### 8.1. `TestSupport/FakeTransport.swift` (đã chạy thử)
+### 8.1. `TestSupport/Fakes/FakeTransport.swift` (đã chạy thử)
+
+> **I31a:** `actor Gate` nằm ở `TestSupport/Helpers/Gate.swift`.
 
 ```swift
 import Foundation
@@ -2053,7 +2087,9 @@ public final class FakeTransport: HTTPTransport {
 }
 ```
 
-### 8.2. `TestSupport/Fakes.swift` (đã chạy thử)
+### 8.2. `TestSupport/Fakes/` (đã chạy thử)
+
+> **I31a:** một fake một file trong `TestSupport/Fakes/` (cùng `InMemoryKeyValueStore`, `InMemorySecureStore`); `Fixtures` và `ManualSleeper` ở `TestSupport/Helpers/`.
 
 Task thêm repository mới thì thêm fake vào file này (vd. `FakeHeartbeatRepository` ở I14).
 
@@ -2173,7 +2209,7 @@ public enum Fixtures {
 }
 ```
 
-### 8.3. `TestSupport/Recorders.swift` (đã chạy thử)
+### 8.3. `TestSupport/Helpers/CallCounter.swift`, `CallRecorder.swift` (đã chạy thử)
 
 ```swift
 import Synchronization
@@ -2197,7 +2233,9 @@ public final class CallRecorder<Value: Sendable>: Sendable {
 }
 ```
 
-## 9. `AppShell/AppContainer.swift` (đã chạy thử)
+## 9. `AppShell/Container/AppContainer.swift` (đã chạy thử)
+
+> **I31a:** `AppContainer*.swift` ở `AppShell/Container/`, mỗi relay một file ở `AppShell/Relays/`, `DeviceEnvironment` / `NotificationPermission` / `BackgroundTaskRunner` ở `AppShell/System/`, wrapper giữ ViewModel ở `AppShell/Screens/`, trang nhúng ở `AppShell/Rewards/`, view con của `RootView` ở `AppShell/Components/`.
 
 > **I18: đã tách thành** `AppContainer.swift` (class + init + factory), `AppContainer+Live.swift` (`static func live`, `UITestNotificationPermission` cho `-uitest-reset`), `Relays.swift` (`UnauthorizedRelay`, `TokenRefreshRelay`), `DeviceEnvironment.swift`. `AppContainer.init` không còn giá trị mặc định cho `notificationPermission` / `heartbeatRepository` (`NoHeartbeatRepository` đã xoá, `NoNotificationPermission` đổi thành `UITestNotificationPermission`): test truyền fake rõ ràng.
 
@@ -2678,9 +2716,9 @@ public enum TokenRefreshResult: Sendable, Equatable {
 - Request `sendsToken: false` (`v1/auth/google`, `v1/auth/refresh`, `v1/auth/logout`) không bao giờ refresh, không gọi `onUnauthorized` (đúng như cũ vì `sentToken == nil`).
 - Heartbeat: vẫn được refresh (nhánh 1); chỉ không gọi `onUnauthorized` (như cũ).
 
-### 11.2. `AppData/DTO.swift` (đổi)
+### 11.2. DTO của `Auth` (đổi)
 
-> I18: các kiểu mới nằm trong `AppData/AuthDTO.swift` (xem §6.1).
+> I31a: các kiểu mới nằm trong `AppData/Auth/`, mỗi kiểu một file (xem §6.1).
 
 ```swift
 struct SessionTokensDTO: Decodable, Sendable {
@@ -2695,7 +2733,7 @@ struct RefreshTokenBody: Encodable, Sendable { let refreshToken: String }   // d
 ```
 Bỏ `SessionTokenDTO` cũ.
 
-### 11.3. `AppData/AuthRepositoryImpl.swift` (đổi)
+### 11.3. `AppData/Auth/AuthRepositoryImpl.swift` (đổi)
 
 - `Key`: `accessToken = "access_token"`, `accessTokenExpiresAt = "access_token_expires_at"`, `refreshToken = "refresh_token"`, `refreshTokenExpiresAt = "refresh_token_expires_at"`, cùng `user_id`, `email`, `display_name`, `logged_in_at` như cũ. Bỏ `token`, `expires_at`. Ngày lưu dạng epoch giây (`Double` thành chuỗi) như cũ.
 - `TokenStore` giữ cặp `(access: String, refresh: String)?` trong `Mutex`, nạp từ Keychain khi tạo (thiếu một trong hai → `nil`). `public var current: String?` = access token (HTTPClient đọc). Thêm `var refreshToken: String?`, `func set(access:refresh:)`, `func clear()`.
@@ -2704,20 +2742,20 @@ Bỏ `SessionTokenDTO` cũ.
 - `public func refreshTokens(expired expiredAccessToken: String) async -> TokenRefreshResult` (không nằm trong protocol Domain — Domain không biết Networking; AppShell gọi thẳng bản cài đặt):
   1. `tokens.current` khác `expiredAccessToken` và không `nil` → luồng khác đã refresh xong → `.refreshed(accessToken: current)`.
   2. Không có `tokens.refreshToken` → `.loggedOut`.
-  3. Single-flight qua `actor TokenRefresher` (file mới `AppData/TokenRefresher.swift`): giữ `Task<TokenRefreshResult, Never>?` đang chạy; lời gọi đến sau khi đang có task thì `await task.value`; xong thì đặt lại `nil`.
+  3. Single-flight qua `actor TokenRefresher` (file mới `AppData/Auth/TokenRefresher.swift`): giữ `Task<TokenRefreshResult, Never>?` đang chạy; lời gọi đến sau khi đang có task thì `await task.value`; xong thì đặt lại `nil`.
   4. Trong task: `POST v1/auth/refresh` (`sendsToken: false`, body `RefreshTokenBody`) as `RefreshResultDTO` → ghi Keychain 4 khóa token (lỗi → `.failed(.storage)`) → `tokens.set` → `.refreshed(accessToken: mới)`. Lỗi `.server(status: 401, _)` → `.loggedOut`. Lỗi khác → `.failed(error)`.
 - `logout()`: có `tokens.refreshToken` → `POST v1/auth/logout` (`sendsToken: false`, body `RefreshTokenBody`); không có → bỏ qua (không lỗi).
 - `clearLocal()`: `tokens.clear()` + xóa Keychain như cũ.
 - `token()` (Domain) vẫn trả access token: `SessionStore.handleUnauthorized(token:)` so với access token hiện tại nên 401 của token cũ (trước refresh) bị bỏ qua — không đổi.
 
-### 11.4. `AppShell/AppContainer.swift` (đổi)
+### 11.4. `AppShell/Container/AppContainer.swift` (đổi)
 
-> I18: `TokenRefreshRelay` nằm ở `AppShell/Relays.swift`, `live` ở `AppShell/AppContainer+Live.swift` (xem §9).
+> I18: `TokenRefreshRelay` nằm ở `AppShell/Relays/TokenRefreshRelay.swift`, `live` ở `AppShell/Container/AppContainer+Live.swift` (xem §9).
 
 - Thêm `final class TokenRefreshRelay: Sendable` giống `UnauthorizedRelay` (HTTPClient được tạo trước `AuthRepositoryImpl`): `set(_ handler: @escaping @Sendable (String) async -> TokenRefreshResult)`, `refresh(_ token: String) async -> TokenRefreshResult` (chưa set → `.loggedOut`).
 - `live`: tạo relay, truyền `refresh: { await refreshRelay.refresh($0) }` vào `HTTPClient`; tạo `let auth = AuthRepositoryImpl(...)` thành biến riêng rồi `refreshRelay.set { await auth.refreshTokens(expired: $0) }`.
 
-### 11.5. Debug tool (`App/DebugTool/NetworkLog.swift`)
+### 11.5. Debug tool (`App/DebugTool/Network/LoggingTransport.swift`)
 
 Body request / response hiển thị trong Network log: giá trị của các field JSON `accessToken`, `refreshToken`, `idToken` (ở mọi độ sâu) thay bằng `DebugText.mask(...)`. Chỉ đổi bản ghi để hiển thị, không đổi dữ liệu gửi / nhận thật. Body không phải JSON → giữ nguyên.
 
@@ -2757,7 +2795,7 @@ Hợp đồng server: api.md §12. Khác với code mẫu các mục trên:
 | `AppData/AppConfigRepositoryImpl` | `GET v1/app-config?platform=ios`, không token, không cache riêng |
 | `AppState/AppUpdateStore` | `status`: `upToDate` / `available` / `required`; `check()` (lỗi bỏ qua), `requireUpdate(updateURL:)`, `dismissBanner()`, `showsBanner`. `required` không bị gỡ tới khi mở lại app |
 | `AppShell` | `AppContainer.update`, `checkForUpdate()`, `init(..., appConfigRepository:)`; `UpdateRequiredRelay` nối 426 vào store. `RootView`: `required` → thay cả cây view bằng `UpdateRequiredView`; `showsBanner` → `UpdateAvailableBanner` phía trên `TabView` |
-| `DesignSystem/UpdateViews.swift` | `UpdateRequiredView(updateURL:)`, `UpdateAvailableBanner(updateURL:dismiss:)` |
+| `DesignSystem/Components/UpdateRequiredView.swift`, `UpdateAvailableBanner.swift` | `UpdateRequiredView(updateURL:)`, `UpdateAvailableBanner(updateURL:dismiss:)` |
 
 UI test: `UITestNetworkStub` nhận thêm `-uitest-update-required` / `-uitest-update-available` (chỉ Debug).
 

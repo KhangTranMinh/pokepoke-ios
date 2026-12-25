@@ -364,6 +364,8 @@ done
 
 Simulator: tự lấy iPhone đầu tiên có sẵn; ghi đè `make check SIM="iPhone 17"`. Chọn tên trong `Makefile` bằng script riêng vì dấu `(` trong `$(shell ...)` làm `make` báo lỗi "unterminated call".
 
+> **I31a:** `make lint` chạy thêm `scripts/check-structure.sh` (plan.md §4.1).
+>
 > **I18:** `Makefile` thêm `make format` / `make lint` (swift-format, cấu hình `.swift-format`) và `check` chạy `lint` đầu tiên; bản dưới là bản gốc I01.
 >
 > **2026-12-25, rút ngắn test** (`make test-ui` 251 → 128 giây, máy M-series 10 nhân, không bỏ test nào):

@@ -10,7 +10,7 @@
 | App info | Môi trường, version (build), base URL, bundle ID, deeplink scheme |
 | Network log | Mọi request của `HTTPClient` (bọc `HTTPTransport`): method, status (xanh 2xx / cam 4xx / đỏ 5xx + lỗi mạng), thời gian, header (token che), body request / response (JSON in đẹp, cắt ở 64 000 ký tự). Tối đa 200 dòng, trong bộ nhớ. Nút Clear |
 | Storage | UserDefaults của app (`persistentDomain`), Keychain service `<bundleId>.auth` (giá trị che, nút Reveal), file trong `Caches` + `Application Support` (bấm xem nội dung). Chỉ đọc |
-| Feature flags (I22) | Mọi cờ `AppFeature`: giá trị server, ép bật / tắt (lưu trên máy, thắng server), nút tải lại (`FeatureFlagsView.swift`) |
+| Feature flags (I22) | Mọi cờ `AppFeature`: giá trị server, ép bật / tắt (lưu trên máy, thắng server), nút tải lại (`Menu/FeatureFlagsView.swift`) |
 | Deeplink tester | Ô nhập URL + mẫu (bảng navigation.md §2). Open → đóng menu rồi gọi `AppContainer.open` (đúng đường `.onOpenURL`) |
 | Notification | Hẹn notification local sau 3 giây với payload `random_pokemon` (hoặc payload sai `type: other`) — thay `simctl push`; tự xin quyền nếu chưa hỏi |
 
@@ -19,7 +19,7 @@ Không làm (khác Android): xem / query database (iOS không có DB, cache là 
 ## 1. Loại khỏi Prod (quan trọng nhất)
 
 - Code debug tool nằm trong **App target**, thư mục `App/DebugTool/`, **không** nằm trong Swift Package.
-- `configs/Prod.xcconfig` có `EXCLUDED_SOURCE_FILE_NAMES = */App/DebugTool/*` → Prod (Debug + Release) không biên dịch thư mục đó.
+- `configs/Prod.xcconfig` có `EXCLUDED_SOURCE_FILE_NAMES = */App/DebugTool/* */App/DebugTool/*/*` → Prod (Debug + Release) không biên dịch thư mục đó (`*` không đi qua `/`: thêm một mức thư mục con thì thêm một mẫu).
 - Hai chỗ App gọi debug tool (§3) bọc `#if DEBUGTOOL`; cờ `DEBUGTOOL` chỉ bật ở Dev + QA qua biến `DEBUGTOOL_CONDITION`. Quên `#if` → Prod **báo lỗi biên dịch** (không tìm thấy `DebugTool`) chứ không lọt code.
 - **Đừng** làm debug tool thành target / product của `PokePokeKit`: đã thử — App link product đó ở mọi cấu hình (Xcode không cho link package theo cấu hình) và **Prod Release vẫn chứa nguyên code** dù không ai gọi (linker không bỏ).
 - Kiểm tự động trong `make check` (đã chạy thử: `debugtool symbols: Dev Debug=193, Prod Debug=0, Prod Release=0`). `scripts/check-prod-clean.sh` (`chmod +x`):
@@ -67,7 +67,7 @@ DEBUGTOOL_CONDITION = DEBUGTOOL
 ```
 // Không debug tool ở Prod: thư mục App/DebugTool không được biên dịch (docs/debugtool.md §1).
 DEBUGTOOL_CONDITION =
-EXCLUDED_SOURCE_FILE_NAMES = */App/DebugTool/*
+EXCLUDED_SOURCE_FILE_NAMES = */App/DebugTool/* */App/DebugTool/*/*
 ```
 
 `project.yml` (3 chỗ):
@@ -181,7 +181,7 @@ struct DebugContext {
 ```
 
 ```swift
-// App/DebugTool/NetworkLog.swift
+// App/DebugTool/Network/NetworkLog.swift (I31a: LoggingTransport.swift, DebugText.swift tách riêng)
 import Foundation
 import Networking
 import Observation
@@ -282,7 +282,7 @@ enum DebugText {
 ```
 
 ```swift
-// App/DebugTool/BugWindow.swift
+// App/DebugTool/Bug/ (I31a: PassthroughWindow.swift, BugPlacement.swift, BugViewController.swift)
 import Core
 import SwiftUI
 import UIKit
@@ -439,7 +439,7 @@ final class BugViewController: UIViewController, UIAdaptivePresentationControlle
 ```
 
 ```swift
-// App/DebugTool/DebugMenuView.swift
+// App/DebugTool/Menu/DebugMenuView.swift (I31a: DebugRow.swift, DeeplinkTesterView.swift tách riêng)
 import SwiftUI
 
 /// Debug menu. Chỉ tiếng Anh, mọi text dùng `Text(verbatim:)` (không qua Localizable — debug tool không có ở Prod).
@@ -547,7 +547,7 @@ struct DeeplinkTesterView: View {
 ```
 
 ```swift
-// App/DebugTool/NetworkLogView.swift
+// App/DebugTool/Network/NetworkLogView.swift (I31a: NetworkRow.swift, NetworkEntryView.swift, CodeText.swift tách riêng)
 import SwiftUI
 
 struct NetworkLogView: View {
@@ -631,7 +631,7 @@ struct CodeText: View {
 ```
 
 ```swift
-// App/DebugTool/StorageInspector.swift
+// App/DebugTool/Storage/StorageInspector.swift
 import Foundation
 import Security
 
@@ -702,7 +702,7 @@ enum StorageInspector {
 ```
 
 ```swift
-// App/DebugTool/StorageView.swift
+// App/DebugTool/Storage/StorageView.swift
 import SwiftUI
 
 struct StorageView: View {
@@ -761,7 +761,7 @@ struct StorageView: View {
 ```
 
 ```swift
-// App/DebugTool/NotificationTester.swift
+// App/DebugTool/Notification/NotificationTester.swift
 import SwiftUI
 import UserNotifications
 

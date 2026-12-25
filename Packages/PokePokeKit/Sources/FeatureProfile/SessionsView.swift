@@ -1,6 +1,4 @@
-import Core
 import DesignSystem
-import Domain
 import Localization
 import SwiftUI
 
@@ -48,63 +46,4 @@ public struct SessionsView: View {
             }
         }
     }
-}
-
-func sessionName(_ device: DeviceSession) -> String {
-    device.deviceName.isEmpty ? L10n.string("profile_sessions_unknown_device") : device.deviceName
-}
-
-struct SessionsList: View {
-    let devices: [DeviceSession]
-    let revokingId: String?
-    let onRevoke: (DeviceSession) -> Void
-
-    var body: some View {
-        List(devices) { device in
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: sessionName(device)).font(.headline)
-                    Text(L10n.string("profile_sessions_last_active", profileDateTime(device.lastUsedAt)))
-                        .font(.footnote).foregroundStyle(.secondary)
-                    if device.isCurrent {
-                        Text(L10n.string("profile_sessions_this_device")).font(.footnote).foregroundStyle(.tint)
-                    }
-                }
-                Spacer()
-                if !device.isCurrent {
-                    if revokingId == device.id {
-                        ProgressView()
-                    } else {
-                        Button(L10n.string("profile_logout")) { onRevoke(device) }
-                            .buttonStyle(.borderless)
-                            .accessibilityIdentifier("session_revoke_\(device.id)")
-                    }
-                }
-            }
-            .swipeActions {
-                if !device.isCurrent {
-                    Button(role: .destructive) {
-                        onRevoke(device)
-                    } label: {
-                        Text(L10n.string("profile_logout"))
-                    }
-                }
-            }
-            .accessibilityIdentifier("session_row_\(device.id)")
-        }
-    }
-}
-
-private let previewDevices = [
-    DeviceSession(
-        id: "a", deviceName: "iPhone 18 Pro (Simulator)", createdAt: Date(timeIntervalSince1970: 1_766_000_000),
-        lastUsedAt: Date(timeIntervalSince1970: 1_766_100_000), isCurrent: true),
-    DeviceSession(
-        id: "b", deviceName: "", createdAt: Date(timeIntervalSince1970: 1_765_000_000),
-        lastUsedAt: Date(timeIntervalSince1970: 1_765_500_000), isCurrent: false),
-]
-
-#Preview("Sessions") { NavigationStack { SessionsList(devices: previewDevices, revokingId: nil, onRevoke: { _ in }) } }
-#Preview("Sessions revoking dark") {
-    NavigationStack { SessionsList(devices: previewDevices, revokingId: "b", onRevoke: { _ in }) }.preferredColorScheme(.dark)
 }

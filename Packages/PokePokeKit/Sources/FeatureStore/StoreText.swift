@@ -1,8 +1,6 @@
-import Core
 import Domain
 import Foundation
 import Localization
-import SwiftUI
 
 private var appLocale: Locale { Locale(identifier: L10n.language) }
 
@@ -29,15 +27,5 @@ func transactionProductText(_ item: StoreTransaction) -> String? {
     case "monthly": return L10n.string("store_plan_monthly")
     case "yearly": return L10n.string("store_plan_yearly")
     default: return nil
-    }
-}
-
-/// Mọi màn thanh toán đều nói đây là mô phỏng.
-struct SimulatedNotice: View {
-    var body: some View {
-        Label(L10n.string("store_simulated"), systemImage: "info.circle")
-            .font(.footnote)
-            .foregroundStyle(.secondary)
-            .accessibilityIdentifier("store_simulated")
     }
 }

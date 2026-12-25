@@ -31,9 +31,14 @@ struct FavouriteViewModelTests {
     func loadingThenEmpty() async {
         let (viewModel, store) = makeViewModel()
         #expect(viewModel.content == .loading)  // idle
+        let gate = Gate()
+        favouritesRepository.fetchGate = gate
         let sync = Task { await viewModel.refresh() }
-        while store.syncState != .syncing { await Task.yield() }
+        // Đếm lần gọi (không lùi lại) thay vì chờ `.syncing` thoáng qua: hụt là vòng lặp chạy mãi.
+        while favouritesRepository.fetchCount == 0 { await Task.yield() }
+        #expect(store.syncState == .syncing)
         #expect(viewModel.content == .loading)
+        await gate.open()
         await sync.value
         #expect(viewModel.content == .empty)
     }

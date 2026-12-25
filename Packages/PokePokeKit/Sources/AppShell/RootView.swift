@@ -1,14 +1,10 @@
 import DesignSystem
 import FeatureAuth
-import FeatureChat
-import FeatureCredit
-import FeatureDetails
 import FeatureExplore
 import FeatureFavourite
 import FeatureHome
 import FeatureOnboarding
 import FeatureProfile
-import FeatureQuiz
 import FeatureStore
 import Localization
 import Navigation
@@ -168,148 +164,6 @@ public struct RootView: View {
             // Ô nhập nằm sát đáy: iPhone ẩn thanh tab.
             ChatScreen(container: container)
                 .toolbarVisibility(sizeClass == .regular ? .automatic : .hidden, for: .tabBar)
-        }
-    }
-}
-
-/// iPhone (compact): một NavigationStack. iPad (regular): NavigationSplitView — cột trái là `root`,
-/// cột phải là `path[0]` (vd. Details) và các route sau đó push trong cột phải.
-/// Cùng một `path` cho cả hai kiểu → xoay máy / đổi kích thước cửa sổ iPad không mất vị trí.
-struct AdaptiveSplit<Root: View, Destination: View>: View {
-    @Binding var path: [Route]
-    let placeholderKey: String
-    @ViewBuilder let root: () -> Root
-    @ViewBuilder let destination: (Route) -> Destination
-    @Environment(\.horizontalSizeClass) private var sizeClass
-
-    var body: some View {
-        if sizeClass == .regular {
-            NavigationSplitView {
-                root().navigationSplitViewColumnWidth(min: 340, ideal: 420, max: 520)  // đủ 2 cột card
-            } detail: {
-                if let first = path.first {
-                    NavigationStack(path: Binding(get: { Array(path.dropFirst()) }, set: { path = [first] + $0 })) {
-                        destination(first).navigationDestination(for: Route.self) { destination($0) }
-                    }
-                    .id(first)  // chọn Pokémon khác → stack mới
-                } else {
-                    ContentUnavailableView(L10n.string(placeholderKey), systemImage: "circle.circle")
-                }
-            }
-        } else {
-            NavigationStack(path: $path) {
-                root().navigationDestination(for: Route.self) { destination($0) }
-            }
-        }
-    }
-}
-
-/// Giữ ViewModel của Details suốt đời màn (`destination` được gọi lại mỗi lần body của RootView chạy).
-struct DetailsScreen: View {
-    @State private var viewModel: DetailsViewModel
-
-    init(container: AppContainer, pokemonId: Int) {
-        _viewModel = State(initialValue: container.makeDetailsViewModel(pokemonId: pokemonId))
-    }
-
-    var body: some View { DetailsView(viewModel: viewModel) }
-}
-
-/// Giữ ViewModel của Sessions suốt đời màn (cùng lý do với `DetailsScreen`).
-struct SessionsScreen: View {
-    @State private var viewModel: SessionsViewModel
-
-    init(container: AppContainer) { _viewModel = State(initialValue: container.makeSessionsViewModel()) }
-
-    var body: some View { SessionsView(viewModel: viewModel) }
-}
-
-/// Giữ ViewModel của lịch sử credit suốt đời màn (cùng lý do với `DetailsScreen`).
-struct CreditHistoryScreen: View {
-    @State private var viewModel: CreditHistoryViewModel
-
-    private let openTransactions: () -> Void
-
-    init(container: AppContainer) {
-        _viewModel = State(initialValue: container.makeCreditHistoryViewModel())
-        openTransactions = { container.router.push(.transactions) }
-    }
-
-    var body: some View { CreditHistoryView(viewModel: viewModel, openTransactions: openTransactions) }
-}
-
-/// Giữ ViewModel của màn nạp suốt đời màn (cùng lý do với `DetailsScreen`).
-struct StoreScreen: View {
-    @State private var viewModel: StoreViewModel
-    private let openTransactions: () -> Void
-
-    init(container: AppContainer) {
-        _viewModel = State(initialValue: container.makeStoreViewModel())
-        openTransactions = { container.router.push(.transactions) }
-    }
-
-    var body: some View { StoreView(viewModel: viewModel, openTransactions: openTransactions) }
-}
-
-/// Giữ ViewModel của lịch sử giao dịch suốt đời màn (cùng lý do với `DetailsScreen`).
-struct TransactionsScreen: View {
-    @State private var viewModel: TransactionsViewModel
-
-    init(container: AppContainer) { _viewModel = State(initialValue: container.makeTransactionsViewModel()) }
-
-    var body: some View { TransactionsView(viewModel: viewModel) }
-}
-
-/// Giữ ViewModel của quiz suốt đời màn (cùng lý do với `DetailsScreen`).
-struct QuizScreen: View {
-    @State private var viewModel: QuizViewModel
-
-    init(container: AppContainer) { _viewModel = State(initialValue: container.makeQuizViewModel()) }
-
-    var body: some View { QuizView(viewModel: viewModel) }
-}
-
-/// Giữ ViewModel của chat suốt đời màn; container giữ cùng object khi màn bị dựng lại.
-struct ChatScreen: View {
-    @State private var viewModel: ChatViewModel
-
-    init(container: AppContainer) { _viewModel = State(initialValue: container.currentChatViewModel()) }
-
-    var body: some View { ChatView(viewModel: viewModel) }
-}
-
-extension View {
-    fileprivate func chatButton(isVisible: Bool, inset: Bool = true, action: @escaping () -> Void) -> some View {
-        modifier(ChatButtonPlacement(isVisible: isVisible, inset: inset, action: action))
-    }
-}
-
-/// Góc dưới phải, ẩn khi bàn phím mở. `inset`: chừa chỗ cuối danh sách để nút không che nội dung.
-private struct ChatButtonPlacement: ViewModifier {
-    let isVisible: Bool
-    let inset: Bool
-    let action: () -> Void
-    @State private var isKeyboardShown = false
-
-    func body(content: Content) -> some View {
-        Group {
-            if inset {
-                content.safeAreaInset(edge: .bottom, alignment: .trailing, spacing: 0) { button }
-            } else {
-                content.overlay(alignment: .bottomTrailing) { button }
-            }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
-            isKeyboardShown = true
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
-            isKeyboardShown = false
-        }
-    }
-
-    @ViewBuilder private var button: some View {
-        if isVisible && !isKeyboardShown {
-            ChatButton(action: action).padding(.trailing, 16).padding(.vertical, 8)
         }
     }
 }
