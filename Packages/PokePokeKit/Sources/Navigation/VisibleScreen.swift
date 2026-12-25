@@ -26,6 +26,7 @@ extension Router {
             let root: AppScreen =
                 switch selectedTab {
                 case .home: .home
+                case .explore: .explore
                 case .favourite: .favourite
                 case .me: .profile
                 }

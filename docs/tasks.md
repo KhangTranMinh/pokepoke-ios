@@ -166,11 +166,11 @@ DoD chung như đầu file; thêm: cờ tắt thì app như trước phase này.
 - [x] **I24: Gửi sự kiện.** *(Cần B27.)* Đọc: phase3.md §2; api.md §15. `EventTracker`, hàng chờ SwiftData, `X-Session-Id`, công tắc trong tab Me, `PrivacyInfo.xcprivacy`.
   Test: như T38 của Android (phiên mới, user cũ gửi không Bearer, hàng đầy, `400` xóa, `401` / `5xx` giữ, tắt công tắc xóa hàng chờ).
 - [x] **I25: Nhúng thử màn CMP.** *(Cần C01 của `pokepoke-crossplatform`; chưa có thì bỏ qua, phải xong trước I29.)* Đọc: phase3.md §4. Ghi `decisions.md`: dung lượng app, thời gian build tăng bao nhiêu, cách gọi hàm bất đồng bộ giữa Swift 6 và Kotlin, cuộn và chữ có khác lạ không.
-- [ ] **I26: Kiểm tay đợt 0** theo "Nghiệm thu đợt 0" trong `docs/tasks.md` của repo Android, sửa chỗ lệch.
+- [ ] **I26: Kiểm tay đợt 0** theo "Nghiệm thu đợt 0" trong `docs/tasks.md` của repo Android, sửa chỗ lệch. *(Hoãn: làm sau, khi backend dev đã deploy xong; I26a trở đi không chờ.)*
 
 ### Đợt 1 đến 3
 
-- [ ] **I26a: Tab Explore.** Đọc: phase3.md §3; api.md §22. `AppTab.explore`, `FeatureExplore`, deeplink `explore`. Test: chưa đăng nhập vẫn xem được; bấm thẻ → sheet Login → vào thẳng màn đích; đóng sheet ở lại Explore; ẩn thẻ / ẩn tab theo cờ; iPad.
+- [x] **I26a: Tab Explore.** Đọc: phase3.md §3; api.md §22. `AppTab.explore`, `FeatureExplore`, deeplink `explore`. Test: chưa đăng nhập vẫn xem được; bấm thẻ → sheet Login → vào thẳng màn đích; đóng sheet ở lại Explore; ẩn thẻ / ẩn tab theo cờ; iPad.
 - [ ] **I27: Quiz.** *(Cần B28, B29.)* Đọc: phase3.md §3; api.md §16. Test: đủ `Phase`; bấm nhanh hai nút chỉ gửi một; thử lại cùng lựa chọn; đếm ngược về 0; số dư cập nhật.
 - [ ] **I28: Chatbot.** *(Cần B31.)* Đọc: phase3.md §3; api.md §17. Nút nổi, màn chat, đủ 7 loại bubble, hết credit. Test: giải mã từng bubble từ JSON của api.md; bubble lạ; thử lại giữ `messageId`; `context` gửi tiếp; đăng nhập xong vào thẳng chat.
 - [ ] **I29: Kho quà (CMP).** *(Cần B33, I25, C02, C03.)* Đọc: phase3.md §4; api.md §18. Test: hủy request khi đóng; đường dẫn ngoài danh sách bị từ chối; mất phiên; số dư trong Me đổi sau khi đổi quà.

@@ -1,6 +1,7 @@
 import Core
 import Domain
 import FeatureAuth
+import FeatureExplore
 import Foundation
 import Navigation
 import TestSupport
@@ -23,7 +24,8 @@ func makeContainer(
     featureFlags: any FeatureFlagsRepository = FakeFeatureFlagsRepository(),
     credit: any CreditRepository = FakeCreditRepository(),
     events: any EventRepository = FakeEventRepository(),
-    backgroundTasks: any BackgroundTaskRunner = LiveBackgroundTaskRunner()
+    backgroundTasks: any BackgroundTaskRunner = LiveBackgroundTaskRunner(),
+    exploreCards: [ExploreCard] = ExploreCard.all
 ) throws -> AppContainer {
     let store = store ?? InMemoryKeyValueStore(onboarded ? ["onboarding.completed": "true"] : [:])
     let config = AppConfig(
@@ -36,7 +38,7 @@ func makeContainer(
         auth: auth ?? FakeAuthRepository(session: loggedIn ? Fixtures.session() : nil), google: google,
         notificationPermission: permission, heartbeatRepository: heartbeat,
         appConfigRepository: appConfig, featureFlagsRepository: featureFlags, creditRepository: credit,
-        eventRepository: events, backgroundTasks: backgroundTasks,
+        eventRepository: events, backgroundTasks: backgroundTasks, exploreCards: exploreCards,
         device: DeviceEnvironment(osVersion: "27.0", deviceModel: "iPhone 17 (Simulator)"))
 }
 

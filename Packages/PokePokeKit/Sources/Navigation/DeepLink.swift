@@ -20,6 +20,7 @@ public enum DeepLinkParser {
     public static func destination(for link: DeepLink) -> Router.Destination? {
         switch link.segments {
         case [], ["home"]: Router.Destination(tab: .home)
+        case ["explore"]: Router.Destination(tab: .explore)
         case ["favourite"]: Router.Destination(tab: .favourite)
         case ["me"]: Router.Destination(tab: .me)
         case ["me", "sessions"]: Router.Destination(tab: .me, routes: [.sessions])

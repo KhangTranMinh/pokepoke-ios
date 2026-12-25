@@ -21,7 +21,7 @@ Packages/PokePokeKit/Tests/Feature<X>Tests/<Screen>ViewModelTests.swift
 
 ## 1. Khung app — `AppShell` (I06)
 
-- `RootView` theo navigation.md §5. Tab: Home (`home_tab`, `house`), Favourite (`favourite_tab`, `heart`), Me (`profile_tab`, `person`); `accessibilityIdentifier` `tab_home`, `tab_favourite`, `tab_me`; `.tint(PokeColor.primary)` trên `TabView` (I06).
+- `RootView` theo navigation.md §5. Tab: Home (`home_tab`, `house`), Explore (`explore_tab`, `sparkles`, chỉ khi có thẻ, §8), Favourite (`favourite_tab`, `heart`), Me (`profile_tab`, `person`); `accessibilityIdentifier` `tab_home`, `tab_explore`, `tab_favourite`, `tab_me`; `.tint(PokeColor.primary)` trên `TabView` (I06).
 - Launch screen: `UILaunchScreen` rỗng — không splash riêng.
 
 ### 1.1. Cổng phiên bản (I21, api.md §12)
@@ -806,3 +806,13 @@ public final class SessionsViewModel {
 Layout: `List`; mỗi phiên: `deviceName` (rỗng → `profile_sessions_unknown_device`), phụ `profile_sessions_last_active`(%@ = ngày giờ); phiên hiện tại → nhãn `profile_sessions_this_device` màu tint; phiên khác → `.swipeActions` nút destructive `profile_logout` và nút `profile_logout` dạng `.borderless` ở cuối hàng (hoặc `ProgressView` khi `revokingId == id`) → đặt `confirming` → `.alert(profile_sessions_revoke_title(%@ = tên), message: profile_sessions_revoke_message(%@))` nút `profile_logout` + `designsystem_cancel`. Rỗng → `ContentUnavailableView(profile_sessions_empty)`.
 
 Test: tải / lỗi / sắp xếp; revoke phiên hiện tại bị bỏ qua; revoke thành công bỏ khỏi list; 404 coi như thành công; lỗi giữ list + error.
+
+## 8. Tab Explore — `FeatureExplore` (I26a)
+
+Tab `.explore`, `.navigationTitle(explore_title)`, `NavigationStack` (iPhone và iPad). ViewModel giữ trong `AppContainer.explore`. Không gọi API nào; xem được khi chưa đăng nhập.
+
+- **Thẻ** (`ExploreCard.all`, theo thứ tự hiển thị): `id`, `route`, `systemImage`; text `explore_<id>_title` / `_text` / `_action`. Thẻ ẩn khi cờ `route.feature` tắt. Hiện `all` còn rỗng: I27 thêm `quiz` (`questionmark.circle`), I29 thêm `rewards` (`gift`); text của hai thẻ đã có sẵn.
+- **Layout**: `ScrollView` + lưới `adaptive(minimum: 320)`, rộng tối đa 900 (iPhone một cột, iPad hai cột). Mỗi thẻ: hình SF Symbol trên nền `primaryContainer` (ẩn với VoiceOver), tên, giới thiệu, nút hành động, "Cần đăng nhập" khi chưa đăng nhập. Cả thẻ là một nút (id `explore_card_<id>`).
+- **Bấm thẻ**: `router.show(card.route, in: .explore)`. Chưa đăng nhập → sheet Login → đăng nhập xong vào thẳng màn đích; đóng sheet → ở lại Explore.
+- **Không còn thẻ**: ẩn tab (navigation.md §1).
+- Test: thẻ theo cờ, cổng đăng nhập, bấm hai lần, deeplink, ẩn tab (`ExploreViewModelTests`, `ExploreContainerTests`). Không có UI test: trong app chưa có thẻ nào.
