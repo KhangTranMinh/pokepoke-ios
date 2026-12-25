@@ -2,7 +2,7 @@ import Core
 import Observation
 
 /// Tab cấp cao nhất, theo thứ tự hiển thị.
-public enum AppTab: String, Hashable, Sendable, CaseIterable { case home, favourite, me }
+public enum AppTab: String, Hashable, Sendable, CaseIterable { case home, explore, favourite, me }
 
 /// Màn được push trong một tab.
 public enum Route: Hashable, Sendable {
@@ -29,12 +29,14 @@ public enum Route: Hashable, Sendable {
 /// Trạng thái điều hướng của cả app. RootView bind vào các thuộc tính; ViewModel gọi các hàm.
 /// Luật: mở route cần đăng nhập khi chưa đăng nhập → hiện sheet Login, đăng nhập xong mới mở;
 /// deeplink tới trước khi xong onboarding → giữ lại, mở sau onboarding;
-/// route có cờ đang tắt (kể cả tắt khi đang ở trong màn) → về Home, báo "tính năng tạm dừng".
+/// route có cờ đang tắt (kể cả tắt khi đang ở trong màn) → về Home, báo "tính năng tạm dừng";
+/// tab đang ẩn (Explore không còn thẻ nào): mở bằng deeplink → như trên, ẩn khi đang đứng ở đó → về Home.
 @MainActor @Observable
 public final class Router {
     public var selectedTab: AppTab = .home
     /// Mỗi tab một path, RootView bind `$router.homePath`...
     public var homePath: [Route] = []
+    public var explorePath: [Route] = []
     public var favouritePath: [Route] = []
     public var mePath: [Route] = []
     public var isLoginPresented = false
@@ -47,6 +49,7 @@ public final class Router {
     @ObservationIgnored private let featureOfRoute: @MainActor (Route) -> AppFeature?
     @ObservationIgnored private let isFeatureEnabled: @MainActor (AppFeature) -> Bool
     @ObservationIgnored private let waitForFeatures: @MainActor () async -> Void
+    @ObservationIgnored private let isTabAvailable: @MainActor (AppTab) -> Bool
     /// Đang chờ tải cờ sau đăng nhập để mở đích.
     @ObservationIgnored private(set) var pendingNavigation: Task<Void, Never>?
     @ObservationIgnored private var navigationCount = 0
@@ -66,18 +69,21 @@ public final class Router {
         isLoggedIn: @escaping @MainActor () -> Bool, isOnboardingCompleted: @escaping @MainActor () -> Bool,
         isFeatureEnabled: @escaping @MainActor (AppFeature) -> Bool = { _ in false },
         waitForFeatures: @escaping @MainActor () async -> Void = {},
-        featureOfRoute: @escaping @MainActor (Route) -> AppFeature? = { $0.feature }
+        featureOfRoute: @escaping @MainActor (Route) -> AppFeature? = { $0.feature },
+        isTabAvailable: @escaping @MainActor (AppTab) -> Bool = { _ in true }
     ) {
         self.isLoggedIn = isLoggedIn
         self.isOnboardingCompleted = isOnboardingCompleted
         self.isFeatureEnabled = isFeatureEnabled
         self.waitForFeatures = waitForFeatures
         self.featureOfRoute = featureOfRoute
+        self.isTabAvailable = isTabAvailable
     }
 
     public func path(_ tab: AppTab) -> [Route] {
         switch tab {
         case .home: homePath
+        case .explore: explorePath
         case .favourite: favouritePath
         case .me: mePath
         }
@@ -86,6 +92,7 @@ public final class Router {
     private func setPath(_ routes: [Route], for tab: AppTab) {
         switch tab {
         case .home: homePath = routes
+        case .explore: explorePath = routes
         case .favourite: favouritePath = routes
         case .me: mePath = routes
         }
@@ -136,6 +143,8 @@ public final class Router {
             setPath(Array(routes[..<index]), for: tab)
             if tab == current { pause() }
         }
+        // Tab đang đứng vừa bị ẩn (không còn thẻ nào): về Home, không báo.
+        if !isTabAvailable(selectedTab) { selectedTab = .home }
     }
 
     private func isPaused(_ route: Route) -> Bool {
@@ -179,11 +188,16 @@ public final class Router {
     /// Phần route chạy được ngay; gặp route cần đăng nhập → dừng ở đó, mở Login, đăng nhập xong mở cả đích.
     private func go(_ destination: Destination) {
         navigationCount += 1
-        selectedTab = destination.tab
         // Chưa đăng nhập thì chưa xét cờ của route cần đăng nhập: cờ xét theo user.
         let loginIndex = isLoggedIn() ? nil : destination.routes.firstIndex(where: \.requiresLogin)
         let routes = loginIndex.map { Array(destination.routes[..<$0]) } ?? destination.routes
         if routes.contains(where: isPaused) { return pause() }
+        if isTabAvailable(destination.tab) {
+            selectedTab = destination.tab
+        } else if loginIndex == nil {
+            return pause()
+        }
+        // Tab ẩn nhưng đích cần đăng nhập: giữ tab đang xem, cờ của user xét sau đăng nhập.
         setPath(routes, for: destination.tab)
         if loginIndex != nil {
             afterLogin = destination

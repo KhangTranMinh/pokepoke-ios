@@ -2,6 +2,7 @@ import DesignSystem
 import FeatureAuth
 import FeatureCredit
 import FeatureDetails
+import FeatureExplore
 import FeatureFavourite
 import FeatureHome
 import FeatureOnboarding
@@ -70,6 +71,18 @@ public struct RootView: View {
                 }
             }
             .accessibilityIdentifier("tab_home")
+            // Không còn thẻ nào → không có tab (Router đưa về Home nếu đang đứng ở đó).
+            if container.explore.isVisible {
+                Tab(L10n.string("explore_tab"), systemImage: "sparkles", value: AppTab.explore) {
+                    NavigationStack(path: $router.explorePath) {
+                        ExploreView(viewModel: container.explore)
+                            .navigationDestination(for: Route.self) {
+                                destination($0).toolbarVisibility(.hidden, for: .tabBar)
+                            }
+                    }
+                }
+                .accessibilityIdentifier("tab_explore")
+            }
             Tab(L10n.string("favourite_tab"), systemImage: "heart", value: AppTab.favourite) {
                 AdaptiveSplit(path: $router.favouritePath, placeholderKey: "home_select_pokemon") {
                     FavouriteView(viewModel: container.favourite)

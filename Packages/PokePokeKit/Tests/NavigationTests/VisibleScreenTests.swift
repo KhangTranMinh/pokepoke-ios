@@ -12,6 +12,8 @@ import Testing
 @MainActor func screenNames() {
     let router = makeRouter()
     #expect(router.visibleScreen.screen == .home)
+    router.selectedTab = .explore
+    #expect(router.visibleScreen.screen.rawValue == "explore")
     router.selectedTab = .favourite
     #expect(router.visibleScreen.screen == .favourite)
     router.selectedTab = .me

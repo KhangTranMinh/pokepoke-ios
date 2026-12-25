@@ -6,13 +6,15 @@
 
 | Thành phần | Cách làm | Ai điều khiển |
 |---|---|---|
-| 3 tab Home / Favourite / Me | `TabView(selection: $router.selectedTab)` + `.tabViewStyle(.sidebarAdaptable)` (iPad: thanh tab nổi, đổi được thành sidebar) | `router.selectedTab` |
-| Màn trong tab | Mỗi tab một path `[Route]` (`router.homePath`, `favouritePath`, `mePath`). `Route`: `.details(pokemonId:)`, `.sessions`, `.creditHistory` (sau cờ `credit_balance`) | `router.show` / `push` / `open` |
-| iPad | Tab Home, Favourite: `NavigationSplitView` — cột trái là màn gốc, cột phải là `path[0]` (Details) và các màn push tiếp. Tab Me: `NavigationStack` (dạng form) | `AdaptiveSplit` tự chọn theo `horizontalSizeClass` |
+| Tab Home / Explore / Favourite / Me (Explore ẩn khi không có thẻ) | `TabView(selection: $router.selectedTab)` + `.tabViewStyle(.sidebarAdaptable)` (iPad: thanh tab nổi, đổi được thành sidebar) | `router.selectedTab` |
+| Màn trong tab | Mỗi tab một path `[Route]` (`router.homePath`, `explorePath`, `favouritePath`, `mePath`). `Route`: `.details(pokemonId:)`, `.sessions`, `.creditHistory` (sau cờ `credit_balance`) | `router.show` / `push` / `open` |
+| iPad | Tab Home, Favourite: `NavigationSplitView` — cột trái là màn gốc, cột phải là `path[0]` (Details) và các màn push tiếp. Tab Explore, Me: `NavigationStack`. Màn push trong tab Explore ẩn thanh tab | `AdaptiveSplit` tự chọn theo `horizontalSizeClass` |
 | Onboarding | `.fullScreenCover` hiện khi `!settings.onboardingCompleted` | `OnboardingViewModel.finish()` đặt `onboardingCompleted = true` |
 | Login | `.sheet(isPresented: $router.isLoginPresented)` | `Router` mở khi cần đăng nhập; `LoginViewModel` gọi `loginSucceeded()` / `loginDismissed()` |
 
 ViewModel **không** tự đổi path: luôn gọi hàm của `Router`.
+
+**Tab ẩn** (`Router.isTabAvailable`; hiện chỉ Explore, khi không còn thẻ nào): đang đứng ở đó → về Home, không báo; mở bằng deeplink → Home + alert `featureflag_paused`. Đích cần đăng nhập khi chưa đăng nhập: giữ tab đang xem, hiện Login, cờ xét sau đăng nhập.
 
 | Hàm `Router` | Dùng khi | Kết quả |
 |---|---|---|
@@ -30,6 +32,7 @@ Ví dụ (test mẫu `AppShellTests.coldStart`, đã chạy thử): app chưa on
 | Path | Đích | Cần đăng nhập |
 |---|---|---|
 | (rỗng), `home` | tab Home, path rỗng | không |
+| `explore` | tab Explore, path rỗng; tab đang ẩn → Home + alert | không |
 | `favourite` | tab Favourite | không (tab tự hiện nút đăng nhập) |
 | `me` | tab Me | không |
 | `me/sessions` | tab Me, `[.sessions]` | **có** |

@@ -4,6 +4,7 @@ import Domain
 import FeatureAuth
 import FeatureCredit
 import FeatureDetails
+import FeatureExplore
 import FeatureFavourite
 import FeatureHome
 import FeatureOnboarding
@@ -32,6 +33,8 @@ public final class AppContainer {
     public let events: EventTracker
     /// Client thật, cho trang nhúng gọi API thay (RewardsHost). Chỉ `live` gán; test dựng container bằng fake thì nil.
     public internal(set) var httpClient: HTTPClient?
+    /// Thẻ của tab Explore. Test truyền thẻ giả.
+    private let exploreCards: [ExploreCard]
     private let creditRepository: any CreditRepository
     private let backgroundTasks: any BackgroundTaskRunner
     /// Màn đã ghi `screen_viewed` gần nhất: SwiftUI dựng lại view hay quay lại từ nền không ghi lại.
@@ -40,6 +43,8 @@ public final class AppContainer {
 
     /// ViewModel của tab gốc: tạo một lần, giữ vị trí cuộn / dữ liệu khi đổi tab.
     public private(set) lazy var home = HomeViewModel(repository: pokemon, router: router)
+    public private(set) lazy var explore = ExploreViewModel(
+        cards: exploreCards, session: session, featureFlags: featureFlags, router: router)
     public private(set) lazy var favourite = FavouriteViewModel(session: session, favourites: favourites, router: router)
 
     public private(set) lazy var profile = ProfileViewModel(
@@ -65,6 +70,7 @@ public final class AppContainer {
         eventsNow: @escaping @Sendable () -> Date = Date.init,
         featureFlagsNow: @escaping @Sendable () -> Date = Date.init,
         heartbeatNow: @escaping @Sendable () -> Date = Date.init,
+        exploreCards: [ExploreCard] = ExploreCard.all,
         device: DeviceEnvironment = .current
     ) {
         self.config = config
@@ -74,6 +80,7 @@ public final class AppContainer {
         self.notificationPermission = notificationPermission
         self.device = device
         self.backgroundTasks = backgroundTasks
+        self.exploreCards = exploreCards
         heartbeat = HeartbeatScheduler(repository: heartbeatRepository, now: heartbeatNow)
         update = AppUpdateStore(repository: appConfigRepository, currentVersion: config.appVersion)
         let favourites = FavouritesStore(repository: favouritesRepository)
@@ -95,7 +102,10 @@ public final class AppContainer {
         self.events = events
         let router = Router(
             isLoggedIn: { session.isLoggedIn }, isOnboardingCompleted: { settings.onboardingCompleted },
-            isFeatureEnabled: { flags.isEnabled($0) }, waitForFeatures: { await flags.waitForPendingLoad() })
+            isFeatureEnabled: { flags.isEnabled($0) }, waitForFeatures: { await flags.waitForPendingLoad() },
+            isTabAvailable: { tab in
+                tab != .explore || exploreCards.contains { $0.isVisible { flags.isEnabled($0) } }
+            })
         self.router = router
         flags.onChange = { [weak router] in
             router?.featuresChanged()

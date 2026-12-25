@@ -2810,3 +2810,14 @@ Hợp đồng server: api.md §15.
 | `FeatureProfile` | công tắc `profile_share_usage` |
 | App | `PrivacyInfo.xcprivacy`: `ProductInteraction`, `DeviceID`, `UserID` (liên kết user, không tracking, Analytics + AppFunctionality) |
 
+
+## 16. Tab Explore (đặc tả, I26a)
+
+| Chỗ | Nội dung |
+|---|---|
+| `Core/AppScreen` | thêm `explore` |
+| `Navigation` | `AppTab.explore` (thứ tự: home, explore, favourite, me), `Router.explorePath`, `init(..., isTabAvailable:)` (mặc định mọi tab); deeplink `explore` |
+| `FeatureExplore` | `ExploreCard` (`id`, `route`, `systemImage`, `isVisible(isEnabled:)`, `all`), `ExploreViewModel` (`cards`, `isVisible`, `showsLoginHint`, `open(_:)`), `ExploreView` |
+| `AppShell` | `AppContainer.explore`, `init(..., exploreCards: = ExploreCard.all)`; `RootView` chỉ dựng tab khi `explore.isVisible` |
+
+Thêm một lối vào (I27, I29): `Route` mới (`requiresLogin`, `feature`, tên màn, `destination` ở `RootView`, `signedOut()` nếu có dữ liệu user) + **một dòng** trong `ExploreCard.all`.
