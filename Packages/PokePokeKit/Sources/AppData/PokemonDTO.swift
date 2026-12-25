@@ -45,7 +45,7 @@ struct PokemonDetailDTO: Decodable, Sendable {
         )
     }
 
-    private static func stage(_ node: Node, isRoot: Bool) -> EvolutionStage {
+    static func stage(_ node: Node, isRoot: Bool) -> EvolutionStage {
         EvolutionStage(
             pokemon: node.pokemon.model,
             condition: isRoot

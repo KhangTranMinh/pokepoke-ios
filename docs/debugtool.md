@@ -6,7 +6,7 @@
 
 | Phần | Làm gì |
 |---|---|
-| Con bọ | Nút tròn đỏ `ladybug.fill` 48pt nằm trong một `UIWindow` riêng phủ toàn màn, trong suốt, **trên mọi màn kể cả cover (Onboarding, Login) và alert**. Kéo thả; thả ra bám mép trái / phải gần nhất, tránh safe area; vị trí lưu UserDefaults (`debugtool.bug_side`, `debugtool.bug_fraction`); nhấn giữ 0,8 giây → ẩn tới lần mở app sau. Bấm → debug menu (sheet) |
+| Con bọ | Nút tròn đỏ `ladybug.fill` 48pt nằm trong một `UIWindow` riêng phủ toàn màn, trong suốt, **trên mọi màn kể cả cover (Onboarding, Login) và alert**. Kéo thả; thả ra bám mép trái / phải gần nhất, tránh safe area (mép phải không xuống quá đáy trừ `chatReserve` = 128 pt, chừa nút chat, I28); vị trí lưu UserDefaults (`debugtool.bug_side`, `debugtool.bug_fraction`); nhấn giữ 0,8 giây → ẩn tới lần mở app sau. Bấm → debug menu (sheet) |
 | App info | Môi trường, version (build), base URL, bundle ID, deeplink scheme |
 | Network log | Mọi request của `HTTPClient` (bọc `HTTPTransport`): method, status (xanh 2xx / cam 4xx / đỏ 5xx + lỗi mạng), thời gian, header (token che), body request / response (JSON in đẹp, cắt ở 64 000 ký tự). Tối đa 200 dòng, trong bộ nhớ. Nút Clear |
 | Storage | UserDefaults của app (`persistentDomain`), Keychain service `<bundleId>.auth` (giá trị che, nút Reveal), file trong `Caches` + `Application Support` (bấm xem nội dung). Chỉ đọc |

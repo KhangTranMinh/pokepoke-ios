@@ -22,6 +22,8 @@ import Testing
     #expect(router.visibleScreen.screen == .sessions)
     router.open(.init(tab: .me, routes: [.creditHistory]))
     #expect(router.visibleScreen.screen.rawValue == "credit_history")
+    router.open(.init(tab: .home, routes: [.chat]))
+    #expect(router.visibleScreen.screen.rawValue == "chat")
     router.show(.details(pokemonId: 25), in: .home)
     #expect(router.visibleScreen.screen == .details)
     #expect(router.visibleScreen.pokemonId == 25)

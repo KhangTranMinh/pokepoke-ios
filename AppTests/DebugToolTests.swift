@@ -142,6 +142,15 @@ struct BugPlacementTests {
         #expect(abs(center.y - 424) < 0.001)
     }
 
+    @Test("on the right edge the bug stays above the chat button; the left edge is free")
+    func chatButtonCorner() {
+        let bottom = bounds.height - insets.bottom
+        let right = BugPlacement(side: .right, fraction: 1).center(in: bounds, insets: insets)
+        #expect(right.y + BugPlacement.size / 2 <= bottom - BugPlacement.chatReserve)
+        let left = BugPlacement(side: .left, fraction: 1).center(in: bounds, insets: insets)
+        #expect(left.y + BugPlacement.size / 2 == bottom - BugPlacement.margin)
+    }
+
     @Test("placement survives save and load, garbage falls back to default")
     func persistence() {
         let store = MemoryStore()

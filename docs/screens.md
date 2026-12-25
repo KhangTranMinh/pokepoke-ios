@@ -836,3 +836,25 @@ Tab `.explore`, `.navigationTitle(explore_title)`, `NavigationStack` (iPhone và
 - Số dư và lượt lấy từ response (thay, không cộng), qua `CreditStore.ticket()` + `update`.
 - Layout: một cột rộng tối đa 600; 2 cột nút, chữ cỡ accessibility thì 1 cột. Ảnh luôn trên nền sáng (kể cả dark mode). VoiceOver: ảnh là "Bóng đen của một Pokémon" tới khi lộ đáp án; kết quả được đọc lên; trạng thái nút có icon và giá trị đọc, không chỉ màu.
 - Test: `QuizViewModelTests`, `QuizRepositoryTests`, `QuizContainerTests`. Không có UI test (cần đăng nhập và API).
+
+## 10. Chatbot — `FeatureChat` (I28)
+
+Hợp đồng: api.md §17. `Route.chat`, title `chat_title`; câu trả lời của bot chỉ có tiếng Việt.
+
+**Nút nổi** (`ChatButton`, id `chat_button`): góc dưới phải màn gốc của mỗi tab, trên thanh tab. Hiện khi cờ `chatbot` bật, tab đang ở gốc, bàn phím đóng (kể cả chưa đăng nhập: bấm → Login → vào thẳng chat). Danh sách chừa chỗ cuối để nút không che.
+
+**Màn chat**
+
+| Phần | Nội dung |
+|---|---|
+| Đầu hội thoại | Số dư (chỉ khi cờ `credit_balance` bật), "Mỗi câu hỏi: N credit" |
+| Hội thoại | Câu của user bên phải; bubble của trợ lý bên trái. Đang gửi: "Trợ lý đang trả lời…". Gửi lỗi: "Chưa gửi được" + lỗi + "Thử lại" |
+| Đáy | Gợi ý (cuộn ngang), ô nhập nhiều dòng, nút gửi. Bộ đếm `n/200` từ 151 ký tự, đỏ khi quá và khóa nút gửi |
+
+- `phase`: `loading`, `ready`, `failed` (`ErrorView` + Retry, lỗi của `intro`).
+- Bubble (`ChatBubble`): `text`; `image` (ảnh 220); `pokemon_card`; `pokemon_list` (ngang); `stats` (thanh 0…255 + tổng); `evolution_chain` (cuộn ngang, nhiều nhánh xếp dọc); `compare` (hai cột, không tô bên hơn); lạ / hỏng → chữ `fallbackText`. Bấm Pokémon (ảnh, thẻ, chuỗi, so sánh) → Details, Back về đúng hội thoại.
+- Hết credit: nút "Chơi quiz" (khi cờ `quiz` bật) và "Hỏi lại câu này" (cùng `messageId`).
+- Một câu đang gửi tại một thời điểm. Đăng xuất / đổi user: bỏ hội thoại, câu trả lời tới muộn bị bỏ.
+- Chữ trợ lý hiện dần (tắt khi Reduce Motion). Chữ cỡ accessibility: gợi ý xếp dọc trong phần cuộn, so sánh xếp dọc.
+- VoiceOver: mỗi bubble chữ đọc kèm "Bạn:" / "Trợ lý:"; câu trả lời mới và lỗi gửi được thông báo (bubble khác chữ đọc `fallbackText`).
+- Test: `ChatViewModelTests`, `ChatRepositoryTests`, `ChatContainerTests`. Không có UI test (cần đăng nhập và API).

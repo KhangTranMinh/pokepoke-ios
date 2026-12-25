@@ -36,7 +36,7 @@
 - **Deeplink**: `quiz`, `rewards`, `collection` → tab Explore + route; `store`, `me/credit` → tab Me + route; `chat` → tab Home + route.
 
 - **Quiz**: `Phase`: `loading`, `playing`, `submitting(optionId)`, `result`, `dailyLimit(resetsAt)`, `noQuiz`, `failed`. Thử lại sau lỗi mạng gửi cùng `optionId`. VoiceOver đọc "Bóng đen của một Pokémon".
-- **Nút nổi chat**: overlay của `TabView` trong `RootView`, góc dưới phải, hiện khi tab đang ở gốc, cờ bật, bàn phím đóng. Danh sách dùng `safeAreaInset` / `contentMargins` để không bị che.
+- **Nút nổi chat**: đặt ở màn gốc của từng tab (`safeAreaInset`, iPad split view dùng `overlay`), góc dưới phải, hiện khi tab đang ở gốc, cờ bật, bàn phím đóng. Danh sách nhờ vậy không bị che.
 - **Bubble**: enum `ChatBubble` có `case unknown(fallback: String)`; DTO giải mã theo `type`, loại lạ hoặc thiếu field → `unknown`.
 - `messageId` sinh khi bấm gửi, giữ nguyên khi thử lại. Hội thoại không lưu. Hiệu ứng gõ tắt khi `accessibilityReduceMotion` hoặc trong UI test.
 

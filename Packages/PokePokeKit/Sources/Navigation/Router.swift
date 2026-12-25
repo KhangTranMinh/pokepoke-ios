@@ -10,11 +10,12 @@ public enum Route: Hashable, Sendable {
     case sessions
     case creditHistory
     case quiz
+    case chat
 
     /// Cần đăng nhập trước khi mở (giống app Android).
     public var requiresLogin: Bool {
         switch self {
-        case .details, .sessions, .creditHistory, .quiz: true
+        case .details, .sessions, .creditHistory, .quiz, .chat: true
         }
     }
 
@@ -24,6 +25,7 @@ public enum Route: Hashable, Sendable {
         case .details, .sessions: nil
         case .creditHistory: .creditBalance
         case .quiz: .quiz
+        case .chat: .chatbot
         }
     }
 }
@@ -175,7 +177,9 @@ public final class Router {
     public func signedOut() {
         for tab in AppTab.allCases {
             let routes = path(tab)
-            if let index = routes.firstIndex(where: { $0 == .creditHistory || $0 == .quiz }) { setPath(Array(routes[..<index]), for: tab) }
+            if let index = routes.firstIndex(where: { [.creditHistory, .quiz, .chat].contains($0) }) {
+                setPath(Array(routes[..<index]), for: tab)
+            }
         }
     }
 
