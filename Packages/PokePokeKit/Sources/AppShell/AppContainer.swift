@@ -11,6 +11,7 @@ import FeatureHome
 import FeatureOnboarding
 import FeatureProfile
 import FeatureQuiz
+import FeatureStore
 import Foundation
 import Localization
 import Navigation
@@ -33,6 +34,7 @@ public final class AppContainer {
     public let featureFlags: FeatureFlagsStore
     public let credit: CreditStore
     public let events: EventTracker
+    public let payments: PaymentStore
     /// Client thật, cho trang nhúng gọi API thay (RewardsHost). Chỉ `live` gán; test dựng container bằng fake thì nil.
     public internal(set) var httpClient: HTTPClient?
     /// Thẻ của tab Explore. Test truyền thẻ giả.
@@ -40,6 +42,7 @@ public final class AppContainer {
     private let creditRepository: any CreditRepository
     private let quizRepository: any QuizRepository
     private let chatRepository: any ChatRepository
+    private let storeRepository: any StoreRepository
     /// Hội thoại đang mở: giữ ở đây để không mất khi iPad / iPhone lớn đổi bố cục; bỏ khi rời màn chat.
     private var chatViewModel: ChatViewModel?
     private let backgroundTasks: any BackgroundTaskRunner
@@ -54,7 +57,8 @@ public final class AppContainer {
     public private(set) lazy var favourite = FavouriteViewModel(session: session, favourites: favourites, router: router)
 
     public private(set) lazy var profile = ProfileViewModel(
-        session: session, featureFlags: featureFlags, credit: credit, events: events, router: router,
+        session: session, featureFlags: featureFlags, credit: credit, payments: payments, events: events,
+        router: router,
         appVersion: "\(config.appVersion) (\(config.buildNumber))",
         openSettings: {
             if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
@@ -73,11 +77,13 @@ public final class AppContainer {
         eventRepository: any EventRepository,
         quizRepository: any QuizRepository,
         chatRepository: any ChatRepository,
+        storeRepository: any StoreRepository,
         usageSessionId: UsageSessionID = UsageSessionID(),
         backgroundTasks: any BackgroundTaskRunner = LiveBackgroundTaskRunner(),
         eventsNow: @escaping @Sendable () -> Date = Date.init,
         featureFlagsNow: @escaping @Sendable () -> Date = Date.init,
         heartbeatNow: @escaping @Sendable () -> Date = Date.init,
+        paymentSleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
         exploreCards: [ExploreCard] = ExploreCard.all,
         device: DeviceEnvironment = .current
     ) {
@@ -100,8 +106,12 @@ public final class AppContainer {
         self.creditRepository = creditRepository
         self.quizRepository = quizRepository
         self.chatRepository = chatRepository
+        self.storeRepository = storeRepository
         let credit = CreditStore(repository: creditRepository, userId: { session.session?.userId })
         self.credit = credit
+        let payments = PaymentStore(
+            repository: storeRepository, credit: credit, userId: { session.session?.userId }, sleep: paymentSleep)
+        self.payments = payments
         let events = EventTracker(
             repository: eventRepository, sessionId: usageSessionId,
             availability: {
@@ -124,6 +134,8 @@ public final class AppContainer {
         session.onUserChange = { [weak self, weak router] in
             self?.chatViewModel = nil
             credit.userChanged()
+            payments.userChanged()
+            Task { await payments.refresh() }
             if !session.isLoggedIn {
                 router?.signedOut()
                 events.startSession()  // sau đăng xuất là phiên sử dụng mới (api.md §15.2)
@@ -133,7 +145,11 @@ public final class AppContainer {
     }
 
     /// RootView `.task`: việc lúc khởi động.
-    func start() async { await session.start() }
+    func start() async {
+        async let payment: Void = payments.refresh()  // thanh toán còn chờ từ lần chạy trước
+        await session.start()
+        await payment
+    }
 
     /// RootView `.task` riêng: chạy song song `start()`, không chặn UI.
     func checkForUpdate() async { await update.check() }
@@ -177,6 +193,18 @@ public final class AppContainer {
     func makeQuizViewModel() -> QuizViewModel {
         QuizViewModel(
             repository: quizRepository, session: session, credit: credit, featureFlags: featureFlags, router: router)
+    }
+
+    /// Tạo mới mỗi lần mở màn nạp.
+    func makeStoreViewModel() -> StoreViewModel {
+        StoreViewModel(
+            repository: storeRepository, payments: payments, session: session, credit: credit,
+            featureFlags: featureFlags)
+    }
+
+    /// Tạo mới mỗi lần mở lịch sử giao dịch.
+    func makeTransactionsViewModel() -> TransactionsViewModel {
+        TransactionsViewModel(repository: storeRepository, session: session)
     }
 
     /// Nút nổi: cờ chatbot bật và tab đang ở gốc (bàn phím do View xét). Chưa đăng nhập vẫn hiện.

@@ -55,6 +55,7 @@
   - khi trang đóng: dùng `.sheet(onDismiss:)`, bắt được cả bấm Done lẫn vuốt xuống (`safariViewControllerDidFinish` chỉ chắc chắn cho nút Done). Đóng trang không cho biết kết quả;
   - khi mở lại app mà còn `payment.id` đang chờ (lưu trong `KeyValueStore`).
 - Vẫn `pending` sau khi đóng: hiện "Chưa thanh toán xong" với nút Tiếp tục (mở lại link) và Kiểm tra lại.
+- Thanh toán đang chờ nằm ở `PaymentStore` (`AppState`), sheet thanh toán đặt ở `RootView`.
 - Quyền lợi vẽ từ `benefits` của `GET v1/store`; trên iOS dòng đổi icon có hiệu lực.
 
 ## 6. Avatar, khung, giao diện, icon

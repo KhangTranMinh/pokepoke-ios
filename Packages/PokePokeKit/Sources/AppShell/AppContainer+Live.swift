@@ -78,6 +78,7 @@ extension AppContainer {
             eventRepository: EventRepositoryImpl(client: client, store: defaults, container: database),
             quizRepository: QuizRepositoryImpl(client: client),
             chatRepository: ChatRepositoryImpl(client: client),
+            storeRepository: StoreRepositoryImpl(client: client, store: defaults),
             usageSessionId: usageSessionId
         )
         container.httpClient = client

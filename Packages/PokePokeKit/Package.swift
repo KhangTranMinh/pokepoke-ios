@@ -37,12 +37,13 @@ let package = Package(
         .target(name: "FeatureCredit", dependencies: featureDeps, swiftSettings: mainActor),
         .target(name: "FeatureQuiz", dependencies: featureDeps, swiftSettings: mainActor),
         .target(name: "FeatureChat", dependencies: featureDeps, swiftSettings: mainActor),
+        .target(name: "FeatureStore", dependencies: featureDeps, swiftSettings: mainActor),
         .target(
             name: "AppShell",
             dependencies: featureDeps + [
                 "Networking", "AppData", "FeatureOnboarding", "FeatureAuth", "FeatureHome",
                 "FeatureDetails", "FeatureExplore", "FeatureFavourite", "FeatureProfile", "FeatureCredit",
-                "FeatureQuiz", "FeatureChat",
+                "FeatureQuiz", "FeatureChat", "FeatureStore",
             ],
             swiftSettings: mainActor
         ),
@@ -68,6 +69,7 @@ let package = Package(
         .testTarget(name: "FeatureCreditTests", dependencies: ["FeatureCredit", "TestSupport"], swiftSettings: mainActor),
         .testTarget(name: "FeatureQuizTests", dependencies: ["FeatureQuiz", "TestSupport"], swiftSettings: mainActor),
         .testTarget(name: "FeatureChatTests", dependencies: ["FeatureChat", "TestSupport"], swiftSettings: mainActor),
+        .testTarget(name: "FeatureStoreTests", dependencies: ["FeatureStore", "TestSupport"], swiftSettings: mainActor),
         .testTarget(name: "RewardsHostTests", dependencies: ["RewardsHost", "TestSupport"]),
         .testTarget(name: "AppShellTests", dependencies: ["AppShell", "TestSupport"], swiftSettings: mainActor),
     ]

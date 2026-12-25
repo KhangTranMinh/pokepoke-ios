@@ -190,10 +190,17 @@ public final class ChatViewModel {
         if typingID == id { typingID = nil }
     }
 
-    /// Nút hiện được: tính năng đang bật. `open_topup` chưa có màn (I31) nên chưa hiện.
+    /// Nút hiện được: tính năng đang bật.
     public func visibleActions(_ actions: [ChatAction]) -> [ChatAction] {
-        actions.filter { $0 == .openQuiz && featureFlags.isEnabled(.quiz) }
+        actions.filter {
+            switch $0 {
+            case .openQuiz: featureFlags.isEnabled(.quiz)
+            case .openTopup: featureFlags.isEnabled(.topup)
+            }
+        }
     }
+
+    public func openTopup() { router.push(.store) }
 
     public func openQuiz() { router.push(.quiz) }
 

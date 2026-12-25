@@ -427,3 +427,144 @@ public final class FakeChatRepository: ChatRepository {
         return try result.get()
     }
 }
+
+/// Không MainActor, như `FakeCreditRepository`. Lần gọi vượt quá số kết quả đã xếp thì lặp lại cái cuối.
+public final class FakeStoreRepository: StoreRepository {
+    public struct Created: Sendable, Equatable {
+        public let requestId: String
+        public let productId: String
+        public init(_ requestId: String, _ productId: String) {
+            self.requestId = requestId
+            self.productId = productId
+        }
+    }
+    private struct State {
+        var catalogs: [(Result<StoreCatalog, AppError>, Gate?)] = []
+        var catalogCalls = 0
+        var checkouts: [(Result<PaymentCheckout, AppError>, Gate?)] = []
+        var created: [Created] = []
+        var payments: [(Result<Payment, AppError>, Gate?)] = []
+        var asked: [String] = []
+        var pages: [(Result<TransactionPage, AppError>, Gate?)] = []
+        var cursors: [String?] = []
+        var pending: PendingPayment?
+    }
+    private let state: Mutex<State>
+
+    public init(pending: PendingPayment? = nil) { state = Mutex(State(pending: pending)) }
+
+    public func enqueueCatalog(_ result: Result<StoreCatalog, AppError>, gate: Gate? = nil) {
+        state.withLock { $0.catalogs.append((result, gate)) }
+    }
+    public func enqueueCheckout(_ result: Result<PaymentCheckout, AppError>, gate: Gate? = nil) {
+        state.withLock { $0.checkouts.append((result, gate)) }
+    }
+    public func enqueuePayment(_ result: Result<Payment, AppError>, gate: Gate? = nil) {
+        state.withLock { $0.payments.append((result, gate)) }
+    }
+    public func enqueuePage(_ result: Result<TransactionPage, AppError>, gate: Gate? = nil) {
+        state.withLock { $0.pages.append((result, gate)) }
+    }
+
+    public var created: [Created] { state.withLock { $0.created } }
+    /// `paymentId` của từng lần hỏi.
+    public var asked: [String] { state.withLock { $0.asked } }
+    public var cursors: [String?] { state.withLock { $0.cursors } }
+
+    private static func next<T>(_ list: [(Result<T, AppError>, Gate?)], _ index: Int) -> (Result<T, AppError>, Gate?) {
+        list.isEmpty ? (.failure(.noConnection), nil) : list[min(index, list.count - 1)]
+    }
+
+    public func catalog() async throws(AppError) -> StoreCatalog {
+        let (result, gate) = state.withLock { state in
+            defer { state.catalogCalls += 1 }
+            return Self.next(state.catalogs, state.catalogCalls)
+        }
+        await gate?.wait()
+        return try result.get()
+    }
+
+    public func createPayment(requestId: String, productId: String) async throws(AppError) -> PaymentCheckout {
+        let (result, gate) = state.withLock { state in
+            let next = Self.next(state.checkouts, state.created.count)
+            state.created.append(Created(requestId, productId))
+            return next
+        }
+        await gate?.wait()
+        return try result.get()
+    }
+
+    public func payment(id: String) async throws(AppError) -> Payment {
+        let (result, gate) = state.withLock { state in
+            let next = Self.next(state.payments, state.asked.count)
+            state.asked.append(id)
+            return next
+        }
+        await gate?.wait()
+        return try result.get()
+    }
+
+    public func transactions(cursor: String?) async throws(AppError) -> TransactionPage {
+        let (result, gate) = state.withLock { state in
+            let next = Self.next(state.pages, state.cursors.count)
+            state.cursors.append(cursor)
+            return next
+        }
+        await gate?.wait()
+        return try result.get()
+    }
+
+    public func savedPendingPayment() -> PendingPayment? { state.withLock { $0.pending } }
+    public func savePendingPayment(_ pending: PendingPayment) { state.withLock { $0.pending = pending } }
+    public func clearPendingPayment() { state.withLock { $0.pending = nil } }
+}
+
+/// `sleep` giả cho vòng hỏi lại: mỗi `tick()` cho chạy đúng một lượt.
+public final class ManualSleeper: Sendable {
+    private struct State {
+        var waiters: [(id: Int, continuation: CheckedContinuation<Void, any Error>)] = []
+        var cancelled: Set<Int> = []
+        var nextId = 0
+        var durations: [Duration] = []
+    }
+    private let state = Mutex(State())
+
+    public init() {}
+
+    public var durations: [Duration] { state.withLock { $0.durations } }
+    /// Đang có vòng nào chờ lượt tiếp.
+    public var isWaiting: Bool { state.withLock { !$0.waiters.isEmpty } }
+
+    public func sleep(_ duration: Duration) async throws {
+        let id = state.withLock { state in
+            state.nextId += 1
+            state.durations.append(duration)
+            return state.nextId
+        }
+        try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
+                let isCancelled = state.withLock { state in
+                    if state.cancelled.contains(id) { return true }
+                    state.waiters.append((id, continuation))
+                    return false
+                }
+                if isCancelled { continuation.resume(throwing: CancellationError()) }
+            }
+        } onCancel: {
+            let waiter = state.withLock { state -> CheckedContinuation<Void, any Error>? in
+                state.cancelled.insert(id)
+                guard let index = state.waiters.firstIndex(where: { $0.id == id }) else { return nil }
+                return state.waiters.remove(at: index).continuation
+            }
+            waiter?.resume(throwing: CancellationError())
+        }
+    }
+
+    public func tick() {
+        let waiters = state.withLock { state in
+            defer { state.waiters = [] }
+            return state.waiters
+        }
+        for waiter in waiters { waiter.continuation.resume() }
+    }
+}
