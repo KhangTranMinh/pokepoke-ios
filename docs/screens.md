@@ -7,12 +7,12 @@
 > **I31a:** khối code các màn dưới đây viết view con và `#Preview` chung một file cho dễ đọc; trong repo chúng tách như cây dưới.
 
 ```
-Packages/PokePokeKit/Sources/Feature<X>/
+Packages/PokePokeKit/Sources/Features/Feature<X>/
   <Screen>ViewModel.swift   ← @MainActor @Observable final class: thuộc tính + hàm, init nhận repository / store / Router
   <Screen>View.swift        ← View nhận ViewModel (`@Bindable var viewModel`), kèm helper private nhỏ
   <Screen>Previews.swift    ← #Preview và dữ liệu mẫu của màn
   Components/<ViewCon>.swift ← view con stateless, mỗi file một view (I31a)
-Packages/PokePokeKit/Tests/Feature<X>Tests/<Screen>ViewModelTests.swift
+Packages/PokePokeKit/Tests/Features/Feature<X>Tests/<Screen>ViewModelTests.swift
 ```
 
 - Mẫu đầy đủ, **đã chạy thử**: Onboarding (§2), Login (§3), Home (§4). Màn khác viết **giống hệt cách** của Home.

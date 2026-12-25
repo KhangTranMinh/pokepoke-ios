@@ -1,5 +1,6 @@
 import AppState
 import Core
+import Domain
 import SwiftUI
 
 /// Xem cờ tính năng và ép bật / tắt trên máy này. Server vẫn tự kiểm khi gọi API.

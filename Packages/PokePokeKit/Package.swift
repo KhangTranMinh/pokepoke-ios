@@ -5,8 +5,40 @@ import PackageDescription
 let mainActor: [SwiftSetting] = [.defaultIsolation(MainActor.self)]
 
 let featureDeps: [Target.Dependency] = ["Core", "Localization", "DesignSystem", "Domain", "AppState", "Navigation"]
-// Domain, Core, Networking, AppData KHÔNG dùng defaultIsolation: model / repository chạy ở mọi luồng.
+// Domain, Core, Networking, AppCommon, AppData KHÔNG dùng defaultIsolation: model / repository chạy ở mọi luồng.
 // AppState cũng không: store (SessionStore, FavouritesStore) tự ghi @MainActor, enum lồng bên trong vẫn nonisolated.
+
+/// Thư mục nhóm của target trong `Sources/` và `Tests/` (CLAUDE.md, "Cấu trúc thư mục"). Tên module không đổi.
+enum Group: String {
+    case core = "Core"  // hạ tầng không biết gì về app này
+    case common = "Common"  // dùng chung giữa các feature, biết về app
+    case business = "Business"  // model, repository
+    case features = "Features"
+    case app = "App"  // dựng và ghép app
+}
+
+func target(
+    _ group: Group, _ name: String, _ dependencies: [Target.Dependency] = [], resources: [Resource]? = nil,
+    swiftSettings: [SwiftSetting]? = nil
+) -> Target {
+    .target(
+        name: name, dependencies: dependencies, path: "Sources/\(group.rawValue)/\(name)", resources: resources,
+        swiftSettings: swiftSettings)
+}
+
+/// Test của target `<name>`: `Tests/<nhóm>/<name>Tests`.
+func tests(
+    _ group: Group, _ name: String, _ dependencies: [Target.Dependency] = [], resources: [Resource]? = nil,
+    swiftSettings: [SwiftSetting]? = nil
+) -> Target {
+    .testTarget(
+        name: "\(name)Tests", dependencies: [.byName(name: name)] + dependencies,
+        path: "Tests/\(group.rawValue)/\(name)Tests", resources: resources, swiftSettings: swiftSettings)
+}
+
+let featureNames = [
+    "Onboarding", "Auth", "Home", "Details", "Explore", "Favourite", "Profile", "Credit", "Quiz", "Chat", "Store",
+].map { "Feature\($0)" }
 
 let package = Package(
     name: "PokePokeKit",
@@ -19,58 +51,38 @@ let package = Package(
         .library(name: "RewardsHost", targets: ["RewardsHost"]),
     ],
     targets: [
-        .target(name: "Core"),
-        .target(name: "Localization", dependencies: ["Core"], resources: [.process("Resources")]),
-        .target(name: "DesignSystem", dependencies: ["Core", "Localization"], swiftSettings: mainActor),
-        .target(name: "Networking", dependencies: ["Core"]),
-        .target(name: "Domain", dependencies: ["Core"]),
-        .target(name: "AppData", dependencies: ["Core", "Networking", "Domain"]),
-        .target(name: "AppState", dependencies: ["Core", "Domain"]),
-        .target(name: "Navigation", dependencies: ["Core"], swiftSettings: mainActor),
-        .target(name: "FeatureOnboarding", dependencies: featureDeps, swiftSettings: mainActor),
-        .target(name: "FeatureAuth", dependencies: featureDeps, swiftSettings: mainActor),
-        .target(name: "FeatureHome", dependencies: featureDeps, swiftSettings: mainActor),
-        .target(name: "FeatureDetails", dependencies: featureDeps, swiftSettings: mainActor),
-        .target(name: "FeatureExplore", dependencies: featureDeps, swiftSettings: mainActor),
-        .target(name: "FeatureFavourite", dependencies: featureDeps, swiftSettings: mainActor),
-        .target(name: "FeatureProfile", dependencies: featureDeps, swiftSettings: mainActor),
-        .target(name: "FeatureCredit", dependencies: featureDeps, swiftSettings: mainActor),
-        .target(name: "FeatureQuiz", dependencies: featureDeps, swiftSettings: mainActor),
-        .target(name: "FeatureChat", dependencies: featureDeps, swiftSettings: mainActor),
-        .target(name: "FeatureStore", dependencies: featureDeps, swiftSettings: mainActor),
-        .target(
-            name: "AppShell",
-            dependencies: featureDeps + [
-                "Networking", "AppData", "FeatureOnboarding", "FeatureAuth", "FeatureHome",
-                "FeatureDetails", "FeatureExplore", "FeatureFavourite", "FeatureProfile", "FeatureCredit",
-                "FeatureQuiz", "FeatureChat", "FeatureStore",
-            ],
-            swiftSettings: mainActor
-        ),
+        target(.core, "Core"),
+        target(.core, "Networking", ["Core"]),
+
+        target(.common, "AppCommon", ["Networking"]),
+        target(.common, "AppState", ["Core", "Domain"]),
+        target(.common, "Navigation", ["Core", "Domain"], swiftSettings: mainActor),
+        target(.common, "DesignSystem", ["Core", "Localization"], swiftSettings: mainActor),
+        target(.common, "Localization", ["Core"], resources: [.process("Resources")]),
+
+        target(.business, "Domain", ["Core"]),
+        target(.business, "AppData", ["Core", "Networking", "AppCommon", "Domain"]),
+    ] + featureNames.map { target(.features, $0, featureDeps, swiftSettings: mainActor) } + [
+        target(
+            .app, "AppShell",
+            featureDeps + ["Networking", "AppCommon", "AppData"] + featureNames.map { .byName(name: $0) },
+            swiftSettings: mainActor),
         // Trang CMP (I25): cầu nối IosHostApi qua HTTPClient. Target duy nhất dùng PokePokeRewards (Frameworks/README.md).
         .binaryTarget(name: "PokePokeRewards", path: "Frameworks/PokePokeRewards.xcframework"),
-        .target(name: "RewardsHost", dependencies: ["Core", "Networking", "PokePokeRewards"]),
-        .target(name: "TestSupport", dependencies: ["Core", "Domain", "Networking", "Navigation"]),
+        target(.app, "RewardsHost", ["Core", "Networking", "PokePokeRewards"]),
+        // Chỉ test target được phụ thuộc: không thuộc nhóm nào.
+        .target(name: "TestSupport", dependencies: ["Core", "Domain", "Networking", "Navigation"], path: "Sources/TestSupport"),
 
-        .testTarget(name: "CoreTests", dependencies: ["Core", "TestSupport"]),
-        .testTarget(name: "LocalizationTests", dependencies: ["Localization"]),
-        .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem"], swiftSettings: mainActor),
-        .testTarget(name: "NetworkingTests", dependencies: ["Networking", "TestSupport"]),
-        .testTarget(name: "AppStateTests", dependencies: ["AppState", "TestSupport"]),
-        .testTarget(name: "AppDataTests", dependencies: ["AppData", "TestSupport"], resources: [.copy("Fixtures")]),
-        .testTarget(name: "NavigationTests", dependencies: ["Navigation"], swiftSettings: mainActor),
-        .testTarget(name: "FeatureOnboardingTests", dependencies: ["FeatureOnboarding", "TestSupport"], swiftSettings: mainActor),
-        .testTarget(name: "FeatureAuthTests", dependencies: ["FeatureAuth", "TestSupport"], swiftSettings: mainActor),
-        .testTarget(name: "FeatureHomeTests", dependencies: ["FeatureHome", "TestSupport"], swiftSettings: mainActor),
-        .testTarget(name: "FeatureDetailsTests", dependencies: ["FeatureDetails", "TestSupport"], swiftSettings: mainActor),
-        .testTarget(name: "FeatureExploreTests", dependencies: ["FeatureExplore", "TestSupport"], swiftSettings: mainActor),
-        .testTarget(name: "FeatureFavouriteTests", dependencies: ["FeatureFavourite", "TestSupport"], swiftSettings: mainActor),
-        .testTarget(name: "FeatureProfileTests", dependencies: ["FeatureProfile", "TestSupport"], swiftSettings: mainActor),
-        .testTarget(name: "FeatureCreditTests", dependencies: ["FeatureCredit", "TestSupport"], swiftSettings: mainActor),
-        .testTarget(name: "FeatureQuizTests", dependencies: ["FeatureQuiz", "TestSupport"], swiftSettings: mainActor),
-        .testTarget(name: "FeatureChatTests", dependencies: ["FeatureChat", "TestSupport"], swiftSettings: mainActor),
-        .testTarget(name: "FeatureStoreTests", dependencies: ["FeatureStore", "TestSupport"], swiftSettings: mainActor),
-        .testTarget(name: "RewardsHostTests", dependencies: ["RewardsHost", "TestSupport"]),
-        .testTarget(name: "AppShellTests", dependencies: ["AppShell", "TestSupport"], swiftSettings: mainActor),
+        tests(.core, "Core", ["TestSupport"]),
+        tests(.core, "Networking", ["TestSupport"]),
+        tests(.common, "AppCommon", ["Networking", "TestSupport"]),
+        tests(.common, "AppState", ["TestSupport"]),
+        tests(.common, "Navigation", ["Domain"], swiftSettings: mainActor),
+        tests(.common, "DesignSystem", swiftSettings: mainActor),
+        tests(.common, "Localization"),
+        tests(.business, "AppData", ["AppCommon", "AppState", "TestSupport"], resources: [.copy("Fixtures")]),
+    ] + featureNames.map { tests(.features, $0, ["TestSupport"], swiftSettings: mainActor) } + [
+        tests(.app, "AppShell", ["AppCommon", "TestSupport"], swiftSettings: mainActor),
+        tests(.app, "RewardsHost", ["AppCommon", "TestSupport"]),
     ]
 )

@@ -1,3 +1,4 @@
+import AppCommon
 import AppShell
 import Core
 import SwiftUI

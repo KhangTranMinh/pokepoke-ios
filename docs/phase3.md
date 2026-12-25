@@ -8,8 +8,8 @@
 
 | Target | Thêm |
 |---|---|
-| `Core` | `AppFeature` (enum theo key của api.md §13.1) |
-| `Networking` | Header `X-Installation-Id`, `X-Session-Id` trong `ClientHeaders`; `403 feature_disabled` → callback `onFeatureDisabled(key)` (như `onUpdateRequired`); đọc `X-InApp-Pending`; `HTTPRequest.isAnonymous` để gửi không Bearer |
+| `Domain` | `AppFeature` (enum theo key của api.md §13.1; từ I31b) |
+| `Networking`, `AppCommon` | Header `X-Installation-Id`, `X-Session-Id` trong `ClientHeaders`; `403 feature_disabled` → callback `onFeatureDisabled(key)` (như `onUpdateRequired`); đọc `X-InApp-Pending`; `HTTPRequest.isAnonymous` để gửi không Bearer |
 | `Domain` | Model + protocol repository cho từng phần |
 | `AppData` | Cài đặt repository, bản lưu, hàng chờ sự kiện (SwiftData) |
 | `AppState` | `FeatureFlagsStore`, `CreditStore`, `EventTracker`, `SubscriptionStore`, `AppearanceStore`, `InAppMessageStore` |
