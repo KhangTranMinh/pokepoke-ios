@@ -21,7 +21,8 @@ only() {
 }
 only . "Core|DesignSystem|Localization|Navigation|Business|Features|Embedded|App|TestSupport"
 only Core "Types|Storage|Networking"
-only Business "Domain|AppData|SharedState"
+only Business "Domain|Data|SharedState" # Data = module AppData
+only Embedded "Shared|[A-Za-z]+Host" # Shared = module EmbeddedShared
 only Features "Feature[A-Za-z]+"
 only App "AppShell"
 
@@ -56,7 +57,8 @@ split_modules() {
 }
 
 FEATURES="Feature[A-Za-z]+|$(split_modules "" "Domain|Data")"
-APP="AppShell|RewardsHost|TestSupport"
+HOSTS="[A-Za-z]+Host|PokePokeRewards"
+APP="AppShell|EmbeddedShared|$HOSTS|TestSupport"
 ABOVE_CORE="DesignSystem|Localization|Navigation|Domain|AppData|SharedState|$FEATURES|$APP"
 
 forbid Core "$ABOVE_CORE" "nhóm Core chỉ được import nhóm Core"
@@ -66,18 +68,22 @@ for module in DesignSystem Localization Navigation; do
     forbid $module "AppData|Networking|SharedState|$FEATURES|$APP" \
         "$module không import AppData, Networking, SharedState, feature, Embedded, App"
 done
+forbid DesignSystem "Navigation|Domain" "DesignSystem không biết app có màn / model nào (nhận giá trị hoặc generic)"
 forbid Business "DesignSystem|Localization|Navigation|$FEATURES|$APP" "nhóm Business không import UI, feature, Embedded, App"
 PURE="Networking|Storage|AppData|SharedState|SwiftData|SwiftUI|UIKit|Observation"
 forbid Business/Domain "$PURE" "Domain là Swift thuần"
 forbid Business/SharedState "AppData|Networking" "SharedState không import AppData, Networking"
-forbid Embedded "AppData|SharedState|$FEATURES|$APP" "Embedded không import AppData, SharedState, feature, App"
+forbid Embedded "AppData|SharedState|$FEATURES|AppShell|TestSupport" "Embedded không import AppData, SharedState, feature, App"
+# Framework của trang nhúng chỉ ở <X>Host: Shared và AppShell (kèm test) không kéo theo.
+forbid Embedded/Shared "$HOSTS" "Embedded/Shared không import trang nhúng nào"
+forbid App "$HOSTS" "AppShell không import trang nhúng nào (App target nối)"
 # TestSupport chỉ dành cho test target.
 for dir in Features App; do
     forbid $dir "TestSupport" "chỉ test target được import TestSupport"
 done
 
 # Feature không chia tầng, và tầng Presentation của feature có dữ liệu riêng: không tới dữ liệu / mạng.
-NO_DATA="Networking|AppData|AppShell|RewardsHost"
+NO_DATA="Networking|AppData|AppShell|EmbeddedShared|$HOSTS"
 for dir in "$SOURCES"/Features/*; do
     name=${dir##*/}
     x=${name#Feature}
@@ -112,7 +118,7 @@ layout() {
 }
 # Business: <Tính năng>/<Loại>/; Shared/ để phẳng (AppData có thêm Shared/Backend/: hiểu biết về backend).
 layout Business/Domain "Shared/[^/]+|[A-Za-z]+/(Model|Repository)/[^/]+" "<Tính năng>/{Model,Repository}/ hoặc Shared/"
-layout Business/AppData "Shared/(Backend/)?[^/]+|[A-Za-z]+/(Remote|Local|Repository)/[^/]+" \
+layout Business/Data "Shared/(Backend/)?[^/]+|[A-Za-z]+/(Remote|Local|Repository)/[^/]+" \
     "<Tính năng>/{Remote,Local,Repository}/ hoặc Shared/"
 # Dữ liệu riêng của feature: <Loại>/ (tên tính năng đã là tên thư mục).
 for x in $DATA_FEATURES; do
@@ -129,13 +135,13 @@ Business/Domain/Pokemon/Model/EvolutionCondition.swift
 Business/Domain/Pokemon/Model/PokemonStat.swift
 Business/Domain/Store/Model/Payment.swift
 Business/Domain/Store/Model/StoreTransaction.swift
-Business/AppData/Auth/Remote/DeviceSessionListDTO.swift
-Business/AppData/Favourite/Remote/FavouriteListDTO.swift
+Business/Data/Auth/Remote/DeviceSessionListDTO.swift
+Business/Data/Favourite/Remote/FavouriteListDTO.swift
 Features/FeatureQuiz/Domain/Model/Quiz.swift
 Features/FeatureQuiz/Domain/Model/QuizAnswer.swift
 Features/FeatureQuiz/Domain/Model/QuizBatch.swift
 "
-for file in $(find "$SOURCES/Business/Domain" "$SOURCES/Business/AppData" "$SOURCES"/Features/*/Domain \
+for file in $(find "$SOURCES/Business/Domain" "$SOURCES/Business/Data" "$SOURCES"/Features/*/Domain \
     "$SOURCES"/Features/*/Data -name '*.swift'); do
     name=${file#"$SOURCES"/}
     case "$ALLOWED" in *"

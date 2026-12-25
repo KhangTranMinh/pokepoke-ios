@@ -14,7 +14,7 @@ enum Group: String {
     case core = "Core"  // hạ tầng không biết gì về app này
     case business = "Business"  // model, repository, trạng thái chung
     case features = "Features"
-    case embedded = "Embedded"  // mỗi trang đa nền tảng nhúng vào app một target cầu nối
+    case embedded = "Embedded"  // phần chung (Shared) và một target cầu nối cho mỗi trang đa nền tảng
     case app = "App"  // dựng và ghép app
 }
 
@@ -93,18 +93,20 @@ let package = Package(
         target(nil, "Navigation", ["Types", "Domain"], swiftSettings: mainActor),
 
         target(.business, "Domain", ["Types"]),
-        target(.business, "AppData", ["Types", "Storage", "Networking", "Domain"]),
+        target(.business, "AppData", ["Types", "Storage", "Networking", "Domain"], folder: "Data"),
         target(.business, "SharedState", ["Types", "Storage", "Domain"]),
     ] + featureNames.map { target(.features, $0, featureDeps, swiftSettings: mainActor) }
         + dataFeatures.flatMap(dataFeatureTargets) + [
             target(
                 .app, "AppShell",
-                featureDeps + ["Storage", "Networking", "AppData"]
+                featureDeps + ["Storage", "Networking", "AppData", "EmbeddedShared"]
                     + dataFeatures.flatMap { [.byName(name: "\($0)Domain"), .byName(name: "\($0)Data")] }
                     + allFeatureNames.map { .byName(name: $0) },
                 swiftSettings: mainActor),
             // Trang CMP (I25): cầu nối IosHostApi qua HTTPClient. Target duy nhất dùng PokePokeRewards (Frameworks/README.md).
             .binaryTarget(name: "PokePokeRewards", path: "Frameworks/PokePokeRewards.xcframework"),
+            // Phần chung của mọi trang nhúng, không link framework nào: AppShell dùng được.
+            target(.embedded, "EmbeddedShared", ["Networking"], folder: "Shared", swiftSettings: mainActor),
             target(.embedded, "RewardsHost", ["Types", "Networking", "PokePokeRewards"]),
             // Chỉ test target được phụ thuộc: không thuộc nhóm nào.
             target(
@@ -118,7 +120,7 @@ let package = Package(
             tests(nil, "DesignSystem", swiftSettings: mainActor),
             tests(nil, "Localization"),
             tests(nil, "Navigation", ["Domain"], swiftSettings: mainActor),
-            tests(.business, "AppData", ["SharedState", "TestSupport"], resources: [.copy("Fixtures")]),
+            tests(.business, "AppData", ["SharedState", "TestSupport"], folder: "DataTests", resources: [.copy("Fixtures")]),
             tests(.business, "SharedState", ["TestSupport"]),
         ] + featureNames.map { tests(.features, $0, ["TestSupport"], swiftSettings: mainActor) }
         + dataFeatures.flatMap(dataFeatureTests) + [
