@@ -8,7 +8,7 @@ public enum Route: Hashable, Sendable {
     case creditHistory
     case quiz
     case chat
-    case store
+    case shop
     case transactions
     /// Kho quà (trang CMP, I29): hai điểm vào của cùng một trang.
     case rewards
@@ -19,7 +19,7 @@ public enum Route: Hashable, Sendable {
     /// Cần đăng nhập trước khi mở (giống app Android).
     public var requiresLogin: Bool {
         switch self {
-        case .details, .sessions, .creditHistory, .quiz, .chat, .store, .transactions, .rewards, .rewardsCart: true
+        case .details, .sessions, .creditHistory, .quiz, .chat, .shop, .transactions, .rewards, .rewardsCart: true
         }
     }
 
@@ -30,7 +30,7 @@ public enum Route: Hashable, Sendable {
         case .creditHistory: .creditBalance
         case .quiz: .quiz
         case .chat: .chatbot
-        case .store: .topup
+        case .shop: .topup
         case .rewards, .rewardsCart: .rewards
         }
     }

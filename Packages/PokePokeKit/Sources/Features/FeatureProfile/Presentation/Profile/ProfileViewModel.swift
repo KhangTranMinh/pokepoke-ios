@@ -60,9 +60,9 @@ public final class ProfileViewModel {
     public func openCredit() { router.push(.creditHistory) }
 
     /// Hàng Nạp credit và Lịch sử giao dịch: đã đăng nhập và cờ `topup` bật.
-    public var showsStore: Bool { sessionStore.isLoggedIn && featureFlags.isEnabled(.topup) }
+    public var showsShop: Bool { sessionStore.isLoggedIn && featureFlags.isEnabled(.topup) }
     public var hasPendingPayment: Bool { payments.pending != nil }
-    public func openStore() { router.push(.store) }
+    public func openShop() { router.push(.shop) }
     public func openTransactions() { router.push(.transactions) }
 
     /// `.task` của view: làm mới tên / email khi đã đăng nhập (lỗi bỏ qua).

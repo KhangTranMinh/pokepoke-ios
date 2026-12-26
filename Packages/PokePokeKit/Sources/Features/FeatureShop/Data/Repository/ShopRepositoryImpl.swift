@@ -5,9 +5,9 @@ import Storage
 import Types
 
 /// Cửa hàng, thanh toán, lịch sử giao dịch (api.md §19). Chỉ lưu thanh toán đang chờ, ở UserDefaults dạng JSON.
-public struct StoreRepositoryImpl: StoreRepository {
+public struct ShopRepositoryImpl: ShopRepository {
     static let pageSize = 20
-    static let pendingKey = "store.pending_payment"
+    static let pendingKey = "shop.pending_payment"
 
     private let client: HTTPClient
     private let store: any KeyValueStore
@@ -17,9 +17,9 @@ public struct StoreRepositoryImpl: StoreRepository {
         self.store = store
     }
 
-    public func catalog() async throws(AppError) -> StoreCatalog {
-        let dto = try await client.send(HTTPRequest(.get, "v1/store"), as: StoreCatalogDTO.self)
-        return StoreCatalog(
+    public func catalog() async throws(AppError) -> ShopCatalog {
+        let dto = try await client.send(HTTPRequest(.get, "v1/store"), as: ShopCatalogDTO.self)
+        return ShopCatalog(
             creditPacks: dto.creditPacks.map { CreditPack(id: $0.id, credits: $0.credits, priceVnd: $0.priceVnd) })
     }
 
@@ -43,7 +43,7 @@ public struct StoreRepositoryImpl: StoreRepository {
         let page = try await client.send(HTTPRequest(.get, "v1/me/transactions", query: query), as: TransactionPageDTO.self)
         return TransactionPage(
             items: page.items.map {
-                StoreTransaction(
+                ShopTransaction(
                     id: $0.id, kind: TransactionKind(rawValue: $0.kind) ?? .other, productId: $0.productId,
                     amountVnd: $0.amountVnd, status: TransactionStatus(rawValue: $0.status) ?? .unknown,
                     failure: PaymentFailure(code: $0.failureCode), cardLast4: $0.cardLast4, credits: $0.credits,

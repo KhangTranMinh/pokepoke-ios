@@ -2619,7 +2619,7 @@
         }
       }
     },
-    "profile_store": {
+    "profile_shop": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -2636,7 +2636,7 @@
         }
       }
     },
-    "profile_store_pending": {
+    "profile_shop_pending": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3061,7 +3061,7 @@
         }
       }
     },
-    "store_balance": {
+    "shop_balance": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3078,7 +3078,7 @@
         }
       }
     },
-    "store_canceled": {
+    "shop_canceled": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3095,7 +3095,7 @@
         }
       }
     },
-    "store_check_again": {
+    "shop_check_again": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3112,7 +3112,7 @@
         }
       }
     },
-    "store_check_failed": {
+    "shop_check_failed": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3129,7 +3129,7 @@
         }
       }
     },
-    "store_checking": {
+    "shop_checking": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3146,7 +3146,7 @@
         }
       }
     },
-    "store_continue": {
+    "shop_continue": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3163,7 +3163,7 @@
         }
       }
     },
-    "store_credits": {
+    "shop_credits": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3180,7 +3180,7 @@
         }
       }
     },
-    "store_empty": {
+    "shop_empty": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3197,7 +3197,7 @@
         }
       }
     },
-    "store_expired": {
+    "shop_expired": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3214,7 +3214,7 @@
         }
       }
     },
-    "store_failure_card_declined": {
+    "shop_failure_card_declined": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3231,7 +3231,7 @@
         }
       }
     },
-    "store_failure_card_expired": {
+    "shop_failure_card_expired": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3248,7 +3248,7 @@
         }
       }
     },
-    "store_failure_insufficient_funds": {
+    "shop_failure_insufficient_funds": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3265,7 +3265,7 @@
         }
       }
     },
-    "store_failure_other": {
+    "shop_failure_other": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3282,7 +3282,7 @@
         }
       }
     },
-    "store_failure_otp_failed": {
+    "shop_failure_otp_failed": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3299,7 +3299,7 @@
         }
       }
     },
-    "store_new_balance": {
+    "shop_new_balance": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3316,7 +3316,7 @@
         }
       }
     },
-    "store_pack": {
+    "shop_pack": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3333,7 +3333,7 @@
         }
       }
     },
-    "store_packs": {
+    "shop_packs": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3350,7 +3350,7 @@
         }
       }
     },
-    "store_plan_monthly": {
+    "shop_plan_monthly": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3367,7 +3367,7 @@
         }
       }
     },
-    "store_plan_yearly": {
+    "shop_plan_yearly": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3384,7 +3384,7 @@
         }
       }
     },
-    "store_processing": {
+    "shop_processing": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3401,7 +3401,7 @@
         }
       }
     },
-    "store_processing_message": {
+    "shop_processing_message": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3418,7 +3418,7 @@
         }
       }
     },
-    "store_purchase_failed": {
+    "shop_purchase_failed": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3435,7 +3435,7 @@
         }
       }
     },
-    "store_simulated": {
+    "shop_simulated": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3452,7 +3452,7 @@
         }
       }
     },
-    "store_succeeded": {
+    "shop_succeeded": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3469,7 +3469,7 @@
         }
       }
     },
-    "store_title": {
+    "shop_title": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -3486,7 +3486,7 @@
         }
       }
     },
-    "store_unfinished": {
+    "shop_unfinished": {
       "extractionState": "manual",
       "localizations": {
         "en": {

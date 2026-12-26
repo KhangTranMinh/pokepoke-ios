@@ -14,7 +14,7 @@ public enum TransactionStatus: String, Sendable {
     case unknown
 }
 
-public struct StoreTransaction: Equatable, Sendable, Identifiable {
+public struct ShopTransaction: Equatable, Sendable, Identifiable {
     public let id: String
     public let kind: TransactionKind
     public let productId: String

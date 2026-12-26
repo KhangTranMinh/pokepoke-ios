@@ -79,7 +79,7 @@ Luật bắt buộc (checklist §10):
 
 | Target | Phụ thuộc | Nội dung | Test target |
 |---|---|---|---|
-| `Types` | — | `AppError`, `appErrorOf`, `AppClock`, `AppVersion` | `TypesTests` |
+| `Types` | — | `AppError`, `appErrorOf`, `AppVersion` | `TypesTests` |
 | `Storage` | — | `KeyValueStore` (+`UserDefaultsStore`), `SecureStore` (+`KeychainStore`), `ModelContainer.recreatingIfUnreadable` | `StorageTests` |
 | `Localization` | Types | `L10n`, text của `AppError`; **`Resources/Localizable.xcstrings`** | `LocalizationTests` |
 | `DesignSystem` | Types, Localization | Màu, kích thước, component (`PokemonCard`, `ChatButton`, `AdaptiveSplit`, `ErrorView`, `LoadMoreFooter`, `OfflineBanner`, `.errorAlert`...) | `DesignSystemTests` |
@@ -122,7 +122,7 @@ Target của feature (`Xxx` = `XxxDomain`):
 - Product của package: `AppShell`, `RewardsHost` (từ I25; có 2 product nên scheme của package tên `PokePokeKit-Package`, Makefile dùng tên này). Debug tool **không** nằm trong package (debugtool.md §1).
 - Mỗi target có thư mục `Sources/<Nhóm>/<Target>/` (`path:` trong `Package.swift`) với ít nhất 1 file, mỗi test target ít nhất 1 `@Test`.
 
-### 4.1. Nhóm target và thư mục (I31a–I31h)
+### 4.1. Nhóm target và thư mục (I31a–I31i)
 
 ```
 Sources/
@@ -164,8 +164,8 @@ Feature<X>/Data/{Remote,Local,Repository}/           Remote = DTO, body request 
 Feature<X>/Presentation/                             một màn: View, ViewModel, Previews + Components/ (view con)
 FeatureChat/Presentation/Components/Bubbles/         mỗi loại thẻ trả lời của chatbot và mảnh của chúng
 Feature<X>/Presentation/<Màn>/                       từ hai màn: <Màn>View, ViewModel + Components/; dùng chung ở Presentation/
-AppShell/                     ← RootView.swift + Config/ Container/ CrossPlatform/ Lifecycle/ Relays/ System/
-  Container/                  ← AppContainer (+Live, +ViewModels), Repositories
+AppShell/                     ← RootView.swift + Config/ Container/ CrossPlatform/ Lifecycle/ System/
+  Container/                  ← AppContainer (+Live, +ViewModels), Repositories, HTTPClientHandlers, DeferredHandler
   CrossPlatform/              ← nối trang đa nền tảng với app: mỗi trang một file AppContainer+<Trang> (+Rewards; I30: +Collection)
   Lifecycle/                  ← AppLifecycle (khởi động, lên / xuống nền, heartbeat, ghi màn, quyền notification), LinkOpener (deeplink, notification, callback Google)
 DesignSystem/                 ← Components/ Theme/
@@ -231,7 +231,7 @@ Kết quả nghiệp vụ dùng giá trị, không dùng lỗi, khi có nhánh r
 | Đã hỏi quyền notification | UserDefaults | `notification.permission_asked` = `"true"` | — |
 | Heartbeat | UserDefaults | `heartbeat.installation_id`, `heartbeat.last_sent_at` (epoch giây), `heartbeat.last_sent_signature` | gỡ app (UserDefaults mất theo app → id mới, đúng api.md §11.1) |
 | Đánh dấu đã cài | UserDefaults | `app.installed` | — |
-| Cache Pokémon | SwiftData (`Application Support/default.store`), bảng `CachedPokemon`, `CacheValue` | summary, vị trí trong list, detail (JSON), tổng số | schema đổi (tự xóa tạo lại) |
+| Cache Pokémon | SwiftData (`Application Support/pokemon.store`), bảng `CachedPokemon`, `CacheValue` | summary, vị trí trong list, detail (JSON), tổng số | schema đổi (tự xóa tạo lại) |
 | Cache favourite | SwiftData, bảng `CachedFavourite` | danh sách favourite | logout, 401 |
 | Công tắc chia sẻ dữ liệu sử dụng | UserDefaults | `analytics.sharing_disabled` | — |
 | Hàng chờ sự kiện (tối đa 500) | SwiftData, bảng `CachedEvent` | api.md §15 | gửi xong, tắt công tắc, cờ `event_tracking` tắt |

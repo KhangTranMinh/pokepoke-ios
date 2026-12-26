@@ -35,7 +35,7 @@ struct ProfileViewModelTests {
             session: session, featureFlags: FeatureFlagsStore(repository: FakeFeatureFlagsRepository()),
             credit: CreditStore(repository: FakeCreditRepository(), userId: { session.session?.userId }),
             payments: PaymentStore(
-                repository: FakeStoreRepository(),
+                repository: FakeShopRepository(),
                 credit: CreditStore(repository: FakeCreditRepository(), userId: { session.session?.userId }),
                 userId: { session.session?.userId }),
             events: EventTracker(

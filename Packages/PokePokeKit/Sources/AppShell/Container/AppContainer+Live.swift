@@ -41,10 +41,6 @@ extension AppContainer {
             try? secure.removeAll()
             defaults.set("true", AppSettings.Keys.installed)
         }
-        // File chung của các bản trước (mỗi feature giờ một store riêng): không còn ai đọc.
-        for name in ["default.store", "default.store-shm", "default.store-wal"] {
-            try? FileManager.default.removeItem(at: URL.applicationSupportDirectory.appending(path: name))
-        }
         let pokemonStore: ModelContainer
         let favouriteStore: ModelContainer
         let analyticsStore: ModelContainer
@@ -56,10 +52,7 @@ extension AppContainer {
             preconditionFailure("Không tạo được SwiftData store: \(error)")
         }
         let tokens = TokenStore(secure: secure)
-        let unauthorized = UnauthorizedRelay()
-        let refreshRelay = TokenRefreshRelay()
-        let updateRequired = UpdateRequiredRelay()
-        let featureDisabled = FeatureDisabledRelay()
+        let handlers = HTTPClientHandlers()
         // Sinh id (nếu chưa có) trước request đầu tiên: header và heartbeat luôn cùng một giá trị.
         _ = HeartbeatRepositoryImpl.installationId(in: defaults)
         let deviceName = ClientHeaders.deviceName(model: UIDevice.current.model)
@@ -74,14 +67,14 @@ extension AppContainer {
                     sessionId: usageSessionId.current)
             },
             token: { tokens.current },
-            onUnauthorized: { token in await unauthorized.notify(token) },
-            refresh: { await refreshRelay.refresh($0) },
+            onUnauthorized: { await handlers.unauthorized($0) },
+            refresh: { await handlers.refresh($0) },
             errorRules: .server(
-                onUpdateRequired: { await updateRequired.notify($0) },
-                onFeatureDisabled: { await featureDisabled.notify($0) })
+                onUpdateRequired: { await handlers.updateRequired($0) },
+                onFeatureDisabled: { await handlers.featureDisabled($0) })
         )
         let auth = AuthRepositoryImpl(client: client, secure: secure, tokens: tokens)
-        refreshRelay.set { await auth.refreshTokens(expired: $0) }
+        handlers.refresh.set { await auth.refreshTokens(expired: $0) }
         let repositories = Repositories(
             pokemon: PokemonRepositoryImpl(client: client, container: pokemonStore),
             favourites: FavouritesRepositoryImpl(client: client, container: favouriteStore),
@@ -93,7 +86,7 @@ extension AppContainer {
             events: EventRepositoryImpl(client: client, store: defaults, container: analyticsStore),
             quiz: QuizRepositoryImpl(client: client),
             chat: ChatRepositoryImpl(client: client),
-            store: StoreRepositoryImpl(client: client, store: defaults))
+            shop: ShopRepositoryImpl(client: client, store: defaults))
         let container = AppContainer(
             config: config,
             settings: AppSettings(store: defaults),
@@ -104,11 +97,7 @@ extension AppContainer {
             usageSessionId: usageSessionId
         )
         container.httpClient = client
-        let session = container.session
-        unauthorized.set { token in await session.handleUnauthorized(token: token) }
-        updateRequired.connect(to: container.update)
-        let flags = container.featureFlags
-        featureDisabled.set { key in await flags.disable(key: key) }
+        handlers.connect(to: container)
         return container
     }
 }

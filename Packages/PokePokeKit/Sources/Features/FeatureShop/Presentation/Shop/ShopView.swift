@@ -13,7 +13,7 @@ public struct ShopView: View {
 
     public var body: some View {
         content
-            .navigationTitle(L10n.string("store_title"))
+            .navigationTitle(L10n.string("shop_title"))
             .task { await viewModel.start() }
     }
 

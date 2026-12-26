@@ -24,7 +24,7 @@ import Types
     #expect(router.visibleScreen.screen.rawValue == "credit_history")
     router.push(.transactions)
     #expect(router.visibleScreen.screen.rawValue == "transactions")
-    router.open(.init(tab: .me, routes: [.store]))
+    router.open(.init(tab: .me, routes: [.shop]))
     #expect(router.visibleScreen.screen.rawValue == "store")
     router.open(.init(tab: .home, routes: [.chat]))
     #expect(router.visibleScreen.screen.rawValue == "chat")

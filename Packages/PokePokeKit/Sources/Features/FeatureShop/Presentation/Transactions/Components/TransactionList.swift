@@ -4,7 +4,7 @@ import SwiftUI
 import Types
 
 struct TransactionList: View {
-    let items: [StoreTransaction]
+    let items: [ShopTransaction]
     let nextCursor: String?
     let loadMoreError: AppError?
     let loadMore: () -> Void

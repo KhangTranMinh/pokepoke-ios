@@ -3,7 +3,7 @@ import Synchronization
 import Types
 
 /// Không MainActor, như `FakeCreditRepository`. Lần gọi vượt quá số kết quả đã xếp thì lặp lại cái cuối.
-public final class FakeStoreRepository: StoreRepository {
+public final class FakeShopRepository: ShopRepository {
     public struct Created: Sendable, Equatable {
         public let requestId: String
         public let productId: String
@@ -13,7 +13,7 @@ public final class FakeStoreRepository: StoreRepository {
         }
     }
     private struct State {
-        var catalogs: [(Result<StoreCatalog, AppError>, Gate?)] = []
+        var catalogs: [(Result<ShopCatalog, AppError>, Gate?)] = []
         var catalogCalls = 0
         var checkouts: [(Result<PaymentCheckout, AppError>, Gate?)] = []
         var created: [Created] = []
@@ -27,7 +27,7 @@ public final class FakeStoreRepository: StoreRepository {
 
     public init(pending: PendingPayment? = nil) { state = Mutex(State(pending: pending)) }
 
-    public func enqueueCatalog(_ result: Result<StoreCatalog, AppError>, gate: Gate? = nil) {
+    public func enqueueCatalog(_ result: Result<ShopCatalog, AppError>, gate: Gate? = nil) {
         state.withLock { $0.catalogs.append((result, gate)) }
     }
     public func enqueueCheckout(_ result: Result<PaymentCheckout, AppError>, gate: Gate? = nil) {
@@ -49,7 +49,7 @@ public final class FakeStoreRepository: StoreRepository {
         list.isEmpty ? (.failure(.noConnection), nil) : list[min(index, list.count - 1)]
     }
 
-    public func catalog() async throws(AppError) -> StoreCatalog {
+    public func catalog() async throws(AppError) -> ShopCatalog {
         let (result, gate) = state.withLock { state in
             defer { state.catalogCalls += 1 }
             return Self.next(state.catalogs, state.catalogCalls)

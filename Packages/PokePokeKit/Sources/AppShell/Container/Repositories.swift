@@ -22,5 +22,5 @@ struct Repositories {
     let events: any EventRepository
     let quiz: any QuizRepository
     let chat: any ChatRepository
-    let store: any StoreRepository
+    let shop: any ShopRepository
 }

@@ -148,12 +148,12 @@ import Types
     #expect(router.mePath.isEmpty)
 }
 
-@Test("store is behind topup, transaction history behind no flag; both need login")
-@MainActor func storeRoutes() throws {
-    #expect(Route.store.feature == .topup)
+@Test("shop is behind topup, transaction history behind no flag; both need login")
+@MainActor func shopRoutes() throws {
+    #expect(Route.shop.feature == .topup)
     #expect(Route.transactions.feature == nil)
-    #expect(Route.store.requiresLogin && Route.transactions.requiresLogin)
+    #expect(Route.shop.requiresLogin && Route.transactions.requiresLogin)
     let url = try #require(URL(string: "pokepoke-dev://store"))
     let link = try #require(DeepLinkParser.parse(url, scheme: "pokepoke-dev"))
-    #expect(DeepLinkParser.destination(for: link) == .init(tab: .me, routes: [.store]))
+    #expect(DeepLinkParser.destination(for: link) == .init(tab: .me, routes: [.shop]))
 }

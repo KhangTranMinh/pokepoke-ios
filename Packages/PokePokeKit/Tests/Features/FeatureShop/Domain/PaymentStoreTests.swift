@@ -36,7 +36,7 @@ private nonisolated final class RequestIds: Sendable {
 }
 
 @MainActor private struct Setup {
-    let repository: FakeStoreRepository
+    let repository: FakeShopRepository
     let creditRepository = FakeCreditRepository()
     let user = User()
     let sleeper = ManualSleeper()
@@ -44,7 +44,7 @@ private nonisolated final class RequestIds: Sendable {
     let store: PaymentStore
 
     init(pending: PendingPayment? = nil, userId: String? = "u1") {
-        let repository = FakeStoreRepository(pending: pending)
+        let repository = FakeShopRepository(pending: pending)
         let user = user
         user.id = userId
         let credit = CreditStore(repository: creditRepository, userId: { user.id })

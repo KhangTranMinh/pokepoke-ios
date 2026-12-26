@@ -21,33 +21,33 @@ import Types
     @Test("426 from any request blocks the app and keeps the session")
     func upgradeRequired() async throws {
         let container = try makeContainer(onboarded: true, loggedIn: true)
-        let relay = UpdateRequiredRelay()
-        relay.connect(to: container.update)
+        let handlers = HTTPClientHandlers()
+        handlers.connect(to: container)
         let transport = FakeTransport()
         transport.on("GET v1/me", .json(status: 426, body: #"{"error":{"code":"update_required"}}"#))
         let client = HTTPClient(
             baseURL: container.config.baseURL, transport: transport, headers: { [:] }, token: { "abc" },
-            onUnauthorized: { _ in }, errorRules: serverErrorRules(onUpdateRequired: { await relay.notify($0) }))
+            onUnauthorized: { _ in }, errorRules: serverErrorRules(onUpdateRequired: { await handlers.updateRequired($0) }))
         _ = try? await client.send(HTTPRequest(.get, "v1/me"))
         #expect(container.update.isUpdateRequired)
         #expect(container.session.isLoggedIn)
     }
 
     @Test(
-        "426 hands an https link to the store and drops any other one",
+        "426 hands an https link to the update state and drops any other one",
         arguments: [
             ("https://example.com/app", URL(string: "https://example.com/app")),
             ("http://example.com/app", nil),
         ])
     func updateLink(text: String, expected: URL?) async throws {
         let container = try makeContainer(onboarded: true, loggedIn: true)
-        let relay = UpdateRequiredRelay()
-        relay.connect(to: container.update)
+        let handlers = HTTPClientHandlers()
+        handlers.connect(to: container)
         let transport = FakeTransport()
         transport.on("GET v1/me", .json(status: 426, body: #"{"error":{"code":"update_required","updateUrl":"\#(text)"}}"#))
         let client = HTTPClient(
             baseURL: container.config.baseURL, transport: transport, headers: { [:] }, token: { "abc" },
-            onUnauthorized: { _ in }, errorRules: serverErrorRules(onUpdateRequired: { await relay.notify($0) }))
+            onUnauthorized: { _ in }, errorRules: serverErrorRules(onUpdateRequired: { await handlers.updateRequired($0) }))
         _ = try? await client.send(HTTPRequest(.get, "v1/me"))
         #expect(container.update.isUpdateRequired)
         #expect(container.update.updateURL == expected)

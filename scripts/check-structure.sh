@@ -162,8 +162,8 @@ layout() {
 layout Business/Domain "Pokemon/(Model|Repository)/[^/]+" "Pokemon/{Model,Repository}/"
 layout Business/Data "Pokemon/(Remote|Local|Repository)/[^/]+" "Pokemon/{Remote,Local,Repository}/"
 # AppShell: chỉ RootView.swift ở gốc; màn của feature giữ ViewModel của mình, không có wrapper ở đây.
-layout AppShell "RootView|(Config|Container|CrossPlatform|Lifecycle|Relays|System)/[^/]+" \
-    "RootView.swift hoặc {Config,Container,CrossPlatform,Lifecycle,Relays,System}/"
+layout AppShell "RootView|(Config|Container|CrossPlatform|Lifecycle|System)/[^/]+" \
+    "RootView.swift hoặc {Config,Container,CrossPlatform,Lifecycle,System}/"
 # Phần nối trang đa nền tảng gom ở AppShell/CrossPlatform/ (RootView chỉ nhận hàm dựng trang).
 found=$(grep -rlE "^${IMPORT}EmbeddedShared" --include='*.swift' "$SOURCES/AppShell" |
     grep -vE "^$SOURCES/AppShell/(RootView\.swift|CrossPlatform/[^/]+)$" || true)
@@ -171,9 +171,13 @@ found=$(grep -rlE "^${IMPORT}EmbeddedShared" --include='*.swift' "$SOURCES/AppSh
 $found"
 # Test của AppShell chia thư mục như AppShell.
 for file in $(find "$TESTS/AppShellTests" -name '*.swift'); do
-    echo "${file#"$TESTS"/AppShellTests/}" | grep -qE '^(Config|Container|CrossPlatform|Lifecycle|Relays|System)/[^/]+$' ||
-        fail "$file phải nằm trong {Config,Container,CrossPlatform,Lifecycle,Relays,System}/"
+    echo "${file#"$TESTS"/AppShellTests/}" | grep -qE '^(Config|Container|CrossPlatform|Lifecycle|System)/[^/]+$' ||
+        fail "$file phải nằm trong {Config,Container,CrossPlatform,Lifecycle,System}/"
 done
+# "Store" chỉ là object giữ trạng thái / nơi lưu dữ liệu (đứng cuối tên: CreditStore); tính năng cửa hàng là "Shop".
+found=$(grep -rnE '\b(struct|class|enum|actor|protocol) (Fake)?Store[A-Z]|"(profile_)?store_|(^|[^A-Za-z0-9_)])\.store\b' --include='*.swift' "$SOURCES" "$TESTS" || true)
+[ -z "$found" ] || fail "tính năng cửa hàng đặt tên Shop, không phải Store:
+$found"
 # Thư mục test không để quá nhiều file nằm phẳng.
 MAX_TEST_FILES=10
 for dir in $(find "$TESTS" -type d); do
@@ -204,7 +208,7 @@ Features/FeatureQuiz/Domain/Model/Quiz.swift
 Features/FeatureQuiz/Domain/Model/QuizAnswer.swift
 Features/FeatureQuiz/Domain/Model/QuizBatch.swift
 Features/FeatureShop/Domain/Model/Payment.swift
-Features/FeatureShop/Domain/Model/StoreTransaction.swift
+Features/FeatureShop/Domain/Model/ShopTransaction.swift
 "
 for file in $(find "$SOURCES/AppShell" "$SOURCES/Business/Domain" "$SOURCES/Business/Data" "$SOURCES"/Features/*/Domain \
     "$SOURCES"/Features/*/Data -name '*.swift'); do

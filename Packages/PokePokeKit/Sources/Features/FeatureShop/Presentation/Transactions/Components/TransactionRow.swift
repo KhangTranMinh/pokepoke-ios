@@ -3,7 +3,7 @@ import ShopDomain
 import SwiftUI
 
 struct TransactionRow: View {
-    let item: StoreTransaction
+    let item: ShopTransaction
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -32,7 +32,7 @@ struct TransactionRow: View {
                     .font(.headline.monospacedDigit())
                     .foregroundStyle(item.status == .failed ? Color.secondary : Color.primary)
                 if let change = item.creditChange {
-                    Text(L10n.string("store_credits", signedText(change)))
+                    Text(L10n.string("shop_credits", signedText(change)))
                         .font(.footnote.monospacedDigit())
                         .foregroundStyle(change > 0 ? Color.green : Color.secondary)
                 }
