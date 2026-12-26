@@ -161,8 +161,8 @@ public struct RootView: View {
         case .store: ShopView(viewModel: container.makeStoreViewModel(), openTransactions: openTransactions)
         case .transactions: TransactionsView(viewModel: container.makeTransactionsViewModel())
         // Hai nhánh riêng: deeplink đổi điểm vào thì dựng trang mới.
-        case .rewards: RewardsScreen(container: container, startPath: "rewards", make: makeRewardsPage)
-        case .rewardsCart: RewardsScreen(container: container, startPath: "rewards/cart", make: makeRewardsPage)
+        case .rewards: container.makeRewardsScreen(startPath: "rewards", make: makeRewardsPage)
+        case .rewardsCart: container.makeRewardsScreen(startPath: "rewards/cart", make: makeRewardsPage)
         case .chat:
             // Ô nhập nằm sát đáy: iPhone ẩn thanh tab.
             ChatView(viewModel: container.currentChatViewModel())

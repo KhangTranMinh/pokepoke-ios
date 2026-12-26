@@ -162,12 +162,17 @@ layout() {
 layout Business/Domain "Pokemon/(Model|Repository)/[^/]+" "Pokemon/{Model,Repository}/"
 layout Business/Data "Pokemon/(Remote|Local|Repository)/[^/]+" "Pokemon/{Remote,Local,Repository}/"
 # AppShell: chỉ RootView.swift ở gốc; màn của feature giữ ViewModel của mình, không có wrapper ở đây.
-layout AppShell "RootView|(Config|Container|Lifecycle|Relays|Rewards|System)/[^/]+" \
-    "RootView.swift hoặc {Config,Container,Lifecycle,Relays,Rewards,System}/"
+layout AppShell "RootView|(Config|Container|CrossPlatform|Lifecycle|Relays|System)/[^/]+" \
+    "RootView.swift hoặc {Config,Container,CrossPlatform,Lifecycle,Relays,System}/"
+# Phần nối trang đa nền tảng gom ở AppShell/CrossPlatform/ (RootView chỉ nhận hàm dựng trang).
+found=$(grep -rlE "^${IMPORT}EmbeddedShared" --include='*.swift' "$SOURCES/AppShell" |
+    grep -vE "^$SOURCES/AppShell/(RootView\.swift|CrossPlatform/[^/]+)$" || true)
+[ -z "$found" ] || fail "nối trang đa nền tảng phải nằm trong AppShell/CrossPlatform/:
+$found"
 # Test của AppShell chia thư mục như AppShell.
 for file in $(find "$TESTS/AppShellTests" -name '*.swift'); do
-    echo "${file#"$TESTS"/AppShellTests/}" | grep -qE '^(Config|Container|Lifecycle|Relays|Rewards|System)/[^/]+$' ||
-        fail "$file phải nằm trong {Config,Container,Lifecycle,Relays,Rewards,System}/"
+    echo "${file#"$TESTS"/AppShellTests/}" | grep -qE '^(Config|Container|CrossPlatform|Lifecycle|Relays|System)/[^/]+$' ||
+        fail "$file phải nằm trong {Config,Container,CrossPlatform,Lifecycle,Relays,System}/"
 done
 # Thư mục test không để quá nhiều file nằm phẳng.
 MAX_TEST_FILES=10

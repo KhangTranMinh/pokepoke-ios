@@ -199,6 +199,7 @@ let package = Package(
         tests(.business, "AppData", ["TestSupport"], folder: "DataTests", resources: [.copy("Fixtures")]),
     ] + features.flatMap(\.testTargets) + [
         tests(nil, "AppShell", ["TestSupport"], swiftSettings: mainActor),
+        tests(.embedded, "EmbeddedShared", folder: "SharedTests", swiftSettings: mainActor),
         tests(.embedded, "RewardsHost", ["TestSupport"]),
     ]
 )
