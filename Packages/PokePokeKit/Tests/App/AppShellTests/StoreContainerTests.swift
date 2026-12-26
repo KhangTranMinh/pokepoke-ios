@@ -1,6 +1,6 @@
-import Domain
 import Foundation
 import Navigation
+import ShopDomain
 import TestSupport
 import Testing
 import Types

@@ -1,4 +1,4 @@
-import Domain
+import AnalyticsDomain
 import Synchronization
 import Types
 

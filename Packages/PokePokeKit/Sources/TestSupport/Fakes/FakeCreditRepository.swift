@@ -1,4 +1,4 @@
-import Domain
+import CreditDomain
 import Synchronization
 import Types
 

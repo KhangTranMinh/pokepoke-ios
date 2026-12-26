@@ -3,7 +3,7 @@ import Foundation
 
 // JSON của backend (api.md §2–§6). Tên field y hệt JSON. Field không dùng bỏ qua.
 
-/// `public`: `QuizData` / `ChatData` đọc cùng JSON này.
+/// `public`: `FavouriteData` / `QuizData` / `ChatData` đọc cùng JSON này.
 public struct PokemonItemDTO: Decodable, Sendable {
     let id: Int
     let name: String

@@ -1,4 +1,3 @@
-import Domain
 import Foundation
 import SwiftData
 import TestSupport
@@ -6,17 +5,10 @@ import Testing
 import Types
 
 @testable import AppData
-@testable import Networking
 
 func fixture(_ name: String) throws -> String {
     let url = try #require(Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Fixtures"))
     return try String(contentsOf: url, encoding: .utf8)
-}
-
-func makeClient(_ transport: FakeTransport) throws -> HTTPClient {
-    HTTPClient(
-        baseURL: try #require(URL(string: "https://dev.pokepoke-khang.duckdns.org/")), transport: transport,
-        headers: { [:] }, token: { nil }, onUnauthorized: { _ in }, errorRules: .backend())
 }
 
 struct PokemonRepositoryTests {
@@ -25,8 +17,8 @@ struct PokemonRepositoryTests {
     let repository: PokemonRepositoryImpl
 
     init() throws {
-        database = try AppDatabase.makeContainer(inMemory: true)
-        repository = PokemonRepositoryImpl(client: try makeClient(transport), container: database)
+        database = try PokemonDatabase.makeContainer(inMemory: true)
+        repository = PokemonRepositoryImpl(client: try makeBackendClient(transport), container: database)
     }
 
     @Test("online page is parsed and cached, then served offline")

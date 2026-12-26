@@ -10,7 +10,7 @@ struct StorageItem: Identifiable, Equatable {
 struct FileItem: Identifiable, Equatable {
     var id: URL { url }
     let url: URL
-    let path: String  // "<thư mục gốc>/<đường dẫn con>", vd. "Application Support/default.store"
+    let path: String  // "<thư mục gốc>/<đường dẫn con>", vd. "Application Support/pokemon.store"
     let size: Int
 }
 

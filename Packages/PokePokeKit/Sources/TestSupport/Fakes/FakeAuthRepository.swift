@@ -1,4 +1,4 @@
-import Domain
+import AuthDomain
 import Foundation
 import Types
 

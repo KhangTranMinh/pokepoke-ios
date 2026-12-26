@@ -1,4 +1,3 @@
-import AppData
 import Foundation
 import Networking
 import Synchronization
@@ -22,7 +21,7 @@ struct RewardsBridgeTests {
             baseURL: try #require(URL(string: "https://example.test/")), transport: custom ?? transport,
             headers: { ["X-Installation-Id": "install-1"] }, token: { token },
             onUnauthorized: { [unauthorized] in unauthorized.record($0) },
-            refresh: { _ in refresh }, errorRules: .backend())
+            refresh: { _ in refresh }, errorRules: serverErrorRules())
     }
 
     private func send(_ bridge: RewardsBridge, _ method: String, _ path: String, body: String? = nil) async {

@@ -1,0 +1,91 @@
+import AuthDomain
+import CreditDomain
+import Observation
+import Types
+
+/// Lịch sử credit, phân trang theo cursor (api.md §14.2).
+@MainActor @Observable
+public final class CreditHistoryViewModel {
+    public enum Phase: Equatable {
+        case loading
+        case loaded
+        case failed(AppError)
+    }
+
+    public private(set) var phase: Phase = .loading
+    public private(set) var items: [CreditEntry] = []
+    public private(set) var nextCursor: String?
+    public private(set) var loadMoreError: AppError?
+    /// Lỗi khi kéo làm mới lúc đã có danh sách.
+    public var error: AppError?
+
+    public var isLoadingMore: Bool { pageRequest != nil }
+
+    @ObservationIgnored private let repository: any CreditRepository
+    @ObservationIgnored private let session: SessionStore
+    /// Màn thuộc về user này; đổi user thì mọi kết quả tới sau bị bỏ.
+    @ObservationIgnored private let owner: String?
+    @ObservationIgnored private var reloadCount = 0
+    @ObservationIgnored private var pageCount = 0
+    /// Trang đang tải; nil = không tải. Danh sách được thay mới → nil, kết quả trang cũ bị bỏ.
+    private var pageRequest: Int?
+
+    public init(repository: any CreditRepository, session: SessionStore) {
+        self.repository = repository
+        self.session = session
+        owner = session.session?.userId
+    }
+
+    private var isOwnerCurrent: Bool { session.session?.userId == owner }
+
+    /// `.task`, Retry, `.refreshable`: tải trang đầu.
+    public func load() async {
+        reloadCount += 1
+        let current = reloadCount
+        do throws(AppError) {
+            let page = try await repository.entries(cursor: nil)
+            guard current == reloadCount, isOwnerCurrent else { return }
+            items = Self.appending(page.items, to: [])
+            nextCursor = page.nextCursor
+            pageRequest = nil
+            loadMoreError = nil
+            phase = .loaded
+        } catch .cancelled {
+        } catch {
+            guard current == reloadCount, isOwnerCurrent else { return }
+            if phase == .loaded { self.error = error } else { phase = .failed(error) }
+        }
+    }
+
+    /// Cuộn tới cuối. Đang tải hoặc đang lỗi (chờ Retry) thì bỏ qua.
+    public func loadMore() async {
+        guard pageRequest == nil, loadMoreError == nil, let cursor = nextCursor else { return }
+        pageCount += 1
+        let current = pageCount
+        pageRequest = current
+        do throws(AppError) {
+            let page = try await repository.entries(cursor: cursor)
+            guard current == pageRequest, isOwnerCurrent else { return }
+            items = Self.appending(page.items, to: items)
+            nextCursor = page.nextCursor
+            pageRequest = nil
+        } catch .cancelled {
+            if current == pageRequest { pageRequest = nil }
+        } catch {
+            guard current == pageRequest, isOwnerCurrent else { return }
+            pageRequest = nil
+            loadMoreError = error
+        }
+    }
+
+    public func retryLoadMore() async {
+        loadMoreError = nil
+        await loadMore()
+    }
+
+    /// Nối trang mới, bỏ dòng trùng id.
+    static func appending(_ page: [CreditEntry], to items: [CreditEntry]) -> [CreditEntry] {
+        var seen = Set(items.map(\.id))
+        return items + page.filter { seen.insert($0.id).inserted }
+    }
+}

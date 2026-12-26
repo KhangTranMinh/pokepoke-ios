@@ -122,7 +122,7 @@ return AppContainer.live(google: google, wrapTransport: UITestNetworkStub.wrap)
 ```
 
 - `install` gọi ở `.onAppear` vì lúc `didFinishLaunching` chưa có `UIWindowScene`. Debug tool dùng `container.config` và `container.open(url)` (đúng đường deeplink: luật đăng nhập, onboarding).
-- File cache SwiftData (`Application Support/default.store`) hiện trong mục Storage dạng `<N bytes>` (nhị phân) — đúng.
+- File cache SwiftData (`Application Support/{pokemon,favourite,analytics}.store`) hiện trong mục Storage dạng `<N bytes>` (nhị phân) — đúng.
 
 ## 4. Code (`App/DebugTool/`, đã chạy thử)
 

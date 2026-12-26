@@ -1,4 +1,5 @@
-import Domain
+import AnalyticsDomain
+import FlagDomain
 import Observation
 import Types
 
@@ -21,7 +22,7 @@ public final class Router {
     public var isLoginPresented = false
     public var isFeaturePausedPresented = false
     /// Màn bên trong trang kho quà, do trang báo (`onScreenViewed`); nil = chưa báo.
-    public var rewardsScreen: AppScreen?
+    public var rewardsScreen: ScreenName?
 
     @ObservationIgnored private let isLoggedIn: @MainActor () -> Bool
     @ObservationIgnored let isOnboardingCompleted: @MainActor () -> Bool

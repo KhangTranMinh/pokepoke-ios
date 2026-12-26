@@ -1,5 +1,4 @@
 import DesignSystem
-import Domain
 import Localization
 import SwiftUI
 import Types
