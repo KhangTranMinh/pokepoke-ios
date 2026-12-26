@@ -13,7 +13,7 @@ import Types
 }
 
 @MainActor private func openQuiz(_ container: AppContainer) throws {
-    container.open(try #require(URL(string: "pokepoke-dev://quiz")))
+    container.links.open(try #require(URL(string: "pokepoke-dev://quiz")))
 }
 
 @Suite("Container quiz (api.md §16, §22)")

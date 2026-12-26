@@ -4,10 +4,10 @@ import SwiftUI
 import Types
 
 public struct ChatView: View {
-    @Bindable var viewModel: ChatViewModel
+    @State private var viewModel: ChatViewModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(viewModel: ChatViewModel) { self.viewModel = viewModel }
+    public init(viewModel: ChatViewModel) { _viewModel = State(initialValue: viewModel) }
 
     /// UI test: không chạy hiệu ứng.
     private var animatesTyping: Bool {

@@ -17,7 +17,7 @@ private let card = ExploreCard(id: "quiz", route: .creditHistory, systemImage: "
 }
 
 @MainActor private func openExplore(_ container: AppContainer) throws {
-    container.open(try #require(URL(string: "pokepoke-dev://explore")))
+    container.links.open(try #require(URL(string: "pokepoke-dev://explore")))
 }
 
 @Suite("Container Explore tab (api.md §22)")

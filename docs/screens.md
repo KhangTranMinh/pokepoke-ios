@@ -9,13 +9,15 @@
 ```
 Packages/PokePokeKit/Sources/Features/Feature<X>/
   <Screen>ViewModel.swift   ← @MainActor @Observable final class: thuộc tính + hàm, init nhận repository / store / Router
-  <Screen>View.swift        ← View nhận ViewModel (`@Bindable var viewModel`), kèm helper private nhỏ
+  <Screen>View.swift        ← View nhận ViewModel, kèm helper private nhỏ. Màn được push: `@State private var viewModel`
+                              gán trong `init(viewModel:)`; tab gốc (ViewModel do AppContainer giữ): `@Bindable var viewModel`
   <Screen>Previews.swift    ← #Preview và dữ liệu mẫu của màn
   Components/<ViewCon>.swift ← view con stateless, mỗi file một view (I31a)
 Packages/PokePokeKit/Tests/Features/Feature<X>Tests/<Screen>ViewModelTests.swift
 ```
 
 - Mẫu đầy đủ, **đã chạy thử**: Onboarding (§2), Login (§3), Home (§4). Màn khác viết **giống hệt cách** của Home.
+- Màn được push (I31f): `AppContainer+ViewModels` có `make<X>ViewModel()`, `RootView.destination` viết `<X>View(viewModel: container.make<X>ViewModel())`; không có wrapper. Khối code cũ dùng `@Bindable` không viết lại.
 - ViewModel: dữ liệu `public private(set) var`; thứ View bind / đóng alert `public var` (`query`, `error`). Trạng thái màn là enum nhỏ (`Phase`) thay vì nhiều Bool. Lỗi một lần → `public var error: AppError?` + `.errorAlert($viewModel.error)`.
 - View: `.task { await viewModel.loadIfNeeded() }` tải lần đầu; nút gọi `Task { await viewModel.x() }`; `.refreshable { await viewModel.refresh() }`.
 - Test: `@MainActor struct XxxViewModelTests`, fake ở `TestSupport` (contracts.md §8.2), `Router(isLoggedIn: { true }, isOnboardingCompleted: { true })`. Mỗi gạch đầu dòng logic dưới đây là ít nhất một `@Test`.

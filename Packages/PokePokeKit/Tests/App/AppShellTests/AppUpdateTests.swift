@@ -13,7 +13,7 @@ import Types
     func startup() async throws {
         let info = AppUpdateInfo(minVersion: "0.2.0", latestVersion: nil, updateURL: nil)
         let container = try makeContainer(onboarded: true, loggedIn: true, appConfig: FakeAppConfigRepository(info))
-        await container.checkForUpdate()
+        await container.lifecycle.checkForUpdate()
         #expect(container.update.isUpdateRequired)
         #expect(container.session.isLoggedIn)
     }

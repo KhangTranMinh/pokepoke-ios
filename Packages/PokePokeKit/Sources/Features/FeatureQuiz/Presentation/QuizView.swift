@@ -5,9 +5,9 @@ import SwiftUI
 import Types
 
 public struct QuizView: View {
-    let viewModel: QuizViewModel
+    @State private var viewModel: QuizViewModel
 
-    public init(viewModel: QuizViewModel) { self.viewModel = viewModel }
+    public init(viewModel: QuizViewModel) { _viewModel = State(initialValue: viewModel) }
 
     public var body: some View {
         // ZStack: `.task` gắn vào một view cố định, không chạy lại khi đổi `phase`.

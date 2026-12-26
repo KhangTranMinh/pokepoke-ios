@@ -21,8 +21,8 @@ final class FakeNotificationPermission: NotificationPermission {
     func asksOnlyOnce() async throws {
         let permission = FakeNotificationPermission()
         let container = try makeContainer(onboarded: true, loggedIn: false, permission: permission)
-        await container.requestNotificationPermissionIfNeeded()
-        await container.requestNotificationPermissionIfNeeded()
+        await container.lifecycle.requestNotificationPermissionIfNeeded()
+        await container.lifecycle.requestNotificationPermissionIfNeeded()
         #expect(permission.requests.value == 1)
     }
 
@@ -30,11 +30,11 @@ final class FakeNotificationPermission: NotificationPermission {
     func notBeforeOnboarding() async throws {
         let permission = FakeNotificationPermission()
         let container = try makeContainer(onboarded: false, loggedIn: false, permission: permission)
-        await container.requestNotificationPermissionIfNeeded()
+        await container.lifecycle.requestNotificationPermissionIfNeeded()
         #expect(permission.requests.value == 0)
         #expect(!container.settings.notificationPermissionAsked)
         container.makeOnboardingViewModel().finish()
-        await container.requestNotificationPermissionIfNeeded()
+        await container.lifecycle.requestNotificationPermissionIfNeeded()
         #expect(permission.requests.value == 1)
     }
 
@@ -44,12 +44,12 @@ final class FakeNotificationPermission: NotificationPermission {
         let first = FakeNotificationPermission()
         let container = try makeContainer(onboarded: true, loggedIn: false, permission: first, store: store)
         #expect(!container.settings.notificationPermissionAsked)
-        await container.requestNotificationPermissionIfNeeded()
+        await container.lifecycle.requestNotificationPermissionIfNeeded()
         #expect(container.settings.notificationPermissionAsked)
 
         let second = FakeNotificationPermission()
         let relaunched = try makeContainer(onboarded: true, loggedIn: false, permission: second, store: store)
-        await relaunched.requestNotificationPermissionIfNeeded()
+        await relaunched.lifecycle.requestNotificationPermissionIfNeeded()
         #expect(second.requests.value == 0)
     }
 
@@ -57,13 +57,13 @@ final class FakeNotificationPermission: NotificationPermission {
     func flagSetWhenDenied() async throws {
         let permission = FakeNotificationPermission(authorized: false)
         let container = try makeContainer(onboarded: true, loggedIn: false, permission: permission)
-        await container.requestNotificationPermissionIfNeeded()
+        await container.lifecycle.requestNotificationPermissionIfNeeded()
         #expect(container.settings.notificationPermissionAsked)
         #expect(await container.notificationPermission.isAuthorized() == false)
     }
 }
 
-@Suite("AppContainer.openNotification")
+@Suite("LinkOpener.openNotification")
 @MainActor struct OpenNotificationTests {
     private func payload(type: String? = "random_pokemon", id: String? = "25") -> [String: String] {
         var fields = ["pokemonName": "pikachu", "imageUrl": "https://example.com/25.png"]
@@ -75,7 +75,7 @@ final class FakeNotificationPermission: NotificationPermission {
     @Test("valid payload, logged in: opens Details on the Home tab")
     func loggedIn() throws {
         let container = try makeContainer(onboarded: true, loggedIn: true)
-        container.openNotification(payload())
+        container.links.openNotification(payload())
         #expect(container.router.selectedTab == .home)
         #expect(container.router.homePath == [.details(pokemonId: 25)])
         #expect(!container.router.isLoginPresented)
@@ -85,7 +85,7 @@ final class FakeNotificationPermission: NotificationPermission {
     func loggedOut() async throws {
         let auth = FakeAuthRepository(session: nil)
         let container = try makeContainer(onboarded: true, loggedIn: false, auth: auth)
-        container.openNotification(payload())
+        container.links.openNotification(payload())
         #expect(container.router.isLoginPresented)
         #expect(container.router.homePath.isEmpty)
         container.router.loginDismissed()
@@ -95,9 +95,9 @@ final class FakeNotificationPermission: NotificationPermission {
     @Test("unknown or missing type is ignored")
     func unknownType() throws {
         let container = try makeContainer(onboarded: true, loggedIn: true)
-        container.openNotification(payload(type: "other"))
-        container.openNotification(payload(type: nil))
-        container.openNotification(payload(type: "RANDOM_POKEMON"))
+        container.links.openNotification(payload(type: "other"))
+        container.links.openNotification(payload(type: nil))
+        container.links.openNotification(payload(type: "RANDOM_POKEMON"))
         #expect(container.router.homePath.isEmpty)
         #expect(!container.router.isLoginPresented)
     }
@@ -105,14 +105,14 @@ final class FakeNotificationPermission: NotificationPermission {
     @Test("bad pokemonId is ignored", arguments: ["abc", "0", "-3", "2.5", "", " 25"])
     func badId(id: String) throws {
         let container = try makeContainer(onboarded: true, loggedIn: true)
-        container.openNotification(payload(id: id))
+        container.links.openNotification(payload(id: id))
         #expect(container.router.homePath.isEmpty)
     }
 
     @Test("missing pokemonId is ignored")
     func missingId() throws {
         let container = try makeContainer(onboarded: true, loggedIn: true)
-        container.openNotification(payload(id: nil))
+        container.links.openNotification(payload(id: nil))
         #expect(container.router.homePath.isEmpty)
     }
 }

@@ -48,14 +48,14 @@ View (SwiftUI) ──gọi hàm──▶ ViewModel (@Observable @MainActor) ─�
 | Domain | `Domain` (Pokémon), `<X>Domain` | Model (struct, **không `Codable`**), protocol repository. Swift thuần: không SwiftUI / SwiftData / Networking | hàm `async throws(AppError)` |
 | Application state | `<X>Domain` (`State/`) | Store dùng chung `@MainActor @Observable` (`SessionStore`, `FavouritesStore`, `HeartbeatScheduler`): logic nghiệp vụ có trạng thái, chỉ biết protocol của Domain | hàm `async throws(AppError)` |
 | Data | `AppData`, `<X>Data`, `Networking` | DTO, `@Model` SwiftData, `@ModelActor`, cài đặt repository, `HTTPClient` | đổi mọi lỗi hệ thống (URLSession, decode, SwiftData, Keychain) thành `AppError` |
-| Composition | `AppShell` + App target | `AppContainer` dựng object bằng tay, `RootView`, xử lý URL / notification | — |
+| Composition | `AppShell` + App target | `AppContainer` dựng object bằng tay, `RootView`, `AppLifecycle`, `LinkOpener` (URL / notification) | — |
 
 Luật bắt buộc (checklist §10):
 
 1. **Lỗi = typed throws.** Mọi hàm có thể lỗi ở Domain / Data / ViewModel dùng `async throws(AppError)`. Swift 6 chưa tự suy ra kiểu lỗi của `do` → **luôn viết `do throws(AppError) { ... } catch .cancelled { } catch { self.error = error }`** khi trong `do` chỉ có lời gọi typed. Lời gọi API hệ thống (SwiftData, decode, Keychain) bọc `try await appErrorOf { ... }` hoặc `do { } catch { throw .storage }` — chỉ ở `AppData` / `<X>Data` / `Networking`.
 2. **`AppError.cancelled` không bao giờ hiện cho người dùng** (rời màn khi đang tải): ViewModel `catch .cancelled { }` bỏ qua.
-3. **ViewModel** `@MainActor @Observable final class`: thuộc tính `public private(set) var` cho dữ liệu, `public var` chỉ cho thứ View bind (`query`, `error`, `page`); hàm rõ tên (`func refresh() async`, `func open(_:)`) — **không** enum Action, không struct State gộp. Phụ thuộc truyền qua `init`: protocol repository, store, `Router`. Thuộc tính phụ thuộc đánh dấu `@ObservationIgnored`.
-4. **View** chỉ đọc thuộc tính và gọi hàm của ViewModel (`.task { await vm.loadIfNeeded() }`, `Button { Task { await vm.x() } }`). Phần giao diện lớn tách thành view con **không biết ViewModel** (nhận dữ liệu + closure) để `#Preview` được.
+3. **ViewModel** `@MainActor @Observable final class` (`init` không có tác dụng phụ): thuộc tính `public private(set) var` cho dữ liệu, `public var` chỉ cho thứ View bind (`query`, `error`, `page`); hàm rõ tên (`func refresh() async`, `func open(_:)`) — **không** enum Action, không struct State gộp. Phụ thuộc truyền qua `init`: protocol repository, store, `Router`. Thuộc tính phụ thuộc đánh dấu `@ObservationIgnored`.
+4. **View** của màn được push tự giữ ViewModel (`@State private var viewModel`, CLAUDE.md "Màn mới"); View chỉ đọc thuộc tính và gọi hàm của ViewModel (`.task { await vm.loadIfNeeded() }`, `Button { Task { await vm.x() } }`). Phần giao diện lớn tách thành view con **không biết ViewModel** (nhận dữ liệu + closure) để `#Preview` được.
 5. **Trạng thái dùng chung** (đăng nhập, favourite) nằm trong store `@Observable @MainActor` ở `<X>Domain/State`; nhiều màn đọc cùng một instance, SwiftUI tự cập nhật. Không `AsyncStream` / `Combine` cho việc này.
 6. **Repository** là `struct` / `final class` `Sendable` (hoặc `actor`); offline-first: mạng trước, mất mạng (`.noConnection`) thì đọc cache. `@Model` SwiftData chỉ dùng **bên trong** `@ModelActor` của tầng Data, ra ngoài luôn là struct Domain.
 7. Text hiển thị: `L10n.string("key", args...)` (contracts.md §2). Không `Text("literal")` (Xcode sẽ tra trong bundle app — không có chuỗi), không `NSLocalizedString`. Dữ liệu: `Text(verbatim:)` hoặc `Text(stringVariable)`.
@@ -93,7 +93,7 @@ Luật bắt buộc (checklist §10):
 | `Feature<X>` | Types, Localization, DesignSystem, Navigation, `<X>Domain` + cột "Màn cần" | View, ViewModel | `Feature<X>Tests` |
 | `EmbeddedShared` (`Embedded/Shared`) | Networking | `EmbeddedPage` + view / controller giữ trang nhúng, `RewardsPageActions`. Không link framework nào nên `AppShell` dùng được | — |
 | `RewardsHost` | Types, Networking, `PokePokeRewards` (binary) | Trang CMP (I25): cầu nối `IosHostApi` qua `HTTPClient`, `RewardsPageViewController`. Target duy nhất link framework ở `Frameworks/`; product riêng, chỉ App target dùng (`App/CrossPlatform/`) | `RewardsHostTests` |
-| `AppShell` | **tất cả** trừ `RewardsHost` | `AppContainer`, `RootView`, xin quyền notification, trigger heartbeat | `AppShellTests` |
+| `AppShell` | **tất cả** trừ `RewardsHost` | `AppContainer`, `RootView`, `AppLifecycle`, `LinkOpener` | `AppShellTests` |
 | `TestSupport` | Types, Storage, Domain, Networking, ServerRules, mọi `<X>Domain` | `FakeTransport`, fake repository, `InMemoryKeyValueStore`, `InMemorySecureStore`, `Fixtures`, `makeBackendClient`, `serverErrorRules`, `serverHeaders` (**chỉ test target được phụ thuộc**) | — |
 
 Target của feature (`Xxx` = `XxxDomain`):
@@ -163,7 +163,9 @@ Feature<X>/Domain/{Model,Repository,State}/          State/ = store dùng chung
 Feature<X>/Data/{Remote,Local,Repository}/           Remote = DTO, body request · Local = @Model, @ModelActor, bản lưu · Repository = cài đặt
 Feature<X>/Presentation/                             một màn: View, ViewModel, Previews + Components/ (view con)
 Feature<X>/Presentation/<Màn>/                       từ hai màn: <Màn>View, ViewModel + Components/; dùng chung ở Presentation/
-AppShell/                     ← RootView.swift + Config/ Container/ Relays/ Screens/ System/
+AppShell/                     ← RootView.swift + Config/ Container/ Lifecycle/ Relays/ Rewards/ System/
+  Container/                  ← AppContainer (+Live, +ViewModels, +Rewards), Repositories
+  Lifecycle/                  ← AppLifecycle (khởi động, lên / xuống nền, heartbeat, ghi màn, quyền notification), LinkOpener (deeplink, notification, callback Google)
 DesignSystem/                 ← Components/ Theme/
 Tests/Business/DataTests/     ← Pokemon/ (Fixtures/ ở gốc)
 App/DebugTool/                ← (App target) DebugTool.swift + Bug/ Menu/ Network/ Notification/ Storage/
@@ -172,7 +174,7 @@ App/DebugTool/                ← (App target) DebugTool.swift + Bug/ Menu/ Netw
 - **Một file một kiểu chính**, file mang tên kiểu đó. Được đi kèm: kiểu nhỏ chỉ tồn tại như một phần của kiểu chính (`QuizOption` cạnh `Quiz`, `PaymentStatus` cạnh `Payment`, `private` helper), và protocol cùng cài đặt thật duy nhất bé của nó (`KeyValueStore` + `UserDefaultsStore`).
 - Tính năng mới: `Features/Feature<X>/{Domain,Data,Presentation}` (chỉ tầng cần), thêm một mục vào `features` trong `Package.swift`.
 - Hai file trong một target không được trùng tên (SwiftPM).
-- Swift không chặn việc import một module chỉ phụ thuộc bắc cầu, nên `make lint` (`scripts/check-structure.sh`) là chốt duy nhất: không có thư mục lạ; `Business` chỉ có Pokémon; `ServerRules` chỉ import `Networking` và chỉ `AppShell` / `TestSupport` import nó; `<X>Domain` thuần; `<X>Data` / màn không import `<Y>Data`; màn không import `Networking` / `AppData` / feature khác; nguồn của nhóm `Core` không có từ riêng của app (`v1/`, `X-App`, `pokepoke`, `feature_disabled`...); tầng model / dữ liệu đúng thư mục `<Loại>/`, không file nào khai báo hai kiểu trở lên ngoài danh sách được phép trong script.
+- Swift không chặn việc import một module chỉ phụ thuộc bắc cầu, nên `make lint` (`scripts/check-structure.sh`) là chốt duy nhất: không có thư mục lạ; `Business` chỉ có Pokémon; `ServerRules` chỉ import `Networking` và chỉ `AppShell` / `TestSupport` import nó; `<X>Domain` thuần; `<X>Data` / màn không import `<Y>Data`; màn không import `Networking` / `AppData` / feature khác; nguồn của nhóm `Core` không có từ riêng của app (`v1/`, `X-App`, `pokepoke`, `feature_disabled`...); tầng model / dữ liệu đúng thư mục `<Loại>/`; `AppShell` chỉ có `RootView.swift` và các thư mục ở trên; ở tầng model / dữ liệu và `AppShell` không file nào khai báo hai kiểu trở lên ngoài danh sách được phép trong script.
 
 ## 5. Cấu hình môi trường
 

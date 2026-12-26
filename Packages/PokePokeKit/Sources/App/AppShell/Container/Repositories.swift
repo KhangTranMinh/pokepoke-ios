@@ -1,0 +1,26 @@
+import AnalyticsDomain
+import AppUpdateDomain
+import AuthDomain
+import ChatDomain
+import CreditDomain
+import Domain
+import FavouriteDomain
+import FlagDomain
+import HeartbeatDomain
+import QuizDomain
+import ShopDomain
+
+/// Mọi repository mà `AppContainer` cần: `live` đưa bản thật, test đưa fake (`makeContainer`).
+struct Repositories {
+    let pokemon: any PokemonRepository
+    let favourites: any FavouritesRepository
+    let auth: any AuthRepository
+    let heartbeat: any HeartbeatRepository
+    let appConfig: any AppConfigRepository
+    let featureFlags: any FeatureFlagsRepository
+    let credit: any CreditRepository
+    let events: any EventRepository
+    let quiz: any QuizRepository
+    let chat: any ChatRepository
+    let store: any StoreRepository
+}

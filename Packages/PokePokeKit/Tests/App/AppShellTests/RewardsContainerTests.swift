@@ -19,7 +19,7 @@ import Types
 }
 
 @MainActor private func open(_ container: AppContainer, _ path: String) throws {
-    container.open(try #require(URL(string: "pokepoke-dev://\(path)")))
+    container.links.open(try #require(URL(string: "pokepoke-dev://\(path)")))
 }
 
 @Suite("Container rewards shop (api.md §18, §22)")

@@ -3,9 +3,9 @@ import Localization
 import SwiftUI
 
 public struct SessionsView: View {
-    @Bindable var viewModel: SessionsViewModel
+    @State private var viewModel: SessionsViewModel
 
-    public init(viewModel: SessionsViewModel) { self.viewModel = viewModel }
+    public init(viewModel: SessionsViewModel) { _viewModel = State(initialValue: viewModel) }
 
     public var body: some View {
         content

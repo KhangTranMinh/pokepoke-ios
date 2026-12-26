@@ -161,6 +161,9 @@ layout() {
 }
 layout Business/Domain "Pokemon/(Model|Repository)/[^/]+" "Pokemon/{Model,Repository}/"
 layout Business/Data "Pokemon/(Remote|Local|Repository)/[^/]+" "Pokemon/{Remote,Local,Repository}/"
+# AppShell: chỉ RootView.swift ở gốc; màn của feature giữ ViewModel của mình, không có wrapper ở đây.
+layout App/AppShell "RootView|(Config|Container|Lifecycle|Relays|Rewards|System)/[^/]+" \
+    "RootView.swift hoặc {Config,Container,Lifecycle,Relays,Rewards,System}/"
 # Tầng của feature: <Loại>/ (tên tính năng đã là tên thư mục). State/ = store dùng chung.
 for x in $DOMAIN_FEATURES; do
     layout "Features/Feature$x/Domain" "(Model|Repository|State)/[^/]+" "{Model,Repository,State}/"
@@ -169,9 +172,12 @@ for x in $DATA_FEATURES; do
     layout "Features/Feature$x/Data" "(Remote|Local|Repository)/[^/]+" "{Remote,Local,Repository}/"
 done
 
-# --- Tầng model / dữ liệu: mỗi file một kiểu chính (chỉ đếm khai báo không private ở cột 0) ---
-# Được phép đi kèm: kiểu nhỏ chỉ tồn tại như một phần của kiểu chính (file mang tên kiểu chính).
+# --- Tầng model / dữ liệu và AppShell: mỗi file một kiểu chính (chỉ đếm khai báo không private ở cột 0) ---
+# Được phép đi kèm: kiểu nhỏ chỉ tồn tại như một phần của kiểu chính, hoặc protocol cùng cài đặt thật duy nhất bé của nó
+# (file mang tên kiểu chính).
 ALLOWED="
+App/AppShell/System/BackgroundTaskRunner.swift
+App/AppShell/System/NotificationPermission.swift
 Business/Domain/Pokemon/Model/EvolutionCondition.swift
 Business/Domain/Pokemon/Model/PokemonStat.swift
 Features/FeatureAnalytics/Domain/Model/UsageEvent.swift
@@ -184,7 +190,7 @@ Features/FeatureQuiz/Domain/Model/QuizBatch.swift
 Features/FeatureShop/Domain/Model/Payment.swift
 Features/FeatureShop/Domain/Model/StoreTransaction.swift
 "
-for file in $(find "$SOURCES/Business/Domain" "$SOURCES/Business/Data" "$SOURCES"/Features/*/Domain \
+for file in $(find "$SOURCES/App" "$SOURCES/Business/Domain" "$SOURCES/Business/Data" "$SOURCES"/Features/*/Domain \
     "$SOURCES"/Features/*/Data -name '*.swift'); do
     name=${file#"$SOURCES"/}
     case "$ALLOWED" in *"
