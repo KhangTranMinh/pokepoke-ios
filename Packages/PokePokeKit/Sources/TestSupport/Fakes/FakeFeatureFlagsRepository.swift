@@ -1,4 +1,4 @@
-import Domain
+import FlagDomain
 import Synchronization
 import Types
 

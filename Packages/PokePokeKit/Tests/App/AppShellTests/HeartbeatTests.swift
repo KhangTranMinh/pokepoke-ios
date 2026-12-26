@@ -1,5 +1,5 @@
-import Domain
 import Foundation
+import HeartbeatDomain
 import Localization
 import TestSupport
 import Testing

@@ -1,8 +1,10 @@
+import AuthDomain
 import ChatDomain
+import CreditDomain
+import FlagDomain
 import Foundation
 import Navigation
 import Observation
-import SharedState
 import Types
 
 /// Một dòng trong hội thoại.

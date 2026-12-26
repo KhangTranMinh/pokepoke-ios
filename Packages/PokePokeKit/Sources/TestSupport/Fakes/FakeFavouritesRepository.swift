@@ -1,4 +1,5 @@
 import Domain
+import FavouriteDomain
 import Foundation
 import Types
 

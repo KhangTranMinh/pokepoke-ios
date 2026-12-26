@@ -1,17 +1,17 @@
-import Domain
+import AnalyticsDomain
 import Types
 
 /// Màn đang hiện, để ghi `screen_viewed` (api.md §15.3). Đổi giá trị = một màn mới hiện ra:
 /// cùng tên màn nhưng khác tab hoặc khác độ sâu vẫn là lần hiện khác.
 public struct VisibleScreen: Equatable, Sendable {
-    public let screen: AppScreen
+    public let screen: ScreenName
     public let pokemonId: Int?
     let tab: AppTab?
     let depth: Int
     /// Trang nhúng chưa báo màn của nó: chưa ghi gì.
     public let isPending: Bool
 
-    public init(_ screen: AppScreen, pokemonId: Int? = nil, tab: AppTab? = nil, depth: Int = 0, isPending: Bool = false) {
+    public init(_ screen: ScreenName, pokemonId: Int? = nil, tab: AppTab? = nil, depth: Int = 0, isPending: Bool = false) {
         self.isPending = isPending
         self.screen = screen
         self.pokemonId = pokemonId
@@ -27,7 +27,7 @@ extension Router {
         if isLoginPresented { return VisibleScreen(.login) }
         let routes = path(selectedTab)
         guard let route = routes.last else {
-            let root: AppScreen =
+            let root: ScreenName =
                 switch selectedTab {
                 case .home: .home
                 case .explore: .explore

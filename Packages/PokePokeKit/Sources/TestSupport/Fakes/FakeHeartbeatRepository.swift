@@ -1,5 +1,5 @@
-import Domain
 import Foundation
+import HeartbeatDomain
 import Types
 
 // Fake repository cho test ViewModel / store. MainActor: test (@MainActor) đặt kết quả rồi gọi, không cần await.

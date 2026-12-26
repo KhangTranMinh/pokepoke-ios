@@ -1,4 +1,4 @@
-import Domain
+import AnalyticsDomain
 import EmbeddedShared
 import Navigation
 import Types
@@ -23,7 +23,7 @@ extension AppContainer {
             },
             creditChanged: { [weak self] balance in self?.credit.update(balance: balance, ticket: ticket) },
             screenViewed: { [weak self] name in
-                guard let self, router.explorePath.contains(where: \.isRewards), let screen = AppScreen(rawValue: name),
+                guard let self, router.explorePath.contains(where: \.isRewards), let screen = ScreenName(rawValue: name),
                     screen == .rewards || screen == .cart
                 else { return }
                 // Đặt cả khi đang ở màn khác trên trang (nạp credit): quay lại thì ghi đúng màn.

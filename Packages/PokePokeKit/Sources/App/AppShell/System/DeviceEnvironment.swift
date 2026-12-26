@@ -1,6 +1,6 @@
-import AppData
 import Foundation
 import Networking
+import ServerRules
 import UIKit
 
 /// Giá trị phụ thuộc UIKit của heartbeat; test truyền giá trị cố định.

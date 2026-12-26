@@ -38,15 +38,15 @@ pokepoke-ios/
 ## 3. Kiến trúc (theo thói quen iOS, không chép Android)
 
 ```
-View (SwiftUI) ──gọi hàm──▶ ViewModel (@Observable @MainActor) ──▶ Store (@Observable, SharedState) / Repository (protocol, Domain)
-       ◀──đọc thuộc tính──                                    ◀── giá trị / throws(AppError) ──  cài đặt ở AppData: HTTPClient + SwiftData + Keychain
+View (SwiftUI) ──gọi hàm──▶ ViewModel (@Observable @MainActor) ──▶ Store (@Observable, <X>Domain) / Repository (protocol, <X>Domain)
+       ◀──đọc thuộc tính──                                    ◀── giá trị / throws(AppError) ──  cài đặt ở <X>Data: HTTPClient + SwiftData + Keychain
 ```
 
 | Tầng | Target | Nội dung | Lỗi |
 |---|---|---|---|
 | Presentation | `Feature*`, `DesignSystem` | `XxxView` (SwiftUI) + `XxxViewModel` (`@Observable @MainActor`) | ViewModel `do throws(AppError) { } catch { }` rồi đặt thuộc tính (`phase`, `error`...) |
-| Domain | `Domain`, `<X>Domain` | Model (struct, **không `Codable`**), protocol repository. Swift thuần: không `@MainActor`, không `Observation` | hàm `async throws(AppError)` |
-| Application state | `SharedState` | Store dùng chung `@MainActor @Observable` (`SessionStore`, `FavouritesStore`, `HeartbeatScheduler`): logic nghiệp vụ có trạng thái, chỉ biết protocol của Domain | hàm `async throws(AppError)` |
+| Domain | `Domain` (Pokémon), `<X>Domain` | Model (struct, **không `Codable`**), protocol repository. Swift thuần: không SwiftUI / SwiftData / Networking | hàm `async throws(AppError)` |
+| Application state | `<X>Domain` (`State/`) | Store dùng chung `@MainActor @Observable` (`SessionStore`, `FavouritesStore`, `HeartbeatScheduler`): logic nghiệp vụ có trạng thái, chỉ biết protocol của Domain | hàm `async throws(AppError)` |
 | Data | `AppData`, `<X>Data`, `Networking` | DTO, `@Model` SwiftData, `@ModelActor`, cài đặt repository, `HTTPClient` | đổi mọi lỗi hệ thống (URLSession, decode, SwiftData, Keychain) thành `AppError` |
 | Composition | `AppShell` + App target | `AppContainer` dựng object bằng tay, `RootView`, xử lý URL / notification | — |
 
@@ -56,19 +56,19 @@ Luật bắt buộc (checklist §10):
 2. **`AppError.cancelled` không bao giờ hiện cho người dùng** (rời màn khi đang tải): ViewModel `catch .cancelled { }` bỏ qua.
 3. **ViewModel** `@MainActor @Observable final class`: thuộc tính `public private(set) var` cho dữ liệu, `public var` chỉ cho thứ View bind (`query`, `error`, `page`); hàm rõ tên (`func refresh() async`, `func open(_:)`) — **không** enum Action, không struct State gộp. Phụ thuộc truyền qua `init`: protocol repository, store, `Router`. Thuộc tính phụ thuộc đánh dấu `@ObservationIgnored`.
 4. **View** chỉ đọc thuộc tính và gọi hàm của ViewModel (`.task { await vm.loadIfNeeded() }`, `Button { Task { await vm.x() } }`). Phần giao diện lớn tách thành view con **không biết ViewModel** (nhận dữ liệu + closure) để `#Preview` được.
-5. **Trạng thái dùng chung** (đăng nhập, favourite) nằm trong store `@Observable @MainActor` ở `SharedState`; nhiều màn đọc cùng một instance, SwiftUI tự cập nhật. Không `AsyncStream` / `Combine` cho việc này.
-6. **Repository** là `struct` / `final class` `Sendable` (hoặc `actor`); offline-first: mạng trước, mất mạng (`.noConnection`) thì đọc cache. `@Model` SwiftData chỉ dùng **bên trong** `@ModelActor` của `AppData`, ra ngoài luôn là struct Domain.
+5. **Trạng thái dùng chung** (đăng nhập, favourite) nằm trong store `@Observable @MainActor` ở `<X>Domain/State`; nhiều màn đọc cùng một instance, SwiftUI tự cập nhật. Không `AsyncStream` / `Combine` cho việc này.
+6. **Repository** là `struct` / `final class` `Sendable` (hoặc `actor`); offline-first: mạng trước, mất mạng (`.noConnection`) thì đọc cache. `@Model` SwiftData chỉ dùng **bên trong** `@ModelActor` của tầng Data, ra ngoài luôn là struct Domain.
 7. Text hiển thị: `L10n.string("key", args...)` (contracts.md §2). Không `Text("literal")` (Xcode sẽ tra trong bundle app — không có chuỗi), không `NSLocalizedString`. Dữ liệu: `Text(verbatim:)` hoặc `Text(stringVariable)`.
 8. Không `!`, `try!`, `as!` (trừ test). Không `DispatchQueue`, không `@unchecked Sendable`, không `print` (dùng `Logger` của `os`). Khóa: `Mutex` hoặc `actor`.
-9. Model `Domain` không `Codable`: API đọc bằng DTO, cache ghi bằng `@Model` / record ở `AppData`.
+9. Model `Domain` không `Codable`: API đọc bằng DTO, cache ghi bằng `@Model` / record ở tầng Data.
 10. Giá trị môi trường (URL, scheme, client ID) chỉ ở `configs/*.xcconfig` → `Info.plist` → `AppConfig`.
 
 ### 3.1. Lựa chọn đã chốt (không làm lại)
 
 - **Ưu tiên cách làm chuẩn iOS hơn giống Android** (decisions.md). Chỗ hành vi khác app Android: đổi ngôn ngữ ở Settings của iOS; Login là sheet; xóa favourite bằng vuốt; lỗi một lần hiện bằng alert; iPad có split view.
-- **Không tách `api` / `impl`**, không framework DI: `AppContainer` (target `AppShell`) dựng mọi object. dữ liệu nhiều feature dùng ở một target `Domain` và một target `AppData` chung; dữ liệu chỉ một feature dùng ở `<X>Domain` / `<X>Data` trong thư mục của feature đó (I31c).
-- **Cache = SwiftData** (`AppData/Shared/AppDatabase.swift`, `@Model` ở `<Tính năng>/Local/`): bảng Pokémon (vị trí trong list + detail dạng JSON), favourite, giá trị lẻ. Store là cache: mở lỗi (đổi schema) → xóa tạo lại.
-- **Không use case chỉ gọi tiếp**: ViewModel gọi thẳng repository / store. Logic có trạng thái (đăng nhập rồi đồng bộ favourite, favourite lạc quan + hoàn tác, gom request, heartbeat 15 phút) nằm trong store của `SharedState`.
+- **Không tách `api` / `impl`**, không framework DI: `AppContainer` (target `AppShell`) dựng mọi object. Pokémon (nhiều feature dùng) ở target `Domain` và `AppData`; còn lại ở `<X>Domain` / `<X>Data` trong thư mục của feature đó (I31c, I31e).
+- **Cache = SwiftData** (`@Model` ở `Data/…/Local/`): Pokémon (`PokemonDatabase`: vị trí trong list + detail dạng JSON, giá trị lẻ), favourite (`FavouriteDatabase`), hàng chờ sự kiện (`AnalyticsDatabase`), mỗi cái một file store. Store là cache: mở lỗi (đổi schema) → xóa tạo lại.
+- **Không use case chỉ gọi tiếp**: ViewModel gọi thẳng repository / store. Logic có trạng thái (đăng nhập rồi đồng bộ favourite, favourite lạc quan + hoàn tác, gom request, heartbeat 15 phút) nằm trong store của `<X>Domain`.
 - **Không NetworkMonitor**: offline nhận biết qua `URLError` (`AppError.noConnection`).
 - **Điều hướng**: `NavigationStack` path cho từng tab trong `Router` (`@Observable`); Onboarding = `fullScreenCover` theo `AppSettings.onboardingCompleted`; Login = `sheet` khi mở route cần đăng nhập; iPad: `NavigationSplitView` cho tab Home / Favourite (navigation.md).
 - **Ngôn ngữ**: theo máy hoặc chọn riêng cho app ở **Settings của iOS** (iOS khởi động lại app khi đổi) — không có bộ đổi ngôn ngữ trong app. Tab Me chỉ hiện ngôn ngữ đang dùng + nút mở Settings.
@@ -80,83 +80,99 @@ Luật bắt buộc (checklist §10):
 | Target | Phụ thuộc | Nội dung | Test target |
 |---|---|---|---|
 | `Types` | — | `AppError`, `appErrorOf`, `AppClock`, `AppVersion` | `TypesTests` |
-| `Storage` | — | `KeyValueStore` (+`UserDefaultsStore`), `SecureStore` (+`KeychainStore`) | `StorageTests` |
+| `Storage` | — | `KeyValueStore` (+`UserDefaultsStore`), `SecureStore` (+`KeychainStore`), `ModelContainer.recreatingIfUnreadable` | `StorageTests` |
 | `Localization` | Types | `L10n`, text của `AppError`; **`Resources/Localizable.xcstrings`** | `LocalizationTests` |
 | `DesignSystem` | Types, Localization | Màu, kích thước, component (`PokemonCard`, `ChatButton`, `AdaptiveSplit`, `ErrorView`, `LoadMoreFooter`, `OfflineBanner`, `.errorAlert`...) | `DesignSystemTests` |
 | `Networking` | Types | `HTTPTransport`, `URLSessionTransport`, `HTTPRequest`, `HTTPClient` (`throws(AppError)`), `HTTPErrorRules`, `JSONCoding` | `NetworkingTests` |
-| `Domain` | Types | Model (kể cả `AppScreen`, `AppFeature`), `PokemonFormat`, protocol repository | — |
-| `AppData` (`Business/Data`) | Types, Storage, Networking, Domain | Header và quy tắc lỗi của backend (`ClientHeaders`, `HTTPErrorRules.backend`, `UpdateURL`), DTO, `@Model` + `AppDatabase`, `@ModelActor` cache, cài đặt repository, `TokenStore` | `AppDataTests` |
-| `SharedState` | Types, Storage, Domain | `SessionStore`, `FavouritesStore`, `HeartbeatScheduler`, `AppSettings`, `UsageSessionID` và các store khác | `SharedStateTests` |
-| `Navigation` | Types, Domain | `AppTab`, `Route`, `Router`, `DeepLinkParser`, `RandomPokemonPush` | `NavigationTests` |
-| `FeatureOnboarding` | Types, Localization, DesignSystem, Domain, SharedState, Navigation | Onboarding | `FeatureOnboardingTests` |
-| `FeatureAuth` | (như trên) | Login, `GoogleSignInProviding` | `FeatureAuthTests` |
-| `FeatureHome` | (như trên) | Home (list + search) | `FeatureHomeTests` |
-| `FeatureDetails` | (như trên) | Details | `FeatureDetailsTests` |
-| `FeatureFavourite` | (như trên) | Tab Favourite | `FeatureFavouriteTests` |
-| `FeatureExplore` | (như trên) | Tab Explore, danh sách thẻ `ExploreCard` | `FeatureExploreTests` |
-| `QuizDomain` | Types, Domain | Model quiz, `QuizRepository` | — |
-| `QuizData` | Types, Networking, Domain, AppData, QuizDomain | DTO, `QuizRepositoryImpl` | `QuizDataTests` |
-| `FeatureQuiz` | (như trên) + QuizDomain | Quiz (trong tab Explore) | `FeatureQuizTests` |
-| `ChatDomain` | Types, Domain | Model chat, `ChatRepository` | — |
-| `ChatData` | Types, Networking, Domain, AppData, ChatDomain | DTO, `ChatRepositoryImpl` | `ChatDataTests` |
-| `FeatureChat` | (như trên) + ChatDomain | Chatbot | `FeatureChatTests` |
-| `FeatureShop` | (như trên) | Nạp credit, trang thanh toán, lịch sử giao dịch | `FeatureShopTests` |
-| `FeatureProfile` | (như trên) | Tab Me, Sessions | `FeatureProfileTests` |
+| `Domain` | Types | Model Pokémon, `PokemonFormat`, `Snapshot`, `PokemonRepository` | — |
+| `ServerRules` | Networking | Quy ước của server mình: `ClientHeaders`, `HTTPErrorRules.server` (`ServerErrorBody`) | `ServerRulesTests` |
+| `AppData` (`Business/Data`) | Types, Storage, Networking, Domain | DTO Pokémon, cache Pokémon, `PokemonRepositoryImpl` | `AppDataTests` |
+| `Navigation` | Types, AnalyticsDomain, FlagDomain | `AppTab`, `Route`, `Router`, `DeepLinkParser`, `RandomPokemonPush` | `NavigationTests` |
+| `<X>Domain` | Types + cột "Domain cần" | Model, protocol repository, store | `<X>DomainTests` |
+| `<X>Data` | Types, Networking, `<X>Domain` + cột "Data cần" | DTO, cache, cài đặt repository | `<X>DataTests` |
+| `Feature<X>` | Types, Localization, DesignSystem, Navigation, `<X>Domain` + cột "Màn cần" | View, ViewModel | `Feature<X>Tests` |
 | `EmbeddedShared` (`Embedded/Shared`) | Networking | `EmbeddedPage` + view / controller giữ trang nhúng, `RewardsPageActions`. Không link framework nào nên `AppShell` dùng được | — |
 | `RewardsHost` | Types, Networking, `PokePokeRewards` (binary) | Trang CMP (I25): cầu nối `IosHostApi` qua `HTTPClient`, `RewardsPageViewController`. Target duy nhất link framework ở `Frameworks/`; product riêng, chỉ App target dùng (`App/CrossPlatform/`) | `RewardsHostTests` |
 | `AppShell` | **tất cả** trừ `RewardsHost` | `AppContainer`, `RootView`, xin quyền notification, trigger heartbeat | `AppShellTests` |
-| `TestSupport` | Types, Storage, Domain, Networking, QuizDomain, ChatDomain | `FakeTransport`, fake repository, `InMemoryKeyValueStore`, `InMemorySecureStore`, `Fixtures` (**chỉ test target được phụ thuộc**) | — |
+| `TestSupport` | Types, Storage, Domain, Networking, ServerRules, mọi `<X>Domain` | `FakeTransport`, fake repository, `InMemoryKeyValueStore`, `InMemorySecureStore`, `Fixtures`, `makeBackendClient`, `serverErrorRules`, `serverHeaders` (**chỉ test target được phụ thuộc**) | — |
 
-- Target UI (`DesignSystem`, `Navigation`, `Feature*`, `EmbeddedShared`, `AppShell` + test của chúng) dùng `.defaultIsolation(MainActor.self)`. `Types`, `Storage`, `Networking`, `Domain`, `AppData`, `<X>Domain`, `<X>Data`, `SharedState` **không** (model / repository chạy ở mọi luồng); store của `SharedState` tự ghi `@MainActor`.
-- **Chỉ `AppShell` và tầng `<X>Data` import `AppData`** (`<X>Data` chỉ để đọc DTO Pokémon dùng chung), chỉ `AppShell` import `<X>Data`; `Networking` chỉ dùng ở `AppData`, `<X>Data`, `AppShell`, nhóm `Embedded`. Feature (ngoài `Data/`) không import `Networking`, `AppData`.
+Target của feature (`Xxx` = `XxxDomain`):
+
+| Feature | Domain cần | Data cần | Màn cần | Nội dung |
+|---|---|---|---|---|
+| `Auth` | Favourite | Storage | Domain, Favourite | `SessionStore`, `AuthRepository`, `TokenStore`; Login, `GoogleSignInProviding` |
+| `Favourite` | Domain | Domain, AppData | Domain, Auth | `FavouritesStore`, `FavouriteDatabase`; tab Favourite |
+| `Credit` | — | Storage | Auth | `CreditStore`; lịch sử credit |
+| `Shop` | Credit | Storage | Auth, Credit, Flag | `PaymentStore`; nạp credit, thanh toán, giao dịch |
+| `Quiz` | Domain | AppData | Domain, Auth, Credit, Flag | Quiz (trong tab Explore) |
+| `Chat` | Domain | Domain, AppData | Domain, Auth, Credit, Flag | Chatbot |
+| `Onboarding` | Storage | (không có) | — | `AppSettings`; Onboarding |
+| `Home` | (không có) | (không có) | Domain | Home (list + search) |
+| `Details` | (không có) | (không có) | Domain, Favourite | Details |
+| `Explore` | (không có) | (không có) | Auth, Flag | Tab Explore, `ExploreCard` |
+| `Profile` | (không có) | (không có) | Analytics, Auth, Credit, Flag, Shop | Tab Me, Sessions |
+| `Analytics` | — | Storage | (không có) | `EventTracker`, `UsageSessionID`, `ScreenName`, `AnalyticsDatabase` |
+| `Flag` | — | Storage | (không có) | `FeatureFlagsStore`, `AppFeature` |
+| `AppUpdate` | — | — | (không có) | `AppUpdateStore`, `UpdateURL` |
+| `Heartbeat` | — | Storage | (không có) | `HeartbeatScheduler` |
+
+- Target UI (`DesignSystem`, `Navigation`, `Feature*`, `EmbeddedShared`, `AppShell` + test của chúng) dùng `.defaultIsolation(MainActor.self)`. `Types`, `Storage`, `Networking`, `Domain`, `AppData`, `<X>Domain`, `<X>Data` **không** (model / repository chạy ở mọi luồng); store trong `<X>Domain` tự ghi `@MainActor`.
+- **Chỉ `AppShell` và tầng `<X>Data` import `AppData`** (`<X>Data` chỉ khi đọc DTO Pokémon: Favourite, Quiz, Chat), chỉ `AppShell` import `<X>Data` và `Feature<X>`; chỉ `AppShell` và `TestSupport` import `ServerRules`; `Networking` chỉ dùng ở `AppData`, `<X>Data`, `AppShell`, nhóm `Embedded`.
 - Tên target tránh trùng hệ thống: **không** đặt `Network` (trùng framework của Apple) hay `Data` (trùng `Foundation.Data`: không viết được `Data.TênKiểu`) — đã gặp khi chạy thử. Tên **thư mục** thì được: `Business/Data` chứa module `AppData`.
 - Product của package: `AppShell`, `RewardsHost` (từ I25; có 2 product nên scheme của package tên `PokePokeKit-Package`, Makefile dùng tên này). Debug tool **không** nằm trong package (debugtool.md §1).
 - Mỗi target có thư mục `Sources/<Nhóm>/<Target>/` (`path:` trong `Package.swift`) với ít nhất 1 file, mỗi test target ít nhất 1 `@Test`.
 
-### 4.1. Nhóm target và thư mục (I31a, I31b, I31c, I31d)
+### 4.1. Nhóm target và thư mục (I31a–I31e)
 
 ```
 Sources/
   Core/          Types/ Storage/ Networking/        ← không biết gì về app này, chép sang app khác được
   DesignSystem/  Localization/  Navigation/         ← giao diện dùng chung, không có nhóm
-  Business/      Domain/ Data/ SharedState/         ← dữ liệu và trạng thái nhiều feature dùng
-  Features/      Feature<X>/
-                 FeatureQuiz/{Domain,Data,Presentation}/    ← dữ liệu chỉ feature này dùng
-                 FeatureChat/{Domain,Data,Presentation}/
+  ServerRules/                                      ← quy ước của server mình (header, mã lỗi)
+  Business/      Domain/Pokemon/  Data/Pokemon/          ← Pokémon (nhiều feature dùng)
+  Features/      FeatureAuth, FeatureFavourite, FeatureCredit, FeatureShop, FeatureQuiz, FeatureChat   {Domain,Data,Presentation}/
+                 FeatureOnboarding                                                                    {Domain,Presentation}/
+                 FeatureHome, FeatureDetails, FeatureExplore, FeatureProfile                          {Presentation}/
+                 FeatureAnalytics, FeatureFlag, FeatureAppUpdate, FeatureHeartbeat                    {Domain,Data}/, không màn
   Embedded/      Shared/ RewardsHost/               ← phần chung + mỗi trang đa nền tảng một target cầu nối (I30: CollectionHost)
   App/           AppShell/
   TestSupport/                                      ← chỉ test target; Fakes/ (một fake một file), Helpers/
-Tests/<cùng cây>/<thư mục>Tests/                    ← feature chia tầng: Tests/Features/Feature<X>/{Data,Presentation}/
+Tests/<cùng cây>                                    ← feature chia tầng: Tests/Features/Feature<X>/{Domain,Data,Presentation}/
 ```
 
-Quy tắc chọn chỗ cho file mới: CLAUDE.md, "Cấu trúc thư mục". Phụ thuộc giữa các nhóm (mũi tên = "được import"):
+Quy tắc chọn chỗ cho file mới: CLAUDE.md, "Cấu trúc thư mục". Phụ thuộc (mũi tên = "được import"):
 
 ```
-App ──▶ Features ──▶ DesignSystem / Localization / Navigation ──▶ Business/Domain ──▶ Core
-App ──▶ Features ──▶ Business/SharedState ──▶ Business/Domain
-App ──▶ Features/*/Data ──▶ Business/Data ──▶ Business/Domain, Core
+App ──▶ Feature<X> (màn) ──▶ DesignSystem / Localization / Navigation
+          Feature<X> ──▶ <Y>Domain (của mọi feature), Business/Domain ──▶ Core
+          Navigation ──▶ AnalyticsDomain, FlagDomain
+App ──▶ <X>Data ──▶ <X>Domain, <Y>Domain, Business/Data ──▶ Business/Domain, Core
 App ──▶ Embedded ──▶ Core
+App ──▶ ServerRules ──▶ Core
 ```
+
+`<Y>Domain` không tạo vòng (SwiftPM chặn): `AuthDomain` → `FavouriteDomain` → `Domain`; `ShopDomain` → `CreditDomain`.
 
 Trong target:
 
 ```
-Domain/<Tính năng>/{Model,Repository}/          ← Shared/ để phẳng
-Data/<Tính năng>/{Remote,Local,Repository}/     ← cùng tên tính năng với Domain; Shared/ để phẳng, Shared/Backend/ = quy tắc của backend
-   Remote = DTO, body request · Local = @Model, @ModelActor, record, bản lưu · Repository = cài đặt
-Feature<X>/                   ← ở gốc: View, ViewModel, Previews, helper text của màn
-  Components/                 ← view con, mỗi file một view
-FeatureQuiz/Domain/{Model,Repository}/  Data/{Remote,Repository}/  Presentation/ (như Feature<X>/)
+Business/Domain/Pokemon/{Model,Repository}/
+Business/Data/Pokemon/{Remote,Local,Repository}/
+ServerRules/ (để phẳng)
+Feature<X>/Domain/{Model,Repository,State}/          State/ = store dùng chung
+Feature<X>/Data/{Remote,Local,Repository}/           Remote = DTO, body request · Local = @Model, @ModelActor, bản lưu · Repository = cài đặt
+Feature<X>/Presentation/                             một màn: View, ViewModel, Previews + Components/ (view con)
+Feature<X>/Presentation/<Màn>/                       từ hai màn: <Màn>View, ViewModel + Components/; dùng chung ở Presentation/
 AppShell/                     ← RootView.swift + Config/ Container/ Relays/ Screens/ System/
 DesignSystem/                 ← Components/ Theme/
-Tests/Business/DataTests/     ← theo thư mục tính năng của AppData (Fixtures/ ở gốc)
+Tests/Business/DataTests/     ← Pokemon/ (Fixtures/ ở gốc)
 App/DebugTool/                ← (App target) DebugTool.swift + Bug/ Menu/ Network/ Notification/ Storage/
 ```
 
 - **Một file một kiểu chính**, file mang tên kiểu đó. Được đi kèm: kiểu nhỏ chỉ tồn tại như một phần của kiểu chính (`QuizOption` cạnh `Quiz`, `PaymentStatus` cạnh `Payment`, `private` helper), và protocol cùng cài đặt thật duy nhất bé của nó (`KeyValueStore` + `UserDefaultsStore`).
-- Tính năng mới: dữ liệu chỉ một feature dùng → `Features/Feature<X>/{Domain,Data,Presentation}` (thêm tên vào `dataFeatures` trong `Package.swift`); dữ liệu nhiều feature dùng → **cùng một tên thư mục** ở `Business/Domain` và `Business/Data`.
+- Tính năng mới: `Features/Feature<X>/{Domain,Data,Presentation}` (chỉ tầng cần), thêm một mục vào `features` trong `Package.swift`.
 - Hai file trong một target không được trùng tên (SwiftPM).
-- Swift không chặn việc import một module chỉ phụ thuộc bắc cầu, nên `make lint` (`scripts/check-structure.sh`) là chốt duy nhất: không có thư mục lạ; không import ngược nhóm; feature không import nhau, chỉ `Data/` tới được `Networking` / `AppData`; nguồn của nhóm `Core` không có từ riêng của app (`v1/`, `X-App`, `pokepoke`, `feature_disabled`...); tầng model / dữ liệu đúng thư mục `<Loại>/`, không file nào khai báo hai kiểu trở lên ngoài danh sách được phép trong script.
+- Swift không chặn việc import một module chỉ phụ thuộc bắc cầu, nên `make lint` (`scripts/check-structure.sh`) là chốt duy nhất: không có thư mục lạ; `Business` chỉ có Pokémon; `ServerRules` chỉ import `Networking` và chỉ `AppShell` / `TestSupport` import nó; `<X>Domain` thuần; `<X>Data` / màn không import `<Y>Data`; màn không import `Networking` / `AppData` / feature khác; nguồn của nhóm `Core` không có từ riêng của app (`v1/`, `X-App`, `pokepoke`, `feature_disabled`...); tầng model / dữ liệu đúng thư mục `<Loại>/`, không file nào khai báo hai kiểu trở lên ngoài danh sách được phép trong script.
 
 ## 5. Cấu hình môi trường
 
@@ -179,7 +195,7 @@ App/DebugTool/                ← (App target) DebugTool.swift + Bug/ Menu/ Netw
 
 ## 6. Mạng
 
-- Mọi request đi qua `HTTPClient` với header sau (api.md đầu file; `Accept` / `Authorization` / `Content-Type` do client đặt, còn lại do `ClientHeaders` của `AppData`; định dạng lỗi và `426` / `403` / `token_expired` do `HTTPErrorRules.backend`):
+- Mọi request đi qua `HTTPClient` với header sau (api.md đầu file; `Accept` / `Authorization` / `Content-Type` do client đặt, còn lại do `ClientHeaders` của `ServerRules`; định dạng lỗi và `426` / `403` / `token_expired` do `HTTPErrorRules.server`):
   - `Accept: application/json`; `Accept-Language`: ngôn ngữ app đang hiển thị (`en` / `vi`, đọc mỗi request).
   - `X-Device-Name`: simulator → `"<SIMULATOR_DEVICE_NAME> (Simulator)"` (biến môi trường có sẵn trong simulator, vd. `iPhone 17 (Simulator)`); máy thật → `UIDevice.current.model`. Chỉ ký tự ASCII in được, tối đa 64 ký tự, rỗng → `"iPhone"`.
   - `Authorization: Bearer <token>` khi có session.
@@ -246,7 +262,7 @@ Kết quả nghiệp vụ dùng giá trị, không dùng lỗi, khi có nhánh r
 2. `grep -rn 'Text("' Packages/PokePokeKit/Sources` không ra chuỗi hiển thị cố định.
 3. `grep -rnE 'try!|as!|print\(|DispatchQueue|@unchecked' Packages/PokePokeKit/Sources App` rỗng.
 4. `make lint` sạch: luật import giữa các nhóm và trong feature (§4.1).
-5. `grep -rn Codable Packages/PokePokeKit/Sources/Business/Domain` rỗng; `grep -rnE '@MainActor|Observation|SwiftUI' Packages/PokePokeKit/Sources/Business/Domain` rỗng; `grep -rn '@Model' Packages/PokePokeKit/Sources | grep -v AppData` rỗng; `<X>Domain` của feature theo cùng luật với `Domain`.
+5. Model không thêm `Codable` mới ở `Domain` / `<X>Domain` (`PendingPayment` là bản lưu có sẵn); `grep -rn '@Model' Packages/PokePokeKit/Sources | grep -v -e Business/Data -e '/Data/'` rỗng; độ thuần của `Domain` / `<X>Domain` do `make lint` kiểm.
 6. ViewModel / store có `catch .cancelled` trước `catch` chung ở mọi chỗ gán lỗi lên UI.
 7. Key mới có cả `en` và `vi`.
 8. Từ I15: không file nào ngoài `App/DebugTool/`, `AppTests/`, `UITests/` nhắc tới `DebugTool` trừ 2 chỗ `#if DEBUGTOOL` trong `App/PokePokeApp.swift`; `make check` in `Prod Debug=0, Prod Release=0`.

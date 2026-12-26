@@ -1,4 +1,4 @@
-import Domain
+import ShopDomain
 import Synchronization
 import Types
 

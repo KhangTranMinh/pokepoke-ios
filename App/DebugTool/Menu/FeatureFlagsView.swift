@@ -1,5 +1,4 @@
-import Domain
-import SharedState
+import FlagDomain
 import SwiftUI
 import Types
 

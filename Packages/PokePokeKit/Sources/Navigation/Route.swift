@@ -1,4 +1,4 @@
-import Domain
+import FlagDomain
 import Types
 
 /// Màn được push trong một tab.
