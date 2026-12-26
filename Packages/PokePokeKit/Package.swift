@@ -8,13 +8,12 @@ let mainActor: [SwiftSetting] = [.defaultIsolation(MainActor.self)]
 // thì KHÔNG: model / repository chạy ở mọi luồng; store trong <X>Domain tự ghi @MainActor (enum lồng vẫn nonisolated).
 
 /// Thư mục nhóm của target trong `Sources/` và `Tests/` (CLAUDE.md, "Cấu trúc thư mục"). Tên module không phụ thuộc nhóm.
-/// `DesignSystem`, `Localization`, `Navigation`, `ServerRules` đứng thẳng dưới `Sources/`: không có nhóm (`nil`).
+/// `AppShell`, `DesignSystem`, `Localization`, `Navigation`, `ServerRules` đứng thẳng dưới `Sources/`: không có nhóm (`nil`).
 enum Group: String {
     case core = "Core"  // hạ tầng không biết gì về app này
     case business = "Business"  // model, repository Pokémon (nhiều feature dùng)
     case features = "Features"
     case embedded = "Embedded"  // phần chung (Shared) và một target cầu nối cho mỗi trang đa nền tảng
-    case app = "App"  // dựng và ghép app
 }
 
 /// `folder` mặc định trùng tên target; chỉ khác ở tính năng chia `Domain` / `Data` / `Presentation`.
@@ -179,7 +178,7 @@ let package = Package(
         target(.business, "AppData", ["Types", "Storage", "Networking", "Domain"], folder: "Data"),
     ] + features.flatMap(\.targets) + [
         target(
-            .app, "AppShell",
+            nil, "AppShell",
             Feature.screenBase + ["Storage", "Networking", "ServerRules", "Domain", "AppData", "EmbeddedShared"] + allFeatureTargets,
             swiftSettings: mainActor),
         // Trang CMP (I25): cầu nối IosHostApi qua HTTPClient. Target duy nhất dùng PokePokeRewards (Frameworks/README.md).
@@ -199,7 +198,7 @@ let package = Package(
         tests(nil, "ServerRules", ["TestSupport"]),
         tests(.business, "AppData", ["TestSupport"], folder: "DataTests", resources: [.copy("Fixtures")]),
     ] + features.flatMap(\.testTargets) + [
-        tests(.app, "AppShell", ["TestSupport"], swiftSettings: mainActor),
+        tests(nil, "AppShell", ["TestSupport"], swiftSettings: mainActor),
         tests(.embedded, "RewardsHost", ["TestSupport"]),
     ]
 )

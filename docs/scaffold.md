@@ -303,7 +303,7 @@ GOOGLE_REVERSED_CLIENT_ID =
 </plist>
 ```
 
-`Packages/PokePokeKit/Sources/App/AppShell/Config/AppConfig.swift` (khối code là bản I01: nay là `public nonisolated struct` trong `AppShell`):
+`Packages/PokePokeKit/Sources/AppShell/Config/AppConfig.swift` (khối code là bản I01: nay là `public nonisolated struct` trong `AppShell`):
 
 ```swift
 import Foundation

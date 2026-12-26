@@ -4,6 +4,7 @@
 set -e
 cd "$(dirname "$0")/.."
 SOURCES=Packages/PokePokeKit/Sources
+TESTS=Packages/PokePokeKit/Tests
 status=0
 
 fail() {
@@ -21,14 +22,13 @@ only() {
         echo "${child##*/}" | grep -qE "^($2)\$" || fail "$child: thư mục lạ (được phép: $2)"
     done
 }
-only . "Core|DesignSystem|Localization|Navigation|ServerRules|Business|Features|Embedded|App|TestSupport"
+only . "Core|DesignSystem|Localization|Navigation|ServerRules|Business|Features|Embedded|AppShell|TestSupport"
 only Core "Types|Storage|Networking"
 only Business "Domain|Data" # Data = module AppData
 only Business/Domain "Pokemon" # phần của riêng một feature nằm trong Features/Feature<X>/
 only Business/Data "Pokemon"
 only Embedded "Shared|[A-Za-z]+Host" # Shared = module EmbeddedShared
 only Features "Feature[A-Za-z]+"
-only App "AppShell"
 
 # Mọi feature: Domain/ (module <X>Domain), Data/ (<X>Data), Presentation/ (Feature<X>); chỉ có tầng cần.
 DOMAIN_FEATURES=""
@@ -108,24 +108,24 @@ forbid Core "$ABOVE_CORE" "nhóm Core chỉ được import nhóm Core"
 forbid Core/Types "Storage|Networking" "target Types không import target nào của package"
 forbid Core/Storage "Networking" "target Storage chỉ được import Types"
 for module in DesignSystem Localization; do
-    forbid $module "AppData|Networking|ServerRules|$FEATURES|$APP" "$module không import AppData, Networking, ServerRules, feature, Embedded, App"
+    forbid $module "AppData|Networking|ServerRules|$FEATURES|$APP" "$module không import AppData, Networking, ServerRules, feature, Embedded, AppShell"
 done
 forbid DesignSystem "Navigation|Domain" "DesignSystem không biết app có màn / model nào (nhận giá trị hoặc generic)"
 # Navigation cần tên màn gửi lên server (ScreenName) và cờ tính năng (AppFeature), không cần gì khác của feature.
 allow Navigation "Foundation|Observation|Types|Domain|AnalyticsDomain|FlagDomain" \
     "Navigation chỉ được import Types, Domain, AnalyticsDomain, FlagDomain"
 forbid Business "DesignSystem|Localization|Navigation|ServerRules|$FEATURES|$APP" \
-    "nhóm Business không import UI, ServerRules, feature, Embedded, App"
+    "nhóm Business không import UI, ServerRules, feature, Embedded, AppShell"
 # Quy ước của server mình: chỉ AppShell và TestSupport dùng.
 allow ServerRules "Foundation|Networking" "ServerRules chỉ được import Networking"
 allow Business/Domain "Foundation|Types" "Domain là Swift thuần, chỉ dùng Types"
-forbid Embedded "AppData|ServerRules|$FEATURES|AppShell|TestSupport" "Embedded không import AppData, ServerRules, feature, App"
+forbid Embedded "AppData|ServerRules|$FEATURES|AppShell|TestSupport" "Embedded không import AppData, ServerRules, feature, AppShell"
 # Framework của trang nhúng chỉ ở <X>Host: Shared và AppShell (kèm test) không kéo theo.
 forbid Embedded/Shared "$HOSTS" "Embedded/Shared không import trang nhúng nào"
-forbid App "$HOSTS" "AppShell không import trang nhúng nào (App target nối)"
+forbid AppShell "$HOSTS" "AppShell không import trang nhúng nào (App target nối)"
 forbid TestSupport "$SCREENS|$DATAS" "TestSupport chỉ dùng Domain, <X>Domain, AppData và Core"
 # TestSupport chỉ dành cho test target.
-for dir in Features App; do
+for dir in Features AppShell; do
     forbid $dir "TestSupport" "chỉ test target được import TestSupport"
 done
 
@@ -143,7 +143,7 @@ done
 NO_DATA="Networking|ServerRules|AppData|$DATAS|$SCREENS|AppShell|EmbeddedShared|$HOSTS"
 for dir in "$SOURCES"/Features/*/Presentation; do
     screen=${dir#"$SOURCES"/Features/}
-    forbid "Features/$screen" "$NO_DATA" "$screen không import Networking, ServerRules, AppData, <X>Data, feature khác, App"
+    forbid "Features/$screen" "$NO_DATA" "$screen không import Networking, ServerRules, AppData, <X>Data, feature khác, AppShell"
 done
 
 # --- Nhóm Core không chứa hiểu biết về app này (đường dẫn, header, mã lỗi, tên tính năng của backend) ---
@@ -162,8 +162,19 @@ layout() {
 layout Business/Domain "Pokemon/(Model|Repository)/[^/]+" "Pokemon/{Model,Repository}/"
 layout Business/Data "Pokemon/(Remote|Local|Repository)/[^/]+" "Pokemon/{Remote,Local,Repository}/"
 # AppShell: chỉ RootView.swift ở gốc; màn của feature giữ ViewModel của mình, không có wrapper ở đây.
-layout App/AppShell "RootView|(Config|Container|Lifecycle|Relays|Rewards|System)/[^/]+" \
+layout AppShell "RootView|(Config|Container|Lifecycle|Relays|Rewards|System)/[^/]+" \
     "RootView.swift hoặc {Config,Container,Lifecycle,Relays,Rewards,System}/"
+# Test của AppShell chia thư mục như AppShell.
+for file in $(find "$TESTS/AppShellTests" -name '*.swift'); do
+    echo "${file#"$TESTS"/AppShellTests/}" | grep -qE '^(Config|Container|Lifecycle|Relays|Rewards|System)/[^/]+$' ||
+        fail "$file phải nằm trong {Config,Container,Lifecycle,Relays,Rewards,System}/"
+done
+# Thư mục test không để quá nhiều file nằm phẳng.
+MAX_TEST_FILES=10
+for dir in $(find "$TESTS" -type d); do
+    count=$(find "$dir" -maxdepth 1 -name '*.swift' | wc -l | tr -d ' ')
+    [ "$count" -le "$MAX_TEST_FILES" ] || fail "$dir có $count file nằm phẳng (tối đa $MAX_TEST_FILES): chia thư mục con như bên Sources"
+done
 # Tầng của feature: <Loại>/ (tên tính năng đã là tên thư mục). State/ = store dùng chung.
 for x in $DOMAIN_FEATURES; do
     layout "Features/Feature$x/Domain" "(Model|Repository|State)/[^/]+" "{Model,Repository,State}/"
@@ -176,8 +187,8 @@ done
 # Được phép đi kèm: kiểu nhỏ chỉ tồn tại như một phần của kiểu chính, hoặc protocol cùng cài đặt thật duy nhất bé của nó
 # (file mang tên kiểu chính).
 ALLOWED="
-App/AppShell/System/BackgroundTaskRunner.swift
-App/AppShell/System/NotificationPermission.swift
+AppShell/System/BackgroundTaskRunner.swift
+AppShell/System/NotificationPermission.swift
 Business/Domain/Pokemon/Model/EvolutionCondition.swift
 Business/Domain/Pokemon/Model/PokemonStat.swift
 Features/FeatureAnalytics/Domain/Model/UsageEvent.swift
@@ -190,7 +201,7 @@ Features/FeatureQuiz/Domain/Model/QuizBatch.swift
 Features/FeatureShop/Domain/Model/Payment.swift
 Features/FeatureShop/Domain/Model/StoreTransaction.swift
 "
-for file in $(find "$SOURCES/App" "$SOURCES/Business/Domain" "$SOURCES/Business/Data" "$SOURCES"/Features/*/Domain \
+for file in $(find "$SOURCES/AppShell" "$SOURCES/Business/Domain" "$SOURCES/Business/Data" "$SOURCES"/Features/*/Domain \
     "$SOURCES"/Features/*/Data -name '*.swift'); do
     name=${file#"$SOURCES"/}
     case "$ALLOWED" in *"
