@@ -1,11 +1,15 @@
 import DesignSystem
 import EmbeddedShared
 import FeatureAuth
+import FeatureChat
+import FeatureCredit
+import FeatureDetails
 import FeatureExplore
 import FeatureFavourite
 import FeatureHome
 import FeatureOnboarding
 import FeatureProfile
+import FeatureQuiz
 import FeatureShop
 import Localization
 import Navigation
@@ -42,25 +46,20 @@ public struct RootView: View {
             }
         }
         // Một nơi duy nhất ghi screen_viewed: route trên cùng của tab đang chọn (kèm onboarding, sheet Login).
-        .onChange(of: visibleScreen, initial: true) { _, screen in container.screenChanged(screen) }
+        .onChange(of: visibleScreen, initial: true) { _, screen in container.lifecycle.screenChanged(screen) }
         .task(id: scenePhase == .active) {
             if scenePhase == .active { await container.events.runPeriodicSend() }
         }
-        .onOpenURL { container.open($0) }
-        .task { await container.checkForUpdate() }
+        .onOpenURL { container.links.open($0) }
+        .task { await container.lifecycle.checkForUpdate() }
         .task { await container.featureFlags.refresh() }
         // initial: true — lúc mở app nguội không chắc có lần đổi sang .active để onChange bắt được.
         .onChange(of: scenePhase, initial: true) { _, phase in
-            if phase == .background { container.enterBackground() }
-            if phase == .active {
-                container.events.enterForeground()
-                Task { await container.sendHeartbeatIfNeeded() }
-                Task { await container.featureFlags.refreshIfStale() }
-                Task { await container.payments.refresh() }
-            }
+            if phase == .background { container.lifecycle.enterBackground() }
+            if phase == .active { container.lifecycle.enterForeground() }
         }
         .onChange(of: container.session.session?.userId) { _, _ in
-            Task { await container.sendHeartbeatIfNeeded() }
+            Task { await container.lifecycle.sendHeartbeatIfNeeded() }
         }
     }
 
@@ -138,9 +137,9 @@ public struct RootView: View {
             // Đăng xuất / 401: route cần đăng nhập không còn hợp lệ → xóa path của tab đang chọn.
             if !isLoggedIn { router.open(.init(tab: router.selectedTab)) }
         }
-        .task { await container.start() }
+        .task { await container.lifecycle.start() }
         .onChange(of: container.isChatOpen) { _, _ in container.chatOpenChanged() }
-        .task(id: container.settings.onboardingCompleted) { await container.requestNotificationPermissionIfNeeded() }
+        .task(id: container.settings.onboardingCompleted) { await container.lifecycle.requestNotificationPermissionIfNeeded() }
     }
 
     /// Home / Favourite trên iPad là split view: nút nằm ở góc màn hình (ngoài split), không ở cột trái.
@@ -150,21 +149,26 @@ public struct RootView: View {
 
     private func openChat() { container.router.push(.chat) }
 
+    /// Màn giữ ViewModel của mình bằng `@State`: hàm này chạy lại mỗi lần body của RootView chạy,
+    /// object mới bị bỏ, object đầu tiên của màn được giữ.
     @ViewBuilder private func destination(_ route: Route) -> some View {
         switch route {
-        case .details(let id): DetailsScreen(container: container, pokemonId: id)
-        case .sessions: SessionsScreen(container: container)
-        case .creditHistory: CreditHistoryScreen(container: container)
-        case .quiz: QuizScreen(container: container)
-        case .store: StoreScreen(container: container)
-        case .transactions: TransactionsScreen(container: container)
+        case .details(let id): DetailsView(viewModel: container.makeDetailsViewModel(pokemonId: id))
+        case .sessions: SessionsView(viewModel: container.makeSessionsViewModel())
+        case .creditHistory:
+            CreditHistoryView(viewModel: container.makeCreditHistoryViewModel(), openTransactions: openTransactions)
+        case .quiz: QuizView(viewModel: container.makeQuizViewModel())
+        case .store: ShopView(viewModel: container.makeStoreViewModel(), openTransactions: openTransactions)
+        case .transactions: TransactionsView(viewModel: container.makeTransactionsViewModel())
         // Hai nhánh riêng: deeplink đổi điểm vào thì dựng trang mới.
         case .rewards: RewardsScreen(container: container, startPath: "rewards", make: makeRewardsPage)
         case .rewardsCart: RewardsScreen(container: container, startPath: "rewards/cart", make: makeRewardsPage)
         case .chat:
             // Ô nhập nằm sát đáy: iPhone ẩn thanh tab.
-            ChatScreen(container: container)
+            ChatView(viewModel: container.currentChatViewModel())
                 .toolbarVisibility(sizeClass == .regular ? .automatic : .hidden, for: .tabBar)
         }
     }
+
+    private func openTransactions() { container.router.push(.transactions) }
 }

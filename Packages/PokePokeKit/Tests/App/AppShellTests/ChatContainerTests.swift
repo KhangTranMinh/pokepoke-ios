@@ -12,7 +12,7 @@ import Types
 }
 
 @MainActor private func openChat(_ container: AppContainer) throws {
-    container.open(try #require(URL(string: "pokepoke-dev://chat")))
+    container.links.open(try #require(URL(string: "pokepoke-dev://chat")))
 }
 
 @Suite("Container chat (api.md §17, §22)")

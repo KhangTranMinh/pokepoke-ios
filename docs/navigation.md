@@ -45,7 +45,7 @@ Ví dụ (test mẫu `AppShellTests.coldStart`, đã chạy thử): app chưa on
 | khác | bỏ qua (giữ màn hiện tại) | — |
 
 - Không phân biệt hoa thường, bỏ `/` cuối, bỏ query. Chỉ nhận scheme của bản đang chạy (`AppConfig.deeplinkScheme`). Không có universal link.
-- Nhận URL: `RootView.onOpenURL` → `AppContainer.open(url)`: `google.handle(url)` trả `true` (callback đăng nhập Google) → dừng; ngược lại parse → `router.open`.
+- Nhận URL: `RootView.onOpenURL` → `LinkOpener.open(url)` (`container.links`): `google.handle(url)` trả `true` (callback đăng nhập Google) → dừng; ngược lại parse → `router.open`.
 - Thử tay (app đã cài, simulator đang chạy). **Simulator hiện hộp thoại "Open in “PokePoke Dev”?" → bấm Open.** Hoặc dùng Deeplink tester của con bọ (debugtool.md):
 
 ```sh
@@ -65,7 +65,7 @@ xcrun simctl openurl booted "pokepoke-dev://unknown"      # không làm gì
 Không có push thật (cần tài khoản Apple trả phí). App chỉ: (1) xin quyền hiển thị một lần, (2) hiện banner cả khi đang mở, (3) bấm → mở Details qua đường deeplink.
 
 - **Xin quyền** (I13, AppShell): `RootView` `.task(id: container.settings.onboardingCompleted)`: đã xong onboarding và `!settings.notificationPermissionAsked` → `NotificationPermission.request()` (protocol trong AppShell bọc `UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])`, fake trong test) → `settings.notificationPermissionAsked = true` dù đồng ý hay từ chối. Không giải thích trước, không hỏi lại.
-- **Bấm notification**: `AppDelegate` (contracts.md §10.1) lọc `userInfo` thành `[String: String]` → `container.openNotification(fields)` → `RandomPokemonPush.pokemonId` (type phải `random_pokemon`, id nguyên dương; sai → bỏ qua) → `open("<scheme>://pokemon/<id>")` → bảng §2 (chưa đăng nhập → Login trước).
+- **Bấm notification**: `AppDelegate` (contracts.md §10.1) lọc `userInfo` thành `[String: String]` → `container.links.openNotification(fields)` → `RandomPokemonPush.pokemonId` (type phải `random_pokemon`, id nguyên dương; sai → bỏ qua) → `open("<scheme>://pokemon/<id>")` → bảng §2 (chưa đăng nhập → Login trước).
 - `UNUserNotificationCenter.current().delegate = self` đặt trong `application(_:didFinishLaunchingWithOptions:)` để bấm notification khi app đã tắt vẫn tới được.
 - Payload: `scripts/push/random-pokemon-dev.apns` (và `-qa`, `-prod` đổi `Simulator Target Bundle` + URL ảnh). Field ngoài `aps` giống `data` của backend (api.md §10.3). Text `aps.alert` cố định tiếng Anh:
 
@@ -96,7 +96,9 @@ xcrun simctl push booted com.khangtm.pokepoke.dev scripts/push/random-pokemon-de
 
 ## 5. `AppShell/RootView.swift` (đã chạy thử)
 
-> **I31a:** `RootView.swift` còn ở gốc `AppShell`; `AdaptiveSplit` ở `DesignSystem/Components/` (I31d), các wrapper `XxxScreen` ở `Screens/`.
+> **I31a:** `RootView.swift` còn ở gốc `AppShell`; `AdaptiveSplit` ở `DesignSystem/Components/` (I31d).
+>
+> **I31f** (thay khối code bên dưới khi khác): không còn wrapper `XxxScreen` / thư mục `Screens/`: `destination` dựng thẳng View của feature, View giữ ViewModel bằng `@State`. RootView gọi `container.lifecycle` (khởi động, lên / xuống nền, heartbeat, ghi màn, quyền notification) và `container.links` (`LinkOpener`: URL, notification).
 
 Bản nháp: tab Favourite / Me và các `destination` còn là `Text(verbatim:)` giữ chỗ — task tương ứng thay bằng view thật (ghi chú `// Ixx:` trong code).
 
@@ -200,7 +202,7 @@ struct AdaptiveSplit<Root: View, Destination: View>: View {
 | `$router.paths[.home, default: []]` (dictionary) | Lỗi compile "subscript index of type '() -> [Route]' in a key path must be Hashable" → mỗi tab một thuộc tính `homePath`... |
 | ViewModel tự sửa `router.homePath.append(...)` | Gọi `router.show` / `push` để luật đăng nhập luôn chạy |
 | Mở Login bằng `.fullScreenCover` | `.sheet` (chuẩn iOS); đóng bằng vuốt cũng phải gọi `loginDismissed()` → dùng `onDismiss:` |
-| Hai `.onOpenURL` (App và RootView) | Chỉ một ở RootView; Google xử lý trong `AppContainer.open` qua `GoogleSignInProviding.handle` |
+| Hai `.onOpenURL` (App và RootView) | Chỉ một ở RootView; Google xử lý trong `LinkOpener.open` qua `GoogleSignInProviding.handle` |
 | `GIDSignIn.signIn(withPresenting: root)` khi sheet Login đang mở | Trình bày từ view controller trên cùng (`presentedViewController` cuối) — đã có trong `GoogleSignInTokenSource` |
 | Kiểm tab bằng text giữ chỗ trong UI test | `app.navigationBars["Home"]` (tiêu đề màn) |
 

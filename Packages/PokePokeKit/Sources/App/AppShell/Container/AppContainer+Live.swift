@@ -82,23 +82,25 @@ extension AppContainer {
         )
         let auth = AuthRepositoryImpl(client: client, secure: secure, tokens: tokens)
         refreshRelay.set { await auth.refreshTokens(expired: $0) }
+        let repositories = Repositories(
+            pokemon: PokemonRepositoryImpl(client: client, container: pokemonStore),
+            favourites: FavouritesRepositoryImpl(client: client, container: favouriteStore),
+            auth: auth,
+            heartbeat: HeartbeatRepositoryImpl(client: client, store: defaults),
+            appConfig: AppConfigRepositoryImpl(client: client),
+            featureFlags: FeatureFlagsRepositoryImpl(client: client, store: defaults),
+            credit: CreditRepositoryImpl(client: client, store: defaults),
+            events: EventRepositoryImpl(client: client, store: defaults, container: analyticsStore),
+            quiz: QuizRepositoryImpl(client: client),
+            chat: ChatRepositoryImpl(client: client),
+            store: StoreRepositoryImpl(client: client, store: defaults))
         let container = AppContainer(
             config: config,
             settings: AppSettings(store: defaults),
-            pokemon: PokemonRepositoryImpl(client: client, container: pokemonStore),
-            favouritesRepository: FavouritesRepositoryImpl(client: client, container: favouriteStore),
-            auth: auth,
+            repositories: repositories,
             google: google,
             // UI test: không hiện hộp thoại quyền của hệ thống (nó chặn UI test sau onboarding).
             notificationPermission: resetForUITest ? UITestNotificationPermission() : LiveNotificationPermission(),
-            heartbeatRepository: HeartbeatRepositoryImpl(client: client, store: defaults),
-            appConfigRepository: AppConfigRepositoryImpl(client: client),
-            featureFlagsRepository: FeatureFlagsRepositoryImpl(client: client, store: defaults),
-            creditRepository: CreditRepositoryImpl(client: client, store: defaults),
-            eventRepository: EventRepositoryImpl(client: client, store: defaults, container: analyticsStore),
-            quizRepository: QuizRepositoryImpl(client: client),
-            chatRepository: ChatRepositoryImpl(client: client),
-            storeRepository: StoreRepositoryImpl(client: client, store: defaults),
             usageSessionId: usageSessionId
         )
         container.httpClient = client

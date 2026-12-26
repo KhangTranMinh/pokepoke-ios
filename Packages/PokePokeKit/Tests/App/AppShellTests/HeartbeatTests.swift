@@ -16,7 +16,7 @@ import Types
             onboarded: true, loggedIn: true,
             permission: FakeNotificationPermission(authorized: true), heartbeat: repository)
         await container.session.start()
-        await container.sendHeartbeatIfNeeded()
+        await container.lifecycle.sendHeartbeatIfNeeded()
         let sent = try #require(repository.sent.first)
         #expect(
             sent.info
@@ -31,12 +31,12 @@ import Types
         let repository = FakeHeartbeatRepository()
         let auth = FakeAuthRepository(session: Fixtures.session("u1"))
         let container = try makeContainer(onboarded: true, loggedIn: true, auth: auth, heartbeat: repository)
-        await container.sendHeartbeatIfNeeded()
-        await container.sendHeartbeatIfNeeded()
+        await container.lifecycle.sendHeartbeatIfNeeded()
+        await container.lifecycle.sendHeartbeatIfNeeded()
         #expect(repository.sent.count == 1)
         #expect(repository.saved.first?.signature.hasSuffix("|false") == true)  // chưa cấp quyền
         await container.session.logout()
-        await container.sendHeartbeatIfNeeded()
+        await container.lifecycle.sendHeartbeatIfNeeded()
         #expect(repository.sent.count == 2)
         #expect(repository.saved.last?.signature.hasPrefix("null|") == true)
     }

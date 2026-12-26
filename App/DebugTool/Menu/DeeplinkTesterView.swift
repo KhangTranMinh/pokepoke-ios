@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Mở URL qua đúng đường của `.onOpenURL` (`AppContainer.open`), không cần `simctl openurl`.
+/// Mở URL qua đúng đường của `.onOpenURL` (`LinkOpener.open`), không cần `simctl openurl`.
 struct DeeplinkTesterView: View {
     let scheme: String
     let open: (URL) -> Void

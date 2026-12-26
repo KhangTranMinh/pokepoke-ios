@@ -1,0 +1,72 @@
+import AuthDomain
+import FeatureAuth
+import FeatureChat
+import FeatureCredit
+import FeatureDetails
+import FeatureOnboarding
+import FeatureProfile
+import FeatureQuiz
+import FeatureShop
+import FlagDomain
+import Navigation
+
+/// ViewModel của màn không phải tab gốc: mỗi lần gọi một object mới (view giữ bằng `@State`), trừ chat.
+/// `init` của ViewModel không được có tác dụng phụ: SwiftUI gọi lại khi body chạy rồi bỏ object mới.
+extension AppContainer {
+    func makeOnboardingViewModel() -> OnboardingViewModel { OnboardingViewModel(settings: settings, router: router) }
+    func makeLoginViewModel() -> LoginViewModel { LoginViewModel(session: session, google: google, router: router) }
+
+    /// Tạo mới mỗi lần mở Sessions.
+    func makeSessionsViewModel() -> SessionsViewModel { SessionsViewModel(session: session) }
+
+    /// Tạo mới mỗi lần mở lịch sử credit.
+    func makeCreditHistoryViewModel() -> CreditHistoryViewModel {
+        CreditHistoryViewModel(repository: repositories.credit, session: session)
+    }
+
+    /// Tạo mới mỗi lần mở quiz.
+    func makeQuizViewModel() -> QuizViewModel {
+        QuizViewModel(
+            repository: repositories.quiz, session: session, credit: credit, featureFlags: featureFlags, router: router)
+    }
+
+    /// Tạo mới mỗi lần mở màn nạp.
+    func makeStoreViewModel() -> ShopViewModel {
+        ShopViewModel(
+            repository: repositories.store, payments: payments, session: session, credit: credit,
+            featureFlags: featureFlags)
+    }
+
+    /// Tạo mới mỗi lần mở lịch sử giao dịch.
+    func makeTransactionsViewModel() -> TransactionsViewModel {
+        TransactionsViewModel(repository: repositories.store, session: session)
+    }
+
+    /// Tạo mới mỗi lần mở Details (có nút tim vì truyền `favourites`).
+    func makeDetailsViewModel(pokemonId: Int) -> DetailsViewModel {
+        DetailsViewModel(pokemonId: pokemonId, repository: repositories.pokemon, favourites: favourites, router: router)
+    }
+
+    // MARK: - Chat
+
+    /// Nút nổi: cờ chatbot bật và tab đang ở gốc (bàn phím do View xét). Chưa đăng nhập vẫn hiện.
+    func showsChatButton(in tab: AppTab) -> Bool {
+        featureFlags.isEnabled(.chatbot) && router.path(tab).isEmpty
+    }
+
+    /// Cùng một hội thoại cho tới khi rời màn chat hoặc đổi user.
+    func currentChatViewModel() -> ChatViewModel {
+        if let chatViewModel, chatViewModel.owner == session.session?.userId { return chatViewModel }
+        let new = ChatViewModel(
+            repository: repositories.chat, session: session, credit: credit, featureFlags: featureFlags, router: router)
+        chatViewModel = new
+        return new
+    }
+
+    var isChatOpen: Bool { AppTab.allCases.contains { router.path($0).contains(.chat) } }
+
+    /// RootView gọi khi `isChatOpen` đổi: mở lại là hội thoại trống.
+    func chatOpenChanged() {
+        if !isChatOpen { chatViewModel = nil }
+    }
+}

@@ -3,12 +3,12 @@ import Localization
 import SwiftUI
 
 public struct CreditHistoryView: View {
-    @Bindable var viewModel: CreditHistoryViewModel
+    @State private var viewModel: CreditHistoryViewModel
 
     let openTransactions: () -> Void
 
     public init(viewModel: CreditHistoryViewModel, openTransactions: @escaping () -> Void) {
-        self.viewModel = viewModel
+        _viewModel = State(initialValue: viewModel)
         self.openTransactions = openTransactions
     }
 

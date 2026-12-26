@@ -11,7 +11,7 @@
 | Network log | Mọi request của `HTTPClient` (bọc `HTTPTransport`): method, status (xanh 2xx / cam 4xx / đỏ 5xx + lỗi mạng), thời gian, header (token che), body request / response (JSON in đẹp, cắt ở 64 000 ký tự). Tối đa 200 dòng, trong bộ nhớ. Nút Clear |
 | Storage | UserDefaults của app (`persistentDomain`), Keychain service `<bundleId>.auth` (giá trị che, nút Reveal), file trong `Caches` + `Application Support` (bấm xem nội dung). Chỉ đọc |
 | Feature flags (I22) | Mọi cờ `AppFeature`: giá trị server, ép bật / tắt (lưu trên máy, thắng server), nút tải lại (`Menu/FeatureFlagsView.swift`) |
-| Deeplink tester | Ô nhập URL + mẫu (bảng navigation.md §2). Open → đóng menu rồi gọi `AppContainer.open` (đúng đường `.onOpenURL`) |
+| Deeplink tester | Ô nhập URL + mẫu (bảng navigation.md §2). Open → đóng menu rồi gọi `LinkOpener.open` (`container.links`) (đúng đường `.onOpenURL`) |
 | Notification | Hẹn notification local sau 3 giây với payload `random_pokemon` (hoặc payload sai `type: other`) — thay `simctl push`; tự xin quyền nếu chưa hỏi |
 
 Không làm (khác Android): xem / query database (iOS không có DB, cache là file JSON — xem ở Storage), crash test (không có Crashlytics). Text chỉ tiếng Anh, dùng `Text(verbatim:)` (không qua `Localizable.xcstrings`).
@@ -121,7 +121,7 @@ return AppContainer.live(google: google, wrapTransport: UITestNetworkStub.wrap)
 #endif
 ```
 
-- `install` gọi ở `.onAppear` vì lúc `didFinishLaunching` chưa có `UIWindowScene`. Debug tool dùng `container.config` và `container.open(url)` (đúng đường deeplink: luật đăng nhập, onboarding).
+- `install` gọi ở `.onAppear` vì lúc `didFinishLaunching` chưa có `UIWindowScene`. Debug tool dùng `container.config` và `container.links.open(url)` (đúng đường deeplink: luật đăng nhập, onboarding).
 - File cache SwiftData (`Application Support/{pokemon,favourite,analytics}.store`) hiện trong mục Storage dạng `<N bytes>` (nhị phân) — đúng.
 
 ## 4. Code (`App/DebugTool/`, đã chạy thử)
@@ -159,7 +159,7 @@ enum DebugTool {
             keychainServices: ["\(bundleId).auth"],
             fileRoots: [fm.urls(for: .cachesDirectory, in: .userDomainMask),
                         fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)].compactMap(\.first),
-            open: { container.open($0) }
+            open: { container.links.open($0) }
         )
         let overlay = PassthroughWindow(windowScene: scene)
         overlay.windowLevel = .alert + 1          // trên cả cover / alert của app
@@ -504,7 +504,7 @@ struct DebugRow: View {
     }
 }
 
-/// Mở URL qua đúng đường của `.onOpenURL` (`AppContainer.open`), không cần `simctl openurl`.
+/// Mở URL qua đúng đường của `.onOpenURL` (`LinkOpener.open`), không cần `simctl openurl`.
 struct DeeplinkTesterView: View {
     let scheme: String
     let open: (URL) -> Void

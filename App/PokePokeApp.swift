@@ -9,7 +9,7 @@ struct PokePokeApp: App {
 
     var body: some Scene {
         WindowGroup {
-            // RootView.onOpenURL → AppContainer.open (Google trước, rồi deeplink)
+            // RootView.onOpenURL → LinkOpener.open (Google trước, rồi deeplink)
             RootView(container: appDelegate.container, makeRewardsPage: RewardsHosting.makePage)
                 #if DEBUGTOOL
                     .onAppear { DebugTool.install(appDelegate.container) }  // con bọ (Dev / QA)
@@ -60,7 +60,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         for (key, value) in response.notification.request.content.userInfo {
             if let key = key as? String, let value = value as? String { fields[key] = value }
         }
-        Task { @MainActor in self.container.openNotification(fields) }
+        Task { @MainActor in self.container.links.openNotification(fields) }
         completionHandler()
     }
 }

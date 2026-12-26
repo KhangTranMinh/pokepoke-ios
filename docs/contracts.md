@@ -9,6 +9,8 @@
 > **Đường dẫn từ I31c** (thay ghi chú I31b ở trên khi khác): nhóm `Common` không còn — `DesignSystem`, `Localization`, `Navigation` đứng thẳng dưới `Sources/`; `AppState` → `SharedState` (`Business/`); `Core` tách thành `Types` (lỗi, đồng hồ, phiên bản) và `Storage` (`KeyValueStore`, `SecureStore`); `AppCommon` không còn: `ClientHeaders`, `HTTPErrorRules.backend`, `UpdateURL` → `AppData/Shared/Backend/`, `AppConfig` → `AppShell/Config/`; model / repository quiz và chat → `Features/Feature{Quiz,Chat}/{Domain,Data}`; `FeatureStore` → `FeatureShop`. Cây đầy đủ: plan.md §4.1.
 >
 > **Đường dẫn từ I31e** (thay mọi ghi chú trên khi khác): `Business` chỉ còn Pokémon (`Domain/Pokemon`, `AppData/Pokemon`). Quy ước server ở module `ServerRules` (`ClientHeaders`, `HTTPErrorRules.server` thay cho `.backend`; `onUpdateRequired` nhận `updateUrl` dạng chữ), `UpdateURL` ở `AppUpdateDomain`. Model / protocol / store của feature nào nằm ở `Features/Feature<X>/Domain/{Model,Repository,State}`, DTO / cache / cài đặt ở `Features/Feature<X>/Data/{Remote,Local,Repository}` (`Events` → `FeatureAnalytics`, `FeatureFlags` → `FeatureFlag`, `Store` → `FeatureShop`); không còn `SharedState`. `AppScreen` đổi tên `ScreenName` (`AnalyticsDomain`), `AppFeature` ở `FlagDomain`. `AppDatabase` tách thành `PokemonDatabase`, `FavouriteDatabase`, `AnalyticsDatabase` (mỗi cái một file). Khối code cũ không viết lại.
+>
+> **`AppShell` từ I31f:** `AppContainer` chỉ dựng và giữ object; vòng đời app ở `AppLifecycle` (`container.lifecycle`), URL / notification ở `LinkOpener` (`container.links`, thay `AppContainer.open` / `openNotification` trong khối code cũ); repository truyền vào `init` gộp trong struct `Repositories`.
 
 ## 0. Ba mẫu cần nhớ
 
@@ -2242,6 +2244,8 @@ public final class CallRecorder<Value: Sendable>: Sendable {
 ## 9. `AppShell/Container/AppContainer.swift` (đã chạy thử)
 
 > **I31a:** `AppContainer*.swift` ở `AppShell/Container/`, mỗi relay một file ở `AppShell/Relays/`, `DeviceEnvironment` / `NotificationPermission` / `BackgroundTaskRunner` ở `AppShell/System/`, wrapper giữ ViewModel ở `AppShell/Screens/`, trang nhúng ở `Embedded/Shared/`, `AdaptiveSplit` / nút chat nổi ở `DesignSystem/Components/` (I31d).
+>
+> **I31f:** không còn `AppShell/Screens/` (View của feature tự giữ ViewModel). `Container/`: `AppContainer.swift` (dựng, nối, giữ object), `+Live`, `+ViewModels` (`make…ViewModel`, hội thoại chat đang mở), `+Rewards`, `Repositories.swift`; `Lifecycle/`: `AppLifecycle`, `LinkOpener`; `Rewards/RewardsScreen.swift`. `AppContainer.init` là `internal`, nhận `repositories:`. Test thêm repository mới chỉ sửa `makeContainer`.
 
 > **I18: đã tách thành** `AppContainer.swift` (class + init + factory), `AppContainer+Live.swift` (`static func live`, `UITestNotificationPermission` cho `-uitest-reset`), `Relays.swift` (`UnauthorizedRelay`, `TokenRefreshRelay`), `DeviceEnvironment.swift`. `AppContainer.init` không còn giá trị mặc định cho `notificationPermission` / `heartbeatRepository` (`NoHeartbeatRepository` đã xoá, `NoNotificationPermission` đổi thành `UITestNotificationPermission`): test truyền fake rõ ràng.
 

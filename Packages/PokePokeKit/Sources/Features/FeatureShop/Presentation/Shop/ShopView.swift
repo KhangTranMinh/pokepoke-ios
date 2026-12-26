@@ -3,11 +3,11 @@ import Localization
 import SwiftUI
 
 public struct ShopView: View {
-    let viewModel: ShopViewModel
+    @State private var viewModel: ShopViewModel
     let openTransactions: () -> Void
 
     public init(viewModel: ShopViewModel, openTransactions: @escaping () -> Void) {
-        self.viewModel = viewModel
+        _viewModel = State(initialValue: viewModel)
         self.openTransactions = openTransactions
     }
 

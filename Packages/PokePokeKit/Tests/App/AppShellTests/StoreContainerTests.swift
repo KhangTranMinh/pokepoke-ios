@@ -37,7 +37,7 @@ private let succeeded = Payment(
         let container = try makeContainer(
             onboarded: true, loggedIn: true, featureFlags: flags(false), payments: repository)
         #expect(container.profile.hasPendingPayment)
-        await container.start()
+        await container.lifecycle.start()
         #expect(repository.asked.first == "p1")
         #expect(container.credit.balance == 120)
         #expect(!container.profile.hasPendingPayment)
@@ -73,11 +73,11 @@ private let succeeded = Payment(
     func deeplink() throws {
         let url = try #require(URL(string: "pokepoke-dev://store"))
         let on = try makeContainer(onboarded: true, loggedIn: true, featureFlags: flags(true))
-        on.open(url)
+        on.links.open(url)
         #expect(on.router.selectedTab == .me)
         #expect(on.router.mePath == [.store])
         let off = try makeContainer(onboarded: true, loggedIn: true, featureFlags: flags(false))
-        off.open(url)
+        off.links.open(url)
         #expect(off.router.mePath.isEmpty)
         #expect(off.router.isFeaturePausedPresented)
     }

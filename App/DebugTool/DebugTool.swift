@@ -33,7 +33,7 @@ enum DebugTool {
                 fm.urls(for: .cachesDirectory, in: .userDomainMask),
                 fm.urls(for: .applicationSupportDirectory, in: .userDomainMask),
             ].compactMap(\.first),
-            open: { container.open($0) },
+            open: { container.links.open($0) },
             askNotificationPermission: {
                 guard !container.settings.notificationPermissionAsked else { return }
                 container.settings.notificationPermissionAsked = true  // đặt trước await, như AppContainer (I13)
