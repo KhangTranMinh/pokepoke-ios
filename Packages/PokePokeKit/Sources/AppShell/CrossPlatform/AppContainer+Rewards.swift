@@ -1,9 +1,19 @@
 import AnalyticsDomain
 import EmbeddedShared
+import Localization
 import Navigation
 import Types
 
+/// Nối trang kho quà (CMP) với app. Mỗi trang đa nền tảng một file `AppContainer+<Trang>` trong thư mục này.
 extension AppContainer {
+    /// Màn kho quà mở ở `startPath`; nil khi container không có client thật (test).
+    func makeRewardsScreen(startPath: String, make: @escaping RewardsPageFactory) -> EmbeddedPageScreen? {
+        guard let client = httpClient else { return nil }
+        return EmbeddedPageScreen(
+            make: { make(client, L10n.language, startPath, self.makeRewardsPageActions()) },
+            closed: { Task { await self.rewardsPageClosed() } })
+    }
+
     /// Tạo mới mỗi lần mở trang. Callback của trang đã đóng (chạy muộn) không điều hướng nữa.
     func makeRewardsPageActions() -> RewardsPageActions {
         let ticket = credit.ticket()

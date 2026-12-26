@@ -897,4 +897,4 @@ Trang của `pokepoke-crossplatform` (`cmp/`, hợp đồng `docs/host-api.md`);
 - **Đóng trang** → tải lại số dư (cờ `credit_balance` bật): đơn có thể đã gửi mà trang chưa kịp báo.
 - **App chặn**: `403 feature_disabled` / cờ tắt → Home + alert; mất phiên khi trang đang hiện → gỡ trang, mở sheet Login; bắt buộc cập nhật → cả cây view bị thay.
 - **Giao diện**: ngôn ngữ và sáng / tối lấy lúc mở trang, không đổi khi trang đang mở.
-- Test: `RewardsBridgeTests`, `RewardsPageTests` (`RewardsHostTests`), `RewardsContainerTests` (`AppShellTests`). Không có UI test (cần đăng nhập và API).
+- Test: `RewardsBridgeTests`, `RewardsPageTests` (`RewardsHostTests`), `RewardsContainerTests` (`AppShellTests`), `EmbeddedPageControllerTests` (`EmbeddedSharedTests`). Không có UI test (cần đăng nhập và API).

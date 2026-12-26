@@ -91,7 +91,7 @@ Luật bắt buộc (checklist §10):
 | `<X>Domain` | Types + cột "Domain cần" | Model, protocol repository, store | `<X>DomainTests` |
 | `<X>Data` | Types, Networking, `<X>Domain` + cột "Data cần" | DTO, cache, cài đặt repository | `<X>DataTests` |
 | `Feature<X>` | Types, Localization, DesignSystem, Navigation, `<X>Domain` + cột "Màn cần" | View, ViewModel | `Feature<X>Tests` |
-| `EmbeddedShared` (`Embedded/Shared`) | Networking | `EmbeddedPage` + view / controller giữ trang nhúng, `RewardsPageActions`. Không link framework nào nên `AppShell` dùng được | — |
+| `EmbeddedShared` (`Embedded/Shared`) | Networking | `EmbeddedPage`, `EmbeddedPageScreen` (màn toàn màn hình cho mọi trang) + view / controller giữ trang nhúng, `RewardsPageActions`. Không link framework nào nên `AppShell` dùng được | `EmbeddedSharedTests` |
 | `RewardsHost` | Types, Networking, `PokePokeRewards` (binary) | Trang CMP (I25): cầu nối `IosHostApi` qua `HTTPClient`, `RewardsPageViewController`. Target duy nhất link framework ở `Frameworks/`; product riêng, chỉ App target dùng (`App/CrossPlatform/`) | `RewardsHostTests` |
 | `AppShell` | **tất cả** trừ `RewardsHost` | `AppContainer`, `RootView`, `AppLifecycle`, `LinkOpener` | `AppShellTests` |
 | `TestSupport` | Types, Storage, Domain, Networking, ServerRules, mọi `<X>Domain` | `FakeTransport`, fake repository, `InMemoryKeyValueStore`, `InMemorySecureStore`, `Fixtures`, `makeBackendClient`, `serverErrorRules`, `serverHeaders` (**chỉ test target được phụ thuộc**) | — |
@@ -122,7 +122,7 @@ Target của feature (`Xxx` = `XxxDomain`):
 - Product của package: `AppShell`, `RewardsHost` (từ I25; có 2 product nên scheme của package tên `PokePokeKit-Package`, Makefile dùng tên này). Debug tool **không** nằm trong package (debugtool.md §1).
 - Mỗi target có thư mục `Sources/<Nhóm>/<Target>/` (`path:` trong `Package.swift`) với ít nhất 1 file, mỗi test target ít nhất 1 `@Test`.
 
-### 4.1. Nhóm target và thư mục (I31a–I31g)
+### 4.1. Nhóm target và thư mục (I31a–I31h)
 
 ```
 Sources/
@@ -164,11 +164,12 @@ Feature<X>/Data/{Remote,Local,Repository}/           Remote = DTO, body request 
 Feature<X>/Presentation/                             một màn: View, ViewModel, Previews + Components/ (view con)
 FeatureChat/Presentation/Components/Bubbles/         mỗi loại thẻ trả lời của chatbot và mảnh của chúng
 Feature<X>/Presentation/<Màn>/                       từ hai màn: <Màn>View, ViewModel + Components/; dùng chung ở Presentation/
-AppShell/                     ← RootView.swift + Config/ Container/ Lifecycle/ Relays/ Rewards/ System/
-  Container/                  ← AppContainer (+Live, +ViewModels, +Rewards), Repositories
+AppShell/                     ← RootView.swift + Config/ Container/ CrossPlatform/ Lifecycle/ Relays/ System/
+  Container/                  ← AppContainer (+Live, +ViewModels), Repositories
+  CrossPlatform/              ← nối trang đa nền tảng với app: mỗi trang một file AppContainer+<Trang> (+Rewards; I30: +Collection)
   Lifecycle/                  ← AppLifecycle (khởi động, lên / xuống nền, heartbeat, ghi màn, quyền notification), LinkOpener (deeplink, notification, callback Google)
 DesignSystem/                 ← Components/ Theme/
-Tests/AppShellTests/          ← Container/ Lifecycle/ Rewards/ … như AppShell
+Tests/AppShellTests/          ← Container/ CrossPlatform/ Lifecycle/ … như AppShell
 Tests/Business/DataTests/     ← Pokemon/ (Fixtures/ ở gốc)
 App/DebugTool/                ← (App target) DebugTool.swift + Bug/ Menu/ Network/ Notification/ Storage/
 ```

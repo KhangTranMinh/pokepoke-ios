@@ -1,22 +1,27 @@
 import FeatureExplore
 import Foundation
+import Localization
 import TestSupport
 import Testing
 import Types
+import UIKit
 
 @testable import AppShell
+@testable import EmbeddedShared
 @testable import Navigation
 
 @MainActor private func container(
-    rewards: Bool = true, topup: Bool = true, loggedIn: Bool = true, auth: FakeAuthRepository? = nil,
+    rewards: Bool = true, topup: Bool = true, balance: Bool = true, loggedIn: Bool = true, auth: FakeAuthRepository? = nil,
     credit: FakeCreditRepository = FakeCreditRepository()
 ) throws -> AppContainer {
     try makeContainer(
         onboarded: true, loggedIn: loggedIn, auth: auth,
         featureFlags: FakeFeatureFlagsRepository(
-            cached: ["rewards": rewards, "topup": topup, "credit_balance": true, "quiz": false]),
+            cached: ["rewards": rewards, "topup": topup, "credit_balance": balance, "quiz": false]),
         credit: credit)
 }
+
+@MainActor private func emptyPage() -> EmbeddedPage { EmbeddedPage(controller: UIViewController(), close: {}) }
 
 @MainActor private func open(_ container: AppContainer, _ path: String) throws {
     container.links.open(try #require(URL(string: "pokepoke-dev://\(path)")))
@@ -139,6 +144,30 @@ import Types
         #expect(container.profile.creditBalance == 100)
         await container.rewardsPageClosed()
         #expect(container.profile.creditBalance == 45)
+    }
+
+    @Test("closing with the balance flag off loads nothing")
+    func closedFlagOff() async throws {
+        let credit = FakeCreditRepository()
+        let container = try container(balance: false, credit: credit)
+        let calls = credit.balanceCalls
+        await container.rewardsPageClosed()
+        #expect(credit.balanceCalls == calls)
+    }
+
+    @Test("the screen builds the page with the real client, the language and its start path")
+    func screen() throws {
+        let container = try container()
+        #expect(container.makeRewardsScreen(startPath: "rewards", make: { _, _, _, _ in emptyPage() }) == nil)
+        container.httpClient = try makeBackendClient(FakeTransport())
+        var built: [String] = []
+        let screen = container.makeRewardsScreen(startPath: "rewards/cart") { _, language, startPath, _ in
+            built.append("\(language) \(startPath)")
+            return emptyPage()
+        }
+        #expect(built.isEmpty)
+        _ = try #require(screen).make()
+        #expect(built == ["\(L10n.language) rewards/cart"])
     }
 
     @Test("a balance from the page of a previous user is dropped")
