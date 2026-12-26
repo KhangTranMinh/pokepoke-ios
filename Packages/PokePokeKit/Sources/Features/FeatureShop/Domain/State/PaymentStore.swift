@@ -32,7 +32,7 @@ public final class PaymentStore {
             && !(pending != nil && latest == nil && isChecking)
     }
 
-    @ObservationIgnored private let repository: any StoreRepository
+    @ObservationIgnored private let repository: any ShopRepository
     @ObservationIgnored private let credit: CreditStore
     @ObservationIgnored private let currentUserId: @MainActor () -> String?
     @ObservationIgnored private let makeRequestId: @Sendable () -> String
@@ -46,7 +46,7 @@ public final class PaymentStore {
     private let log = Logger(subsystem: "pokepoke", category: "Payment")
 
     public init(
-        repository: any StoreRepository, credit: CreditStore, userId: @escaping @MainActor () -> String?,
+        repository: any ShopRepository, credit: CreditStore, userId: @escaping @MainActor () -> String?,
         makeRequestId: @escaping @Sendable () -> String = { UUID().uuidString },
         sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) {

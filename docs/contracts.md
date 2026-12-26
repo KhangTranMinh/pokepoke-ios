@@ -111,7 +111,7 @@ public final class AppSettings {
 
 > **I18: đã tách thành** `Core/KeyValueStore.swift` (`KeyValueStore`, `UserDefaultsStore`), `Core/SecureStore.swift` (`SecureStore`, `KeychainError`, `KeychainStore`), `Core/AppClock.swift`. `InMemoryKeyValueStore` và `InMemorySecureStore` chuyển sang `TestSupport/InMemoryStores.swift` (code bên dưới giữ nguyên, chỉ đổi chỗ).
 
-`KeyValueStore` (UserDefaults, chuỗi), `SecureStore` (Keychain), `AppClock`. Bản `InMemory*` cho test.
+`KeyValueStore` (UserDefaults, chuỗi), `SecureStore` (Keychain). Bản `InMemory*` cho test.
 
 ```swift
 import Foundation
@@ -206,13 +206,6 @@ public final class InMemorySecureStore: SecureStore {
     public func removeAll() throws { try check(); storage.withLock { $0.removeAll() } }
 }
 
-// MARK: - Clock (tên AppClock để không trùng protocol `Clock` của Swift)
-
-public protocol AppClock: Sendable { func now() -> Date }
-public struct SystemClock: AppClock {
-    public init() {}
-    public func now() -> Date { Date() }
-}
 ```
 
 ### 1.4. `AppCommon/AppConfig.swift` (đã chạy thử, I01)
@@ -869,7 +862,7 @@ public struct HeartbeatRecord: Equatable, Sendable {
 > | `QuizRepository` | `Quiz/` | `Quiz/QuizRepositoryImpl.swift` |
 > | `EventRepository` | `Events/` | `Events/EventRepositoryImpl.swift` |
 > | `ChatRepository` | `Chat/` | `Chat/ChatRepositoryImpl.swift` |
-> | `StoreRepository` | `Store/` | `Store/StoreRepositoryImpl.swift` |
+> | `ShopRepository` | `Shop/` | `Shop/ShopRepositoryImpl.swift` |
 
 ```swift
 import Core
@@ -2243,9 +2236,11 @@ public final class CallRecorder<Value: Sendable>: Sendable {
 
 ## 9. `AppShell/Container/AppContainer.swift` (đã chạy thử)
 
-> **I31a:** `AppContainer*.swift` ở `AppShell/Container/`, mỗi relay một file ở `AppShell/Relays/`, `DeviceEnvironment` / `NotificationPermission` / `BackgroundTaskRunner` ở `AppShell/System/`, wrapper giữ ViewModel ở `AppShell/Screens/`, trang nhúng ở `Embedded/Shared/`, `AdaptiveSplit` / nút chat nổi ở `DesignSystem/Components/` (I31d).
+> **I31a:** `AppContainer*.swift` ở `AppShell/Container/`, `DeviceEnvironment` / `NotificationPermission` / `BackgroundTaskRunner` ở `AppShell/System/`, wrapper giữ ViewModel ở `AppShell/Screens/`, trang nhúng ở `Embedded/Shared/`, `AdaptiveSplit` / nút chat nổi ở `DesignSystem/Components/` (I31d).
 >
-> **I31f:** không còn `AppShell/Screens/` (View của feature tự giữ ViewModel). `Container/`: `AppContainer.swift` (dựng, nối, giữ object), `+Live`, `+ViewModels` (`make…ViewModel`, hội thoại chat đang mở), `Repositories.swift`; `Lifecycle/`: `AppLifecycle`, `LinkOpener`; `CrossPlatform/AppContainer+Rewards.swift` (I31h; màn toàn màn hình là `EmbeddedPageScreen` ở `Embedded/Shared`). `AppContainer.init` là `internal`, nhận `repositories:`. Test thêm repository mới chỉ sửa `makeContainer`.
+> **I31f:** không còn `AppShell/Screens/` (View của feature tự giữ ViewModel). `Container/`: `AppContainer.swift` (dựng, nối, giữ object), `+Live`, `+ViewModels` (`make…ViewModel`, hội thoại chat đang mở), `Repositories.swift`; `Lifecycle/`: `AppLifecycle`, `LinkOpener`; `CrossPlatform/AppContainer+Rewards.swift` (I31h; màn toàn màn hình là `EmbeddedPageScreen` ở `Embedded/Shared`). `AppContainer.init` là `internal`, nhận `repositories:`. Test thêm repository mới chỉ sửa `makeContainer` (`Container/MakeContainer.swift`).
+>
+> **I31i:** bốn relay (`UnauthorizedRelay`, `TokenRefreshRelay`, `UpdateRequiredRelay`, `FeatureDisabledRelay`) gộp thành `HTTPClientHandlers` (bốn `DeferredHandler`, gắn hàm thật ở `connect(to:)`) trong `Container/`; code mẫu và các mục bên dưới còn tên cũ thì hiểu theo tên này. `AppClock` / `SystemClock` đã bỏ (không ai dùng).
 
 > **I18: đã tách thành** `AppContainer.swift` (class + init + factory), `AppContainer+Live.swift` (`static func live`, `UITestNotificationPermission` cho `-uitest-reset`), `Relays.swift` (`UnauthorizedRelay`, `TokenRefreshRelay`), `DeviceEnvironment.swift`. `AppContainer.init` không còn giá trị mặc định cho `notificationPermission` / `heartbeatRepository` (`NoHeartbeatRepository` đã xoá, `NoNotificationPermission` đổi thành `UITestNotificationPermission`): test truyền fake rõ ràng.
 
@@ -2904,12 +2899,12 @@ Hợp đồng server: api.md §19.1, §19.2, §19.4.
 
 | Chỗ | Nội dung |
 |---|---|
-| `Domain/…/AppScreen` | thêm `store`, `transactions` |
-| `Domain` | `CreditPack`, `StoreCatalog`, `Payment`, `PaymentStatus` (`isFinal`), `PaymentFailure`, `PaymentCheckout`, `PendingPayment`, `StoreTransaction` (`creditChange`), `TransactionKind`, `TransactionPage`; `StoreRepository` |
-| `AppData/StoreRepositoryImpl` | `GET v1/store`, `POST v1/payments`, `GET v1/payments/{id}`, `GET v1/me/transactions`; thanh toán đang chờ ở UserDefaults (`store.pending_payment`) |
-| `AppState/PaymentStore` | `pending`, `latest`, `result`, `checkout`, `canPurchase`; `purchase(productId:)`, `retryPurchase()`, `openPage()`, `pageClosed()`, `refresh()`, `userChanged()` |
-| `FeatureStore` | `StoreViewModel` / `StoreView`, `CheckoutView` (SFSafariViewController), `TransactionsViewModel` / `TransactionsView` |
-| `Navigation` | `Route.store` (cần đăng nhập, cờ `topup`), `Route.transactions` (cần đăng nhập, không cờ); deeplink `store` → tab Me + `[.store]`; `Router.signedOut()` gỡ cả hai |
-| `AppShell` | `AppContainer.init(..., storeRepository:, paymentSleep:)`, `payments`, `makeStoreViewModel()`, `makeTransactionsViewModel()`; `RootView` giữ sheet thanh toán |
+| `Domain/…/AppScreen` | thêm `shop` (giá trị gửi server `store`), `transactions` |
+| `Domain` | `CreditPack`, `ShopCatalog`, `Payment`, `PaymentStatus` (`isFinal`), `PaymentFailure`, `PaymentCheckout`, `PendingPayment`, `ShopTransaction` (`creditChange`), `TransactionKind`, `TransactionPage`; `ShopRepository` |
+| `ShopData/ShopRepositoryImpl` | `GET v1/store`, `POST v1/payments`, `GET v1/payments/{id}`, `GET v1/me/transactions`; thanh toán đang chờ ở UserDefaults (`shop.pending_payment`) |
+| `ShopDomain/PaymentStore` | `pending`, `latest`, `result`, `checkout`, `canPurchase`; `purchase(productId:)`, `retryPurchase()`, `openPage()`, `pageClosed()`, `refresh()`, `userChanged()` |
+| `FeatureShop` | `ShopViewModel` / `ShopView`, `CheckoutView` (SFSafariViewController), `TransactionsViewModel` / `TransactionsView` |
+| `Navigation` | `Route.shop` (cần đăng nhập, cờ `topup`), `Route.transactions` (cần đăng nhập, không cờ); deeplink `store` → tab Me + `[.shop]`; `Router.signedOut()` gỡ cả hai |
+| `AppShell` | `AppContainer.init(..., repositories:, paymentSleep:)`, `payments`, `makeShopViewModel()`, `makeTransactionsViewModel()`; `RootView` giữ sheet thanh toán |
 
-I32 thêm vào: `plans` / `benefits` trong `StoreCatalog`; mua gói qua `PaymentStore.purchase(productId:)` (`409 subscription_exists` đến ở `purchaseFailure`); route riêng cho `store/subscription`.
+I32 thêm vào: `plans` / `benefits` trong `ShopCatalog`; mua gói qua `PaymentStore.purchase(productId:)` (`409 subscription_exists` đến ở `purchaseFailure`); route riêng cho `store/subscription`.

@@ -16,16 +16,16 @@ func dateTimeText(_ date: Date) -> String {
     date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(appLocale))
 }
 
-func paymentFailureText(_ failure: PaymentFailure) -> String { L10n.string("store_failure_\(failure.rawValue)") }
+func paymentFailureText(_ failure: PaymentFailure) -> String { L10n.string("shop_failure_\(failure.rawValue)") }
 
 func transactionKindText(_ kind: TransactionKind) -> String { L10n.string("transactions_kind_\(kind.rawValue)") }
 
 /// Tên sản phẩm của một dòng lịch sử; không biết thì nil.
-func transactionProductText(_ item: StoreTransaction) -> String? {
-    if let credits = item.credits { return L10n.string("store_pack", countText(abs(credits))) }
+func transactionProductText(_ item: ShopTransaction) -> String? {
+    if let credits = item.credits { return L10n.string("shop_pack", countText(abs(credits))) }
     switch item.productId {
-    case "monthly": return L10n.string("store_plan_monthly")
-    case "yearly": return L10n.string("store_plan_yearly")
+    case "monthly": return L10n.string("shop_plan_monthly")
+    case "yearly": return L10n.string("shop_plan_yearly")
     default: return nil
     }
 }

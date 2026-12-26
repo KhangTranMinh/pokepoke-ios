@@ -13,7 +13,7 @@ public final class TransactionsViewModel {
     }
 
     public private(set) var phase: Phase = .loading
-    public private(set) var items: [StoreTransaction] = []
+    public private(set) var items: [ShopTransaction] = []
     public private(set) var nextCursor: String?
     public private(set) var loadMoreError: AppError?
     /// Lỗi khi kéo làm mới lúc đã có danh sách.
@@ -21,7 +21,7 @@ public final class TransactionsViewModel {
 
     public var isLoadingMore: Bool { pageRequest != nil }
 
-    @ObservationIgnored private let repository: any StoreRepository
+    @ObservationIgnored private let repository: any ShopRepository
     @ObservationIgnored private let session: SessionStore
     /// Màn thuộc về user này; đổi user thì mọi kết quả tới sau bị bỏ.
     @ObservationIgnored private let owner: String?
@@ -30,7 +30,7 @@ public final class TransactionsViewModel {
     /// Trang đang tải; nil = không tải. Danh sách được thay mới → nil, kết quả trang cũ bị bỏ.
     private var pageRequest: Int?
 
-    public init(repository: any StoreRepository, session: SessionStore) {
+    public init(repository: any ShopRepository, session: SessionStore) {
         self.repository = repository
         self.session = session
         owner = session.session?.userId
@@ -84,7 +84,7 @@ public final class TransactionsViewModel {
     }
 
     /// Nối trang mới, bỏ dòng trùng id.
-    static func appending(_ page: [StoreTransaction], to items: [StoreTransaction]) -> [StoreTransaction] {
+    static func appending(_ page: [ShopTransaction], to items: [ShopTransaction]) -> [ShopTransaction] {
         var seen = Set(items.map(\.id))
         return items + page.filter { seen.insert($0.id).inserted }
     }

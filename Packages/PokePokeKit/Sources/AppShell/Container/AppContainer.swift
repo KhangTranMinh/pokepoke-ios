@@ -90,7 +90,7 @@ public final class AppContainer {
         let credit = CreditStore(repository: repositories.credit, userId: { session.session?.userId })
         self.credit = credit
         let payments = PaymentStore(
-            repository: repositories.store, credit: credit, userId: { session.session?.userId }, sleep: paymentSleep)
+            repository: repositories.shop, credit: credit, userId: { session.session?.userId }, sleep: paymentSleep)
         self.payments = payments
         let events = EventTracker(
             repository: repositories.events, sessionId: usageSessionId,

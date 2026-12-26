@@ -885,7 +885,7 @@ Hợp đồng: api.md §19. Mọi màn ghi "Thanh toán mô phỏng: không có 
 
 **Lịch sử giao dịch** (`Route.transactions`): phân trang cursor như lịch sử credit. Mỗi dòng: loại (lạ → "Khác"), gói, "Thất bại: lý do" nếu `failed`, kỳ gói, ngày + 4 số cuối thẻ, số tiền (âm khi hoàn). Dòng credit ("+300" / "-300") chỉ khi `succeeded`.
 
-Test: `PaymentStoreTests`, `ShopViewModelTests`, `TransactionsViewModelTests`, `StoreRepositoryTests`, `StoreContainerTests`. Không có UI test (cần đăng nhập và API).
+Test: `PaymentStoreTests`, `ShopViewModelTests`, `TransactionsViewModelTests`, `ShopRepositoryTests`, `ShopContainerTests`. Không có UI test (cần đăng nhập và API).
 
 ## 12. Kho quà — trang CMP (I29)
 

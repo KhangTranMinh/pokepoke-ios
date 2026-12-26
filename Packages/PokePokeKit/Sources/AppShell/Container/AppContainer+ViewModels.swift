@@ -31,15 +31,15 @@ extension AppContainer {
     }
 
     /// Tạo mới mỗi lần mở màn nạp.
-    func makeStoreViewModel() -> ShopViewModel {
+    func makeShopViewModel() -> ShopViewModel {
         ShopViewModel(
-            repository: repositories.store, payments: payments, session: session, credit: credit,
+            repository: repositories.shop, payments: payments, session: session, credit: credit,
             featureFlags: featureFlags)
     }
 
     /// Tạo mới mỗi lần mở lịch sử giao dịch.
     func makeTransactionsViewModel() -> TransactionsViewModel {
-        TransactionsViewModel(repository: repositories.store, session: session)
+        TransactionsViewModel(repository: repositories.shop, session: session)
     }
 
     /// Tạo mới mỗi lần mở Details (có nút tim vì truyền `favourites`).

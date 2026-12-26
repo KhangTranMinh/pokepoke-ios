@@ -14,8 +14,8 @@ public struct ProfileView: View {
             openLanguageSettings: viewModel.openLanguageSettings,
             credit: viewModel.showsCredit ? CreditSummary(balance: viewModel.creditBalance, isStale: viewModel.isCreditStale) : nil,
             openCredit: viewModel.openCredit,
-            store: viewModel.showsStore ? StoreRows(hasPending: viewModel.hasPendingPayment) : nil,
-            openStore: viewModel.openStore, openTransactions: viewModel.openTransactions,
+            shop: viewModel.showsShop ? ShopRows(hasPending: viewModel.hasPendingPayment) : nil,
+            openShop: viewModel.openShop, openTransactions: viewModel.openTransactions,
             sharesUsageData: $viewModel.sharesUsageData,
             isConfirmingLogout: $viewModel.isConfirmingLogout,
             logout: { Task { await viewModel.logout() } }

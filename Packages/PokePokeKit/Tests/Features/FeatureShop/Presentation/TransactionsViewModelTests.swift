@@ -17,8 +17,8 @@ import Types
 
 private func item(
     _ id: String, kind: TransactionKind = .topup, status: TransactionStatus = .succeeded, credits: Int? = 300
-) -> StoreTransaction {
-    StoreTransaction(
+) -> ShopTransaction {
+    ShopTransaction(
         id: id, kind: kind, productId: "credit_300", amountVnd: 25000, status: status, credits: credits,
         createdAt: Date(timeIntervalSince1970: 0))
 }
@@ -29,7 +29,7 @@ private func page(_ ids: [String], next: String? = nil) -> TransactionPage {
 
 @Suite("Transaction history (api.md §19.4)")
 @MainActor struct TransactionsViewModelTests {
-    let repository = FakeStoreRepository()
+    let repository = FakeShopRepository()
     let session = makeSession()
 
     private func makeViewModel() -> TransactionsViewModel {
@@ -96,7 +96,7 @@ private func page(_ ids: [String], next: String? = nil) -> TransactionPage {
             #expect(transactionKindText(kind) != "transactions_kind_\(kind.rawValue)")
         }
         for failure in PaymentFailure.allCases {
-            #expect(paymentFailureText(failure) != "store_failure_\(failure.rawValue)")
+            #expect(paymentFailureText(failure) != "shop_failure_\(failure.rawValue)")
         }
     }
 }

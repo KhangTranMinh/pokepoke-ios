@@ -202,7 +202,7 @@ public final class ChatViewModel {
         }
     }
 
-    public func openTopup() { router.push(.store) }
+    public func openTopup() { router.push(.shop) }
 
     public func openQuiz() { router.push(.quiz) }
 

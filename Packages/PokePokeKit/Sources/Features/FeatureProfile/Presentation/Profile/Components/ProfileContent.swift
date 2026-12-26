@@ -10,7 +10,7 @@ struct CreditSummary {
 }
 
 /// Hàng nạp credit và lịch sử giao dịch; nil ở `ProfileContent` = ẩn.
-struct StoreRows {
+struct ShopRows {
     let hasPending: Bool
 }
 
@@ -25,8 +25,8 @@ struct ProfileContent: View {
     let openLanguageSettings: () -> Void
     var credit: CreditSummary? = nil
     var openCredit: () -> Void = {}
-    var store: StoreRows? = nil
-    var openStore: () -> Void = {}
+    var shop: ShopRows? = nil
+    var openShop: () -> Void = {}
     var openTransactions: () -> Void = {}
     var sharesUsageData: Binding<Bool> = .constant(true)
     @Binding var isConfirmingLogout: Bool
@@ -58,21 +58,21 @@ struct ProfileContent: View {
                     .padding(.vertical, 4)
                 }
             }
-            if credit != nil || store != nil {
+            if credit != nil || shop != nil {
                 Section {
                     if let credit {
                         Button(action: openCredit) { CreditRow(credit: credit) }
                             .foregroundStyle(.primary)
                             .accessibilityIdentifier("profile_credit")
                     }
-                    if let store {
-                        Button(action: openStore) {
+                    if let shop {
+                        Button(action: openShop) {
                             LinkRow(
-                                title: L10n.string("profile_store"), systemImage: "cart",
-                                detail: store.hasPending ? L10n.string("profile_store_pending") : nil)
+                                title: L10n.string("profile_shop"), systemImage: "cart",
+                                detail: shop.hasPending ? L10n.string("profile_shop_pending") : nil)
                         }
                         .foregroundStyle(.primary)
-                        .accessibilityIdentifier("profile_store")
+                        .accessibilityIdentifier("profile_shop")
                         Button(action: openTransactions) {
                             LinkRow(title: L10n.string("transactions_title"), systemImage: "list.bullet.rectangle")
                         }

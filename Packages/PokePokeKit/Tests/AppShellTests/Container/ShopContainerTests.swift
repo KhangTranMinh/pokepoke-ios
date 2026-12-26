@@ -13,26 +13,26 @@ private let pending = PendingPayment(
 private let succeeded = Payment(
     id: "p1", productId: "credit_100", amountVnd: 10000, status: .succeeded, creditBalance: 120)
 
-@Suite("Container store (api.md §19)")
-@MainActor struct ContainerStoreTests {
+@Suite("Container shop (api.md §19)")
+@MainActor struct ContainerShopTests {
     private func flags(_ topup: Bool) -> FakeFeatureFlagsRepository {
         FakeFeatureFlagsRepository(cached: ["topup": topup, "credit_balance": true])
     }
 
     @Test("Me shows the entries only when signed in and the flag is on")
     func entries() throws {
-        #expect(!(try makeContainer(onboarded: true, loggedIn: true, featureFlags: flags(false)).profile.showsStore))
-        #expect(!(try makeContainer(onboarded: true, loggedIn: false, featureFlags: flags(true)).profile.showsStore))
+        #expect(!(try makeContainer(onboarded: true, loggedIn: true, featureFlags: flags(false)).profile.showsShop))
+        #expect(!(try makeContainer(onboarded: true, loggedIn: false, featureFlags: flags(true)).profile.showsShop))
         let container = try makeContainer(onboarded: true, loggedIn: true, featureFlags: flags(true))
-        #expect(container.profile.showsStore)
+        #expect(container.profile.showsShop)
         container.router.selectedTab = .me
-        container.profile.openStore()
-        #expect(container.router.mePath == [.store])
+        container.profile.openShop()
+        #expect(container.router.mePath == [.shop])
     }
 
     @Test("launch asks about the saved payment even with the flag off, and Me / quiz / chat get the balance")
     func launch() async throws {
-        let repository = FakeStoreRepository(pending: pending)
+        let repository = FakeShopRepository(pending: pending)
         repository.enqueuePayment(.success(succeeded))
         let container = try makeContainer(
             onboarded: true, loggedIn: true, featureFlags: flags(false), payments: repository)
@@ -43,12 +43,12 @@ private let succeeded = Payment(
         #expect(!container.profile.hasPendingPayment)
     }
 
-    @Test("logout forgets the payment and leaves the store and history screens")
+    @Test("logout forgets the payment and leaves the shop and history screens")
     func logout() async throws {
-        let repository = FakeStoreRepository(pending: pending)
+        let repository = FakeShopRepository(pending: pending)
         let container = try makeContainer(
             onboarded: true, loggedIn: true, featureFlags: flags(true), payments: repository)
-        container.router.show(.store, in: .me)
+        container.router.show(.shop, in: .me)
         container.router.show(.transactions, in: .home)
         await container.session.logout()
         #expect(repository.savedPendingPayment() == nil)
@@ -57,11 +57,11 @@ private let succeeded = Payment(
         #expect(container.router.homePath.isEmpty)
     }
 
-    @Test("switching the flag off on the store screen leaves it; history stays readable")
+    @Test("switching the flag off on the shop screen leaves it; history stays readable")
     func flagOff() throws {
         let container = try makeContainer(onboarded: true, loggedIn: true, featureFlags: flags(true))
         container.router.selectedTab = .me
-        container.router.push(.store)
+        container.router.push(.shop)
         container.featureFlags.setOverride(false, for: .topup)
         #expect(container.router.mePath.isEmpty)
         #expect(container.router.isFeaturePausedPresented)
@@ -69,13 +69,13 @@ private let succeeded = Payment(
         #expect(container.router.mePath == [.transactions])
     }
 
-    @Test("store deeplink opens the screen, or says it is paused")
+    @Test("shop deeplink opens the screen, or says it is paused")
     func deeplink() throws {
         let url = try #require(URL(string: "pokepoke-dev://store"))
         let on = try makeContainer(onboarded: true, loggedIn: true, featureFlags: flags(true))
         on.links.open(url)
         #expect(on.router.selectedTab == .me)
-        #expect(on.router.mePath == [.store])
+        #expect(on.router.mePath == [.shop])
         let off = try makeContainer(onboarded: true, loggedIn: true, featureFlags: flags(false))
         off.links.open(url)
         #expect(off.router.mePath.isEmpty)

@@ -17,7 +17,7 @@ public final class ShopViewModel {
     public private(set) var phase: Phase = .loading
     public private(set) var packs: [CreditPack] = []
 
-    @ObservationIgnored private let repository: any StoreRepository
+    @ObservationIgnored private let repository: any ShopRepository
     public let payments: PaymentStore
     private let credit: CreditStore
     private let featureFlags: FeatureFlagsStore
@@ -27,7 +27,7 @@ public final class ShopViewModel {
     @ObservationIgnored private var loadCount = 0
 
     public init(
-        repository: any StoreRepository, payments: PaymentStore, session: SessionStore, credit: CreditStore,
+        repository: any ShopRepository, payments: PaymentStore, session: SessionStore, credit: CreditStore,
         featureFlags: FeatureFlagsStore
     ) {
         self.repository = repository

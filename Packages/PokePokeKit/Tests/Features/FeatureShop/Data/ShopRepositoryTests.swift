@@ -8,12 +8,12 @@ import Types
 @testable import ShopData
 
 private func makeRepository(_ transport: FakeTransport, store: InMemoryKeyValueStore = InMemoryKeyValueStore())
-    -> StoreRepositoryImpl
+    -> ShopRepositoryImpl
 {
     let client = HTTPClient(
         baseURL: URL(fileURLWithPath: "/").appending(path: ""), transport: transport, headers: { [:] }, token: { "abc" },
         onUnauthorized: { _ in }, errorRules: serverErrorRules())
-    return StoreRepositoryImpl(client: client, store: store)
+    return ShopRepositoryImpl(client: client, store: store)
 }
 
 private func paymentJSON(status: String = "pending", failure: String = "null", balance: String = "null") -> String {
@@ -24,8 +24,8 @@ private func paymentJSON(status: String = "pending", failure: String = "null", b
     """#
 }
 
-@Suite("Store repository (api.md §19)")
-struct StoreRepositoryTests {
+@Suite("Shop repository (api.md §19)")
+struct ShopRepositoryTests {
     @Test("reads the credit packs from the api.md sample")
     func catalog() async throws {
         let transport = FakeTransport()

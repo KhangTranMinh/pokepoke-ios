@@ -10,7 +10,7 @@ import Types
 
 @testable import FeatureShop
 
-private let catalog = StoreCatalog(creditPacks: [CreditPack(id: "credit_100", credits: 100, priceVnd: 10000)])
+private let catalog = ShopCatalog(creditPacks: [CreditPack(id: "credit_100", credits: 100, priceVnd: 10000)])
 
 @MainActor private func makeSession() -> SessionStore {
     SessionStore(
@@ -18,9 +18,9 @@ private let catalog = StoreCatalog(creditPacks: [CreditPack(id: "credit_100", cr
         favourites: FavouritesStore(repository: FakeFavouritesRepository()))
 }
 
-@Suite("Store screen (api.md §19.1)")
+@Suite("Shop screen (api.md §19.1)")
 @MainActor struct ShopViewModelTests {
-    let repository = FakeStoreRepository()
+    let repository = FakeShopRepository()
     let creditRepository = FakeCreditRepository()
     let session = makeSession()
 
@@ -64,7 +64,7 @@ private let catalog = StoreCatalog(creditPacks: [CreditPack(id: "credit_100", cr
 
     @Test("an empty list (flag off on the server) is loaded with nothing to buy")
     func empty() async {
-        repository.enqueueCatalog(.success(StoreCatalog(creditPacks: [])))
+        repository.enqueueCatalog(.success(ShopCatalog(creditPacks: [])))
         let viewModel = makeViewModel()
         await viewModel.load()
         #expect(viewModel.phase == .loaded)

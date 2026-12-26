@@ -159,7 +159,7 @@ public final class Router {
         for tab in AppTab.allCases {
             let routes = path(tab)
             if let index = routes.firstIndex(where: {
-                [.creditHistory, .quiz, .chat, .store, .transactions, .rewards, .rewardsCart].contains($0)
+                [.creditHistory, .quiz, .chat, .shop, .transactions, .rewards, .rewardsCart].contains($0)
             }) {
                 setPath(Array(routes[..<index]), for: tab)
             }
