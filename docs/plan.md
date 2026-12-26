@@ -122,7 +122,7 @@ Target của feature (`Xxx` = `XxxDomain`):
 - Product của package: `AppShell`, `RewardsHost` (từ I25; có 2 product nên scheme của package tên `PokePokeKit-Package`, Makefile dùng tên này). Debug tool **không** nằm trong package (debugtool.md §1).
 - Mỗi target có thư mục `Sources/<Nhóm>/<Target>/` (`path:` trong `Package.swift`) với ít nhất 1 file, mỗi test target ít nhất 1 `@Test`.
 
-### 4.1. Nhóm target và thư mục (I31a–I31e)
+### 4.1. Nhóm target và thư mục (I31a–I31g)
 
 ```
 Sources/
@@ -135,7 +135,7 @@ Sources/
                  FeatureHome, FeatureDetails, FeatureExplore, FeatureProfile                          {Presentation}/
                  FeatureAnalytics, FeatureFlag, FeatureAppUpdate, FeatureHeartbeat                    {Domain,Data}/, không màn
   Embedded/      Shared/ RewardsHost/               ← phần chung + mỗi trang đa nền tảng một target cầu nối (I30: CollectionHost)
-  App/           AppShell/
+  AppShell/                                         ← dựng và ghép app (chỗ duy nhất thấy mọi target)
   TestSupport/                                      ← chỉ test target; Fakes/ (một fake một file), Helpers/
 Tests/<cùng cây>                                    ← feature chia tầng: Tests/Features/Feature<X>/{Domain,Data,Presentation}/
 ```
@@ -143,12 +143,12 @@ Tests/<cùng cây>                                    ← feature chia tầng: T
 Quy tắc chọn chỗ cho file mới: CLAUDE.md, "Cấu trúc thư mục". Phụ thuộc (mũi tên = "được import"):
 
 ```
-App ──▶ Feature<X> (màn) ──▶ DesignSystem / Localization / Navigation
-          Feature<X> ──▶ <Y>Domain (của mọi feature), Business/Domain ──▶ Core
-          Navigation ──▶ AnalyticsDomain, FlagDomain
-App ──▶ <X>Data ──▶ <X>Domain, <Y>Domain, Business/Data ──▶ Business/Domain, Core
-App ──▶ Embedded ──▶ Core
-App ──▶ ServerRules ──▶ Core
+AppShell ──▶ Feature<X> (màn) ──▶ DesignSystem / Localization / Navigation
+               Feature<X> ──▶ <Y>Domain (của mọi feature), Business/Domain ──▶ Core
+               Navigation ──▶ AnalyticsDomain, FlagDomain
+AppShell ──▶ <X>Data ──▶ <X>Domain, <Y>Domain, Business/Data ──▶ Business/Domain, Core
+AppShell ──▶ Embedded ──▶ Core
+AppShell ──▶ ServerRules ──▶ Core
 ```
 
 `<Y>Domain` không tạo vòng (SwiftPM chặn): `AuthDomain` → `FavouriteDomain` → `Domain`; `ShopDomain` → `CreditDomain`.
@@ -162,11 +162,13 @@ ServerRules/ (để phẳng)
 Feature<X>/Domain/{Model,Repository,State}/          State/ = store dùng chung
 Feature<X>/Data/{Remote,Local,Repository}/           Remote = DTO, body request · Local = @Model, @ModelActor, bản lưu · Repository = cài đặt
 Feature<X>/Presentation/                             một màn: View, ViewModel, Previews + Components/ (view con)
+FeatureChat/Presentation/Components/Bubbles/         mỗi loại thẻ trả lời của chatbot và mảnh của chúng
 Feature<X>/Presentation/<Màn>/                       từ hai màn: <Màn>View, ViewModel + Components/; dùng chung ở Presentation/
 AppShell/                     ← RootView.swift + Config/ Container/ Lifecycle/ Relays/ Rewards/ System/
   Container/                  ← AppContainer (+Live, +ViewModels, +Rewards), Repositories
   Lifecycle/                  ← AppLifecycle (khởi động, lên / xuống nền, heartbeat, ghi màn, quyền notification), LinkOpener (deeplink, notification, callback Google)
 DesignSystem/                 ← Components/ Theme/
+Tests/AppShellTests/          ← Container/ Lifecycle/ Rewards/ … như AppShell
 Tests/Business/DataTests/     ← Pokemon/ (Fixtures/ ở gốc)
 App/DebugTool/                ← (App target) DebugTool.swift + Bug/ Menu/ Network/ Notification/ Storage/
 ```
