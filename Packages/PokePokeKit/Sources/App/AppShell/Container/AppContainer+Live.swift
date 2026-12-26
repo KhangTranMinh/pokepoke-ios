@@ -1,13 +1,22 @@
+import AnalyticsData
+import AnalyticsDomain
 import AppData
+import AppUpdateData
+import AuthData
 import ChatData
-import Domain
+import CreditData
+import FavouriteData
 import FeatureAuth
+import FlagData
 import Foundation
+import HeartbeatData
 import Localization
 import Navigation
 import Networking
+import OnboardingDomain
 import QuizData
-import SharedState
+import ServerRules
+import ShopData
 import Storage
 import SwiftData
 import UIKit
@@ -32,9 +41,17 @@ extension AppContainer {
             try? secure.removeAll()
             defaults.set("true", AppSettings.Keys.installed)
         }
-        let database: ModelContainer
+        // File chung của các bản trước (mỗi feature giờ một store riêng): không còn ai đọc.
+        for name in ["default.store", "default.store-shm", "default.store-wal"] {
+            try? FileManager.default.removeItem(at: URL.applicationSupportDirectory.appending(path: name))
+        }
+        let pokemonStore: ModelContainer
+        let favouriteStore: ModelContainer
+        let analyticsStore: ModelContainer
         do {
-            database = try AppDatabase.makeContainer(inMemory: resetForUITest)
+            pokemonStore = try PokemonDatabase.makeContainer(inMemory: resetForUITest)
+            favouriteStore = try FavouriteDatabase.makeContainer(inMemory: resetForUITest)
+            analyticsStore = try AnalyticsDatabase.makeContainer(inMemory: resetForUITest)
         } catch {
             preconditionFailure("Không tạo được SwiftData store: \(error)")
         }
@@ -59,7 +76,7 @@ extension AppContainer {
             token: { tokens.current },
             onUnauthorized: { token in await unauthorized.notify(token) },
             refresh: { await refreshRelay.refresh($0) },
-            errorRules: .backend(
+            errorRules: .server(
                 onUpdateRequired: { await updateRequired.notify($0) },
                 onFeatureDisabled: { await featureDisabled.notify($0) })
         )
@@ -68,8 +85,8 @@ extension AppContainer {
         let container = AppContainer(
             config: config,
             settings: AppSettings(store: defaults),
-            pokemon: PokemonRepositoryImpl(client: client, container: database),
-            favouritesRepository: FavouritesRepositoryImpl(client: client, container: database),
+            pokemon: PokemonRepositoryImpl(client: client, container: pokemonStore),
+            favouritesRepository: FavouritesRepositoryImpl(client: client, container: favouriteStore),
             auth: auth,
             google: google,
             // UI test: không hiện hộp thoại quyền của hệ thống (nó chặn UI test sau onboarding).
@@ -78,7 +95,7 @@ extension AppContainer {
             appConfigRepository: AppConfigRepositoryImpl(client: client),
             featureFlagsRepository: FeatureFlagsRepositoryImpl(client: client, store: defaults),
             creditRepository: CreditRepositoryImpl(client: client, store: defaults),
-            eventRepository: EventRepositoryImpl(client: client, store: defaults, container: database),
+            eventRepository: EventRepositoryImpl(client: client, store: defaults, container: analyticsStore),
             quizRepository: QuizRepositoryImpl(client: client),
             chatRepository: ChatRepositoryImpl(client: client),
             storeRepository: StoreRepositoryImpl(client: client, store: defaults),
@@ -87,8 +104,7 @@ extension AppContainer {
         container.httpClient = client
         let session = container.session
         unauthorized.set { token in await session.handleUnauthorized(token: token) }
-        let update = container.update
-        updateRequired.set { url in await update.requireUpdate(updateURL: url) }
+        updateRequired.connect(to: container.update)
         let flags = container.featureFlags
         featureDisabled.set { key in await flags.disable(key: key) }
         return container

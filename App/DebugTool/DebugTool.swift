@@ -1,7 +1,7 @@
 import AppShell
+import FlagDomain
 import Localization
 import Networking
-import SharedState
 import Types
 import UIKit
 

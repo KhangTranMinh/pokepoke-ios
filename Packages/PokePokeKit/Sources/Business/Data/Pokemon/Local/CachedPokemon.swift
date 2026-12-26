@@ -2,7 +2,7 @@ import Domain
 import Foundation
 import SwiftData
 
-// Bảng SwiftData. Chỉ dùng BÊN TRONG các @ModelActor của AppData — không bao giờ trả ra ngoài
+// Bảng SwiftData. Chỉ dùng BÊN TRONG các @ModelActor của tầng Data — không bao giờ trả ra ngoài
 // (PersistentModel không Sendable). Ra ngoài luôn là struct Domain.
 
 @Model

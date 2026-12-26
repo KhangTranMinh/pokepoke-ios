@@ -1,4 +1,3 @@
-import AppData
 import Networking
 import TestSupport
 import Testing
@@ -40,7 +39,7 @@ import Types
             "GET v1/quizzes/random", .json(status: 403, body: #"{"error":{"code":"feature_disabled","feature":"quiz"}}"#))
         let client = HTTPClient(
             baseURL: container.config.baseURL, transport: transport, headers: { [:] }, token: { "abc" },
-            onUnauthorized: { _ in }, errorRules: .backend(onFeatureDisabled: { await relay.notify($0) }))
+            onUnauthorized: { _ in }, errorRules: serverErrorRules(onFeatureDisabled: { await relay.notify($0) }))
         _ = try? await client.send(HTTPRequest(.get, "v1/quizzes/random"))
         #expect(!flags.isEnabled(.quiz))
         #expect(repository.cached()["quiz"] == false)

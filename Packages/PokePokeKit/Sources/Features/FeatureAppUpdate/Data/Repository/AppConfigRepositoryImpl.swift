@@ -1,0 +1,20 @@
+import AppUpdateDomain
+import Foundation
+import Networking
+import Types
+
+/// Phiên bản tối thiểu / mới nhất (api.md §12.1). Không cache: hỏi lại mỗi lần mở app.
+public struct AppConfigRepositoryImpl: AppConfigRepository {
+
+    private let client: HTTPClient
+
+    public init(client: HTTPClient) { self.client = client }
+
+    public func updateInfo() async throws(AppError) -> AppUpdateInfo {
+        let dto = try await client.send(
+            HTTPRequest(.get, "v1/app-config", query: [URLQueryItem(name: "platform", value: "ios")], sendsToken: false),
+            as: AppConfigDTO.self)
+        return AppUpdateInfo(
+            minVersion: dto.minVersion, latestVersion: dto.latestVersion, updateURL: UpdateURL.parse(dto.updateUrl))
+    }
+}

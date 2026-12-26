@@ -1,4 +1,3 @@
-import AppData
 import Foundation
 import Networking
 import TestSupport
@@ -14,7 +13,7 @@ struct RewardsPageTests {
     private func makePage(transport: any HTTPTransport) throws -> RewardsPageViewController {
         let client = HTTPClient(
             baseURL: try #require(URL(string: "https://example.test/")), transport: transport, headers: { [:] },
-            token: { "t" }, onUnauthorized: { _ in }, errorRules: .backend())
+            token: { "t" }, onUnauthorized: { _ in }, errorRules: serverErrorRules())
         return RewardsPageViewController(
             client: client, language: "en", startPath: "rewards",
             onClose: { [events] in events.record("close") },

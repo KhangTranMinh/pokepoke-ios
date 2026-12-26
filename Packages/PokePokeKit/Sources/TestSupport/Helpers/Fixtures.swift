@@ -1,4 +1,7 @@
+import AuthDomain
+import CreditDomain
 import Domain
+import FavouriteDomain
 import Foundation
 
 public enum Fixtures {

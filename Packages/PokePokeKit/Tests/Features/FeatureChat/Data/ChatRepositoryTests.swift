@@ -1,4 +1,4 @@
-import AppData
+import ChatData
 import ChatDomain
 import Foundation
 import Networking
@@ -6,12 +6,10 @@ import TestSupport
 import Testing
 import Types
 
-@testable import ChatData
-
 private func makeRepository(_ transport: FakeTransport) -> ChatRepositoryImpl {
     let client = HTTPClient(
         baseURL: URL(fileURLWithPath: "/").appending(path: ""), transport: transport, headers: { [:] }, token: { "abc" },
-        onUnauthorized: { _ in }, errorRules: .backend())
+        onUnauthorized: { _ in }, errorRules: serverErrorRules())
     return ChatRepositoryImpl(client: client)
 }
 

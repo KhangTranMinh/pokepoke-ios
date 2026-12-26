@@ -1,17 +1,15 @@
-import AppData
 import Foundation
 import Networking
+import QuizData
 import QuizDomain
 import TestSupport
 import Testing
 import Types
 
-@testable import QuizData
-
 private func makeRepository(_ transport: FakeTransport) -> QuizRepositoryImpl {
     let client = HTTPClient(
         baseURL: URL(fileURLWithPath: "/").appending(path: ""), transport: transport, headers: { [:] }, token: { "abc" },
-        onUnauthorized: { _ in }, errorRules: .backend())
+        onUnauthorized: { _ in }, errorRules: serverErrorRules())
     return QuizRepositoryImpl(client: client)
 }
 

@@ -1,7 +1,10 @@
+import AuthDomain
+import CreditDomain
+import FavouriteDomain
+import FlagDomain
 import Foundation
 import Navigation
 import QuizDomain
-import SharedState
 import TestSupport
 import Testing
 import Types

@@ -1,4 +1,4 @@
-import Domain
+import AppUpdateDomain
 import Foundation
 import Types
 
