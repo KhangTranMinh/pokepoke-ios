@@ -13,17 +13,17 @@ struct HTTPClientHandlers: Sendable {
     /// 403 `feature_disabled`: khóa của cờ.
     let featureDisabled = DeferredHandler<String?, Void>(fallback: ())
     /// Header báo có tin in-app đang chờ.
-    let inAppPending = DeferredHandler<Void, Void>(fallback: ())
+    let inAppMessagePending = DeferredHandler<Void, Void>(fallback: ())
 
     @MainActor func connect(to container: AppContainer) {
         let session = container.session
         let update = container.update
         let flags = container.featureFlags
-        let inApp = container.inApp
+        let inAppMessage = container.inAppMessage
         unauthorized.set { await session.handleUnauthorized(token: $0) }
         // Link không phải `https` thì bỏ, app vẫn bị chặn.
         updateRequired.set { await update.requireUpdate(updateURL: UpdateURL.parse($0)) }
         featureDisabled.set { await flags.disable(key: $0) }
-        inAppPending.set { await inApp.headerSeen() }
+        inAppMessagePending.set { await inAppMessage.headerSeen() }
     }
 }

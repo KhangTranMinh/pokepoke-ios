@@ -5,7 +5,7 @@ import CreditDomain
 import FavouriteDomain
 import FlagDomain
 import Foundation
-import InAppDomain
+import InAppMessageDomain
 import Localization
 import Navigation
 import PaymentDomain
@@ -44,7 +44,7 @@ struct MeViewModelTests {
                 repository: FakeAppearanceRepository(), userId: { session.session?.userId }, isEnabled: { false }),
             events: EventTracker(
                 repository: FakeEventRepository(), sessionId: UsageSessionID(), availability: { .on }, userId: { nil }),
-            messagePreference: MessagePreferenceStore(repository: FakeInAppRepository()), router: router, appVersion: "0.1.0 (1)",
+            messagePreference: MessagePreferenceStore(repository: FakeInAppMessageRepository()), router: router, appVersion: "0.1.0 (1)",
             openSettings: { counter.increment() })
     }
 

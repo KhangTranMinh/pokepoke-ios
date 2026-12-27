@@ -14,7 +14,7 @@ import FeaturePayment
 import FlagDomain
 import Foundation
 import HeartbeatDomain
-import InAppDomain
+import InAppMessageDomain
 import Navigation
 import Networking
 import OnboardingDomain
@@ -40,7 +40,7 @@ public final class AppContainer {
     public let payments: PaymentStore
     public let appearance: AppearanceStore
     let appIcon: AppIconStore
-    public let inApp: InAppMessageStore
+    public let inAppMessage: InAppMessageStore
     let messagePreference: MessagePreferenceStore
     let lifecycle: AppLifecycle
     public let links: LinkOpener
@@ -77,8 +77,8 @@ public final class AppContainer {
         featureFlagsNow: @escaping @Sendable () -> Date = Date.init,
         heartbeatNow: @escaping @Sendable () -> Date = Date.init,
         paymentSleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
-        inAppNow: @escaping @Sendable () -> Date = Date.init,
-        inAppSleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
+        inAppMessageNow: @escaping @Sendable () -> Date = Date.init,
+        inAppMessageSleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
         isPresenting: @escaping @MainActor () -> Bool = PresentationProbe.isPresenting,
         exploreCards: [ExploreCard] = ExploreCard.all,
         device: DeviceEnvironment = .current
@@ -128,21 +128,21 @@ public final class AppContainer {
             })
         self.router = router
         let update = update
-        let inApp = InAppMessageStore(
-            repository: repositories.inApp, userId: { session.session?.userId },
-            isEnabled: { flags.isEnabled(.inapp) },
+        let inAppMessage = InAppMessageStore(
+            repository: repositories.inAppMessage, userId: { session.session?.userId },
+            isEnabled: { flags.isEnabled(.inAppMessage) },
             canPresent: {
                 !update.isUpdateRequired && settings.onboardingCompleted && !router.isLoginPresented
                     && !router.isFeaturePausedPresented && !router.blocksInAppMessage
                     && payments.checkout == nil && payments.buyingProductId == nil && !isPresenting()
             },
-            now: inAppNow, sleep: inAppSleep)
-        self.inApp = inApp
-        let messagePreference = MessagePreferenceStore(repository: repositories.inApp)
+            now: inAppMessageNow, sleep: inAppMessageSleep)
+        self.inAppMessage = inAppMessage
+        let messagePreference = MessagePreferenceStore(repository: repositories.inAppMessage)
         self.messagePreference = messagePreference
         lifecycle = AppLifecycle(
             config: config, settings: settings, session: session, payments: payments, appearance: appearance,
-            appIcon: appIcon, inApp: inApp, update: update,
+            appIcon: appIcon, inAppMessage: inAppMessage, update: update,
             featureFlags: flags, events: events, heartbeat: heartbeat,
             notificationPermission: notificationPermission, backgroundTasks: backgroundTasks, device: device)
         links = LinkOpener(config: config, google: google, router: router, events: events)
@@ -150,19 +150,19 @@ public final class AppContainer {
             router?.featuresChanged()
             events.availabilityChanged()
             Task { await appearance.refresh() }  // cờ `appearance` vừa bật
-            inApp.flagsChanged()
-            Task { await inApp.load() }
+            inAppMessage.flagsChanged()
+            Task { await inAppMessage.load() }
         }
         session.onUserChange = { [weak self, weak router] in
             self?.chatViewModel = nil
             credit.userChanged()
             payments.userChanged()
             appearance.userChanged()
-            inApp.userChanged()
+            inAppMessage.userChanged()
             messagePreference.userChanged()
             Task { await payments.refresh() }
             Task { await appearance.refresh() }
-            Task { await inApp.load() }
+            Task { await inAppMessage.load() }
             if !session.isLoggedIn {
                 // Mất phiên khi trang nhúng đang hiện: gỡ trang và hiện Login (phase3.md §4).
                 let lostOnPage = router?.isEmbeddedPageShown == true

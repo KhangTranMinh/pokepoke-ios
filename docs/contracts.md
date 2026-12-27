@@ -2913,4 +2913,4 @@ I33 thêm: feature `Appearance` (`AppearanceDomain`: `Appearance`, `AppearanceSe
 
 I34 thêm: `AppearanceDomain`: `AppIcon`, `AppIconSwitcher`, `AppIconStore`, `AppearanceStore.confirmed` / `onChange`; `AppShell/System/LiveAppIconSwitcher`; `AppContainer(iconSwitcher:)`.
 
-I35 thêm: feature `InApp` (`InAppDomain`: `InAppMessage`, `InAppHistory`, `InAppLink`, `InAppRepository`, `InAppMessageStore`, `MessagePreferenceStore`; `InAppData`; `FeatureInApp`: `InAppMessageView`); `HTTPErrorRules.onResponse`; `HTTPErrorRules.server(onInAppPending:)`; `HTTPClientHandlers.inAppPending`; `Router.blocksInAppMessage`; `AppShell/System/PresentationProbe`.
+I35 thêm: feature `InAppMessage` (`InAppMessageDomain`: `InAppMessage`, `InAppMessageHistory`, `InAppMessageLink`, `InAppMessageRepository`, `InAppMessageStore`, `MessagePreferenceStore`; `InAppMessageData`; `FeatureInAppMessage`: `InAppMessageView`); `HTTPErrorRules.onResponse`; `HTTPErrorRules.server(onInAppMessagePending:)`; `HTTPClientHandlers.inAppMessagePending`; `Router.blocksInAppMessage`; `AppShell/System/PresentationProbe`.

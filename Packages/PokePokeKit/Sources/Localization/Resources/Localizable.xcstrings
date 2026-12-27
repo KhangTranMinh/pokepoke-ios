@@ -2653,7 +2653,7 @@
         }
       }
     },
-    "inapp_close": {
+    "inappmessage_close": {
       "extractionState": "manual",
       "localizations": {
         "en": {
