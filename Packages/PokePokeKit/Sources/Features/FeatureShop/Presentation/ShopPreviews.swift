@@ -36,9 +36,13 @@ private func shop(_ state: ShopContent.State) -> some View {
 #Preview("Shop unfinished dark") {
     shop(
         .init(
-            balance: 20, packs: previewPacks, pending: previewPending,
-            latest: Payment(
-                id: "p1", productId: "credit_300", amountVnd: 25000, status: .pending, lastFailure: .cardDeclined))
+            balance: 20, packs: previewPacks,
+            payment: .init(
+                pending: previewPending,
+                latest: Payment(
+                    id: "p1", productId: "credit_300", amountVnd: 25000, status: .pending,
+                    lastFailure: .cardDeclined)),
+            showsSubscription: true)
     )
     .preferredColorScheme(.dark)
 }
@@ -46,8 +50,9 @@ private func shop(_ state: ShopContent.State) -> some View {
     shop(
         .init(
             balance: 320, packs: previewPacks,
-            result: Payment(
-                id: "p1", productId: "credit_300", amountVnd: 25000, status: .succeeded, creditBalance: 320))
+            payment: .init(
+                result: Payment(
+                    id: "p1", productId: "credit_300", amountVnd: 25000, status: .succeeded, creditBalance: 320)))
     )
     .dynamicTypeSize(.accessibility3)
 }

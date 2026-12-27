@@ -37,6 +37,11 @@ extension AppContainer {
             featureFlags: featureFlags)
     }
 
+    /// Tạo mới mỗi lần mở màn gói.
+    func makeSubscriptionViewModel() -> SubscriptionViewModel {
+        SubscriptionViewModel(repository: repositories.shop, payments: payments, session: session)
+    }
+
     /// Tạo mới mỗi lần mở lịch sử giao dịch.
     func makeTransactionsViewModel() -> TransactionsViewModel {
         TransactionsViewModel(repository: repositories.shop, session: session)

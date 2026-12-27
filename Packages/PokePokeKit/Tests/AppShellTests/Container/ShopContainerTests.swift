@@ -1,3 +1,4 @@
+import FeatureProfile
 import Foundation
 import Navigation
 import ShopDomain
@@ -67,6 +68,63 @@ private let succeeded = Payment(
         #expect(container.router.isFeaturePausedPresented)
         container.router.show(.transactions, in: .me)
         #expect(container.router.mePath == [.transactions])
+    }
+
+    @Test(
+        "the Me row follows both flags; signed out shows nothing",
+        arguments: [
+            (true, true, ShopEntry.all), (true, false, .credits), (false, true, .subscription), (false, false, nil),
+        ])
+    func meRow(topup: Bool, subscription: Bool, entry: ShopEntry?) throws {
+        let repository = FakeFeatureFlagsRepository(cached: ["topup": topup, "subscription": subscription])
+        let container = try makeContainer(onboarded: true, loggedIn: true, featureFlags: repository)
+        #expect(container.profile.shopEntry == entry)
+        #expect(try makeContainer(onboarded: true, loggedIn: false, featureFlags: repository).profile.shopEntry == nil)
+        guard entry != nil else { return }
+        container.router.selectedTab = .me
+        container.profile.openShop()
+        #expect(container.router.mePath == [entry == .subscription ? .subscription : .shop])
+    }
+
+    @Test("subscription deeplink opens the screen, or says it is paused")
+    func subscriptionDeeplink() throws {
+        let url = try #require(URL(string: "pokepoke-dev://store/subscription"))
+        let on = try makeContainer(
+            onboarded: true, loggedIn: true,
+            featureFlags: FakeFeatureFlagsRepository(cached: ["subscription": true]))
+        on.links.open(url)
+        #expect(on.router.selectedTab == .me)
+        #expect(on.router.mePath == [.subscription])
+        let off = try makeContainer(onboarded: true, loggedIn: true, featureFlags: flags(true))
+        off.links.open(url)
+        #expect(off.router.mePath.isEmpty)
+        #expect(off.router.isFeaturePausedPresented)
+    }
+
+    @Test("losing the session leaves the subscription screen, also on top of the rewards page")
+    func subscriptionSessionLoss() async throws {
+        let container = try makeContainer(
+            onboarded: true, loggedIn: true,
+            featureFlags: FakeFeatureFlagsRepository(cached: ["subscription": true, "topup": true, "rewards": true]))
+        container.router.selectedTab = .explore
+        container.router.explorePath = [.rewards, .shop, .subscription]
+        container.router.mePath = [.subscription]
+        await container.session.logout()
+        #expect(container.router.explorePath.isEmpty)
+        #expect(container.router.mePath.isEmpty)
+    }
+
+    @Test("switching the subscription flag off leaves its screen only")
+    func subscriptionFlagOff() throws {
+        let container = try makeContainer(
+            onboarded: true, loggedIn: true,
+            featureFlags: FakeFeatureFlagsRepository(cached: ["subscription": true, "topup": true]))
+        container.router.selectedTab = .me
+        container.router.push(.shop)
+        container.router.push(.subscription)
+        container.featureFlags.setOverride(false, for: .subscription)
+        #expect(container.router.mePath == [.shop])
+        #expect(container.router.isFeaturePausedPresented)
     }
 
     @Test("shop deeplink opens the screen, or says it is paused")

@@ -42,6 +42,7 @@ extension Router {
         case .chat: return VisibleScreen(.chat, tab: selectedTab, depth: routes.count)
         case .quiz: return VisibleScreen(.quiz, tab: selectedTab, depth: routes.count)
         case .shop: return VisibleScreen(.shop, tab: selectedTab, depth: routes.count)
+        case .subscription: return VisibleScreen(.subscription, tab: selectedTab, depth: routes.count)
         case .transactions: return VisibleScreen(.transactions, tab: selectedTab, depth: routes.count)
         case .creditHistory: return VisibleScreen(.creditHistory, tab: selectedTab, depth: routes.count)
         // Tên màn do trang báo, route không tự ghi (không ghi hai lần).

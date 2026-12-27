@@ -865,11 +865,11 @@ Hợp đồng: api.md §17. `Route.chat`, title `chat_title`; câu trả lời c
 - VoiceOver: mỗi bubble chữ đọc kèm "Bạn:" / "Trợ lý:"; câu trả lời mới và lỗi gửi được thông báo (bubble khác chữ đọc `fallbackText`).
 - Test: `ChatViewModelTests`, `ChatRepositoryTests`, `ChatContainerTests`. Không có UI test (cần đăng nhập và API).
 
-## 11. Nạp credit và lịch sử giao dịch — `FeatureShop` (I31)
+## 11. Nạp credit, gói và lịch sử giao dịch — `FeatureShop` (I31, I32)
 
 Hợp đồng: api.md §19. Mọi màn ghi "Thanh toán mô phỏng: không có tiền thật".
 
-**Tab Me** (đã đăng nhập, cờ `topup` bật): hàng "Nạp credit" (ghi thêm "Có thanh toán đang chờ" khi có) và "Lịch sử giao dịch". Lịch sử credit có nút mở lịch sử giao dịch ở thanh trên (dùng được cả khi cờ nạp tắt).
+**Tab Me** (đã đăng nhập, cờ `topup` hoặc `subscription` bật): một hàng cửa hàng (ghi thêm "Có thanh toán đang chờ" khi có) và "Lịch sử giao dịch". Hàng cửa hàng: chỉ `topup` → "Nạp credit" (`.shop`); chỉ `subscription` → "Gói subscription" (`.subscription`); cả hai → "Nạp credit & gói" (`.shop`, trong đó có hàng dẫn sang gói). Lịch sử credit có nút mở lịch sử giao dịch ở thanh trên (dùng được cả khi cờ nạp tắt).
 
 **Màn nạp** (`Route.store`): số dư (cờ `credit_balance` bật); thẻ kết quả; thẻ đang chờ; lỗi tạo thanh toán + "Thử lại" (cùng `requestId`); các gói (`credit`, giá VND); hàng "Lịch sử giao dịch". Danh sách rỗng: "Hiện chưa bán gói credit nào".
 
@@ -883,9 +883,21 @@ Hợp đồng: api.md §19. Mọi màn ghi "Thanh toán mô phỏng: không có 
 
 **Trang thanh toán**: `CheckoutView` trong sheet của `RootView`. Trang mở: hỏi mỗi 3 giây, có kết quả cuối thì tự đóng. Đóng (Done hoặc vuốt xuống): hỏi ngay; `processing` thì hỏi tiếp tối đa 60 giây. Mở lại app / vào foreground: hỏi nếu còn chờ.
 
+**Màn gói** (`Route.subscription`, cờ `subscription`, deeplink `store/subscription`): thẻ thanh toán (dùng chung với màn nạp); gói hiện tại; các gói; quyền lợi; hàng "Lịch sử giao dịch". Tải lại khi: mở màn, kéo, app quay lại từ nền, thanh toán có kết quả, qua mốc hết kỳ (cộng 2 giây, cách nhau ít nhất 10 giây).
+
+| Gói | Hiện | Nút | Bấm gói kia |
+|---|---|---|---|
+| chưa có | "Chưa có gói" | — | mua cả hai |
+| `active` | "Đang dùng", ngày tự gia hạn | Hủy gia hạn (hỏi lại) | tháng → năm: mua, đổi ngay; năm → tháng: `plan-change` |
+| `canceled` | "Đã hủy gia hạn", dùng đến | Nối lại | như `active` |
+| `past_due` | "Gia hạn lỗi", hạn `graceEndsAt` | Hủy (hết ngay) | gói đang nợ: trả bằng thẻ mới; gói kia như `active` |
+| `expired` | "Đã hết hạn" | — | mua cả hai |
+
+`nextPlanId` → "Kỳ sau chuyển sang …" + "Giữ gói hiện tại" (`plan-change` gói đang dùng). `testMode` → dòng "Chế độ test", giờ đủ giây. Quyền lợi: ba mức Miễn phí / tháng / năm (`-1` "Tất cả", `0` "Không"); không có `ios` trong `platforms` → làm mờ "Không có trên iOS"; `key` lạ → bỏ dòng. `409 subscription_exists` → thông báo riêng, nút OK, không có "Thử lại".
+
 **Lịch sử giao dịch** (`Route.transactions`): phân trang cursor như lịch sử credit. Mỗi dòng: loại (lạ → "Khác"), gói, "Thất bại: lý do" nếu `failed`, kỳ gói, ngày + 4 số cuối thẻ, số tiền (âm khi hoàn). Dòng credit ("+300" / "-300") chỉ khi `succeeded`.
 
-Test: `PaymentStoreTests`, `ShopViewModelTests`, `TransactionsViewModelTests`, `ShopRepositoryTests`, `ShopContainerTests`. Không có UI test (cần đăng nhập và API).
+Test: `PaymentStoreTests`, `ShopViewModelTests`, `TransactionsViewModelTests`, `ShopRepositoryTests`, `ShopContainerTests`, `SubscriptionViewModelTests`, `SubscriptionRepositoryTests`, `PlanOfferTests`. Không có UI test (cần đăng nhập và API).
 
 ## 12. Kho quà — trang CMP (I29)
 

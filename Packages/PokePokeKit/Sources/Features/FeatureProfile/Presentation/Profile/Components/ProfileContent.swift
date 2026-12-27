@@ -9,8 +9,9 @@ struct CreditSummary {
     let isStale: Bool
 }
 
-/// Hàng nạp credit và lịch sử giao dịch; nil ở `ProfileContent` = ẩn.
+/// Hàng cửa hàng và lịch sử giao dịch; nil ở `ProfileContent` = ẩn.
 struct ShopRows {
+    var entry: ShopEntry = .credits
     let hasPending: Bool
 }
 
@@ -68,7 +69,7 @@ struct ProfileContent: View {
                     if let shop {
                         Button(action: openShop) {
                             LinkRow(
-                                title: L10n.string("profile_shop"), systemImage: "cart",
+                                title: L10n.string(shop.entry.titleKey), systemImage: shop.entry.systemImage,
                                 detail: shop.hasPending ? L10n.string("profile_shop_pending") : nil)
                         }
                         .foregroundStyle(.primary)

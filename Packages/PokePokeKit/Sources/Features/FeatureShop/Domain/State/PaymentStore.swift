@@ -94,7 +94,7 @@ public final class PaymentStore {
 
     /// Thử lại cùng lần bấm: cùng `requestId` nên server không tạo giao dịch thứ hai.
     public func retryPurchase() async {
-        guard canPurchase, let failure = purchaseFailure else { return }
+        guard canPurchase, let failure = purchaseFailure, failure.canRetry else { return }
         await create(productId: failure.productId, requestId: failure.requestId)
     }
 
@@ -138,6 +138,8 @@ public final class PaymentStore {
     }
 
     public func dismissResult() { result = nil }
+
+    public func dismissFailure() { purchaseFailure = nil }
 
     // MARK: - Hỏi kết quả
 

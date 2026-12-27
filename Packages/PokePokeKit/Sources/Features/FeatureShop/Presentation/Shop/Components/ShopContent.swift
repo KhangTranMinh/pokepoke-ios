@@ -9,22 +9,14 @@ struct ShopContent: View {
         var balance: Int?
         var packs: [CreditPack] = []
         var phase: ShopViewModel.Phase = .loaded
-        var pending: PendingPayment?
-        var latest: Payment?
-        var result: Payment?
-        var buyingProductId: String?
-        var failure: PurchaseFailure?
-        var isChecking = false
-        var checkFailed = false
-        var canPurchase = true
+        var payment = PaymentSectionsState()
+        var showsSubscription = false
     }
 
     struct Actions {
         var purchase: (CreditPack) -> Void = { _ in }
-        var retryPurchase: () -> Void = {}
-        var continuePayment: () -> Void = {}
-        var check: () -> Void = {}
-        var dismissResult: () -> Void = {}
+        var payment = PaymentSectionsActions()
+        var openSubscription: () -> Void = {}
         var reload: () -> Void = {}
         var openTransactions: () -> Void = {}
     }
@@ -44,31 +36,18 @@ struct ShopContent: View {
                     .accessibilityIdentifier("shop_balance")
                 }
             }
-            if let result = state.result {
-                Section { resultRows(result) }
-            }
-            if state.pending != nil {
-                Section { pendingRows }
-            }
-            if let failure = state.failure {
-                Section {
-                    Label(L10n.string("shop_purchase_failed"), systemImage: "exclamationmark.circle")
-                        .font(.headline)
-                    Text(verbatim: failure.error.message).foregroundStyle(.secondary)
-                    Button(L10n.string("ui_retry"), action: actions.retryPurchase)
-                        .disabled(!state.canPurchase)
-                        .accessibilityIdentifier("shop_retry")
-                }
-            }
+            PaymentSections(state: state.payment, actions: actions.payment)
             Section(L10n.string("shop_packs")) { packRows }
             Section {
-                Button(action: actions.openTransactions) {
-                    HStack {
-                        Label(L10n.string("transactions_title"), systemImage: "list.bullet.rectangle")
-                        Spacer()
-                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                if state.showsSubscription {
+                    Button(action: actions.openSubscription) {
+                        ShopLinkRow(title: L10n.string("subscription_title"), systemImage: "star.circle")
                     }
-                    .contentShape(Rectangle())
+                    .foregroundStyle(.primary)
+                    .accessibilityIdentifier("shop_subscription")
+                }
+                Button(action: actions.openTransactions) {
+                    ShopLinkRow(title: L10n.string("transactions_title"), systemImage: "list.bullet.rectangle")
                 }
                 .foregroundStyle(.primary)
                 .accessibilityIdentifier("shop_transactions")
@@ -95,7 +74,7 @@ struct ShopContent: View {
                     packLabel(pack).contentShape(Rectangle())
                 }
                 .foregroundStyle(.primary)
-                .disabled(!state.canPurchase)
+                .disabled(!state.payment.canPurchase)
                 .accessibilityIdentifier("shop_pack_\(pack.id)")
             }
         }
@@ -110,63 +89,12 @@ struct ShopContent: View {
             Label(L10n.string("shop_credits", countText(pack.credits)), systemImage: "bitcoinsign.circle")
                 .font(.headline)
             if !typeSize.isAccessibilitySize { Spacer() }
-            if state.buyingProductId == pack.id {
+            if state.payment.buyingProductId == pack.id {
                 ProgressView()
             } else {
                 Text(verbatim: priceText(pack.priceVnd)).monospacedDigit().foregroundStyle(PokeColor.primary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    @ViewBuilder private func resultRows(_ payment: Payment) -> some View {
-        switch payment.status {
-        case .succeeded:
-            Label(L10n.string("shop_succeeded"), systemImage: "checkmark.circle.fill").font(.headline)
-            if let balance = payment.creditBalance {
-                Text(L10n.string("shop_new_balance", countText(balance)))
-            }
-        case .canceled:
-            Label(L10n.string("shop_canceled"), systemImage: "xmark.circle").font(.headline)
-        default:
-            Label(L10n.string("shop_expired"), systemImage: "clock.badge.xmark").font(.headline)
-        }
-        if payment.status != .succeeded, let failure = payment.lastFailure {
-            Text(verbatim: paymentFailureText(failure)).foregroundStyle(.secondary)
-        }
-        Button(L10n.string("designsystem_ok"), action: actions.dismissResult)
-            .accessibilityIdentifier("shop_dismiss_result")
-    }
-
-    @ViewBuilder private var pendingRows: some View {
-        if state.latest?.status == .processing {
-            Label(L10n.string("shop_processing"), systemImage: "hourglass").font(.headline)
-            Text(L10n.string("shop_processing_message")).foregroundStyle(.secondary)
-        } else if state.latest == nil && !state.checkFailed {
-            Label(L10n.string("shop_checking"), systemImage: "arrow.clockwise").font(.headline)
-        } else {
-            Label(L10n.string("shop_unfinished"), systemImage: "creditcard").font(.headline)
-            if let failure = state.latest?.lastFailure {
-                Text(verbatim: paymentFailureText(failure)).foregroundStyle(.secondary)
-            }
-        }
-        if state.checkFailed {
-            Text(L10n.string("shop_check_failed")).foregroundStyle(.secondary)
-        }
-        if state.latest?.status != .processing {
-            Button(L10n.string("shop_continue"), action: actions.continuePayment)
-                .accessibilityIdentifier("shop_continue")
-        }
-        Button(action: actions.check) {
-            HStack {
-                Text(L10n.string("shop_check_again"))
-                if state.isChecking {
-                    Spacer()
-                    ProgressView()
-                }
-            }
-        }
-        .disabled(state.isChecking)
-        .accessibilityIdentifier("shop_check_again")
     }
 }

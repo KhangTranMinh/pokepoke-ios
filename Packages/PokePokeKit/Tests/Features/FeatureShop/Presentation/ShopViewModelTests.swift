@@ -47,6 +47,18 @@ private let catalog = ShopCatalog(creditPacks: [CreditPack(id: "credit_100", cre
         #expect(viewModel.balance == 20)
     }
 
+    @Test("the row to the subscription screen follows its flag", arguments: [true, false])
+    func subscriptionRow(isOn: Bool) {
+        let session = session
+        let credit = CreditStore(repository: creditRepository, userId: { session.session?.userId })
+        let viewModel = ShopViewModel(
+            repository: repository,
+            payments: PaymentStore(repository: repository, credit: credit, userId: { session.session?.userId }),
+            session: session, credit: credit,
+            featureFlags: FeatureFlagsStore(repository: FakeFeatureFlagsRepository(cached: ["subscription": isOn])))
+        #expect(viewModel.showsSubscription == isOn)
+    }
+
     @Test("failure, then retry; a later failure keeps the loaded packs")
     func failure() async {
         repository.enqueueCatalog(.failure(.noConnection))
