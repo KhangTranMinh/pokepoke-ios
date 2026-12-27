@@ -26,10 +26,15 @@ public struct ProfileView: View {
             languageName: viewModel.languageName,
             isLoggingOut: viewModel.isLoggingOut, login: viewModel.login, openSessions: viewModel.openSessions,
             openLanguageSettings: viewModel.openLanguageSettings,
-            credit: viewModel.showsCredit ? CreditSummary(balance: viewModel.creditBalance, isStale: viewModel.isCreditStale) : nil,
+            credit: viewModel.showsCredit
+                ? CreditSummary(
+                    balance: viewModel.creditBalance, isStale: viewModel.isCreditStale,
+                    hasPending: viewModel.hasPendingTopUp) : nil,
             openCredit: viewModel.openCredit,
-            shop: viewModel.shopEntry.map { ShopRows(entry: $0, hasPending: viewModel.hasPendingPayment) },
-            openShop: viewModel.openShop, openTransactions: viewModel.openTransactions,
+            subscription: viewModel.showsSubscription
+                ? SubscriptionSummary(planName: viewModel.planName, hasPending: viewModel.hasPendingPlan) : nil,
+            openSubscription: viewModel.openSubscription,
+            openTransactions: viewModel.showsPayments ? { viewModel.openTransactions() } : nil,
             sharesUsageData: $viewModel.sharesUsageData,
             promotions: viewModel.showsPromotions ? promotionsRow : nil,
             isConfirmingLogout: $viewModel.isConfirmingLogout,
@@ -40,6 +45,6 @@ public struct ProfileView: View {
         .task(id: viewModel.showsPromotions) { await viewModel.refreshPromotions() }
         .task { await viewModel.refreshAccount() }
         .task(id: viewModel.showsAppearance) { await viewModel.refreshAppearance() }
-        .task(id: viewModel.showsCredit) { await viewModel.refreshCredit() }
+        .task(id: viewModel.showsBalance) { await viewModel.refreshCredit() }
     }
 }

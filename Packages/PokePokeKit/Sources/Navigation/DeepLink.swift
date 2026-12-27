@@ -26,12 +26,11 @@ public enum DeepLinkParser {
         case ["rewards", "cart"]: Router.Destination(tab: .explore, routes: [.rewardsCart])
         case ["collection"]: Router.Destination(tab: .explore, routes: [.collection])
         case ["chat"]: Router.Destination(tab: .home, routes: [.chat])
-        case ["store"]: Router.Destination(tab: .me, routes: [.shop])
-        case ["store", "subscription"]: Router.Destination(tab: .me, routes: [.subscription])
         case ["favourite"]: Router.Destination(tab: .favourite)
         case ["me"]: Router.Destination(tab: .me)
         case ["me", "sessions"]: Router.Destination(tab: .me, routes: [.sessions])
-        case ["me", "credit"]: Router.Destination(tab: .me, routes: [.creditHistory])
+        case ["me", "credit"]: Router.Destination(tab: .me, routes: [.credit])
+        case ["me", "subscription"]: Router.Destination(tab: .me, routes: [.subscription])
         case let s where s.count == 2 && s[0] == "pokemon":
             Int(s[1]).flatMap { $0 > 0 ? Router.Destination(tab: .home, routes: [.details(pokemonId: $0)]) : nil }
         default: nil

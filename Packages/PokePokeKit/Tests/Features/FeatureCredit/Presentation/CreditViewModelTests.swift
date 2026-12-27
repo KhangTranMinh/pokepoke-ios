@@ -1,6 +1,7 @@
 import AuthDomain
 import CreditDomain
 import FavouriteDomain
+import FlagDomain
 import TestSupport
 import Testing
 import Types
@@ -13,13 +14,38 @@ import Types
         favourites: FavouritesStore(repository: FakeFavouritesRepository()))
 }
 
-@Suite("Credit history (api.md §14.2)")
-@MainActor struct CreditHistoryViewModelTests {
+@Suite("Credit page (api.md §14)")
+@MainActor struct CreditViewModelTests {
     let repository = FakeCreditRepository()
     let session = makeSession()
 
-    private func makeViewModel() -> CreditHistoryViewModel {
-        CreditHistoryViewModel(repository: repository, session: session)
+    private func makeViewModel(creditFlag: Bool = true) -> CreditViewModel {
+        let session = session
+        return CreditViewModel(
+            repository: repository,
+            credit: CreditStore(repository: repository, userId: { session.session?.userId }),
+            featureFlags: FeatureFlagsStore(
+                repository: FakeFeatureFlagsRepository(cached: ["credit_balance": creditFlag, "topup": true])),
+            session: session)
+    }
+
+    @Test("opening loads the balance and the first page of the history")
+    func start() async {
+        repository.enqueueBalance(.success(20))
+        repository.enqueuePage(.success(Fixtures.creditPage([1])))
+        let viewModel = makeViewModel()
+        await viewModel.start()
+        #expect(viewModel.balance == 20)
+        #expect(viewModel.items.map(\.id) == [1])
+    }
+
+    @Test("credit_balance off: nothing is shown and nothing is requested")
+    func flagOff() async {
+        let viewModel = makeViewModel(creditFlag: false)
+        await viewModel.start()
+        #expect(!viewModel.showsBalance)
+        #expect(repository.balanceCalls == 0)
+        #expect(repository.cursors.isEmpty)
     }
 
     private func waitForCalls(_ count: Int) async {

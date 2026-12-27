@@ -1,13 +1,12 @@
 import AuthDomain
-import CreditDomain
 import FlagDomain
 import Observation
 import ShopDomain
 import Types
 
-/// Màn nạp credit (api.md §19). Giao dịch nằm ở `PaymentStore` để không mất khi rời màn.
+/// Phần nạp của trang Credit (api.md §19). Giao dịch nằm ở `PaymentStore` để không mất khi rời trang.
 @MainActor @Observable
-public final class ShopViewModel {
+public final class TopUpViewModel {
     public enum Phase: Equatable {
         case loading
         case loaded
@@ -19,7 +18,6 @@ public final class ShopViewModel {
 
     @ObservationIgnored private let repository: any ShopRepository
     public let payments: PaymentStore
-    private let credit: CreditStore
     private let featureFlags: FeatureFlagsStore
     @ObservationIgnored private let session: SessionStore
     /// Màn thuộc về user này; đổi user thì mọi kết quả tới sau bị bỏ.
@@ -27,26 +25,29 @@ public final class ShopViewModel {
     @ObservationIgnored private var loadCount = 0
 
     public init(
-        repository: any ShopRepository, payments: PaymentStore, session: SessionStore, credit: CreditStore,
+        repository: any ShopRepository, payments: PaymentStore, session: SessionStore,
         featureFlags: FeatureFlagsStore
     ) {
         self.repository = repository
         self.payments = payments
         self.session = session
-        self.credit = credit
         self.featureFlags = featureFlags
         owner = session.session?.userId
     }
 
-    /// Chỉ hiện số dư khi cờ credit bật (như tab Me).
-    public var balance: Int? { featureFlags.isEnabled(.creditBalance) ? credit.balance : nil }
+    /// Cờ `topup` che danh sách gói.
+    public var showsPacks: Bool { featureFlags.isEnabled(.topup) }
+    /// Cả phần nạp: có gói để bán, hoặc còn thanh toán dở / kết quả chưa đóng.
+    public var isShown: Bool {
+        showsPacks || payments.pending != nil || payments.result != nil || payments.purchaseFailure != nil
+    }
+    public var succeededPaymentId: String? { payments.result?.status == .succeeded ? payments.result?.id : nil }
 
-    /// `.task` của màn: số dư, giao dịch đang chờ, danh sách gói.
+    /// Mở trang, kéo làm mới: giao dịch đang chờ và danh sách gói.
     public func start() async {
-        async let balance: Void = refreshBalance()
         async let pending: Void = payments.refresh()
-        await load()
-        _ = await (balance, pending)
+        if showsPacks { await load() }
+        await pending
     }
 
     public func load() async {
@@ -63,13 +64,6 @@ public final class ShopViewModel {
             guard current == loadCount, session.session?.userId == owner else { return }
             if phase != .loaded { phase = .failed(error) }
         }
-    }
-
-    /// Hàng "Gói subscription".
-    public var showsSubscription: Bool { featureFlags.isEnabled(.subscription) }
-
-    private func refreshBalance() async {
-        if featureFlags.isEnabled(.creditBalance) { await credit.refresh() }
     }
 
     public func purchase(_ pack: CreditPack) async { await payments.purchase(productId: pack.id) }

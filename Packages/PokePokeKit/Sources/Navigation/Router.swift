@@ -33,7 +33,7 @@ public final class Router {
     @ObservationIgnored let isOnboardingCompleted: @MainActor () -> Bool
     @ObservationIgnored private var afterLogin: Destination?
     @ObservationIgnored private var afterOnboarding: Destination?
-    @ObservationIgnored private let featureOfRoute: @MainActor (Route) -> AppFeature?
+    @ObservationIgnored private let featuresOfRoute: @MainActor (Route) -> [AppFeature]
     @ObservationIgnored private let isFeatureEnabled: @MainActor (AppFeature) -> Bool
     @ObservationIgnored private let waitForFeatures: @MainActor () async -> Void
     @ObservationIgnored private let isTabAvailable: @MainActor (AppTab) -> Bool
@@ -51,19 +51,19 @@ public final class Router {
         public init(tab: AppTab, routes: [Route] = []) { self.tab = tab; self.routes = routes }
     }
 
-    /// `featureOfRoute` chỉ đổi trong test.
+    /// `featuresOfRoute` chỉ đổi trong test.
     public init(
         isLoggedIn: @escaping @MainActor () -> Bool, isOnboardingCompleted: @escaping @MainActor () -> Bool,
         isFeatureEnabled: @escaping @MainActor (AppFeature) -> Bool = { _ in false },
         waitForFeatures: @escaping @MainActor () async -> Void = {},
-        featureOfRoute: @escaping @MainActor (Route) -> AppFeature? = { $0.feature },
+        featuresOfRoute: @escaping @MainActor (Route) -> [AppFeature] = { $0.features },
         isTabAvailable: @escaping @MainActor (AppTab) -> Bool = { _ in true }
     ) {
         self.isLoggedIn = isLoggedIn
         self.isOnboardingCompleted = isOnboardingCompleted
         self.isFeatureEnabled = isFeatureEnabled
         self.waitForFeatures = waitForFeatures
-        self.featureOfRoute = featureOfRoute
+        self.featuresOfRoute = featuresOfRoute
         self.isTabAvailable = isTabAvailable
     }
 
@@ -119,7 +119,7 @@ public final class Router {
         isLoginPresented = false
         guard let pending = afterLogin else { return }
         afterLogin = nil
-        guard pending.routes.contains(where: { featureOfRoute($0) != nil }) else { return go(pending) }
+        guard pending.routes.contains(where: { !featuresOfRoute($0).isEmpty }) else { return go(pending) }
         let count = navigationCount
         pendingNavigation = Task {
             await waitForFeatures()
@@ -142,7 +142,8 @@ public final class Router {
     }
 
     private func isPaused(_ route: Route) -> Bool {
-        featureOfRoute(route).map { !isFeatureEnabled($0) } ?? false
+        let features = featuresOfRoute(route)
+        return !features.isEmpty && !features.contains(where: isFeatureEnabled)
     }
 
     private func pause() {
@@ -169,7 +170,7 @@ public final class Router {
             let routes = path(tab)
             if let index = routes.firstIndex(where: {
                 [
-                    .creditHistory, .quiz, .chat, .shop, .subscription, .transactions, .appearance, .rewards, .rewardsCart,
+                    .credit, .quiz, .chat, .subscription, .transactions, .appearance, .rewards, .rewardsCart,
                     .collection,
                 ].contains($0)
             }) {

@@ -265,14 +265,14 @@ private nonisolated final class IDs: Sendable {
         #expect(test.viewModel.visibleActions([.openQuiz, .openTopup]).isEmpty)
     }
 
-    @Test("open_topup gets a button when top-up is on and pushes the shop on top of the chat")
+    @Test("open_topup gets a button when top-up is on and pushes the Credit page on top of the chat")
     func topup() async {
         let test = Setup(topup: true)
         await test.open()
         #expect(test.viewModel.visibleActions([.openQuiz, .openTopup]) == [.openQuiz, .openTopup])
         test.router.push(.chat)
         test.viewModel.openTopup()
-        #expect(test.router.path(test.router.selectedTab) == [.chat, .shop])
+        #expect(test.router.path(test.router.selectedTab) == [.chat, .credit])
     }
 
     @Test("Pokémon and quiz push on top of the chat; coming back keeps the conversation")

@@ -5,18 +5,24 @@ import SwiftUI
 ///
 /// `navigationSubtitle` (iOS 26) chỉ có một dòng: chữ cỡ accessibility bị cắt cụt → dùng dòng ghim xuống được nhiều dòng,
 /// như iOS cũ.
-struct SimulatedSubtitle: ViewModifier {
+public struct SimulatedSubtitle: ViewModifier {
+    /// false = màn không có phần thanh toán. Không đổi cây view nên nội dung giữ nguyên trạng thái.
+    let isShown: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    func body(content: Content) -> some View {
+    public init(isShown: Bool = true) { self.isShown = isShown }
+
+    public func body(content: Content) -> some View {
         if #available(iOS 26, *) {
             content
-                .navigationSubtitle(Text(typeSize.isAccessibilitySize ? "" : L10n.string("shop_simulated")))
+                .navigationSubtitle(Text(typeSize.isAccessibilitySize || !isShown ? "" : L10n.string("shop_simulated")))
                 .safeAreaInset(edge: .top, spacing: 0) {
-                    if typeSize.isAccessibilitySize { header }
+                    if isShown && typeSize.isAccessibilitySize { header }
                 }
         } else {
-            content.safeAreaInset(edge: .top, spacing: 0) { header }
+            content.safeAreaInset(edge: .top, spacing: 0) {
+                if isShown { header }
+            }
         }
     }
 

@@ -15,14 +15,14 @@ import Types
         Router(
             isLoggedIn: { self.loggedIn }, isOnboardingCompleted: { true },
             isFeatureEnabled: { _ in self.enabled }, waitForFeatures: { self.onWait() },
-            featureOfRoute: { $0 == Self.route ? .quiz : nil })
+            featuresOfRoute: { $0 == Self.route ? [.quiz] : [] })
     }
 }
 
 @Test("existing routes are not behind a flag")
 @MainActor func existingRoutesUngated() {
-    #expect(Route.details(pokemonId: 1).feature == nil)
-    #expect(Route.sessions.feature == nil)
+    #expect(Route.details(pokemonId: 1).features.isEmpty)
+    #expect(Route.sessions.features.isEmpty)
 }
 
 @Test("opening a route whose flag is off goes Home and reports it")
@@ -109,8 +109,8 @@ import Types
 
 @Test("credit history is behind credit_balance and needs login")
 @MainActor func creditRoute() {
-    #expect(Route.creditHistory.feature == .creditBalance)
-    #expect(Route.creditHistory.requiresLogin)
+    #expect(Route.credit.features == [.creditBalance, .topup])
+    #expect(Route.credit.requiresLogin)
 }
 
 @Test("me/credit waits for login and the flags; the paused alert waits for the sheet", arguments: [true, false])
@@ -133,7 +133,7 @@ import Types
     router.loginDismissed()
 
     #expect(router.selectedTab == (enabledForUser ? .me : .home))
-    #expect(router.mePath == (enabledForUser ? [.creditHistory] : []))
+    #expect(router.mePath == (enabledForUser ? [.credit] : []))
     #expect(router.isFeaturePausedPresented == !enabledForUser)
 }
 
@@ -142,18 +142,38 @@ import Types
     let gated = Gated()
     let router = Router(isLoggedIn: { true }, isOnboardingCompleted: { true }, isFeatureEnabled: { _ in gated.enabled })
     gated.enabled = true
-    router.show(.creditHistory, in: .me)
+    router.show(.credit, in: .me)
     router.selectedTab = .favourite
     router.signedOut()
     #expect(router.mePath.isEmpty)
 }
 
-@Test("shop is behind topup, transaction history behind no flag; both need login")
-@MainActor func shopRoutes() throws {
-    #expect(Route.shop.feature == .topup)
-    #expect(Route.transactions.feature == nil)
-    #expect(Route.shop.requiresLogin && Route.transactions.requiresLogin)
-    let url = try #require(URL(string: "pokepoke-dev://store"))
+@Test("the Credit page opens with either flag; subscription and transaction history need login")
+@MainActor func creditRoutes() throws {
+    #expect(Route.credit.features == [.creditBalance, .topup])
+    #expect(Route.subscription.features == [.subscription])
+    #expect(Route.transactions.features.isEmpty)
+    #expect(Route.credit.requiresLogin && Route.transactions.requiresLogin)
+}
+
+@Test(
+    "the Credit page is paused only when both flags are off",
+    arguments: [(true, true), (true, false), (false, true), (false, false)])
+@MainActor func creditFlags(balance: Bool, topUp: Bool) {
+    let router = Router(
+        isLoggedIn: { true }, isOnboardingCompleted: { true },
+        isFeatureEnabled: { ($0 == .creditBalance && balance) || ($0 == .topup && topUp) })
+    router.selectedTab = .me
+    router.push(.credit)
+    #expect(router.mePath == (balance || topUp ? [.credit] : []))
+    #expect(router.isFeaturePausedPresented == !(balance || topUp))
+}
+
+@Test(
+    "me/credit and me/subscription open their screens; store links are unknown",
+    arguments: [("me/credit", Route.credit), ("me/subscription", .subscription), ("store", nil), ("store/subscription", nil)])
+@MainActor func paymentLinks(path: String, route: Route?) throws {
+    let url = try #require(URL(string: "pokepoke-dev://\(path)"))
     let link = try #require(DeepLinkParser.parse(url, scheme: "pokepoke-dev"))
-    #expect(DeepLinkParser.destination(for: link) == .init(tab: .me, routes: [.shop]))
+    #expect(DeepLinkParser.destination(for: link) == route.map { .init(tab: .me, routes: [$0]) })
 }

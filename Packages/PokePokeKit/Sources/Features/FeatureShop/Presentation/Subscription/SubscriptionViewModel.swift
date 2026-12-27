@@ -20,7 +20,9 @@ public final class SubscriptionViewModel {
     public private(set) var phase: Phase = .loading
     public private(set) var plans: [SubscriptionPlan] = []
     public private(set) var benefits: [PlanBenefit] = []
-    public private(set) var subscription: Subscription?
+    public private(set) var subscription: Subscription? {
+        didSet { payments.planLoaded(subscription) }
+    }
     /// Đang hủy / nối lại / đổi gói.
     public private(set) var isWorking = false
     /// Lỗi của hủy / nối lại / đổi gói.

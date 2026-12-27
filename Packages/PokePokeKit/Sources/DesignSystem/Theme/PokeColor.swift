@@ -4,6 +4,9 @@ import UIKit
 /// Bảng màu cố định của app (tông đỏ san hô + navy), mỗi role có bản light / dark.
 /// `primary` / `onPrimary` / `primaryContainer` đổi theo giao diện hệ → `PokeTheme` (`@Environment(\.pokeTheme)`).
 public enum PokeColor {
+    /// Icon credit: luôn màu vàng, không đổi theo giao diện hệ.
+    static let goldHex = PokeTheme.Pair(light: 0xA87200, dark: 0xFFC72C)
+    public static let gold = adaptive(goldHex)
     public static let secondary = adaptive(light: 0x3D5A80, dark: 0xA9C7F0)
     public static let tertiaryContainer = adaptive(light: 0xFFDEA6, dark: 0x5C4200)
     public static let surfaceContainer = adaptive(light: 0xFCEAE5, dark: 0x271D1B)

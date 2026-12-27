@@ -104,9 +104,9 @@ import UIKit
         let actions = container.makeCollectionPageActions()
         actions.close()
         #expect(container.router.explorePath.isEmpty)
-        container.router.show(.creditHistory, in: .explore)
+        container.router.show(.credit, in: .explore)
         actions.close()
-        #expect(container.router.explorePath == [.creditHistory])
+        #expect(container.router.explorePath == [.credit])
     }
 
     @Test("the screen name is recorded only when the page reports it")

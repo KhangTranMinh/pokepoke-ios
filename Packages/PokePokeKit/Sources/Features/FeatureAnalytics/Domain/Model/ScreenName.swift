@@ -2,6 +2,5 @@
 public enum ScreenName: String, CaseIterable, Sendable {
     case onboarding, login, home, explore, details, favourite, profile, sessions, quiz, chat, subscription, transactions, appearance,
         rewards, cart, collection
-    case shop = "store"  // tên server đã chốt
     case creditHistory = "credit_history"
 }

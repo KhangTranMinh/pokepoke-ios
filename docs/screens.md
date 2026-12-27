@@ -865,15 +865,28 @@ Hợp đồng: api.md §17. `Route.chat`, title `chat_title`; câu trả lời c
 - VoiceOver: mỗi bubble chữ đọc kèm "Bạn:" / "Trợ lý:"; câu trả lời mới và lỗi gửi được thông báo (bubble khác chữ đọc `fallbackText`).
 - Test: `ChatViewModelTests`, `ChatRepositoryTests`, `ChatContainerTests`. Không có UI test (cần đăng nhập và API).
 
-## 11. Nạp credit, gói và lịch sử giao dịch — `FeatureShop` (I31, I32)
+## 11. Trang Credit, gói và lịch sử thanh toán — `FeatureCredit`, `FeatureShop` (I31, I32, I37)
 
-Hợp đồng: api.md §19. Mọi màn ghi "Thanh toán mô phỏng: không có tiền thật".
+Hợp đồng: api.md §19.
 
-**Tab Me** (đã đăng nhập, cờ `topup` hoặc `subscription` bật): một hàng cửa hàng (ghi thêm "Có thanh toán đang chờ" khi có) và "Lịch sử giao dịch". Hàng cửa hàng: chỉ `topup` → "Nạp credit" (`.shop`); chỉ `subscription` → "Gói subscription" (`.subscription`); cả hai → "Nạp credit & gói" (`.shop`, trong đó có hàng dẫn sang gói). Lịch sử credit có nút mở lịch sử giao dịch ở thanh trên (dùng được cả khi cờ nạp tắt).
+**Tab Me** (đã đăng nhập), ba hàng riêng:
 
-**Màn nạp** (`Route.store`): số dư (cờ `credit_balance` bật); thẻ kết quả; thẻ đang chờ; lỗi tạo thanh toán + "Thử lại" (cùng `requestId`); các gói (`credit`, giá VND); hàng "Lịch sử giao dịch". Danh sách rỗng: "Hiện chưa bán gói credit nào".
+| Hàng | Hiện khi | Ghi thêm | Mở |
+|---|---|---|---|
+| Credit | `credit_balance` hoặc `topup` | số dư (chỉ khi `credit_balance`); "Có thanh toán đang chờ" khi đang chờ nạp | `.credit` |
+| Gói thành viên | `subscription` | "Có thanh toán đang chờ" khi đang chờ mua gói, không thì tên gói nếu app đã đọc (không gọi thêm) | `.subscription` |
+| Lịch sử thanh toán | `topup` hoặc `subscription` | — | `.transactions` |
 
-| Trạng thái thanh toán | Màn nạp |
+**Trang Credit** (`Route.credit`, deeplink `me/credit`, tên màn `credit_history`; mở khi `credit_balance` hoặc `topup` bật), từ trên xuống:
+
+1. Thẻ số dư (nền theo bộ màu, số lớn) — cờ `credit_balance`.
+2. Kết quả, giao dịch đang chờ, lỗi tạo thanh toán + "Thử lại" (cùng `requestId`). Thanh toán còn dở vẫn hiện khi `topup` tắt.
+3. "Nạp credit": các gói (`credit`, giá VND) — cờ `topup`. Danh sách rỗng: "Hiện chưa bán gói credit nào".
+4. "Lịch sử credit": phân trang cursor, cuộn tới cuối thì tải thêm — cờ `credit_balance`.
+
+Phần gói và phần lịch sử tải, lỗi và "Thử lại" riêng, cái này lỗi không che cái kia. Kéo xuống tải lại cả hai. Nạp xong: số dư và lịch sử tự làm mới. Phần nạp thuộc `FeatureShop` (`TopUpSections`), `AppShell` ghép vào trang của `FeatureCredit` (`CreditPage`).
+
+| Trạng thái thanh toán | Hiện |
 |---|---|
 | `pending` (đã đóng trang) | "Chưa thanh toán xong" + lý do `lastFailureCode` nếu có, "Tiếp tục" (mở lại link), "Kiểm tra lại" |
 | `processing` | "Đang xử lý", "Kiểm tra lại"; khóa nút mua |
@@ -883,7 +896,7 @@ Hợp đồng: api.md §19. Mọi màn ghi "Thanh toán mô phỏng: không có 
 
 **Trang thanh toán**: `CheckoutView` trong sheet của `RootView`. Trang mở: hỏi mỗi 3 giây, có kết quả cuối thì tự đóng. Đóng (Done hoặc vuốt xuống): hỏi ngay; `processing` thì hỏi tiếp tối đa 60 giây. Mở lại app / vào foreground: hỏi nếu còn chờ.
 
-**Màn gói** (`Route.subscription`, cờ `subscription`, deeplink `store/subscription`): thẻ thanh toán (dùng chung với màn nạp); gói hiện tại; các gói; quyền lợi; hàng "Lịch sử giao dịch". Tải lại khi: mở màn, kéo, app quay lại từ nền, thanh toán có kết quả, qua mốc hết kỳ (cộng 2 giây, cách nhau ít nhất 10 giây).
+**Màn gói** (`Route.subscription`, cờ `subscription`, deeplink `me/subscription`): thẻ thanh toán (dùng chung với trang Credit); gói hiện tại; các gói; quyền lợi; hàng "Lịch sử thanh toán". Tải lại khi: mở màn, kéo, app quay lại từ nền, thanh toán có kết quả, qua mốc hết kỳ (cộng 2 giây, cách nhau ít nhất 10 giây).
 
 | Gói | Hiện | Nút | Bấm gói kia |
 |---|---|---|---|
@@ -895,9 +908,9 @@ Hợp đồng: api.md §19. Mọi màn ghi "Thanh toán mô phỏng: không có 
 
 `nextPlanId` → "Kỳ sau chuyển sang …" + "Giữ gói hiện tại" (`plan-change` gói đang dùng). `testMode` → dòng "Chế độ test", giờ đủ giây. Quyền lợi: ba mức Miễn phí / tháng / năm (`-1` "Tất cả", `0` "Không"); không có `ios` trong `platforms` → làm mờ "Không có trên iOS"; `key` lạ → bỏ dòng. `409 subscription_exists` → thông báo riêng, nút OK, không có "Thử lại".
 
-**Lịch sử giao dịch** (`Route.transactions`): phân trang cursor như lịch sử credit. Mỗi dòng: loại (lạ → "Khác"), gói, "Thất bại: lý do" nếu `failed`, kỳ gói, ngày + 4 số cuối thẻ, số tiền (âm khi hoàn). Dòng credit ("+300" / "-300") chỉ khi `succeeded`.
+**Lịch sử thanh toán** (`Route.transactions`): mọi lần trả bằng tiền thật (nạp và gói), phân trang cursor như lịch sử credit. Mỗi dòng: loại (lạ → "Khác"), gói, "Thất bại: lý do" nếu `failed`, kỳ gói, ngày + 4 số cuối thẻ, số tiền (âm khi hoàn). Dòng credit ("+300" / "-300") chỉ khi `succeeded`.
 
-Test: `PaymentStoreTests`, `ShopViewModelTests`, `TransactionsViewModelTests`, `ShopRepositoryTests`, `ShopContainerTests`, `SubscriptionViewModelTests`, `SubscriptionRepositoryTests`, `PlanOfferTests`. Không có UI test (cần đăng nhập và API).
+Test: `PaymentStoreTests`, `TopUpViewModelTests`, `CreditViewModelTests`, `TransactionsViewModelTests`, `ShopRepositoryTests`, `ShopContainerTests`, `SubscriptionViewModelTests`, `SubscriptionRepositoryTests`, `PlanOfferTests`. Không có UI test (cần đăng nhập và API).
 
 ## 12. Kho quà — trang CMP (I29)
 
@@ -963,7 +976,7 @@ Test: `AppearanceStoreTests`, `AppearanceViewModelTests`, `AvatarPickerViewModel
 Hợp đồng: api.md §21.1–§21.3 (§21.4 push theo user chỉ Android). Cờ `inapp`.
 
 - **`InAppMessageStore`**: tải khi vào foreground, sau đăng nhập, khi cờ đổi, và khi response bất kỳ có `X-InApp-Pending: 1` (tối đa 1 lần / 10 giây; đã hiện tin trong lần mở này thì bỏ qua header). Header đọc ở `ServerRules` (`HTTPErrorRules.onResponse`) → `HTTPClientHandlers.inAppPending`.
-- **Một tin mỗi lần mở app** (lần mở = từ lúc app vào foreground tới lúc xuống nền). Không hiện khi: cập nhật bắt buộc, onboarding, Login, quiz, kho quà, cửa hàng / gói, trang thanh toán hoặc đang tạo giao dịch, hay có bất kỳ sheet / cover / alert / dialog nào (`PresentationProbe`). Chưa được thì giữ tin, thử lại mỗi giây. Đang hiện mà sang màn cấm (deeplink) thì gỡ, không báo thêm.
+- **Một tin mỗi lần mở app** (lần mở = từ lúc app vào foreground tới lúc xuống nền). Không hiện khi: cập nhật bắt buộc, onboarding, Login, quiz, kho quà, trang Credit / gói, trang thanh toán hoặc đang tạo giao dịch, hay có bất kỳ sheet / cover / alert / dialog nào (`PresentationProbe`). Chưa được thì giữ tin, thử lại mỗi giây. Đang hiện mà sang màn cấm (deeplink) thì gỡ, không báo thêm.
 - **Trạng thái tin**: `shown` / `clicked` / `dismissed` ghi vào hàng chờ theo user (UserDefaults) rồi gửi; không phụ thuộc công tắc chia sẻ dữ liệu. Lỗi tạm thời → gửi bù lần sau; `404` / `400` → bỏ. Id đã hiện không hiện lại.
 - **Màn**: `popup` = thẻ giữa trên nền mờ; `banner` = thẻ trên cùng, không chặn màn dưới. Tiêu đề, nút đóng (`inapp_close`), ảnh (tải xong mới hiện, tối đa 5 giây, lỗi thì không ảnh), nội dung, nút (`inapp_button`). Chữ lớn thì cuộn.
 - **Nút**: gửi `clicked`, đóng, mở link như deeplink (cùng luật đăng nhập, cờ). Chỉ các đường dẫn api.md §22 (`InAppLink`); ngoài danh sách hoặc null → chỉ đóng.
@@ -990,13 +1003,13 @@ Mỗi khái niệm một icon, khai ở `DesignSystem` (`PokeIcon`, vẽ bằng 
 
 | Khái niệm | Icon | Dùng ở |
 |---|---|---|
-| Credit | ảnh `coin` (hai đồng xu, cùng path với app Android; SF Symbols không có đồng xu trung tính) | hàng Credit ở Me, số dư / gói ở cửa hàng, lịch sử credit trống |
+| Credit | ảnh `pokeball` (Poké Ball, cùng path với app Android), luôn màu vàng `#A87200` sáng / `#FFC72C` tối (tương phản ≥ 3:1 trên nền danh sách và nền nhạt của mọi bộ màu); số bên cạnh giữ màu chữ thường | hàng Credit ở Me, thẻ số dư, gói nạp, lịch sử credit trống |
 | Chatbot | ảnh `robot` (cùng path với Android; SF Symbols không có robot) | nút nổi và large content viewer của nó |
-| Gói subscription | `star` | cửa hàng, hàng "Gói subscription" ở Me (khi chỉ bán gói) |
-| Lịch sử giao dịch | `receipt`; iOS < 18.2: `scroll` | Me, cửa hàng, gói, toolbar lịch sử credit, danh sách trống |
+| Gói subscription | `star` | màn gói, hàng "Gói thành viên" ở Me |
+| Lịch sử thanh toán | `receipt`; iOS < 18.2: `scroll` | Me, màn gói, danh sách trống |
 | Tin khuyến khích | `megaphone` | Me |
 | Giao diện | `paintpalette` | Me |
 
 Ảnh vector ở `Sources/DesignSystem/Resources/Icons.xcassets` (template), lớn theo Dynamic Type.
 
-Màn cửa hàng, gói và lịch sử giao dịch nói "Mô phỏng · đừng nhập thẻ thật" ngay dưới tiêu đề (`SimulatedSubtitle`): iOS 26+ dùng `navigationSubtitle` (một dòng), iOS cũ hơn và chữ cỡ accessibility dùng dòng ghim dưới thanh điều hướng, xuống được nhiều dòng.
+Trang Credit (khi có phần nạp), màn gói và lịch sử thanh toán nói "Mô phỏng · đừng nhập thẻ thật" ngay dưới tiêu đề (`SimulatedSubtitle`): iOS 26+ dùng `navigationSubtitle` (một dòng), iOS cũ hơn và chữ cỡ accessibility dùng dòng ghim dưới thanh điều hướng, xuống được nhiều dòng.

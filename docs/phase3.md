@@ -13,7 +13,7 @@
 | `<X>Domain` | Model + protocol repository + store (`State/`) cho từng phần |
 | `<X>Data` | Cài đặt repository, bản lưu, hàng chờ sự kiện (SwiftData) |
 | Feature mới sau I31e | subscription → `FeatureShop`; giao diện (avatar, khung, hệ) → `FeatureAppearance`; tin in-app → `FeatureInApp` (`SubscriptionStore`, `AppearanceStore`, `InAppMessageStore` ở `<X>Domain/State`) |
-| `Navigation` | `AppTab.explore` (Home · Explore · Favourite · Me), `Router.explorePath`; `Route`: `creditHistory`, `quiz`, `chat`, `rewards`, `collection`, `store`, `transactions`, `appearance`; `Route.feature: AppFeature?`; deeplink api.md §22 |
+| `Navigation` | `AppTab.explore` (Home · Explore · Favourite · Me), `Router.explorePath`; `Route`: `credit`, `quiz`, `chat`, `rewards`, `collection`, `subscription`, `transactions`, `appearance`; `Route.features: [AppFeature]`; deeplink api.md §22 |
 | Target mới | `FeatureCredit`, `FeatureExplore`, `FeatureQuiz`, `FeatureChat`, `FeatureShop`, `FeatureAppearance` (phụ thuộc như các Feature khác) |
 | App target | `CrossPlatform/`: nối trang nhúng vào `RootView`. Framework CMP và cầu nối ở product riêng `RewardsHost` của package (I25; thư mục `Sources/Embedded/`) |
 
@@ -33,7 +33,7 @@
 
 - **Tab Explore**: mỗi tính năng (quiz, kho quà, bộ sưu tập) một thẻ giới thiệu; **xem được khi chưa đăng nhập**, không gọi API ngoài cờ. Bấm thẻ → `router.push(route)`: route `requiresLogin` nên Router tự hiện sheet Login, đăng nhập xong mở thẳng màn đó, đóng sheet thì ở lại Explore. Cờ tắt thì ẩn thẻ; mọi thẻ tắt thì ẩn tab, đang đứng ở đó thì về Home.
 - **Điều hướng**: màn từ Explore và Me push trong `NavigationStack` của tab, ẩn thanh tab (`.toolbarVisibility(.hidden, for: .tabBar)`); riêng Sessions giữ như hiện nay. Mở nạp credit từ quiz / chat cũng là push nên Back về đúng chỗ. Kho quà và bộ sưu tập: §4.
-- **Deeplink**: `quiz`, `rewards`, `collection` → tab Explore + route; `store`, `me/credit` → tab Me + route; `chat` → tab Home + route.
+- **Deeplink**: `quiz`, `rewards`, `collection` → tab Explore + route; `me/credit`, `me/subscription` → tab Me + route; `chat` → tab Home + route.
 
 - **Quiz**: `Phase`: `loading`, `playing`, `submitting(optionId)`, `result`, `dailyLimit(resetsAt)`, `noQuiz`, `failed`. Thử lại sau lỗi mạng gửi cùng `optionId`. VoiceOver đọc "Bóng đen của một Pokémon".
 - **Nút nổi chat**: đặt ở màn gốc của từng tab (`safeAreaInset`, iPad split view dùng `overlay`), góc dưới phải, hiện khi tab đang ở gốc, cờ bật, bàn phím đóng. Danh sách nhờ vậy không bị che.

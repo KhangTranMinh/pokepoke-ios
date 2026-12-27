@@ -67,10 +67,13 @@ struct InAppRepositoryTests {
 
     @Test("only the links of api.md §22 become URLs")
     func links() {
-        for path in ["quiz", "rewards/cart", "store/subscription", "me/credit", "pokemon/25"] {
+        for path in ["quiz", "rewards/cart", "me/subscription", "me/credit", "pokemon/25"] {
             #expect(InAppLink.url(path, scheme: "pokepoke-dev")?.absoluteString == "pokepoke-dev://\(path)")
         }
-        for path in [nil, "", "me/sessions", "pokemon/0", "pokemon/abc", "QUIZ", "quiz?x=1", "https://evil.test", "/quiz"] {
+        for path in [
+            nil, "", "me/sessions", "store", "store/subscription", "pokemon/0", "pokemon/abc", "QUIZ", "quiz?x=1", "https://evil.test",
+            "/quiz",
+        ] {
             #expect(InAppLink.url(path, scheme: "pokepoke-dev") == nil, "\(path ?? "nil")")
         }
     }

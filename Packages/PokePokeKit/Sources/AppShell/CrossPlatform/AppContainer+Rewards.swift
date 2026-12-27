@@ -29,7 +29,7 @@ extension AppContainer {
                     router.isFeaturePausedPresented = true
                     return
                 }
-                router.push(.shop)
+                router.push(.credit)
             },
             creditChanged: { [weak self] balance in self?.credit.update(balance: balance, ticket: ticket) },
             screenViewed: { [weak self] name in

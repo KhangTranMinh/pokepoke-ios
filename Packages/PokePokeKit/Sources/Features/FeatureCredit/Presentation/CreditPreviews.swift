@@ -9,14 +9,11 @@ private let previewEntries = [
         id: 17, amount: 20, balanceAfter: 20, reason: .welcome, createdAt: Date(timeIntervalSince1970: 1_797_000_000)),
 ]
 
-#Preview("Credit history") {
-    CreditHistoryList(
-        items: previewEntries, nextCursor: nil, loadMoreError: nil, loadMore: {}, retry: {})
+#Preview("Credit") {
+    CreditContent(state: .init(balance: 69, items: previewEntries), actions: .init()) {}
 }
 
 #Preview("Credit history error dark") {
-    CreditHistoryList(
-        items: previewEntries, nextCursor: "c", loadMoreError: .noConnection, loadMore: {}, retry: {}
-    )
-    .preferredColorScheme(.dark)
+    CreditContent(state: .init(balance: 69, isStale: true, phase: .failed(.noConnection)), actions: .init()) {}
+        .preferredColorScheme(.dark)
 }
