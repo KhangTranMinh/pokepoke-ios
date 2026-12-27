@@ -4,9 +4,11 @@ extension HTTPErrorRules {
     /// Quy tắc của server Poke Poke (api.md §7, §12.2, §13.3): body `{"error": {"code", "updateUrl", "feature"}}`.
     /// - onUpdateRequired: request bất kỳ nhận `426 update_required`; không retry, không đăng xuất. `updateUrl` để nguyên chữ.
     /// - onFeatureDisabled: request bất kỳ nhận `403 feature_disabled`; `key` = `error.feature`.
+    /// - onInAppPending: response bất kỳ mang `X-InApp-Pending: 1` (api.md §21.1).
     public static func server(
         onUpdateRequired: @escaping @Sendable (_ updateUrl: String?) async -> Void = { _ in },
-        onFeatureDisabled: @escaping @Sendable (_ key: String?) async -> Void = { _ in }
+        onFeatureDisabled: @escaping @Sendable (_ key: String?) async -> Void = { _ in },
+        onInAppPending: @escaping @Sendable () async -> Void = {}
     ) -> HTTPErrorRules {
         HTTPErrorRules(
             code: { ServerErrorBody(body: $0)?.code },
@@ -19,6 +21,9 @@ extension HTTPErrorRules {
                 if response.status == 403, error?.code == "feature_disabled" {
                     await onFeatureDisabled(error?.feature)
                 }
+            },
+            onResponse: { response in
+                if response.value(forHTTPHeaderField: "X-InApp-Pending") == "1" { await onInAppPending() }
             })
     }
 }

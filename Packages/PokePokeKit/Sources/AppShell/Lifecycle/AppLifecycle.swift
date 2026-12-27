@@ -4,6 +4,7 @@ import AppearanceDomain
 import AuthDomain
 import FlagDomain
 import HeartbeatDomain
+import InAppDomain
 import Localization
 import Navigation
 import OnboardingDomain
@@ -19,6 +20,7 @@ final class AppLifecycle {
     private let payments: PaymentStore
     private let appearance: AppearanceStore
     private let appIcon: AppIconStore
+    private let inApp: InAppMessageStore
     private let update: AppUpdateStore
     private let featureFlags: FeatureFlagsStore
     private let events: EventTracker
@@ -31,7 +33,8 @@ final class AppLifecycle {
 
     init(
         config: AppConfig, settings: AppSettings, session: SessionStore, payments: PaymentStore,
-        appearance: AppearanceStore, appIcon: AppIconStore, update: AppUpdateStore, featureFlags: FeatureFlagsStore, events: EventTracker,
+        appearance: AppearanceStore, appIcon: AppIconStore, inApp: InAppMessageStore,
+        update: AppUpdateStore, featureFlags: FeatureFlagsStore, events: EventTracker,
         heartbeat: HeartbeatScheduler,
         notificationPermission: any NotificationPermission, backgroundTasks: any BackgroundTaskRunner,
         device: DeviceEnvironment
@@ -42,6 +45,7 @@ final class AppLifecycle {
         self.payments = payments
         self.appearance = appearance
         self.appIcon = appIcon
+        self.inApp = inApp
         self.update = update
         self.featureFlags = featureFlags
         self.events = events
@@ -68,6 +72,8 @@ final class AppLifecycle {
         events.enterForeground()
         appIcon.becameActive()
         Task { await appIcon.sync() }
+        inApp.becameActive()
+        Task { await inApp.load() }
         Task { await sendHeartbeatIfNeeded() }
         Task { await featureFlags.refreshIfStale() }
         Task { await payments.refresh() }
@@ -75,12 +81,16 @@ final class AppLifecycle {
     }
 
     /// Scene `.inactive`: chưa xuống nền nhưng không đổi icon lúc này.
-    func resignActive() { appIcon.resignedActive() }
+    func resignActive() {
+        appIcon.resignedActive()
+        inApp.resignedActive()
+    }
 
     /// Xuống nền: gửi sự kiện, xin thêm thời gian để request kịp xong.
     func enterBackground() {
         events.enterBackground()
         appIcon.enteredBackground()
+        inApp.enteredBackground()
         let events = events
         backgroundTasks.run { await events.flush() }
     }

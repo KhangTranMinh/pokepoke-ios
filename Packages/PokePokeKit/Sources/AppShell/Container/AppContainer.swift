@@ -14,6 +14,7 @@ import FeatureShop
 import FlagDomain
 import Foundation
 import HeartbeatDomain
+import InAppDomain
 import Navigation
 import Networking
 import OnboardingDomain
@@ -39,6 +40,8 @@ public final class AppContainer {
     public let payments: PaymentStore
     public let appearance: AppearanceStore
     let appIcon: AppIconStore
+    public let inApp: InAppMessageStore
+    let messagePreference: MessagePreferenceStore
     let lifecycle: AppLifecycle
     public let links: LinkOpener
     /// Client thật, cho trang nhúng gọi API thay (RewardsHost). Chỉ `live` gán; test dựng container bằng fake thì nil.
@@ -56,7 +59,7 @@ public final class AppContainer {
 
     public private(set) lazy var profile = ProfileViewModel(
         session: session, featureFlags: featureFlags, credit: credit, payments: payments, appearance: appearance,
-        events: events, router: router,
+        events: events, messagePreference: messagePreference, router: router,
         appVersion: "\(config.appVersion) (\(config.buildNumber))",
         openSettings: {
             if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
@@ -74,6 +77,9 @@ public final class AppContainer {
         featureFlagsNow: @escaping @Sendable () -> Date = Date.init,
         heartbeatNow: @escaping @Sendable () -> Date = Date.init,
         paymentSleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
+        inAppNow: @escaping @Sendable () -> Date = Date.init,
+        inAppSleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
+        isPresenting: @escaping @MainActor () -> Bool = PresentationProbe.isPresenting,
         exploreCards: [ExploreCard] = ExploreCard.all,
         device: DeviceEnvironment = .current
     ) {
@@ -121,9 +127,22 @@ public final class AppContainer {
                 tab != .explore || exploreCards.contains { $0.isVisible { flags.isEnabled($0) } }
             })
         self.router = router
+        let update = update
+        let inApp = InAppMessageStore(
+            repository: repositories.inApp, userId: { session.session?.userId },
+            isEnabled: { flags.isEnabled(.inapp) },
+            canPresent: {
+                !update.isUpdateRequired && settings.onboardingCompleted && !router.isLoginPresented
+                    && !router.isFeaturePausedPresented && !router.blocksInAppMessage
+                    && payments.checkout == nil && payments.buyingProductId == nil && !isPresenting()
+            },
+            now: inAppNow, sleep: inAppSleep)
+        self.inApp = inApp
+        let messagePreference = MessagePreferenceStore(repository: repositories.inApp)
+        self.messagePreference = messagePreference
         lifecycle = AppLifecycle(
             config: config, settings: settings, session: session, payments: payments, appearance: appearance,
-            appIcon: appIcon, update: update,
+            appIcon: appIcon, inApp: inApp, update: update,
             featureFlags: flags, events: events, heartbeat: heartbeat,
             notificationPermission: notificationPermission, backgroundTasks: backgroundTasks, device: device)
         links = LinkOpener(config: config, google: google, router: router, events: events)
@@ -131,14 +150,19 @@ public final class AppContainer {
             router?.featuresChanged()
             events.availabilityChanged()
             Task { await appearance.refresh() }  // cờ `appearance` vừa bật
+            inApp.flagsChanged()
+            Task { await inApp.load() }
         }
         session.onUserChange = { [weak self, weak router] in
             self?.chatViewModel = nil
             credit.userChanged()
             payments.userChanged()
             appearance.userChanged()
+            inApp.userChanged()
+            messagePreference.userChanged()
             Task { await payments.refresh() }
             Task { await appearance.refresh() }
+            Task { await inApp.load() }
             if !session.isLoggedIn {
                 // Mất phiên khi trang nhúng đang hiện: gỡ trang và hiện Login (phase3.md §4).
                 let lostOnPage = router?.isRewardsShown == true

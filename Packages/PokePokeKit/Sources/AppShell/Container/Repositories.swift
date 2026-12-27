@@ -8,6 +8,7 @@ import Domain
 import FavouriteDomain
 import FlagDomain
 import HeartbeatDomain
+import InAppDomain
 import QuizDomain
 import ShopDomain
 
@@ -25,4 +26,5 @@ struct Repositories {
     let chat: any ChatRepository
     let shop: any ShopRepository
     let appearance: any AppearanceRepository
+    let inApp: any InAppRepository
 }

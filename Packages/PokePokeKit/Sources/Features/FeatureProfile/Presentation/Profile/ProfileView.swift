@@ -12,6 +12,12 @@ public struct ProfileView: View {
         return { viewModel.openAppearance() }
     }
 
+    private var promotionsRow: PromotionsRow {
+        PromotionsRow(
+            isOn: viewModel.promotions, isSaving: viewModel.isSavingPromotions,
+            set: { value in Task { await viewModel.setPromotions(value) } })
+    }
+
     public var body: some View {
         ProfileContent(
             session: viewModel.session, avatarImageURL: viewModel.avatarImageURL,
@@ -25,10 +31,13 @@ public struct ProfileView: View {
             shop: viewModel.shopEntry.map { ShopRows(entry: $0, hasPending: viewModel.hasPendingPayment) },
             openShop: viewModel.openShop, openTransactions: viewModel.openTransactions,
             sharesUsageData: $viewModel.sharesUsageData,
+            promotions: viewModel.showsPromotions ? promotionsRow : nil,
             isConfirmingLogout: $viewModel.isConfirmingLogout,
             logout: { Task { await viewModel.logout() } }
         )
         .navigationTitle(L10n.string("profile_title"))
+        .errorAlert($viewModel.error)
+        .task(id: viewModel.showsPromotions) { await viewModel.refreshPromotions() }
         .task { await viewModel.refreshAccount() }
         .task(id: viewModel.showsAppearance) { await viewModel.refreshAppearance() }
         .task(id: viewModel.showsCredit) { await viewModel.refreshCredit() }

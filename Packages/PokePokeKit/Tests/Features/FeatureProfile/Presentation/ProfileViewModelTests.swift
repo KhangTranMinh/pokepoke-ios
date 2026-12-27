@@ -5,6 +5,7 @@ import CreditDomain
 import FavouriteDomain
 import FlagDomain
 import Foundation
+import InAppDomain
 import Localization
 import Navigation
 import ShopDomain
@@ -43,7 +44,8 @@ struct ProfileViewModelTests {
                 repository: FakeAppearanceRepository(), userId: { session.session?.userId }, isEnabled: { false }),
             events: EventTracker(
                 repository: FakeEventRepository(), sessionId: UsageSessionID(), availability: { .on }, userId: { nil }),
-            router: router, appVersion: "0.1.0 (1)", openSettings: { counter.increment() })
+            messagePreference: MessagePreferenceStore(repository: FakeInAppRepository()), router: router, appVersion: "0.1.0 (1)",
+            openSettings: { counter.increment() })
     }
 
     @Test("language name follows the app language and exposes the version")

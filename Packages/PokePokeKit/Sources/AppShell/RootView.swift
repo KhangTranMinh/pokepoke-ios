@@ -8,6 +8,7 @@ import FeatureDetails
 import FeatureExplore
 import FeatureFavourite
 import FeatureHome
+import FeatureInApp
 import FeatureOnboarding
 import FeatureProfile
 import FeatureQuiz
@@ -46,10 +47,23 @@ public struct RootView: View {
                 }
             }
         }
+        // Tin in-app (api.md §21) đè lên màn đang xem; store chỉ đưa ra khi không có sheet / alert nào.
+        .overlay {
+            if let presented = container.inApp.presented {
+                InAppMessageView(
+                    presented: presented, click: container.clickInAppMessage, dismiss: container.inApp.dismissed
+                )
+                .tint(theme.primary)
+            }
+        }
         // Giao diện theo hệ (api.md §20): đổi là vẽ lại ngay, kể cả sheet / cover.
         .environment(\.pokeTheme, theme)
         // Một nơi duy nhất ghi screen_viewed: route trên cùng của tab đang chọn (kèm onboarding, sheet Login).
-        .onChange(of: visibleScreen, initial: true) { _, screen in container.lifecycle.screenChanged(screen) }
+        .onChange(of: visibleScreen, initial: true) { _, screen in
+            container.lifecycle.screenChanged(screen)
+            container.inApp.screenChanged(
+                blocksShownMessage: screen == nil || container.router.isLoginPresented || container.router.blocksInAppMessage)
+        }
         .task(id: scenePhase == .active) {
             if scenePhase == .active { await container.events.runPeriodicSend() }
         }

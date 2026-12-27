@@ -12,9 +12,10 @@ public func makeBackendClient(_ transport: FakeTransport) throws -> HTTPClient {
 /// Luật lỗi của server, cho test tự dựng `HTTPClient`: chỉ `ServerRules`, `AppShell` và `TestSupport` biết module này.
 public func serverErrorRules(
     onUpdateRequired: @escaping @Sendable (_ updateUrl: String?) async -> Void = { _ in },
-    onFeatureDisabled: @escaping @Sendable (_ key: String?) async -> Void = { _ in }
+    onFeatureDisabled: @escaping @Sendable (_ key: String?) async -> Void = { _ in },
+    onInAppPending: @escaping @Sendable () async -> Void = {}
 ) -> HTTPErrorRules {
-    .server(onUpdateRequired: onUpdateRequired, onFeatureDisabled: onFeatureDisabled)
+    .server(onUpdateRequired: onUpdateRequired, onFeatureDisabled: onFeatureDisabled, onInAppPending: onInAppPending)
 }
 
 /// Header chung mọi request (`ClientHeaders`).
