@@ -45,10 +45,10 @@ func planPriceText(_ plan: SubscriptionPlan) -> String {
     return L10n.string(key, priceText(plan.priceVnd))
 }
 
-/// Kỳ test dài vài phút → giờ đủ giây (api.md §19.3).
+/// Chỉ ngày; kỳ test dài vài phút → thêm giờ đủ giây (api.md §19.3).
 func subscriptionDateText(_ date: Date, testMode: Bool) -> String {
     date.formatted(
-        Date.FormatStyle(date: .abbreviated, time: testMode ? .standard : .shortened).locale(appLocale))
+        Date.FormatStyle(date: .abbreviated, time: testMode ? .standard : .omitted).locale(appLocale))
 }
 
 func benefitTitle(_ key: PlanBenefit.Key) -> String { L10n.string("subscription_benefit_\(key.rawValue)") }

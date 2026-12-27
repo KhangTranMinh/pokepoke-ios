@@ -187,7 +187,7 @@ public struct RootView: View {
         case .creditHistory: CreditHistoryView(viewModel: container.makeCreditHistoryViewModel())
         case .quiz: QuizView(viewModel: container.makeQuizViewModel())
         case .subscription:
-            SubscriptionView(viewModel: container.makeSubscriptionViewModel(), openTransactions: openTransactions)
+            SubscriptionView(viewModel: container.makeSubscriptionViewModel())
         case .transactions: TransactionsView(makeViewModel: container.makeTransactionsViewModel)
         case .appearance: AppearanceView(viewModel: container.makeAppearanceViewModel())
         // Hai nhánh riêng: deeplink đổi điểm vào thì dựng trang mới.
@@ -202,6 +202,4 @@ public struct RootView: View {
     }
 
     private func openCreditHistory() { container.router.push(.creditHistory) }
-
-    private func openTransactions() { container.router.push(.transactions) }
 }

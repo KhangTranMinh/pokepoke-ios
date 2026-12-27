@@ -236,3 +236,7 @@
 | 2026-12-27 | I44 | Trang Credit bỏ lịch sử nên bỏ `TopUpViewModel.succeededPaymentId` và alert lỗi của trang | Số dư do `PaymentStore` cập nhật; lỗi số dư hiện "Chưa cập nhật" trên thẻ |
 | 2026-12-27 | I44 | Mỗi phần lịch sử thanh toán là một `TransactionsViewModel` (theo `TransactionFilter`), `TransactionsView` giữ cả hai; tải lần đầu khi được chọn, sau đó chỉ kéo mới tải lại | Trạng thái hai phần tách hẳn mà không thêm lớp điều phối |
 | 2026-12-27 | I44 | Hàng gói: chỉ gia hạn và hoàn tiền có hậu tố; mua gói hiện tên gói | Đúng ví dụ của yêu cầu, ít chữ |
+| 2026-12-28 | I45 | Màn gói: bảng ba cột (tên quyền lợi, Tháng, Năm); VoiceOver đọc mỗi ô "quyền lợi, gói, giá trị"; chữ accessibility xếp chồng | Nhìn là so sánh được, không cắt chữ |
+| 2026-12-28 | I45 | Nút ngắn "Hủy" / "Nối lại" (VoiceOver đọc đầy đủ); gói sẽ chuyển sang hiện "Từ kỳ sau" | Vừa một hàng; cột không có nút vẫn nói được lý do |
+| 2026-12-28 | I45 | Lời nhắc không hoàn tiền nằm dưới bảng khi `horizontalSizeClass` compact, dưới nút nâng cấp khi regular | Cột iPhone quá hẹp |
+| 2026-12-28 | I45 | Ngày của gói chỉ còn ngày (không giờ), trừ chế độ test | Gọn; kỳ test dài vài phút cần giờ |
