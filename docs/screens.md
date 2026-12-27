@@ -971,17 +971,17 @@ Test: `AppearanceStoreTests`, `AppearanceViewModelTests`, `AvatarPickerViewModel
 - Tên icon phụ: `<icon chính>-<Id>` (`AppIcon-Dev-Fire`), khai ở `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES` trong `configs/*.xcconfig`. `make lint` kiểm mọi case của `AppIcon` có file và được khai ở cả ba.
 - Test: `AppIconStoreTests`, `AppIconLifecycleTests`, `AppearanceViewModelTests`. Kiểm tay: đổi icon trên máy / simulator ở Dev, QA, Prod.
 
-## 14. Tin in-app + tin khuyến khích — `FeatureInApp` (I35)
+## 14. Tin in-app + tin khuyến khích — `FeatureInAppMessage` (I35)
 
-Hợp đồng: api.md §21.1–§21.3 (§21.4 push theo user chỉ Android). Cờ `inapp`.
+Hợp đồng: api.md §21.1–§21.3 (§21.4 push theo user chỉ Android). Cờ `inapp_message`.
 
-- **`InAppMessageStore`**: tải khi vào foreground, sau đăng nhập, khi cờ đổi, và khi response bất kỳ có `X-InApp-Pending: 1` (tối đa 1 lần / 10 giây; đã hiện tin trong lần mở này thì bỏ qua header). Header đọc ở `ServerRules` (`HTTPErrorRules.onResponse`) → `HTTPClientHandlers.inAppPending`.
+- **`InAppMessageStore`**: tải khi vào foreground, sau đăng nhập, khi cờ đổi, và khi response bất kỳ có `X-InApp-Pending: 1` (tối đa 1 lần / 10 giây; đã hiện tin trong lần mở này thì bỏ qua header). Header đọc ở `ServerRules` (`HTTPErrorRules.onResponse`) → `HTTPClientHandlers.inAppMessagePending`.
 - **Một tin mỗi lần mở app** (lần mở = từ lúc app vào foreground tới lúc xuống nền). Không hiện khi: cập nhật bắt buộc, onboarding, Login, quiz, kho quà, trang Credit / gói, trang thanh toán hoặc đang tạo giao dịch, hay có bất kỳ sheet / cover / alert / dialog nào (`PresentationProbe`). Chưa được thì giữ tin, thử lại mỗi giây. Đang hiện mà sang màn cấm (deeplink) thì gỡ, không báo thêm.
 - **Trạng thái tin**: `shown` / `clicked` / `dismissed` ghi vào hàng chờ theo user (UserDefaults) rồi gửi; không phụ thuộc công tắc chia sẻ dữ liệu. Lỗi tạm thời → gửi bù lần sau; `404` / `400` → bỏ. Id đã hiện không hiện lại.
-- **Màn**: `popup` = thẻ giữa trên nền mờ; `banner` = thẻ trên cùng, không chặn màn dưới. Tiêu đề, nút đóng (`inapp_close`), ảnh (tải xong mới hiện, tối đa 5 giây, lỗi thì không ảnh), nội dung, nút (`inapp_button`). Chữ lớn thì cuộn.
-- **Nút**: gửi `clicked`, đóng, mở link như deeplink (cùng luật đăng nhập, cờ). Chỉ các đường dẫn api.md §22 (`InAppLink`); ngoài danh sách hoặc null → chỉ đóng.
-- **Tab Me**: công tắc "Tin khuyến khích" (đã đăng nhập và cờ `inapp` bật); đổi ngay, lỗi thì trả về và hiện alert.
-- Test: `InAppMessageStoreTests`, `MessagePreferenceStoreTests`, `InAppRepositoryTests`, `InAppWiringTests`.
+- **Màn**: `popup` = thẻ giữa trên nền mờ; `banner` = thẻ trên cùng, không chặn màn dưới. Tiêu đề, nút đóng (`inappmessage_close`), ảnh (tải xong mới hiện, tối đa 5 giây, lỗi thì không ảnh), nội dung, nút (`inappmessage_button`). Chữ lớn thì cuộn.
+- **Nút**: gửi `clicked`, đóng, mở link như deeplink (cùng luật đăng nhập, cờ). Chỉ các đường dẫn api.md §22 (`InAppMessageLink`); ngoài danh sách hoặc null → chỉ đóng.
+- **Tab Me**: công tắc "Tin khuyến khích" (đã đăng nhập và cờ `inapp_message` bật); đổi ngay, lỗi thì trả về và hiện alert. Công tắc này áp dụng cho cả tin in-app lẫn push khuyến khích.
+- Test: `InAppMessageStoreTests`, `MessagePreferenceStoreTests`, `InAppMessageRepositoryTests`, `InAppMessageWiringTests`.
 
 
 ## 15. Bộ sưu tập — trang Flutter (I30)

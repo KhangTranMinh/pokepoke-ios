@@ -8,43 +8,26 @@ struct CreditRow: View {
 
     var body: some View {
         HStack {
-            // Chữ cỡ accessibility: số dư xuống dòng dưới, không bẻ chữ "Credit".
-            if typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 4) {
-                    title
-                    balance
-                }
-                Spacer()
-            } else {
-                title
-                Spacer()
-                balance
+            // Chữ cỡ accessibility: số dư xuống dòng dưới tên, không bẻ chữ "Credit".
+            RowLabel(
+                title: L10n.string("me_credit"), value: typeSize.isAccessibilitySize ? balance : nil,
+                details: details
+            ) { PokeIconView(.credit) }
+            Spacer()
+            if !typeSize.isAccessibilitySize, let balance {
+                Text(verbatim: balance).foregroundStyle(.secondary).monospacedDigit()
             }
             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
         }
         .contentShape(Rectangle())
     }
 
-    private var title: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Label {
-                Text(L10n.string("me_credit"))
-            } icon: {
-                PokeIconView(.credit)
-            }
-            if credit.hasPending {
-                Text(L10n.string("me_payment_pending")).font(.footnote).foregroundStyle(.secondary)
-            }
-            if credit.isStale {
-                Text(L10n.string("me_credit_stale")).font(.footnote).foregroundStyle(.secondary)
-            }
-        }
+    private var balance: String? {
+        credit.balance?.formatted(.number.locale(Locale(identifier: L10n.language)))
     }
 
-    @ViewBuilder private var balance: some View {
-        if let value = credit.balance {
-            Text(verbatim: value.formatted(.number.locale(Locale(identifier: L10n.language))))
-                .foregroundStyle(.secondary).monospacedDigit()
-        }
+    private var details: [String] {
+        (credit.hasPending ? [L10n.string("me_payment_pending")] : [])
+            + (credit.isStale ? [L10n.string("me_credit_stale")] : [])
     }
 }

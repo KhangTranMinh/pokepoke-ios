@@ -127,7 +127,7 @@ import UIKit
     }
 
     @Test("the page only reads, so in-app messages may show over it")
-    func inApp() throws {
+    func inAppMessage() throws {
         let container = try container()
         try open(container, "collection")
         #expect(!container.router.blocksInAppMessage)

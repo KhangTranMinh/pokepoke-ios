@@ -4,7 +4,7 @@ import AuthDomain
 import CreditDomain
 import FlagDomain
 import Foundation
-import InAppDomain
+import InAppMessageDomain
 import Localization
 import Navigation
 import Observation
@@ -102,8 +102,8 @@ public final class MeViewModel {
     public func openAppearance() { router.push(.appearance) }
     public func refreshAppearance() async { await appearance.refresh() }
 
-    /// Công tắc "Tin khuyến khích" (api.md §21.3): đã đăng nhập và cờ `inapp` bật.
-    public var showsPromotions: Bool { sessionStore.isLoggedIn && featureFlags.isEnabled(.inapp) }
+    /// Công tắc "Tin khuyến khích" (api.md §21.3): đã đăng nhập và cờ `inapp_message` bật.
+    public var showsPromotions: Bool { sessionStore.isLoggedIn && featureFlags.isEnabled(.inAppMessage) }
     /// nil = chưa biết.
     public var promotions: Bool? { messagePreference.promotions }
     public var isSavingPromotions: Bool { messagePreference.isSaving }

@@ -11,7 +11,7 @@ import FeatureAuth
 import FlagData
 import Foundation
 import HeartbeatData
-import InAppData
+import InAppMessageData
 import Localization
 import Navigation
 import Networking
@@ -74,7 +74,7 @@ extension AppContainer {
             errorRules: .server(
                 onUpdateRequired: { await handlers.updateRequired($0) },
                 onFeatureDisabled: { await handlers.featureDisabled($0) },
-                onInAppPending: { await handlers.inAppPending(()) })
+                onInAppMessagePending: { await handlers.inAppMessagePending(()) })
         )
         let auth = AuthRepositoryImpl(client: client, secure: secure, tokens: tokens)
         handlers.refresh.set { await auth.refreshTokens(expired: $0) }
@@ -91,7 +91,7 @@ extension AppContainer {
             chat: ChatRepositoryImpl(client: client),
             payment: PaymentRepositoryImpl(client: client, store: defaults),
             appearance: AppearanceRepositoryImpl(client: client, store: defaults),
-            inApp: InAppRepositoryImpl(client: client, store: defaults))
+            inAppMessage: InAppMessageRepositoryImpl(client: client, store: defaults))
         let container = AppContainer(
             config: config,
             settings: AppSettings(store: defaults),

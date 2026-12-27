@@ -7,16 +7,7 @@ struct LinkRow<Icon: View>: View {
 
     var body: some View {
         HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Label {
-                    Text(verbatim: title)
-                } icon: {
-                    icon
-                }
-                if let detail {
-                    Text(verbatim: detail).font(.footnote).foregroundStyle(.secondary)
-                }
-            }
+            RowLabel(title: title, details: detail.map { [$0] } ?? []) { icon }
             Spacer()
             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
         }

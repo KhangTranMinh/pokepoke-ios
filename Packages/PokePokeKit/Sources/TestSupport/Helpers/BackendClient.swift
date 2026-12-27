@@ -13,9 +13,9 @@ public func makeBackendClient(_ transport: FakeTransport) throws -> HTTPClient {
 public func serverErrorRules(
     onUpdateRequired: @escaping @Sendable (_ updateUrl: String?) async -> Void = { _ in },
     onFeatureDisabled: @escaping @Sendable (_ key: String?) async -> Void = { _ in },
-    onInAppPending: @escaping @Sendable () async -> Void = {}
+    onInAppMessagePending: @escaping @Sendable () async -> Void = {}
 ) -> HTTPErrorRules {
-    .server(onUpdateRequired: onUpdateRequired, onFeatureDisabled: onFeatureDisabled, onInAppPending: onInAppPending)
+    .server(onUpdateRequired: onUpdateRequired, onFeatureDisabled: onFeatureDisabled, onInAppMessagePending: onInAppMessagePending)
 }
 
 /// Header chung mọi request (`ClientHeaders`).

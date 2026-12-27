@@ -99,12 +99,9 @@ struct MeContent: View {
                 Button(action: openLanguageSettings) {
                     // Chữ cỡ accessibility: không đủ chỗ một hàng → xếp dọc (không bẻ chữ giữa từ).
                     if typeSize.isAccessibilitySize {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Label(L10n.string("me_language"), systemImage: "globe")
-                            Text(verbatim: languageName).foregroundStyle(.secondary)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
+                        RowLabel(title: L10n.string("me_language"), value: languageName) { Image(systemName: "globe") }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
                     } else {
                         HStack {
                             Label(L10n.string("me_language"), systemImage: "globe")

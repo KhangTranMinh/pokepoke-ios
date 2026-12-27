@@ -2,5 +2,6 @@
 public enum AppFeature: String, CaseIterable, Sendable {
     case creditBalance = "credit_balance"
     case eventTracking = "event_tracking"
-    case quiz, chatbot, rewards, collection, topup, subscription, appearance, inapp
+    case quiz, chatbot, rewards, collection, topup, subscription, appearance
+    case inAppMessage = "inapp_message"
 }

@@ -12,7 +12,7 @@
 | `Networking`, `ServerRules` | Header `X-Installation-Id`, `X-Session-Id` trong `ClientHeaders`; `403 feature_disabled` → callback `onFeatureDisabled(key)` (như `onUpdateRequired`); đọc `X-InApp-Pending`; `HTTPRequest.isAnonymous` để gửi không Bearer |
 | `<X>Domain` | Model + protocol repository + store (`State/`) cho từng phần |
 | `<X>Data` | Cài đặt repository, bản lưu, hàng chờ sự kiện (SwiftData) |
-| Feature mới sau I31e | subscription → `FeaturePayment`; giao diện (avatar, khung, hệ) → `FeatureAppearance`; tin in-app → `FeatureInApp` (`SubscriptionStore`, `AppearanceStore`, `InAppMessageStore` ở `<X>Domain/State`) |
+| Feature mới sau I31e | subscription → `FeaturePayment`; giao diện (avatar, khung, hệ) → `FeatureAppearance`; tin in-app → `FeatureInAppMessage` (`SubscriptionStore`, `AppearanceStore`, `InAppMessageStore` ở `<X>Domain/State`) |
 | `Navigation` | `AppTab.explore` (Home · Explore · Favourite · Me), `Router.explorePath`; `Route`: `credit`, `quiz`, `chat`, `rewards`, `collection`, `subscription`, `transactions`, `appearance`; `Route.features: [AppFeature]`; deeplink api.md §22 |
 | Target mới | `FeatureCredit`, `FeatureExplore`, `FeatureQuiz`, `FeatureChat`, `FeaturePayment`, `FeatureAppearance` (phụ thuộc như các Feature khác) |
 | App target | `CrossPlatform/`: nối trang nhúng vào `RootView`. Framework CMP và cầu nối ở product riêng `RewardsHost` của package (I25; thư mục `Sources/Embedded/`) |

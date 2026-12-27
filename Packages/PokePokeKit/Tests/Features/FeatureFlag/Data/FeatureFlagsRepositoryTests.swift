@@ -12,7 +12,7 @@ import Types
 private let sample = """
     { "features": { "credit_balance": true, "event_tracking": true, "quiz": false,
       "chatbot": false, "rewards": false, "collection": false, "topup": false, "subscription": false,
-      "appearance": false, "inapp": false } }
+      "appearance": false, "inapp_message": false } }
     """
 
 private func makeRepository(_ transport: FakeTransport, store: InMemoryKeyValueStore) throws -> FeatureFlagsRepositoryImpl {
