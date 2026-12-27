@@ -23,9 +23,35 @@ func transactionKindText(_ kind: TransactionKind) -> String { L10n.string("trans
 /// Tên sản phẩm của một dòng lịch sử; không biết thì nil.
 func transactionProductText(_ item: ShopTransaction) -> String? {
     if let credits = item.credits { return L10n.string("shop_pack", countText(abs(credits))) }
-    switch item.productId {
-    case "monthly": return L10n.string("shop_plan_monthly")
-    case "yearly": return L10n.string("shop_plan_yearly")
-    default: return nil
+    return planNameText(item.productId)
+}
+
+/// Tên gói subscription; không phải gói app biết thì nil.
+func planNameText(_ planId: String) -> String? {
+    switch planId {
+    case SubscriptionPlan.monthly: L10n.string("shop_plan_monthly")
+    case SubscriptionPlan.yearly: L10n.string("shop_plan_yearly")
+    default: nil
+    }
+}
+
+func planPriceText(_ plan: SubscriptionPlan) -> String {
+    let key = plan.id == SubscriptionPlan.yearly ? "subscription_price_year" : "subscription_price_month"
+    return L10n.string(key, priceText(plan.priceVnd))
+}
+
+/// Kỳ test dài vài phút → giờ đủ giây (api.md §19.3).
+func subscriptionDateText(_ date: Date, testMode: Bool) -> String {
+    date.formatted(
+        Date.FormatStyle(date: .abbreviated, time: testMode ? .standard : .shortened).locale(appLocale))
+}
+
+func benefitTitle(_ key: PlanBenefit.Key) -> String { L10n.string("subscription_benefit_\(key.rawValue)") }
+
+func benefitValueText(_ value: Int, key: PlanBenefit.Key) -> String {
+    switch value {
+    case PlanBenefit.all: L10n.string("subscription_value_all")
+    case 0: L10n.string("subscription_value_none")
+    default: key == .rewardDiscountPercent ? L10n.string("subscription_value_percent", countText(value)) : countText(value)
     }
 }

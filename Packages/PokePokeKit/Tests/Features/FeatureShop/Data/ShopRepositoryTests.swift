@@ -36,7 +36,7 @@ struct ShopRepositoryTests {
                 body: #"""
                     { "creditPacks": [ { "id": "credit_100", "credits": 100, "priceVnd": 10000 } ],
                       "plans": [ { "id": "monthly", "period": "month", "priceVnd": 99000 } ],
-                      "benefits": [ { "key": "themes", "platforms": ["ios"], "values": { "free": 0 } } ] }
+                      "benefits": [ { "key": "themes", "platforms": ["ios"], "values": { "free": 0, "monthly": 3, "yearly": -1 } } ] }
                     """#))
         #expect(
             try await makeRepository(transport).catalog().creditPacks == [

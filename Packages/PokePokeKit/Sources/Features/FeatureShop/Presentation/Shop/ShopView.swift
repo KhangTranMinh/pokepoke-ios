@@ -5,10 +5,14 @@ import SwiftUI
 public struct ShopView: View {
     @State private var viewModel: ShopViewModel
     let openTransactions: () -> Void
+    let openSubscription: () -> Void
 
-    public init(viewModel: ShopViewModel, openTransactions: @escaping () -> Void) {
+    public init(
+        viewModel: ShopViewModel, openTransactions: @escaping () -> Void, openSubscription: @escaping () -> Void
+    ) {
         _viewModel = State(initialValue: viewModel)
         self.openTransactions = openTransactions
+        self.openSubscription = openSubscription
     }
 
     public var body: some View {
@@ -28,15 +32,11 @@ public struct ShopView: View {
             ShopContent(
                 state: .init(
                     balance: viewModel.balance, packs: viewModel.packs, phase: viewModel.phase,
-                    pending: payments.pending, latest: payments.latest, result: payments.result,
-                    buyingProductId: payments.buyingProductId, failure: payments.purchaseFailure,
-                    isChecking: payments.isChecking, checkFailed: payments.checkFailed, canPurchase: payments.canPurchase),
+                    payment: .init(payments), showsSubscription: viewModel.showsSubscription),
                 actions: .init(
                     purchase: { pack in Task { await viewModel.purchase(pack) } },
-                    retryPurchase: { Task { await payments.retryPurchase() } },
-                    continuePayment: { payments.openPage() },
-                    check: { Task { await payments.refresh() } },
-                    dismissResult: { payments.dismissResult() },
+                    payment: .init(payments, retryPurchase: { Task { await payments.retryPurchase() } }),
+                    openSubscription: openSubscription,
                     reload: { Task { await viewModel.load() } },
                     openTransactions: openTransactions)
             )

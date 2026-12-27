@@ -59,10 +59,20 @@ public final class ProfileViewModel {
 
     public func openCredit() { router.push(.creditHistory) }
 
-    /// Hàng Nạp credit và Lịch sử giao dịch: đã đăng nhập và cờ `topup` bật.
-    public var showsShop: Bool { sessionStore.isLoggedIn && featureFlags.isEnabled(.topup) }
+    /// Hàng cửa hàng và Lịch sử giao dịch: đã đăng nhập và cờ `topup` hoặc `subscription` bật.
+    public var shopEntry: ShopEntry? {
+        guard sessionStore.isLoggedIn else { return nil }
+        return switch (featureFlags.isEnabled(.topup), featureFlags.isEnabled(.subscription)) {
+        case (true, true): .all
+        case (true, false): .credits
+        case (false, true): .subscription
+        case (false, false): nil
+        }
+    }
+    public var showsShop: Bool { shopEntry != nil }
     public var hasPendingPayment: Bool { payments.pending != nil }
-    public func openShop() { router.push(.shop) }
+    /// Chỉ có gói thì vào thẳng màn gói; có nạp credit thì vào cửa hàng (có hàng dẫn sang gói).
+    public func openShop() { router.push(shopEntry == .subscription ? .subscription : .shop) }
     public func openTransactions() { router.push(.transactions) }
 
     /// `.task` của view: làm mới tên / email khi đã đăng nhập (lỗi bỏ qua).

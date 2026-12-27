@@ -158,7 +158,12 @@ public struct RootView: View {
         case .creditHistory:
             CreditHistoryView(viewModel: container.makeCreditHistoryViewModel(), openTransactions: openTransactions)
         case .quiz: QuizView(viewModel: container.makeQuizViewModel())
-        case .shop: ShopView(viewModel: container.makeShopViewModel(), openTransactions: openTransactions)
+        case .shop:
+            ShopView(
+                viewModel: container.makeShopViewModel(), openTransactions: openTransactions,
+                openSubscription: { container.router.push(.subscription) })
+        case .subscription:
+            SubscriptionView(viewModel: container.makeSubscriptionViewModel(), openTransactions: openTransactions)
         case .transactions: TransactionsView(viewModel: container.makeTransactionsViewModel())
         // Hai nhánh riêng: deeplink đổi điểm vào thì dựng trang mới.
         case .rewards: container.makeRewardsScreen(startPath: "rewards", make: makeRewardsPage)

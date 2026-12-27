@@ -21,6 +21,8 @@ public final class FakeShopRepository: ShopRepository {
         var asked: [String] = []
         var pages: [(Result<TransactionPage, AppError>, Gate?)] = []
         var cursors: [String?] = []
+        var subscriptions: [(Result<Subscription?, AppError>, Gate?)] = []
+        var subscriptionCalls: [String] = []
         var pending: PendingPayment?
     }
     private let state: Mutex<State>
@@ -82,6 +84,30 @@ public final class FakeShopRepository: ShopRepository {
         let (result, gate) = state.withLock { state in
             let next = Self.next(state.pages, state.cursors.count)
             state.cursors.append(cursor)
+            return next
+        }
+        await gate?.wait()
+        return try result.get()
+    }
+
+    /// Một hàng đợi cho cả bốn lời gọi của gói, theo thứ tự gọi.
+    public func enqueueSubscription(_ result: Result<Subscription?, AppError>, gate: Gate? = nil) {
+        state.withLock { $0.subscriptions.append((result, gate)) }
+    }
+    /// "get", "cancel", "resume", "change:<planId>".
+    public var subscriptionCalls: [String] { state.withLock { $0.subscriptionCalls } }
+
+    public func subscription() async throws(AppError) -> Subscription? { try await nextSubscription("get") }
+    public func cancelSubscription() async throws(AppError) -> Subscription? { try await nextSubscription("cancel") }
+    public func resumeSubscription() async throws(AppError) -> Subscription? { try await nextSubscription("resume") }
+    public func changePlan(to planId: String) async throws(AppError) -> Subscription? {
+        try await nextSubscription("change:\(planId)")
+    }
+
+    private func nextSubscription(_ call: String) async throws(AppError) -> Subscription? {
+        let (result, gate) = state.withLock { state in
+            let next = Self.next(state.subscriptions, state.subscriptionCalls.count)
+            state.subscriptionCalls.append(call)
             return next
         }
         await gate?.wait()

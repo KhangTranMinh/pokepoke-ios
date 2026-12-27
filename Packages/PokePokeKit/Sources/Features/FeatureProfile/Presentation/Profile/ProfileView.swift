@@ -14,7 +14,7 @@ public struct ProfileView: View {
             openLanguageSettings: viewModel.openLanguageSettings,
             credit: viewModel.showsCredit ? CreditSummary(balance: viewModel.creditBalance, isStale: viewModel.isCreditStale) : nil,
             openCredit: viewModel.openCredit,
-            shop: viewModel.showsShop ? ShopRows(hasPending: viewModel.hasPendingPayment) : nil,
+            shop: viewModel.shopEntry.map { ShopRows(entry: $0, hasPending: viewModel.hasPendingPayment) },
             openShop: viewModel.openShop, openTransactions: viewModel.openTransactions,
             sharesUsageData: $viewModel.sharesUsageData,
             isConfirmingLogout: $viewModel.isConfirmingLogout,

@@ -2907,4 +2907,4 @@ Hợp đồng server: api.md §19.1, §19.2, §19.4.
 | `Navigation` | `Route.shop` (cần đăng nhập, cờ `topup`), `Route.transactions` (cần đăng nhập, không cờ); deeplink `store` → tab Me + `[.shop]`; `Router.signedOut()` gỡ cả hai |
 | `AppShell` | `AppContainer.init(..., repositories:, paymentSleep:)`, `payments`, `makeShopViewModel()`, `makeTransactionsViewModel()`; `RootView` giữ sheet thanh toán |
 
-I32 thêm vào: `plans` / `benefits` trong `ShopCatalog`; mua gói qua `PaymentStore.purchase(productId:)` (`409 subscription_exists` đến ở `purchaseFailure`); route riêng cho `store/subscription`.
+I32 thêm: `ShopCatalog.plans` / `.benefits` (`SubscriptionPlan`, `PlanBenefit`); `ShopRepository.subscription()`, `cancelSubscription()`, `resumeSubscription()`, `changePlan(to:)` trả `Subscription?`; mua gói qua `PaymentStore.purchase(productId:)` (`409 subscription_exists` đến ở `purchaseFailure`, `canRetry == false`, `dismissFailure()`); `Route.subscription` (cờ `subscription`, deeplink `store/subscription`), `ScreenName.subscription`; `AppContainer.makeSubscriptionViewModel()`.

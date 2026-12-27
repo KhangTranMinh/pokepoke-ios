@@ -10,6 +10,14 @@ public protocol ShopRepository: Sendable {
     func payment(id: String) async throws(AppError) -> Payment
     /// GET v1/me/transactions (mới nhất trước). `cursor` = `nextCursor` của trang trước, nil = trang đầu.
     func transactions(cursor: String?) async throws(AppError) -> TransactionPage
+    /// GET v1/me/subscription; nil = chưa từng mua.
+    func subscription() async throws(AppError) -> Subscription?
+    /// Hủy gia hạn. Đang `past_due` thì hết ngay.
+    func cancelSubscription() async throws(AppError) -> Subscription?
+    /// Bật lại gia hạn khi đang `canceled`.
+    func resumeSubscription() async throws(AppError) -> Subscription?
+    /// Đổi gói từ kỳ sau; gửi gói hiện tại để bỏ thay đổi. Tháng → năm: 409 `payment_required`.
+    func changePlan(to planId: String) async throws(AppError) -> Subscription?
     func savedPendingPayment() -> PendingPayment?
     func savePendingPayment(_ pending: PendingPayment)
     func clearPendingPayment()

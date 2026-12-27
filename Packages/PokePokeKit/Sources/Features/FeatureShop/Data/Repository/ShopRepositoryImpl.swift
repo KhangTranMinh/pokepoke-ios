@@ -19,8 +19,40 @@ public struct ShopRepositoryImpl: ShopRepository {
 
     public func catalog() async throws(AppError) -> ShopCatalog {
         let dto = try await client.send(HTTPRequest(.get, "v1/store"), as: ShopCatalogDTO.self)
+        let knownPlans = [SubscriptionPlan.monthly, SubscriptionPlan.yearly]
         return ShopCatalog(
-            creditPacks: dto.creditPacks.map { CreditPack(id: $0.id, credits: $0.credits, priceVnd: $0.priceVnd) })
+            creditPacks: dto.creditPacks.map { CreditPack(id: $0.id, credits: $0.credits, priceVnd: $0.priceVnd) },
+            // Gói / quyền lợi lạ: app không biết gọi tên → bỏ.
+            plans: (dto.plans ?? []).filter { knownPlans.contains($0.id) }
+                .map { SubscriptionPlan(id: $0.id, priceVnd: $0.priceVnd) },
+            benefits: (dto.benefits ?? []).compactMap { benefit in
+                guard let key = PlanBenefit.Key(rawValue: benefit.key), let values = benefit.values else { return nil }
+                return PlanBenefit(
+                    key: key, platforms: benefit.platforms ?? [], free: values.free, monthly: values.monthly,
+                    yearly: values.yearly)
+            })
+    }
+
+    public func subscription() async throws(AppError) -> Subscription? {
+        try await subscription(HTTPRequest(.get, "v1/me/subscription"))
+    }
+
+    public func cancelSubscription() async throws(AppError) -> Subscription? {
+        try await subscription(HTTPRequest(.post, "v1/me/subscription/cancel"))
+    }
+
+    public func resumeSubscription() async throws(AppError) -> Subscription? {
+        try await subscription(HTTPRequest(.post, "v1/me/subscription/resume"))
+    }
+
+    public func changePlan(to planId: String) async throws(AppError) -> Subscription? {
+        let body = try await appErrorOf { try JSONCoding.encoder.encode(["planId": planId]) }
+        return try await subscription(HTTPRequest(.post, "v1/me/subscription/plan-change", body: body))
+    }
+
+    /// Bốn endpoint của gói trả cùng một dạng.
+    private func subscription(_ request: HTTPRequest) async throws(AppError) -> Subscription? {
+        try await client.send(request, as: SubscriptionResponseDTO.self).subscription?.model
     }
 
     public func createPayment(requestId: String, productId: String) async throws(AppError) -> PaymentCheckout {

@@ -65,6 +65,9 @@ public final class ShopViewModel {
         }
     }
 
+    /// Hàng "Gói subscription".
+    public var showsSubscription: Bool { featureFlags.isEnabled(.subscription) }
+
     private func refreshBalance() async {
         if featureFlags.isEnabled(.creditBalance) { await credit.refresh() }
     }

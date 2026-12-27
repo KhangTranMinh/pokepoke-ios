@@ -28,7 +28,8 @@ extension AppError {
     /// "error.code" của server có text riêng: `error_<code>_title` / `error_<code>_message`.
     static let knownServerCodes: Set<String> = [
         "rate_limited", "upstream_unavailable", "not_ready", "internal_error", "unauthorized",
-        "favourite_limit_reached", "invalid_google_token", "account_conflict",
+        "favourite_limit_reached", "invalid_google_token", "account_conflict", "subscription_exists",
+        "no_active_subscription", "payment_required",
     ]
 
     public var title: String { title(language: L10n.language) }
