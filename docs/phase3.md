@@ -12,9 +12,9 @@
 | `Networking`, `ServerRules` | Header `X-Installation-Id`, `X-Session-Id` trong `ClientHeaders`; `403 feature_disabled` → callback `onFeatureDisabled(key)` (như `onUpdateRequired`); đọc `X-InApp-Pending`; `HTTPRequest.isAnonymous` để gửi không Bearer |
 | `<X>Domain` | Model + protocol repository + store (`State/`) cho từng phần |
 | `<X>Data` | Cài đặt repository, bản lưu, hàng chờ sự kiện (SwiftData) |
-| Feature mới sau I31e | subscription → `FeatureShop`; giao diện (avatar, khung, hệ) → `FeatureAppearance`; tin in-app → `FeatureInApp` (`SubscriptionStore`, `AppearanceStore`, `InAppMessageStore` ở `<X>Domain/State`) |
+| Feature mới sau I31e | subscription → `FeaturePayment`; giao diện (avatar, khung, hệ) → `FeatureAppearance`; tin in-app → `FeatureInApp` (`SubscriptionStore`, `AppearanceStore`, `InAppMessageStore` ở `<X>Domain/State`) |
 | `Navigation` | `AppTab.explore` (Home · Explore · Favourite · Me), `Router.explorePath`; `Route`: `credit`, `quiz`, `chat`, `rewards`, `collection`, `subscription`, `transactions`, `appearance`; `Route.features: [AppFeature]`; deeplink api.md §22 |
-| Target mới | `FeatureCredit`, `FeatureExplore`, `FeatureQuiz`, `FeatureChat`, `FeatureShop`, `FeatureAppearance` (phụ thuộc như các Feature khác) |
+| Target mới | `FeatureCredit`, `FeatureExplore`, `FeatureQuiz`, `FeatureChat`, `FeaturePayment`, `FeatureAppearance` (phụ thuộc như các Feature khác) |
 | App target | `CrossPlatform/`: nối trang nhúng vào `RootView`. Framework CMP và cầu nối ở product riêng `RewardsHost` của package (I25; thư mục `Sources/Embedded/`) |
 
 `installationId` dùng lại giá trị của heartbeat, không sinh mới.
@@ -55,7 +55,7 @@
   - khi trang đóng: dùng `.sheet(onDismiss:)`, bắt được cả bấm Done lẫn vuốt xuống (`safariViewControllerDidFinish` chỉ chắc chắn cho nút Done). Đóng trang không cho biết kết quả;
   - khi mở lại app mà còn `payment.id` đang chờ (lưu trong `KeyValueStore`).
 - Vẫn `pending` sau khi đóng: hiện "Chưa thanh toán xong" với nút Tiếp tục (mở lại link) và Kiểm tra lại.
-- Thanh toán đang chờ nằm ở `PaymentStore` (`ShopDomain`), sheet thanh toán đặt ở `RootView`.
+- Thanh toán đang chờ nằm ở `PaymentStore` (`PaymentDomain`), sheet thanh toán đặt ở `RootView`.
 - Quyền lợi vẽ từ `benefits` của `GET v1/store`; trên iOS dòng đổi icon có hiệu lực.
 
 ## 6. Avatar, khung, giao diện, icon

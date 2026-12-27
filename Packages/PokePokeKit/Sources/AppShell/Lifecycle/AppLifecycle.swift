@@ -8,7 +8,7 @@ import InAppDomain
 import Localization
 import Navigation
 import OnboardingDomain
-import ShopDomain
+import PaymentDomain
 
 /// Việc theo vòng đời app, RootView gọi: khởi động, kiểm tra cập nhật, lên / xuống nền, heartbeat,
 /// ghi màn đang xem, xin quyền notification.

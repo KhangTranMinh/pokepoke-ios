@@ -8,7 +8,7 @@ import InAppDomain
 import Localization
 import Navigation
 import Observation
-import ShopDomain
+import PaymentDomain
 import Types
 
 @MainActor @Observable
@@ -76,8 +76,8 @@ public final class ProfileViewModel {
     /// Tên gói đang dùng nếu app đã biết.
     public var planName: String? {
         switch payments.planId {
-        case SubscriptionPlan.monthly: L10n.string("shop_plan_monthly")
-        case SubscriptionPlan.yearly: L10n.string("shop_plan_yearly")
+        case SubscriptionPlan.monthly: L10n.string("payment_plan_monthly")
+        case SubscriptionPlan.yearly: L10n.string("payment_plan_yearly")
         default: nil
         }
     }

@@ -104,14 +104,14 @@ Target của feature (`Xxx` = `XxxDomain`):
 | `Auth` | Favourite | Storage | Domain, Favourite | `SessionStore`, `AuthRepository`, `TokenStore`; Login, `GoogleSignInProviding` |
 | `Favourite` | Domain | Domain, AppData | Domain, Auth | `FavouritesStore`, `FavouriteDatabase`; tab Favourite |
 | `Credit` | — | Storage | Auth | `CreditStore`; lịch sử credit |
-| `Shop` | Credit | Storage | Auth, Credit, Flag | `PaymentStore`; nạp credit, thanh toán, giao dịch |
+| `Payment` | Credit | Storage | Auth, Credit, Flag | `PaymentStore`; nạp credit, thanh toán, giao dịch |
 | `Quiz` | Domain | AppData | Domain, Auth, Credit, Flag | Quiz (trong tab Explore) |
 | `Chat` | Domain | Domain, AppData | Domain, Auth, Credit, Flag | Chatbot |
 | `Onboarding` | Storage | (không có) | — | `AppSettings`; Onboarding |
 | `Home` | (không có) | (không có) | Domain | Home (list + search) |
 | `Details` | (không có) | (không có) | Domain, Favourite | Details |
 | `Explore` | (không có) | (không có) | Auth, Flag | Tab Explore, `ExploreCard` |
-| `Profile` | (không có) | (không có) | Analytics, Auth, Credit, Flag, Shop | Tab Me, Sessions |
+| `Profile` | (không có) | (không có) | Analytics, Auth, Credit, Flag, Payment | Tab Me, Sessions |
 | `Analytics` | — | Storage | (không có) | `EventTracker`, `UsageSessionID`, `ScreenName`, `AnalyticsDatabase` |
 | `Flag` | — | Storage | (không có) | `FeatureFlagsStore`, `AppFeature` |
 | `AppUpdate` | — | — | (không có) | `AppUpdateStore`, `UpdateURL` |
@@ -131,7 +131,7 @@ Sources/
   DesignSystem/  Localization/  Navigation/         ← giao diện dùng chung, không có nhóm
   ServerRules/                                      ← quy ước của server mình (header, mã lỗi)
   Business/      Domain/Pokemon/  Data/Pokemon/          ← Pokémon (nhiều feature dùng)
-  Features/      FeatureAuth, FeatureFavourite, FeatureCredit, FeatureShop, FeatureQuiz, FeatureChat   {Domain,Data,Presentation}/
+  Features/      FeatureAuth, FeatureFavourite, FeatureCredit, FeaturePayment, FeatureQuiz, FeatureChat   {Domain,Data,Presentation}/
                  FeatureOnboarding                                                                    {Domain,Presentation}/
                  FeatureHome, FeatureDetails, FeatureExplore, FeatureProfile                          {Presentation}/
                  FeatureAnalytics, FeatureFlag, FeatureAppUpdate, FeatureHeartbeat                    {Domain,Data}/, không màn
@@ -152,7 +152,7 @@ AppShell ──▶ Embedded ──▶ Core
 AppShell ──▶ ServerRules ──▶ Core
 ```
 
-`<Y>Domain` không tạo vòng (SwiftPM chặn): `AuthDomain` → `FavouriteDomain` → `Domain`; `ShopDomain` → `CreditDomain`.
+`<Y>Domain` không tạo vòng (SwiftPM chặn): `AuthDomain` → `FavouriteDomain` → `Domain`; `PaymentDomain` → `CreditDomain`.
 
 Trong target:
 

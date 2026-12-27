@@ -2,7 +2,7 @@ import AppearanceDomain
 import FeatureProfile
 import Foundation
 import Navigation
-import ShopDomain
+import PaymentDomain
 import TestSupport
 import Testing
 import Types
@@ -68,11 +68,11 @@ private let plain = Appearance(selected: AppearanceSelection(themeId: "water"), 
     func planEnded() async throws {
         let repository = FakeAppearanceRepository(saved: themed, userId: Fixtures.session().userId)
         repository.enqueue(.success(plain))
-        let shop = FakeShopRepository()
-        shop.enqueueCatalog(.success(ShopCatalog(creditPacks: [])))
-        shop.enqueueSubscription(.success(nil))
+        let payment = FakePaymentRepository()
+        payment.enqueueCatalog(.success(PaymentCatalog(creditPacks: [])))
+        payment.enqueueSubscription(.success(nil))
         let container = try makeContainer(
-            onboarded: true, loggedIn: true, featureFlags: flags(true), payments: shop, appearance: repository)
+            onboarded: true, loggedIn: true, featureFlags: flags(true), payments: payment, appearance: repository)
         #expect(container.appearance.themeId == "water")
         await container.makeSubscriptionViewModel().load()
         #expect(container.appearance.themeId == nil)
@@ -82,14 +82,14 @@ private let plain = Appearance(selected: AppearanceSelection(themeId: "water"), 
     func planBought() async throws {
         let repository = FakeAppearanceRepository()
         repository.enqueue(.success(themed))
-        let shop = FakeShopRepository()
-        shop.enqueueCheckout(
+        let payment = FakePaymentRepository()
+        payment.enqueueCheckout(
             .success(
                 PaymentCheckout(
                     payment: Payment(id: "p1", productId: "monthly", amountVnd: 99000, status: .succeeded),
                     url: URL(fileURLWithPath: "/pay/x"))))
         let container = try makeContainer(
-            onboarded: true, loggedIn: true, featureFlags: flags(true), payments: shop, appearance: repository)
+            onboarded: true, loggedIn: true, featureFlags: flags(true), payments: payment, appearance: repository)
         await container.payments.purchase(productId: "monthly")
         for _ in 0..<2000 where container.appearance.themeId == nil { try? await Task.sleep(for: .milliseconds(1)) }
         #expect(container.appearance.themeId == "water")

@@ -2,7 +2,7 @@ import AppearanceDomain
 import Synchronization
 import Types
 
-/// Không MainActor, như `FakeShopRepository`. Lần gọi vượt quá số kết quả đã xếp thì lặp lại cái cuối.
+/// Không MainActor, như `FakePaymentRepository`. Lần gọi vượt quá số kết quả đã xếp thì lặp lại cái cuối.
 public final class FakeAppearanceRepository: AppearanceRepository {
     private struct State {
         var gets: [(Result<Appearance, AppError>, Gate?)] = []

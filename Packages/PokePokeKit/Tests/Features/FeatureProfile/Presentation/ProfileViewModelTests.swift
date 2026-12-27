@@ -8,7 +8,7 @@ import Foundation
 import InAppDomain
 import Localization
 import Navigation
-import ShopDomain
+import PaymentDomain
 import TestSupport
 import Testing
 import Types
@@ -37,7 +37,7 @@ struct ProfileViewModelTests {
             session: session, featureFlags: FeatureFlagsStore(repository: FakeFeatureFlagsRepository()),
             credit: CreditStore(repository: FakeCreditRepository(), userId: { session.session?.userId }),
             payments: PaymentStore(
-                repository: FakeShopRepository(),
+                repository: FakePaymentRepository(),
                 credit: CreditStore(repository: FakeCreditRepository(), userId: { session.session?.userId }),
                 userId: { session.session?.userId }),
             appearance: AppearanceStore(

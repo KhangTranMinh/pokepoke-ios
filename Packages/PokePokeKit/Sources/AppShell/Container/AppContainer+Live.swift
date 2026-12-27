@@ -16,9 +16,9 @@ import Localization
 import Navigation
 import Networking
 import OnboardingDomain
+import PaymentData
 import QuizData
 import ServerRules
-import ShopData
 import Storage
 import SwiftData
 import UIKit
@@ -89,7 +89,7 @@ extension AppContainer {
             events: EventRepositoryImpl(client: client, store: defaults, container: analyticsStore),
             quiz: QuizRepositoryImpl(client: client),
             chat: ChatRepositoryImpl(client: client),
-            shop: ShopRepositoryImpl(client: client, store: defaults),
+            payment: PaymentRepositoryImpl(client: client, store: defaults),
             appearance: AppearanceRepositoryImpl(client: client, store: defaults),
             inApp: InAppRepositoryImpl(client: client, store: defaults))
         let container = AppContainer(

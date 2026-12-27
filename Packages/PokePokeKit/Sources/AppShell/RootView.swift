@@ -10,9 +10,9 @@ import FeatureFavourite
 import FeatureHome
 import FeatureInApp
 import FeatureOnboarding
+import FeaturePayment
 import FeatureProfile
 import FeatureQuiz
-import FeatureShop
 import Localization
 import Navigation
 import SwiftUI
