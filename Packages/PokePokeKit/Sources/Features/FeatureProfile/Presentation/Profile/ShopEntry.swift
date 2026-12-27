@@ -10,5 +10,4 @@ public enum ShopEntry: Equatable, Sendable {
         }
     }
 
-    var systemImage: String { self == .subscription ? "star.circle" : "cart" }
 }

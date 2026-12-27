@@ -1,3 +1,4 @@
+import DesignSystem
 import Localization
 import SwiftUI
 
@@ -7,7 +8,11 @@ struct CreditRow: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Label(L10n.string("profile_credit"), systemImage: "bitcoinsign.circle")
+                Label {
+                    Text(L10n.string("profile_credit"))
+                } icon: {
+                    PokeIconView(.credit)
+                }
                 if credit.isStale {
                     Text(L10n.string("profile_credit_stale")).font(.footnote).foregroundStyle(.secondary)
                 }

@@ -17,8 +17,14 @@ public struct CreditHistoryView: View {
             .navigationTitle(L10n.string("credit_history_title"))
             // Lịch sử giao dịch đọc được cả khi cờ nạp tắt (api.md §13.4) nên có lối vào ở đây.
             .toolbar {
-                Button(L10n.string("transactions_title"), systemImage: "creditcard", action: openTransactions)
-                    .accessibilityIdentifier("credit_history_transactions")
+                Button(action: openTransactions) {
+                    Label {
+                        Text(L10n.string("transactions_title"))
+                    } icon: {
+                        PokeIconView(.transactions)
+                    }
+                }
+                .accessibilityIdentifier("credit_history_transactions")
             }
             .task { await viewModel.load() }
             .errorAlert($viewModel.error)
@@ -33,8 +39,14 @@ public struct CreditHistoryView: View {
         case .loaded:
             if viewModel.items.isEmpty {
                 ScrollView {
-                    ContentUnavailableView(L10n.string("credit_history_empty"), systemImage: "list.bullet.rectangle")
-                        .containerRelativeFrame(.vertical)
+                    ContentUnavailableView {
+                        Label {
+                            Text(L10n.string("credit_history_empty"))
+                        } icon: {
+                            PokeIconView(.credit, size: 48)
+                        }
+                    }
+                    .containerRelativeFrame(.vertical)
                 }
                 .refreshable { await viewModel.load() }
             } else {

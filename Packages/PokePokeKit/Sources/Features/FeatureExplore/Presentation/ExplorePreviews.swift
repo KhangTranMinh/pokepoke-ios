@@ -5,6 +5,7 @@ import SwiftUI
 private let previewCards = [
     ExploreCard(id: "quiz", route: .creditHistory, systemImage: "questionmark.circle"),
     ExploreCard(id: "rewards", route: .creditHistory, systemImage: "gift"),
+    ExploreCard(id: "collection", route: .creditHistory, systemImage: "rectangle.stack"),
 ]
 
 #Preview("Explore") {

@@ -10,7 +10,7 @@ import Types
 
 /// Mẫu ở api.md §13.1.
 private let sample = """
-    { "features": { "credit_balance": true, "event_tracking": true, "cross_platform_demo": false, "quiz": false,
+    { "features": { "credit_balance": true, "event_tracking": true, "quiz": false,
       "chatbot": false, "rewards": false, "collection": false, "topup": false, "subscription": false,
       "appearance": false, "inapp": false } }
     """
@@ -32,6 +32,15 @@ func fetchFeatures() async throws {
     #expect(flags["credit_balance"] == true)
     #expect(flags["quiz"] == false)
     #expect(transport.requests.first?.value(forHTTPHeaderField: "Authorization") == "Bearer abc")
+}
+
+@Test("a key the app no longer knows is ignored")
+func unknownKey() async throws {
+    let transport = FakeTransport()
+    transport.on("GET v1/features", .json(status: 200, body: #"{"features":{"cross_platform_demo":true,"quiz":true}}"#))
+    let flags = try await makeRepository(transport, store: InMemoryKeyValueStore()).fetch()
+    #expect(flags["quiz"] == true)
+    #expect(AppFeature.allCases.map(\.rawValue).contains("cross_platform_demo") == false)
 }
 
 @Test("saved flags and overrides are read back, broken data reads as empty")

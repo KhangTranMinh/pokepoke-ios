@@ -4070,13 +4070,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Simulated payment: no real money. Do not enter a real card."
+            "value": "Simulated · don't enter a real card"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thanh toán mô phỏng: không có tiền thật. Đừng nhập thẻ thật."
+            "value": "Mô phỏng · đừng nhập thẻ thật"
           }
         }
       }

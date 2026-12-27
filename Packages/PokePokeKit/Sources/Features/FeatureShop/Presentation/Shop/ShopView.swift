@@ -18,6 +18,7 @@ public struct ShopView: View {
     public var body: some View {
         content
             .navigationTitle(L10n.string("shop_title"))
+            .modifier(SimulatedSubtitle())
             .task { await viewModel.start() }
     }
 
