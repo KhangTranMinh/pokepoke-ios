@@ -3,8 +3,8 @@ import Foundation
 /// Link của tin: chỉ các đường dẫn api.md §22 cho phép. Ngoài danh sách → nút chỉ đóng.
 public enum InAppLink {
     private static let paths: Set<String> = [
-        "home", "explore", "quiz", "chat", "rewards", "rewards/cart", "collection", "store", "store/subscription", "me",
-        "me/credit", "favourite",
+        "home", "explore", "quiz", "chat", "rewards", "rewards/cart", "collection", "me",
+        "me/credit", "me/subscription", "favourite",
     ]
 
     public static func url(_ link: String?, scheme: String) -> URL? {

@@ -7,7 +7,7 @@ import Types
 @testable import AppShell
 @testable import Navigation
 
-private let card = ExploreCard(id: "quiz", route: .creditHistory, systemImage: "questionmark.circle")
+private let card = ExploreCard(id: "quiz", route: .credit, systemImage: "questionmark.circle")
 
 @MainActor private func container(enabled: Bool, loggedIn: Bool = false) throws -> AppContainer {
     try makeContainer(
@@ -86,13 +86,13 @@ private let card = ExploreCard(id: "quiz", route: .creditHistory, systemImage: "
         container.router.loginSucceeded()
         await container.router.pendingNavigation?.value
         #expect(container.router.selectedTab == .explore)
-        #expect(container.router.explorePath == [.creditHistory])
+        #expect(container.router.explorePath == [.credit])
     }
 
     @Test("a destination that needs login, on a hidden tab, asks for login before judging the flags")
     func hiddenTabNeedsLogin() throws {
         let container = try container(enabled: false)
-        container.router.open(.init(tab: .explore, routes: [.creditHistory]))
+        container.router.open(.init(tab: .explore, routes: [.credit]))
         #expect(container.router.isLoginPresented)
         #expect(container.router.selectedTab == .home)
         #expect(!container.router.isFeaturePausedPresented)

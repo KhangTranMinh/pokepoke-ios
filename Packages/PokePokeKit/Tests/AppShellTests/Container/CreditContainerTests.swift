@@ -23,7 +23,7 @@ import Types
         #expect(!container.profile.showsCredit)
     }
 
-    @Test("flag on: the row shows the balance and opens the history")
+    @Test("flag on: the row shows the balance and opens the Credit page")
     func row() async throws {
         let credit = FakeCreditRepository()
         credit.enqueueBalance(.success(20))
@@ -36,17 +36,17 @@ import Types
         #expect(!container.profile.isCreditStale)
         container.router.selectedTab = .me
         container.profile.openCredit()
-        #expect(container.router.mePath == [.creditHistory])
+        #expect(container.router.mePath == [.credit])
     }
 
-    @Test("logout removes the saved balance and the history screen from every tab")
+    @Test("logout removes the saved balance and the Credit page from every tab")
     func logout() async throws {
         let credit = FakeCreditRepository(saved: ("u1", 35))
         let container = try makeContainer(
             onboarded: true, loggedIn: true,
             featureFlags: FakeFeatureFlagsRepository(cached: ["credit_balance": true]), credit: credit)
         #expect(container.credit.balance == 35)
-        container.router.show(.creditHistory, in: .me)
+        container.router.show(.credit, in: .me)
         container.router.selectedTab = .favourite
         await container.session.logout()
         #expect(container.credit.balance == nil)

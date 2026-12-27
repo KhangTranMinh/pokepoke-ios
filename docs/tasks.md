@@ -202,6 +202,7 @@ DoD chung như đầu file; thêm: cờ tắt thì app như trước phase này.
 - [x] **I35: Tin in-app + tùy chọn nhận tin.** *(Cần B41.)* Đọc: phase3.md §7; api.md §21.1–21.3. Test: màn cấm; 1 tin mỗi lần mở app; ảnh lỗi; hết hạn; tắt theo dõi vẫn gửi `shown`; gửi bù khi có mạng.
 
 - [x] **I36: Icon thống nhất, dòng "mô phỏng" dưới tiêu đề, thẻ Explore gọn, bỏ cờ `cross_platform_demo`.** Đọc: screens.md §8, §16.
+- [x] **I37: Trang Credit gộp số dư, nạp và lịch sử; Me ba hàng; bỏ deeplink `store`; icon credit là Poké Ball vàng.** Đọc: screens.md §11, §16, navigation.md §2.
 
 ## Để sau
 

@@ -31,7 +31,7 @@ private func message(link: String? = "quiz") -> InAppMessage {
 
     private func settle() async { try? await Task.sleep(for: .milliseconds(50)) }
 
-    @Test("not over onboarding, login, quiz, rewards, the shop, a payment or any sheet")
+    @Test("not over onboarding, login, quiz, rewards, the Credit page, a payment or any sheet")
     func forbidden() async throws {
         let cases: [(String, @MainActor (AppContainer) -> Void)] = [
             ("login", { $0.router.presentLogin() }),
@@ -42,7 +42,7 @@ private func message(link: String? = "quiz") -> InAppMessage {
                 }
             ),
             ("rewards", { $0.router.show(.rewards, in: .home) }),
-            ("shop", { $0.router.show(.shop, in: .home) }),
+            ("credit", { $0.router.show(.credit, in: .home) }),
             ("pause alert", { $0.router.isFeaturePausedPresented = true }),
         ]
         for (name, block) in cases {

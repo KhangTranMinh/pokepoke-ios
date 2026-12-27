@@ -20,9 +20,9 @@ extension AppContainer {
     /// Tạo mới mỗi lần mở Sessions.
     func makeSessionsViewModel() -> SessionsViewModel { SessionsViewModel(session: session) }
 
-    /// Tạo mới mỗi lần mở lịch sử credit.
-    func makeCreditHistoryViewModel() -> CreditHistoryViewModel {
-        CreditHistoryViewModel(repository: repositories.credit, session: session)
+    /// Tạo mới mỗi lần mở trang Credit.
+    func makeCreditViewModel() -> CreditViewModel {
+        CreditViewModel(repository: repositories.credit, credit: credit, featureFlags: featureFlags, session: session)
     }
 
     /// Tạo mới mỗi lần mở quiz.
@@ -31,11 +31,9 @@ extension AppContainer {
             repository: repositories.quiz, session: session, credit: credit, featureFlags: featureFlags, router: router)
     }
 
-    /// Tạo mới mỗi lần mở màn nạp.
-    func makeShopViewModel() -> ShopViewModel {
-        ShopViewModel(
-            repository: repositories.shop, payments: payments, session: session, credit: credit,
-            featureFlags: featureFlags)
+    /// Tạo mới mỗi lần mở trang Credit (phần nạp).
+    func makeTopUpViewModel() -> TopUpViewModel {
+        TopUpViewModel(repository: repositories.shop, payments: payments, session: session, featureFlags: featureFlags)
     }
 
     /// Tạo mới mỗi lần mở màn gói.

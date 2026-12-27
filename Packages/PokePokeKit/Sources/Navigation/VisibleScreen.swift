@@ -24,7 +24,7 @@ extension Router {
     /// Màn đang trên cùng là quiz, kho quà hay nơi trả tiền: không chen tin in-app (api.md §21.2).
     public var blocksInAppMessage: Bool {
         switch path(selectedTab).last {
-        case .quiz, .rewards, .rewardsCart, .shop, .subscription: true
+        case .quiz, .rewards, .rewardsCart, .credit, .subscription: true
         default: false
         }
     }
@@ -49,11 +49,10 @@ extension Router {
         case .sessions: return VisibleScreen(.sessions, tab: selectedTab, depth: routes.count)
         case .chat: return VisibleScreen(.chat, tab: selectedTab, depth: routes.count)
         case .quiz: return VisibleScreen(.quiz, tab: selectedTab, depth: routes.count)
-        case .shop: return VisibleScreen(.shop, tab: selectedTab, depth: routes.count)
         case .subscription: return VisibleScreen(.subscription, tab: selectedTab, depth: routes.count)
         case .appearance: return VisibleScreen(.appearance, tab: selectedTab, depth: routes.count)
         case .transactions: return VisibleScreen(.transactions, tab: selectedTab, depth: routes.count)
-        case .creditHistory: return VisibleScreen(.creditHistory, tab: selectedTab, depth: routes.count)
+        case .credit: return VisibleScreen(.creditHistory, tab: selectedTab, depth: routes.count)
         // Tên màn do trang báo, route không tự ghi (không ghi hai lần).
         case .rewards, .rewardsCart:
             return VisibleScreen(

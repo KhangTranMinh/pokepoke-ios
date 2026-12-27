@@ -25,6 +25,8 @@ public final class PaymentStore {
     public private(set) var isChecking = false
     /// Lần hỏi gần nhất lỗi (mất mạng...).
     public private(set) var checkFailed = false
+    /// Gói đang dùng theo lần đọc gần nhất; nil = chưa biết hoặc không có. Không gọi request riêng.
+    public private(set) var planId: String?
 
     /// Không mua khi: đang tạo, trang đang mở, hoặc giao dịch trước còn đang xử lý / đang được hỏi lần đầu.
     public var canPurchase: Bool {
@@ -73,6 +75,7 @@ public final class PaymentStore {
         purchaseFailure = nil
         isChecking = false
         checkFailed = false
+        planId = nil
         restore()
     }
 
@@ -138,6 +141,11 @@ public final class PaymentStore {
         guard let pending else { return }
         checkout = CheckoutPage(id: pending.paymentId, url: pending.checkoutURL)
         startPolling()
+    }
+
+    /// Màn gói vừa đọc hoặc đổi gói.
+    public func planLoaded(_ subscription: Subscription?) {
+        planId = subscription.flatMap { $0.status == .expired ? nil : $0.planId }
     }
 
     public func dismissResult() { result = nil }

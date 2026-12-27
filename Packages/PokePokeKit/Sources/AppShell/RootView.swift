@@ -180,13 +180,9 @@ public struct RootView: View {
         switch route {
         case .details(let id): DetailsView(viewModel: container.makeDetailsViewModel(pokemonId: id))
         case .sessions: SessionsView(viewModel: container.makeSessionsViewModel())
-        case .creditHistory:
-            CreditHistoryView(viewModel: container.makeCreditHistoryViewModel(), openTransactions: openTransactions)
+        case .credit:
+            CreditPage(credit: container.makeCreditViewModel(), topUp: container.makeTopUpViewModel())
         case .quiz: QuizView(viewModel: container.makeQuizViewModel())
-        case .shop:
-            ShopView(
-                viewModel: container.makeShopViewModel(), openTransactions: openTransactions,
-                openSubscription: { container.router.push(.subscription) })
         case .subscription:
             SubscriptionView(viewModel: container.makeSubscriptionViewModel(), openTransactions: openTransactions)
         case .transactions: TransactionsView(viewModel: container.makeTransactionsViewModel())

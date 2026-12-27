@@ -54,34 +54,46 @@ public final class ProfileViewModel {
     }
 
     public var session: Session? { sessionStore.session }
-    /// Hàng Credit: đã đăng nhập và cờ `credit_balance` bật.
-    public var showsCredit: Bool { sessionStore.isLoggedIn && featureFlags.isEnabled(.creditBalance) }
-    public var creditBalance: Int? { credit.balance }
-    public var isCreditStale: Bool { credit.isStale }
+    /// Hàng Credit: đã đăng nhập và cờ `credit_balance` hoặc `topup` bật.
+    public var showsCredit: Bool {
+        sessionStore.isLoggedIn && (featureFlags.isEnabled(.creditBalance) || featureFlags.isEnabled(.topup))
+    }
+    /// Số dư chỉ hiện khi cờ `credit_balance` bật.
+    public var showsBalance: Bool { sessionStore.isLoggedIn && featureFlags.isEnabled(.creditBalance) }
+    public var creditBalance: Int? { showsBalance ? credit.balance : nil }
+    public var isCreditStale: Bool { showsBalance && credit.isStale }
 
-    /// Mỗi lần mở màn Me (api.md §14.3). Hàng đang ẩn thì không gọi.
+    /// Mỗi lần mở màn Me (api.md §14.3). Số dư đang ẩn thì không gọi.
     public func refreshCredit() async {
-        guard showsCredit else { return }
+        guard showsBalance else { return }
         await credit.refresh()
     }
 
-    public func openCredit() { router.push(.creditHistory) }
+    public func openCredit() { router.push(.credit) }
 
-    /// Hàng cửa hàng và Lịch sử giao dịch: đã đăng nhập và cờ `topup` hoặc `subscription` bật.
-    public var shopEntry: ShopEntry? {
-        guard sessionStore.isLoggedIn else { return nil }
-        return switch (featureFlags.isEnabled(.topup), featureFlags.isEnabled(.subscription)) {
-        case (true, true): .all
-        case (true, false): .credits
-        case (false, true): .subscription
-        case (false, false): nil
+    /// Hàng "Gói thành viên": đã đăng nhập và cờ `subscription` bật.
+    public var showsSubscription: Bool { sessionStore.isLoggedIn && featureFlags.isEnabled(.subscription) }
+    /// Tên gói đang dùng nếu app đã biết.
+    public var planName: String? {
+        switch payments.planId {
+        case SubscriptionPlan.monthly: L10n.string("shop_plan_monthly")
+        case SubscriptionPlan.yearly: L10n.string("shop_plan_yearly")
+        default: nil
         }
     }
-    public var showsShop: Bool { shopEntry != nil }
-    public var hasPendingPayment: Bool { payments.pending != nil }
-    /// Chỉ có gói thì vào thẳng màn gói; có nạp credit thì vào cửa hàng (có hàng dẫn sang gói).
-    public func openShop() { router.push(shopEntry == .subscription ? .subscription : .shop) }
+    public func openSubscription() { router.push(.subscription) }
+
+    /// Hàng "Lịch sử thanh toán": đã đăng nhập và cờ `topup` hoặc `subscription` bật.
+    public var showsPayments: Bool {
+        sessionStore.isLoggedIn && (featureFlags.isEnabled(.topup) || featureFlags.isEnabled(.subscription))
+    }
     public func openTransactions() { router.push(.transactions) }
+
+    /// Thanh toán mua gói đang chờ: nhắc ở hàng gói; còn lại là nạp credit, nhắc ở hàng Credit.
+    public var hasPendingPlan: Bool {
+        payments.pending.map { [SubscriptionPlan.monthly, SubscriptionPlan.yearly].contains($0.productId) } ?? false
+    }
+    public var hasPendingTopUp: Bool { payments.pending != nil && !hasPendingPlan }
 
     /// Hàng "Avatar & giao diện": đã đăng nhập và cờ `appearance` bật.
     public var showsAppearance: Bool { sessionStore.isLoggedIn && featureFlags.isEnabled(.appearance) }

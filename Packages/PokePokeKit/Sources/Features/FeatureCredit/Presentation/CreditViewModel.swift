@@ -1,11 +1,12 @@
 import AuthDomain
 import CreditDomain
+import FlagDomain
 import Observation
 import Types
 
-/// Lịch sử credit, phân trang theo cursor (api.md §14.2).
+/// Trang Credit: số dư và lịch sử phân trang theo cursor (api.md §14). Phần nạp có ViewModel riêng.
 @MainActor @Observable
-public final class CreditHistoryViewModel {
+public final class CreditViewModel {
     public enum Phase: Equatable {
         case loading
         case loaded
@@ -22,6 +23,8 @@ public final class CreditHistoryViewModel {
     public var isLoadingMore: Bool { pageRequest != nil }
 
     @ObservationIgnored private let repository: any CreditRepository
+    private let credit: CreditStore
+    private let featureFlags: FeatureFlagsStore
     @ObservationIgnored private let session: SessionStore
     /// Màn thuộc về user này; đổi user thì mọi kết quả tới sau bị bỏ.
     @ObservationIgnored private let owner: String?
@@ -30,15 +33,32 @@ public final class CreditHistoryViewModel {
     /// Trang đang tải; nil = không tải. Danh sách được thay mới → nil, kết quả trang cũ bị bỏ.
     private var pageRequest: Int?
 
-    public init(repository: any CreditRepository, session: SessionStore) {
+    public init(
+        repository: any CreditRepository, credit: CreditStore, featureFlags: FeatureFlagsStore, session: SessionStore
+    ) {
         self.repository = repository
+        self.credit = credit
+        self.featureFlags = featureFlags
         self.session = session
         owner = session.session?.userId
     }
 
     private var isOwnerCurrent: Bool { session.session?.userId == owner }
 
-    /// `.task`, Retry, `.refreshable`: tải trang đầu.
+    /// Cờ `credit_balance` che cả số dư và lịch sử.
+    public var showsBalance: Bool { featureFlags.isEnabled(.creditBalance) }
+    public var balance: Int? { credit.balance }
+    public var isBalanceStale: Bool { credit.isStale }
+
+    /// `.task`, `.refreshable`: số dư và trang đầu của lịch sử.
+    public func start() async {
+        guard showsBalance else { return }
+        async let balance: Void = credit.refresh()
+        await load()
+        await balance
+    }
+
+    /// Retry, sau khi nạp xong: tải trang đầu.
     public func load() async {
         reloadCount += 1
         let current = reloadCount

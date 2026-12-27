@@ -2899,12 +2899,12 @@ Hợp đồng server: api.md §19.1, §19.2, §19.4.
 
 | Chỗ | Nội dung |
 |---|---|
-| `Domain/…/AppScreen` | thêm `shop` (giá trị gửi server `store`), `transactions` |
+| `Domain/…/AppScreen` | thêm `transactions` (I37 bỏ `store`: trang Credit ghi `credit_history`) |
 | `Domain` | `CreditPack`, `ShopCatalog`, `Payment`, `PaymentStatus` (`isFinal`), `PaymentFailure`, `PaymentCheckout`, `PendingPayment`, `ShopTransaction` (`creditChange`), `TransactionKind`, `TransactionPage`; `ShopRepository` |
 | `ShopData/ShopRepositoryImpl` | `GET v1/store`, `POST v1/payments`, `GET v1/payments/{id}`, `GET v1/me/transactions`; thanh toán đang chờ ở UserDefaults (`shop.pending_payment`) |
 | `ShopDomain/PaymentStore` | `pending`, `latest`, `result`, `checkout`, `canPurchase`; `purchase(productId:)`, `retryPurchase()`, `openPage()`, `pageClosed()`, `refresh()`, `userChanged()` |
 | `FeatureShop` | `ShopViewModel` / `ShopView`, `CheckoutView` (SFSafariViewController), `TransactionsViewModel` / `TransactionsView` |
-| `Navigation` | `Route.shop` (cần đăng nhập, cờ `topup`), `Route.transactions` (cần đăng nhập, không cờ); deeplink `store` → tab Me + `[.shop]`; `Router.signedOut()` gỡ cả hai |
+| `Navigation` | `Route.credit` (I37; cần đăng nhập, cờ `credit_balance` hoặc `topup`), `Route.transactions` (cần đăng nhập, không cờ); deeplink `me/credit` → tab Me + `[.credit]`; `Router.signedOut()` gỡ cả hai |
 | `AppShell` | `AppContainer.init(..., repositories:, paymentSleep:)`, `payments`, `makeShopViewModel()`, `makeTransactionsViewModel()`; `RootView` giữ sheet thanh toán |
 
 I32 thêm: `ShopCatalog.plans` / `.benefits` (`SubscriptionPlan`, `PlanBenefit`); `ShopRepository.subscription()`, `cancelSubscription()`, `resumeSubscription()`, `changePlan(to:)` trả `Subscription?`; mua gói qua `PaymentStore.purchase(productId:)` (`409 subscription_exists` đến ở `purchaseFailure`, `canRetry == false`, `dismissFailure()`); `Route.subscription` (cờ `subscription`, deeplink `store/subscription`), `ScreenName.subscription`; `AppContainer.makeSubscriptionViewModel()`.

@@ -16,7 +16,7 @@ public struct ExploreCard: Identifiable, Equatable, Sendable {
     }
 
     /// Thẻ ẩn khi cờ của màn đích tắt.
-    public func isVisible(isEnabled: (AppFeature) -> Bool) -> Bool { route.feature.map(isEnabled) ?? true }
+    public func isVisible(isEnabled: (AppFeature) -> Bool) -> Bool { route.features.isEmpty || route.features.contains(where: isEnabled) }
 
     /// Thẻ theo thứ tự hiển thị; thêm tính năng = thêm một dòng ở đây (quiz: I27, kho quà: I29, bộ sưu tập: I30).
     public static let all: [ExploreCard] = [

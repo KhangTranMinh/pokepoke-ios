@@ -109,19 +109,19 @@ import UIKit
         let actions = container.makeRewardsPageActions()
         actions.close()
         #expect(container.router.explorePath.isEmpty)
-        container.router.show(.creditHistory, in: .explore)
+        container.router.show(.credit, in: .explore)
         actions.close()
-        #expect(container.router.explorePath == [.creditHistory])
+        #expect(container.router.explorePath == [.credit])
     }
 
-    @Test("top up pushes the shop over the page, so Back returns to it")
+    @Test("top up pushes the Credit page over the page, so Back returns to it")
     func topup() throws {
         let container = try container()
         try open(container, "rewards")
         let actions = container.makeRewardsPageActions()
         actions.openTopup()
         actions.openTopup()
-        #expect(container.router.explorePath == [.rewards, .shop])
+        #expect(container.router.explorePath == [.rewards, .credit])
     }
 
     @Test("top up with the flag off stays on the page and says so")
@@ -196,7 +196,7 @@ import UIKit
         actions.screenViewed("home")
         #expect(container.router.visibleScreen.screen == .cart)
         actions.openTopup()
-        #expect(container.router.visibleScreen.screen == .shop)
+        #expect(container.router.visibleScreen.screen == .creditHistory)
         container.router.explorePath.removeLast()
         #expect(container.router.visibleScreen.screen == .cart)
         actions.close()

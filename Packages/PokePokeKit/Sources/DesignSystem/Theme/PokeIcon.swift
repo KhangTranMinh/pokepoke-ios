@@ -12,7 +12,7 @@ public enum PokeIcon: CaseIterable, Sendable {
 
     var source: Source {
         switch self {
-        case .credit: .asset("coin")
+        case .credit: .asset("pokeball")
         case .chatbot: .asset("robot")
         case .subscription: .symbol("star")
         case .transactions:

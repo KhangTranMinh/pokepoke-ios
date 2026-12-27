@@ -26,30 +26,27 @@ let previewTransactions = [
         credits: 300, createdAt: Date(timeIntervalSince1970: 1_798_000_000)),
 ]
 
-private func shop(_ state: ShopContent.State) -> some View {
-    NavigationStack {
-        ShopContent(state: state, actions: .init()).navigationTitle(L10n.string("shop_title"))
-    }
+private func topUp(_ state: TopUpContent.State) -> some View {
+    List { TopUpContent(state: state, actions: .init()) }
 }
 
-#Preview("Shop") { shop(.init(balance: 20, packs: previewPacks)) }
-#Preview("Shop unfinished dark") {
-    shop(
+#Preview("Top up") { topUp(.init(packs: previewPacks)) }
+#Preview("Top up unfinished dark") {
+    topUp(
         .init(
-            balance: 20, packs: previewPacks,
+            packs: previewPacks,
             payment: .init(
                 pending: previewPending,
                 latest: Payment(
                     id: "p1", productId: "credit_300", amountVnd: 25000, status: .pending,
-                    lastFailure: .cardDeclined)),
-            showsSubscription: true)
+                    lastFailure: .cardDeclined)))
     )
     .preferredColorScheme(.dark)
 }
-#Preview("Shop succeeded large text") {
-    shop(
+#Preview("Top up succeeded large text") {
+    topUp(
         .init(
-            balance: 320, packs: previewPacks,
+            packs: previewPacks,
             payment: .init(
                 result: Payment(
                     id: "p1", productId: "credit_300", amountVnd: 25000, status: .succeeded, creditBalance: 320)))

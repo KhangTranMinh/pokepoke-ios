@@ -3,9 +3,9 @@ import SwiftUI
 
 /// Thẻ của I27 / I29, chỉ để xem trước.
 private let previewCards = [
-    ExploreCard(id: "quiz", route: .creditHistory, systemImage: "questionmark.circle"),
-    ExploreCard(id: "rewards", route: .creditHistory, systemImage: "gift"),
-    ExploreCard(id: "collection", route: .creditHistory, systemImage: "rectangle.stack"),
+    ExploreCard(id: "quiz", route: .credit, systemImage: "questionmark.circle"),
+    ExploreCard(id: "rewards", route: .credit, systemImage: "gift"),
+    ExploreCard(id: "collection", route: .credit, systemImage: "rectangle.stack"),
 ]
 
 #Preview("Explore") {

@@ -8,8 +8,8 @@ import Types
 
 @testable import FeatureExplore
 
-/// Thẻ giả trên route đang có: `.creditHistory` cần đăng nhập và nằm sau cờ `credit_balance`.
-private let quiz = ExploreCard(id: "quiz", route: .creditHistory, systemImage: "questionmark.circle")
+/// Thẻ giả trên route đang có: `.credit` cần đăng nhập và nằm sau cờ `credit_balance`.
+private let quiz = ExploreCard(id: "quiz", route: .credit, systemImage: "questionmark.circle")
 
 @MainActor private struct Fixture {
     let router: Router
@@ -62,7 +62,7 @@ private let quiz = ExploreCard(id: "quiz", route: .creditHistory, systemImage: "
     #expect(!test.viewModel.showsLoginHint)
     test.viewModel.open(quiz)
     test.viewModel.open(quiz)
-    #expect(test.router.explorePath == [.creditHistory])
+    #expect(test.router.explorePath == [.credit])
     #expect(!test.router.isLoginPresented)
 }
 

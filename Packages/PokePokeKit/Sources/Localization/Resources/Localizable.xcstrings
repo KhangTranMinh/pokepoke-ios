@@ -698,6 +698,23 @@
         }
       }
     },
+    "credit_balance_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your credits"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Credit của bạn"
+          }
+        }
+      }
+    },
     "credit_history_empty": {
       "extractionState": "manual",
       "localizations": {
@@ -881,6 +898,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quà chào mừng"
+          }
+        }
+      }
+    },
+    "credit_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Credit"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Credit"
+          }
+        }
+      }
+    },
+    "credit_topup_section": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top up"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nạp credit"
           }
         }
       }
@@ -2778,7 +2829,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Credits"
+            "value": "Credit"
           }
         },
         "vi": {
@@ -3010,6 +3061,23 @@
         }
       }
     },
+    "profile_payment_pending": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A payment is waiting"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có thanh toán đang chờ"
+          }
+        }
+      }
+    },
     "profile_promotions": {
       "extractionState": "manual",
       "localizations": {
@@ -3197,57 +3265,6 @@
         }
       }
     },
-    "profile_shop": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buy credits"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nạp credit"
-          }
-        }
-      }
-    },
-    "profile_shop_all": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Credits & subscription"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nạp credit & gói"
-          }
-        }
-      }
-    },
-    "profile_shop_pending": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A payment is waiting"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Có thanh toán đang chờ"
-          }
-        }
-      }
-    },
     "profile_subscription": {
       "extractionState": "manual",
       "localizations": {
@@ -3260,7 +3277,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gói subscription"
+            "value": "Gói thành viên"
           }
         }
       }
@@ -3673,23 +3690,6 @@
         }
       }
     },
-    "shop_balance": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your credits"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Credit của bạn"
-          }
-        }
-      }
-    },
     "shop_canceled": {
       "extractionState": "manual",
       "localizations": {
@@ -3945,23 +3945,6 @@
         }
       }
     },
-    "shop_packs": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Credit packs"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gói credit"
-          }
-        }
-      }
-    },
     "shop_plan_monthly": {
       "extractionState": "manual",
       "localizations": {
@@ -4094,23 +4077,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thanh toán thành công"
-          }
-        }
-      }
-    },
-    "shop_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buy credits"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nạp credit"
           }
         }
       }
@@ -4773,7 +4739,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gói subscription"
+            "value": "Gói thành viên"
           }
         }
       }
@@ -4835,13 +4801,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No transactions yet"
+            "value": "No payments yet"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chưa có giao dịch nào"
+            "value": "Chưa có thanh toán nào"
           }
         }
       }
@@ -4954,13 +4920,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Transaction history"
+            "value": "Payment history"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lịch sử giao dịch"
+            "value": "Lịch sử thanh toán"
           }
         }
       }

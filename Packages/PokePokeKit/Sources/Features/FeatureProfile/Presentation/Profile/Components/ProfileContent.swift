@@ -3,18 +3,6 @@ import DesignSystem
 import Localization
 import SwiftUI
 
-/// Nội dung hàng Credit; nil ở `ProfileContent` = ẩn.
-struct CreditSummary {
-    let balance: Int?
-    let isStale: Bool
-}
-
-/// Hàng cửa hàng và lịch sử giao dịch; nil ở `ProfileContent` = ẩn.
-struct ShopRows {
-    var entry: ShopEntry = .credits
-    let hasPending: Bool
-}
-
 /// Công tắc tin khuyến khích; nil ở `ProfileContent` = ẩn.
 struct PromotionsRow {
     /// nil = chưa biết: công tắc khóa.
@@ -38,9 +26,10 @@ struct ProfileContent: View {
     let openLanguageSettings: () -> Void
     var credit: CreditSummary? = nil
     var openCredit: () -> Void = {}
-    var shop: ShopRows? = nil
-    var openShop: () -> Void = {}
-    var openTransactions: () -> Void = {}
+    var subscription: SubscriptionSummary? = nil
+    var openSubscription: () -> Void = {}
+    /// nil = ẩn hàng.
+    var openTransactions: (() -> Void)? = nil
     var sharesUsageData: Binding<Bool> = .constant(true)
     var promotions: PromotionsRow? = nil
     @Binding var isConfirmingLogout: Bool
@@ -79,22 +68,25 @@ struct ProfileContent: View {
                     .padding(.vertical, 4)
                 }
             }
-            if credit != nil || shop != nil {
+            if credit != nil || subscription != nil || openTransactions != nil {
                 Section {
                     if let credit {
                         Button(action: openCredit) { CreditRow(credit: credit) }
                             .foregroundStyle(.primary)
                             .accessibilityIdentifier("profile_credit")
                     }
-                    if let shop {
-                        Button(action: openShop) {
+                    if let subscription {
+                        Button(action: openSubscription) {
                             LinkRow(
-                                title: L10n.string(shop.entry.titleKey),
-                                detail: shop.hasPending ? L10n.string("profile_shop_pending") : nil
-                            ) { ShopEntryIcon(entry: shop.entry) }
+                                title: L10n.string("profile_subscription"),
+                                detail: subscription.hasPending
+                                    ? L10n.string("profile_payment_pending") : subscription.planName
+                            ) { PokeIconView(.subscription) }
                         }
                         .foregroundStyle(.primary)
-                        .accessibilityIdentifier("profile_shop")
+                        .accessibilityIdentifier("profile_subscription")
+                    }
+                    if let openTransactions {
                         Button(action: openTransactions) {
                             LinkRow(title: L10n.string("transactions_title")) { PokeIconView(.transactions) }
                         }

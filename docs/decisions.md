@@ -217,3 +217,10 @@
 | 2026-12-27 | I36 | Dòng "mô phỏng": `navigationSubtitle` trên iOS 26+; iOS cũ hơn và chữ cỡ accessibility là dòng ghim riêng | API chỉ có từ 26 và cắt cụt ở chữ lớn |
 | 2026-12-27 | I36 | Thẻ Explore gọn (ô icon 48 pt, nút rộng theo chữ). Đo ở iPhone 17: ba thẻ cao 408 (vi) / 421 pt (en), đáy thẻ cuối 576, nút chat bắt đầu ở 727. Máy cao 667 pt: chưa đo trên máy, ước còn khoảng 386–502 pt nên có thể phải cuộn một chút khi có nút chat | Ba thẻ vừa một màn |
 | 2026-12-27 | I36 | Chưa build được cho máy thật (`PokePokeRewards` chỉ có slice simulator): để sau | User quyết |
+| 2026-12-27 | I37 | Mua credit nằm trong trang Credit; bỏ màn nạp. Mua gói tách riêng | Credit là số dư để tiêu, gói là quyền lợi (user quyết) |
+| 2026-12-27 | I37 | Ghép trang ở `AppShell` (`CreditPage`): `FeatureCredit` vẽ số dư + lịch sử và nhận phần nạp qua slot; `FeatureShop` giữ thanh toán; mỗi bên một ViewModel | Feature không import Presentation của feature khác |
+| 2026-12-27 | I37 | `Route.features`: mở được khi một trong các cờ bật | Trang Credit sống khi `credit_balance` hoặc `topup` bật |
+| 2026-12-27 | I37 | Bỏ deeplink `store`, `store/subscription` (thành link lạ) và tên màn `store`; thêm `me/subscription` | User quyết; app chưa phát hành |
+| 2026-12-27 | I37 | Tên gói ở Me lấy từ lần đọc gói gần nhất trong bộ nhớ (`PaymentStore.planId`), không lưu máy, không gọi thêm | Chỉ hiện khi đã biết |
+| 2026-12-27 | I37 | Cả hai cờ của hàng Credit tắt mà còn nạp dở: Me không nhắc (màn gói vẫn hiện được thanh toán) | Hàng đang ẩn |
+| 2026-12-27 | I37 | Icon credit: Poké Ball vector (cùng path Android), luôn vàng `#A87200` / `#FFC72C`, tô ngay trong `PokeIconView`; thay đồng xu của I36 | User quyết; test tương phản ≥ 3:1 cả bộ màu theo hệ |
