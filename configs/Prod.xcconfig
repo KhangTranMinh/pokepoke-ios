@@ -18,3 +18,5 @@ EXCLUDED_SOURCE_FILE_NAMES = */App/DebugTool/* */App/DebugTool/*/*
 
 // App icon (I18.1): scripts/make-icons.swift.
 ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+// Icon phụ (I34, api.md §20): app đổi giữa icon chính và các icon này.
+ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = AppIcon-Fire AppIcon-Water AppIcon-Electric AppIcon-Dragon

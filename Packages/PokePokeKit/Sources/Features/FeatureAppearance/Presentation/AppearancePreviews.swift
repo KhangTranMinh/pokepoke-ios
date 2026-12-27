@@ -17,10 +17,19 @@ let previewThemeChoices =
         AppearanceChoice(itemId: $0, isCurrent: false, isWaiting: false, lockedPlan: "yearly")
     }
 
+let previewIconChoices =
+    [AppearanceChoice(itemId: nil, isCurrent: true, isWaiting: false, lockedPlan: nil)]
+    + ["fire", "water"].map { AppearanceChoice(itemId: $0, isCurrent: false, isWaiting: false, lockedPlan: nil) }
+    + ["electric", "dragon"].map {
+        AppearanceChoice(itemId: $0, isCurrent: false, isWaiting: false, lockedPlan: "yearly")
+    }
+
 private func screen(theme: PokeTheme) -> some View {
     NavigationStack {
         AppearanceContent(
-            state: .init(name: "Ash", frame: .basic, frames: previewFrameChoices, themes: previewThemeChoices),
+            state: .init(
+                name: "Ash", frame: .basic, frames: previewFrameChoices, themes: previewThemeChoices,
+                icons: previewIconChoices),
             actions: .init()
         )
         .navigationTitle(L10n.string("appearance_title"))

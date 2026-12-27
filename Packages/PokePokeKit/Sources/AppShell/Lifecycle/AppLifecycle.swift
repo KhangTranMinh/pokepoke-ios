@@ -18,6 +18,7 @@ final class AppLifecycle {
     private let session: SessionStore
     private let payments: PaymentStore
     private let appearance: AppearanceStore
+    private let appIcon: AppIconStore
     private let update: AppUpdateStore
     private let featureFlags: FeatureFlagsStore
     private let events: EventTracker
@@ -30,7 +31,7 @@ final class AppLifecycle {
 
     init(
         config: AppConfig, settings: AppSettings, session: SessionStore, payments: PaymentStore,
-        appearance: AppearanceStore, update: AppUpdateStore, featureFlags: FeatureFlagsStore, events: EventTracker,
+        appearance: AppearanceStore, appIcon: AppIconStore, update: AppUpdateStore, featureFlags: FeatureFlagsStore, events: EventTracker,
         heartbeat: HeartbeatScheduler,
         notificationPermission: any NotificationPermission, backgroundTasks: any BackgroundTaskRunner,
         device: DeviceEnvironment
@@ -40,6 +41,7 @@ final class AppLifecycle {
         self.session = session
         self.payments = payments
         self.appearance = appearance
+        self.appIcon = appIcon
         self.update = update
         self.featureFlags = featureFlags
         self.events = events
@@ -64,15 +66,21 @@ final class AppLifecycle {
     /// RootView gọi khi scene `.active` (cả lúc mở app); mỗi việc một `Task`, không chờ nhau.
     func enterForeground() {
         events.enterForeground()
+        appIcon.becameActive()
+        Task { await appIcon.sync() }
         Task { await sendHeartbeatIfNeeded() }
         Task { await featureFlags.refreshIfStale() }
         Task { await payments.refresh() }
         Task { await appearance.refresh() }
     }
 
+    /// Scene `.inactive`: chưa xuống nền nhưng không đổi icon lúc này.
+    func resignActive() { appIcon.resignedActive() }
+
     /// Xuống nền: gửi sự kiện, xin thêm thời gian để request kịp xong.
     func enterBackground() {
         events.enterBackground()
+        appIcon.enteredBackground()
         let events = events
         backgroundTasks.run { await events.flush() }
     }

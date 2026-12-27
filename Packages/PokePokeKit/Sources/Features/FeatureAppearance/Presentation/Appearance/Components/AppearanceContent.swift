@@ -10,6 +10,7 @@ struct AppearanceContent: View {
         var frame: AvatarFrame?
         var frames: [AppearanceChoice] = []
         var themes: [AppearanceChoice] = []
+        var icons: [AppearanceChoice] = []
         var canOpenSubscription = true
         var isSaving = false
     }
@@ -18,6 +19,7 @@ struct AppearanceContent: View {
         var pickAvatar: () -> Void = {}
         var selectFrame: (AppearanceChoice) -> Void = { _ in }
         var selectTheme: (AppearanceChoice) -> Void = { _ in }
+        var selectIcon: (AppearanceChoice) -> Void = { _ in }
     }
 
     let state: State
@@ -60,6 +62,20 @@ struct AppearanceContent: View {
                         Circle().fill(PokeTheme(id: choice.itemId).primary).frame(width: 28, height: 28)
                     }
                     .accessibilityIdentifier("appearance_theme_\(choice.itemId ?? "default")")
+                }
+            }
+            if !state.icons.isEmpty {
+                Section(L10n.string("appearance_icons")) {
+                    ForEach(state.icons) { choice in
+                        ChoiceRow(
+                            title: themeTitle(choice.itemId), choice: choice,
+                            canOpenSubscription: state.canOpenSubscription, isDisabled: state.isSaving,
+                            action: { actions.selectIcon(choice) }
+                        ) {
+                            AppIconPreview(iconId: choice.itemId)
+                        }
+                        .accessibilityIdentifier("appearance_icon_\(choice.itemId ?? "default")")
+                    }
                 }
             }
         }

@@ -38,6 +38,7 @@ public final class AppContainer {
     public let events: EventTracker
     public let payments: PaymentStore
     public let appearance: AppearanceStore
+    let appIcon: AppIconStore
     let lifecycle: AppLifecycle
     public let links: LinkOpener
     /// Client thật, cho trang nhúng gọi API thay (RewardsHost). Chỉ `live` gán; test dựng container bằng fake thì nil.
@@ -68,6 +69,7 @@ public final class AppContainer {
         notificationPermission: any NotificationPermission,
         usageSessionId: UsageSessionID = UsageSessionID(),
         backgroundTasks: any BackgroundTaskRunner = LiveBackgroundTaskRunner(),
+        iconSwitcher: any AppIconSwitcher = LiveAppIconSwitcher(),
         eventsNow: @escaping @Sendable () -> Date = Date.init,
         featureFlagsNow: @escaping @Sendable () -> Date = Date.init,
         heartbeatNow: @escaping @Sendable () -> Date = Date.init,
@@ -99,6 +101,11 @@ public final class AppContainer {
             isEnabled: { flags.isEnabled(.appearance) })
         self.appearance = appearance
         payments.onPlanPayment = { Task { await appearance.refresh() } }
+        let appIcon = AppIconStore(
+            switcher: iconSwitcher, appearance: appearance, isSignedIn: { session.isLoggedIn },
+            isEnabled: { flags.isEnabled(.appearance) })
+        self.appIcon = appIcon
+        appearance.onChange = { Task { await appIcon.sync() } }
         let events = EventTracker(
             repository: repositories.events, sessionId: usageSessionId,
             availability: {
@@ -116,7 +123,7 @@ public final class AppContainer {
         self.router = router
         lifecycle = AppLifecycle(
             config: config, settings: settings, session: session, payments: payments, appearance: appearance,
-            update: update,
+            appIcon: appIcon, update: update,
             featureFlags: flags, events: events, heartbeat: heartbeat,
             notificationPermission: notificationPermission, backgroundTasks: backgroundTasks, device: device)
         links = LinkOpener(config: config, google: google, router: router, events: events)

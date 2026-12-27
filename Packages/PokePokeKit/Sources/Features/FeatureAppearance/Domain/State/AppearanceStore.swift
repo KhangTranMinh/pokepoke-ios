@@ -16,6 +16,11 @@ public final class AppearanceStore {
     public var themeId: String? { appearance?.effective.themeId }
     public var frameId: String? { appearance?.effective.frameId }
     public var avatarImageURL: URL? { appearance?.avatarImageURL }
+    /// Chỉ bản server đã trả trong lần chạy này (không phải bản lưu).
+    public var confirmed: Appearance? { isConfirmed ? appearance : nil }
+    /// Có bản mới hoặc đổi user.
+    @ObservationIgnored public var onChange: (@MainActor () -> Void)?
+    @ObservationIgnored private var isConfirmed = false
 
     @ObservationIgnored private let repository: any AppearanceRepository
     @ObservationIgnored private let currentUserId: @MainActor () -> String?
@@ -41,7 +46,9 @@ public final class AppearanceStore {
     public func userChanged() {
         userGeneration += 1
         revision += 1
+        isConfirmed = false
         restore()
+        onChange?()
     }
 
     /// Mở app, vào foreground, gói đổi, mở màn. Lỗi: giữ bản đang có, trả lỗi để màn chọn hiện.
@@ -87,7 +94,9 @@ public final class AppearanceStore {
     private func apply(_ value: Appearance) {
         guard let userId else { return }
         latest = value
+        isConfirmed = true
         repository.saveAppearance(value, userId: userId)
+        onChange?()
     }
 
     private func restore() {

@@ -60,6 +60,7 @@ public struct RootView: View {
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .background { container.lifecycle.enterBackground() }
             if phase == .active { container.lifecycle.enterForeground() }
+            if phase == .inactive { container.lifecycle.resignActive() }
         }
         .onChange(of: container.session.session?.userId) { _, _ in
             Task { await container.lifecycle.sendHeartbeatIfNeeded() }

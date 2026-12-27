@@ -19,11 +19,15 @@ private let options = (
     themes: [
         AppearanceOption(id: "fire", requiredPlan: "monthly"), AppearanceOption(id: "dragon", requiredPlan: "yearly"),
         AppearanceOption(id: "shadow", requiredPlan: "yearly"),
+    ],
+    icons: [
+        AppearanceOption(id: "fire", requiredPlan: "monthly"), AppearanceOption(id: "dragon", requiredPlan: "yearly"),
+        AppearanceOption(id: "shadow", requiredPlan: "yearly"),
     ]
 )
 
 private func appearance(selected: AppearanceSelection, effective: AppearanceSelection) -> Appearance {
-    Appearance(selected: selected, effective: effective, frames: options.frames, themes: options.themes)
+    Appearance(selected: selected, effective: effective, frames: options.frames, themes: options.themes, icons: options.icons)
 }
 
 private func monthly(_ status: Subscription.Status = .active) -> Subscription {
@@ -38,8 +42,9 @@ private func monthly(_ status: Subscription.Status = .active) -> Subscription {
     let router: Router
     let store: AppearanceStore
     let viewModel: AppearanceViewModel
+    let switcher: FakeAppIconSwitcher
 
-    init(current: Appearance, subscription: Subscription? = monthly(), plans: Bool = true) {
+    init(current: Appearance, subscription: Subscription? = monthly(), plans: Bool = true, icons: Bool = true) {
         let session = SessionStore(
             auth: FakeAuthRepository(session: Fixtures.session(), token: "t"),
             favourites: FavouritesStore(repository: FakeFavouritesRepository()))
@@ -54,8 +59,13 @@ private func monthly(_ status: Subscription.Status = .active) -> Subscription {
             isLoggedIn: { session.isLoggedIn }, isOnboardingCompleted: { true }, isFeatureEnabled: { _ in true })
         router.selectedTab = .me
         store = AppearanceStore(repository: repository, userId: { session.session?.userId }, isEnabled: { true })
+        switcher = FakeAppIconSwitcher(isSupported: icons)
+        let appIcon = AppIconStore(
+            switcher: switcher, appearance: store, isSignedIn: { true }, isEnabled: { true })
+        appIcon.becameActive()
+        store.onChange = { Task { await appIcon.sync() } }
         viewModel = AppearanceViewModel(
-            store: store, shop: shop, pokemon: FakePokemonRepository(), session: session, featureFlags: flags,
+            store: store, appIcon: appIcon, shop: shop, pokemon: FakePokemonRepository(), session: session, featureFlags: flags,
             router: router)
     }
 
@@ -136,6 +146,26 @@ private func monthly(_ status: Subscription.Status = .active) -> Subscription {
         #expect(test.viewModel.error == nil)
         #expect(test.store.themeId == nil)
         #expect(test.repository.getCalls == 2)
+    }
+
+    @Test("icons are listed like frames and hidden when the device cannot change them", arguments: [true, false])
+    func icons(supported: Bool) async {
+        let test = Setup(current: appearance(selected: .init(), effective: .init()), icons: supported)
+        await test.viewModel.load()
+        #expect(test.viewModel.iconChoices.map(\.itemId) == (supported ? [nil, "fire", "dragon"] : []))
+        #expect(test.viewModel.iconChoices.map(\.lockedPlan) == (supported ? [nil, nil, "yearly"] : []))
+    }
+
+    @Test("choosing an icon saves it, then changes the app icon")
+    func chooseIcon() async throws {
+        let test = Setup(current: appearance(selected: .init(themeId: "fire"), effective: .init(themeId: "fire")))
+        let chosen = AppearanceSelection(themeId: "fire", iconId: "fire")
+        test.repository.enqueueUpdate(.success(.saved(appearance(selected: chosen, effective: chosen))))
+        await test.viewModel.load()
+        await test.viewModel.selectIcon(try #require(test.viewModel.iconChoices.first { $0.itemId == "fire" }))
+        #expect(test.repository.sent == [chosen])
+        for _ in 0..<2000 where test.switcher.calls.isEmpty { try? await Task.sleep(for: .milliseconds(1)) }
+        #expect(test.switcher.calls == [.fire])
     }
 
     @Test("a failed save shows an error")
