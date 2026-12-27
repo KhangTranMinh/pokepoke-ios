@@ -2,50 +2,42 @@ import Localization
 import PaymentDomain
 import SwiftUI
 
+/// Hai dòng: sản phẩm + số tiền; ngày giờ · thẻ + credit đã đổi. Thất bại thêm dòng lý do.
 struct TransactionRow: View {
     let item: PaymentTransaction
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let stacked = typeSize.isAccessibilitySize
-        let layout =
-            stacked
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+        // Chữ cỡ accessibility: xếp dọc, không ô nào bị ép.
+        let line =
+            typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
-        layout {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: transactionKindText(item.kind)).font(.headline)
-                if let product = transactionProductText(item) { Text(verbatim: product) }
-                if item.status == .failed {
-                    Label(failedText, systemImage: "exclamationmark.circle")
-                        .font(.footnote).foregroundStyle(.red)
-                }
-                if let start = item.periodStart, let end = item.periodEnd {
-                    Text(verbatim: "\(dateTimeText(start)) – \(dateTimeText(end))")
-                        .font(.footnote).foregroundStyle(.secondary)
-                }
-                Text(verbatim: footnote).font(.footnote).foregroundStyle(.secondary)
-            }
-            if !stacked { Spacer() }
-            VStack(alignment: stacked ? .leading : .trailing, spacing: 2) {
+        VStack(alignment: .leading, spacing: 2) {
+            line {
+                Text(verbatim: transactionTitle(item)).font(.headline)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Text(verbatim: priceText(item.amountVnd))
                     .font(.headline.monospacedDigit())
                     .foregroundStyle(item.status == .failed ? Color.secondary : Color.primary)
+            }
+            line {
+                Text(verbatim: footnote).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 if let change = item.creditChange {
                     Text(L10n.string("payment_credits", signedText(change)))
-                        .font(.footnote.monospacedDigit())
+                        .monospacedDigit()
                         .foregroundStyle(change > 0 ? Color.green : Color.secondary)
                 }
             }
+            .font(.footnote)
+            if item.status == .failed {
+                Text(verbatim: item.failure.map(paymentFailureText) ?? L10n.string("transactions_failed"))
+                    .font(.footnote).foregroundStyle(.red)
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("transaction_\(item.id)")
-    }
-
-    private var failedText: String {
-        let failed = L10n.string("transactions_failed")
-        return item.failure.map { "\(failed): \(paymentFailureText($0))" } ?? failed
     }
 
     private var footnote: String {

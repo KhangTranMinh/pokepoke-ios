@@ -115,15 +115,15 @@ struct PaymentRepositoryTests {
                     ], "nextCursor": "x+y=" }
                     """#))
         let repository = makeRepository(transport)
-        let page = try await repository.transactions(cursor: nil)
+        let page = try await repository.transactions(type: .subscription, cursor: nil)
         #expect(page.items.map(\.kind) == [.subscriptionRenewal, .refund, .other])
         #expect(page.items.map(\.failure) == [.insufficientFunds, nil, .cardExpired])
         #expect(page.items.map(\.creditChange) == [nil, -300, nil])
         #expect(page.items[0].periodEnd != nil)
-        _ = try await repository.transactions(cursor: page.nextCursor)
+        _ = try await repository.transactions(type: .subscription, cursor: page.nextCursor)
         let queries = transport.requests.compactMap { $0.url?.query(percentEncoded: true) }
-        #expect(queries.first == "limit=20")
-        #expect(queries.last?.removingPercentEncoding == "limit=20&cursor=x+y=")
+        #expect(queries.first == "type=subscription&limit=20")
+        #expect(queries.last?.removingPercentEncoding == "type=subscription&limit=20&cursor=x+y=")
     }
 
     @Test("the pending payment survives a new repository and can be cleared")

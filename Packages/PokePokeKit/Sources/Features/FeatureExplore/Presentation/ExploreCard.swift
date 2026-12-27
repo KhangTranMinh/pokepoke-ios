@@ -2,7 +2,7 @@ import FlagDomain
 import Navigation
 import Types
 
-/// Một lối vào của tab Explore. Text lấy theo `id`: `explore_<id>_title` / `_text` / `_action`.
+/// Một lối vào của tab Explore. Text lấy theo `id`: `explore_<id>_title` / `_text`.
 public struct ExploreCard: Identifiable, Equatable, Sendable {
     public let id: String
     /// Màn mở khi bấm thẻ. Cần đăng nhập hay không và cờ che thẻ đều theo route.

@@ -2901,13 +2901,15 @@ Hợp đồng server: api.md §19.1, §19.2, §19.4.
 
 | Chỗ | Nội dung |
 |---|---|
-| `Domain/…/AppScreen` | thêm `transactions` (I37 bỏ `store`: trang Credit ghi `credit_history`) |
+| `Domain/…/AppScreen` | thêm `transactions` (I37 bỏ `store`; I44: trang Credit ghi `credit`, trang lịch sử ghi `credit_history`) |
 | `Domain` | `CreditPack`, `PaymentCatalog`, `Payment`, `PaymentStatus` (`isFinal`), `PaymentFailure`, `PaymentCheckout`, `PendingPayment`, `PaymentTransaction` (`creditChange`), `TransactionKind`, `TransactionPage`; `PaymentRepository` |
 | `PaymentData/PaymentRepositoryImpl` | `GET v1/payments/products`, `POST v1/payments/orders`, `GET v1/payments/orders/{id}`, `GET v1/payments/transactions`; thanh toán đang chờ ở UserDefaults (`payment.payment`) |
 | `PaymentDomain/PaymentStore` | `pending`, `latest`, `result`, `checkout`, `canPurchase`; `purchase(productId:)`, `retryPurchase()`, `openPage()`, `pageClosed()`, `refresh()`, `userChanged()` |
 | `FeaturePayment` | `TopUpViewModel` / `TopUpSections` (I37), `CheckoutView` (SFSafariViewController), `TransactionsViewModel` / `TransactionsView` |
 | `Navigation` | `Route.credit` (I37; cần đăng nhập, cờ `credit_balance` hoặc `topup`), `Route.transactions` (cần đăng nhập, không cờ); deeplink `me/credit` → tab Me + `[.credit]`; `Router.signedOut()` gỡ cả hai |
 | `AppShell` | `AppContainer.init(..., repositories:, paymentSleep:)`, `payments`, `makePaymentViewModel()`, `makeTransactionsViewModel()`; `RootView` giữ sheet thanh toán |
+
+I44 thêm: `Route.creditHistory` (cần đăng nhập, cờ `credit_balance`; `signedOut()` gỡ), `ScreenName.credit`; `FeatureCredit`: `CreditHistoryViewModel` / `CreditHistoryView` (`CreditViewModel` chỉ còn số dư); `TransactionFilter`, `PaymentRepository.transactions(type:cursor:)`; `AppContainer.makeCreditHistoryViewModel()`, `makeTransactionsViewModel(filter:)`.
 
 I32 thêm: `PaymentCatalog.plans` / `.benefits` (`SubscriptionPlan`, `PlanBenefit`); `PaymentRepository.subscription()`, `cancelSubscription()`, `resumeSubscription()`, `changePlan(to:)` trả `Subscription?`; mua gói qua `PaymentStore.purchase(productId:)` (`409 subscription_exists` đến ở `purchaseFailure`, `canRetry == false`, `dismissFailure()`); `Route.subscription` (cờ `subscription`, deeplink `store/subscription`), `ScreenName.subscription`; `AppContainer.makeSubscriptionViewModel()`.
 

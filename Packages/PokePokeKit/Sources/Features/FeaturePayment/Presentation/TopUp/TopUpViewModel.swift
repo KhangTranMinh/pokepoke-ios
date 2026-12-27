@@ -41,7 +41,6 @@ public final class TopUpViewModel {
     public var isShown: Bool {
         showsPacks || payments.pending != nil || payments.result != nil || payments.purchaseFailure != nil
     }
-    public var succeededPaymentId: String? { payments.result?.status == .succeeded ? payments.result?.id : nil }
 
     /// Mở trang, kéo làm mới: giao dịch đang chờ và danh sách gói.
     public func start() async {

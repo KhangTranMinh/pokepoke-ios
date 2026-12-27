@@ -56,6 +56,7 @@ private func topUp(_ state: TopUpContent.State) -> some View {
 #Preview("Transactions") {
     TransactionList(items: previewTransactions, nextCursor: nil, loadMoreError: nil, loadMore: {}, retry: {})
 }
+#Preview("Transaction filter") { TransactionFilterPicker(selected: .constant(.topup)) }
 #Preview("Transactions dark large text") {
     TransactionList(items: previewTransactions, nextCursor: "c", loadMoreError: .noConnection, loadMore: {}, retry: {})
         .preferredColorScheme(.dark)

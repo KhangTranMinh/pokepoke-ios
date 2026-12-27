@@ -3,7 +3,7 @@ import Observation
 import PaymentDomain
 import Types
 
-/// Lịch sử giao dịch, phân trang theo cursor (api.md §19.4).
+/// Một phần của lịch sử giao dịch (`filter`), phân trang theo cursor (api.md §19.4).
 @MainActor @Observable
 public final class TransactionsViewModel {
     public enum Phase: Equatable {
@@ -21,6 +21,8 @@ public final class TransactionsViewModel {
 
     public var isLoadingMore: Bool { pageRequest != nil }
 
+    public let filter: TransactionFilter
+
     @ObservationIgnored private let repository: any PaymentRepository
     @ObservationIgnored private let session: SessionStore
     /// Màn thuộc về user này; đổi user thì mọi kết quả tới sau bị bỏ.
@@ -30,7 +32,8 @@ public final class TransactionsViewModel {
     /// Trang đang tải; nil = không tải. Danh sách được thay mới → nil, kết quả trang cũ bị bỏ.
     private var pageRequest: Int?
 
-    public init(repository: any PaymentRepository, session: SessionStore) {
+    public init(filter: TransactionFilter, repository: any PaymentRepository, session: SessionStore) {
+        self.filter = filter
         self.repository = repository
         self.session = session
         owner = session.session?.userId
@@ -38,12 +41,18 @@ public final class TransactionsViewModel {
 
     private var isOwnerCurrent: Bool { session.session?.userId == owner }
 
-    /// `.task`, Retry, `.refreshable`: tải trang đầu.
+    /// `.task` của phần đang chọn: lần đầu được xem mới tải.
+    public func loadIfNeeded() async {
+        guard phase == .loading else { return }
+        await load()
+    }
+
+    /// Retry, `.refreshable`: tải trang đầu.
     public func load() async {
         reloadCount += 1
         let current = reloadCount
         do throws(AppError) {
-            let page = try await repository.transactions(cursor: nil)
+            let page = try await repository.transactions(type: filter, cursor: nil)
             guard current == reloadCount, isOwnerCurrent else { return }
             items = Self.appending(page.items, to: [])
             nextCursor = page.nextCursor
@@ -64,7 +73,7 @@ public final class TransactionsViewModel {
         let current = pageCount
         pageRequest = current
         do throws(AppError) {
-            let page = try await repository.transactions(cursor: cursor)
+            let page = try await repository.transactions(type: filter, cursor: cursor)
             guard current == pageRequest, isOwnerCurrent else { return }
             items = Self.appending(page.items, to: items)
             nextCursor = page.nextCursor

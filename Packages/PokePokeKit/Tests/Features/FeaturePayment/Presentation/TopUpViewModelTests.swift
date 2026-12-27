@@ -76,7 +76,6 @@ private let catalog = PaymentCatalog(creditPacks: [CreditPack(id: "credit_100", 
                     creditBalance: 120)))
         let viewModel = makeViewModel(topUpFlag: false)
         await viewModel.start()
-        #expect(viewModel.succeededPaymentId == (isSuccess ? "p1" : nil))
         #expect(viewModel.isShown)
     }
 

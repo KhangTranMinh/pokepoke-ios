@@ -2211,23 +2211,6 @@
         }
       }
     },
-    "explore_collection_action": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open collection"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mở bộ sưu tập"
-          }
-        }
-      }
-    },
     "explore_collection_text": {
       "extractionState": "manual",
       "localizations": {
@@ -2279,23 +2262,6 @@
         }
       }
     },
-    "explore_quiz_action": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Play quiz"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chơi quiz"
-          }
-        }
-      }
-    },
     "explore_quiz_text": {
       "extractionState": "manual",
       "localizations": {
@@ -2326,23 +2292,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đố bạn Pokémon nào?"
-          }
-        }
-      }
-    },
-    "explore_rewards_action": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open the shop"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mở kho quà"
           }
         }
       }
@@ -4795,19 +4744,36 @@
         }
       }
     },
-    "transactions_empty": {
+    "transactions_empty_subscription": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No payments yet"
+            "value": "No plan payments yet"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chưa có thanh toán nào"
+            "value": "Chưa có thanh toán gói"
+          }
+        }
+      }
+    },
+    "transactions_empty_topup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No top-ups yet"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa nạp credit lần nào"
           }
         }
       }
@@ -4904,6 +4870,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Credit top-up"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nạp credit"
+          }
+        }
+      }
+    },
+    "transactions_product_refund": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · refund"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · hoàn tiền"
+          }
+        }
+      }
+    },
+    "transactions_product_renewal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · renewal"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · gia hạn"
+          }
+        }
+      }
+    },
+    "transactions_tab_subscription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plans"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gói"
+          }
+        }
+      }
+    },
+    "transactions_tab_topup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top-ups"
           }
         },
         "vi": {
