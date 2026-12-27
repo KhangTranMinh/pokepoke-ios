@@ -12,7 +12,6 @@ struct TransactionList: View {
 
     var body: some View {
         List {
-            SimulatedNotice()
             ForEach(items) { TransactionRow(item: $0) }
             if loadMoreError != nil {
                 LoadMoreFooter(isLoading: false, error: loadMoreError, retry: retry).frame(maxWidth: .infinity)

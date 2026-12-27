@@ -10,8 +10,7 @@ public struct ChatButton: View {
 
     public var body: some View {
         Button(action: action) {
-            Image(systemName: "bubble.left.and.bubble.right.fill")
-                .font(.system(size: 22))  // nút cỡ cố định
+            PokeIconView(.chatbot, size: 30)  // nút cỡ cố định
                 .foregroundStyle(theme.onPrimary)
                 .frame(width: 56, height: 56)
                 .background(theme.primary, in: Circle())
@@ -20,7 +19,11 @@ public struct ChatButton: View {
         .buttonStyle(.plain)
         .accessibilityLabel(L10n.string("chat_open_button"))
         .accessibilityShowsLargeContentViewer {
-            Label(L10n.string("chat_title"), systemImage: "bubble.left.and.bubble.right.fill")
+            Label {
+                Text(L10n.string("chat_title"))
+            } icon: {
+                PokeIconView(.chatbot, size: 64)
+            }
         }
         .accessibilityIdentifier("chat_button")
     }

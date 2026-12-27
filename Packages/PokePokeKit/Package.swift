@@ -179,7 +179,9 @@ let package = Package(
         target(.core, "Storage"),
         target(.core, "Networking", ["Types"]),
 
-        target(nil, "DesignSystem", ["Types", "Localization"], swiftSettings: mainActor),
+        target(
+            nil, "DesignSystem", ["Types", "Localization"], resources: [.process("Resources")],
+            swiftSettings: mainActor),
         target(nil, "Localization", ["Types"], resources: [.process("Resources")]),
         target(nil, "Navigation", ["Types", "AnalyticsDomain", "FlagDomain"], swiftSettings: mainActor),
         // Quy ước của server mình (header mọi request, nghĩa của lỗi): chỉ AppShell và TestSupport dùng.

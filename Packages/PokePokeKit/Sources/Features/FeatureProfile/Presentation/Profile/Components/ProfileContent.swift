@@ -54,7 +54,7 @@ struct ProfileContent: View {
                     AccountRow(session: session, avatarImageURL: avatarImageURL, avatarFrameId: avatarFrameId)
                     if let openAppearance {
                         Button(action: openAppearance) {
-                            LinkRow(title: L10n.string("appearance_title"), systemImage: "paintpalette")
+                            LinkRow(title: L10n.string("appearance_title")) { PokeIconView(.appearance) }
                         }
                         .foregroundStyle(.primary)
                         .accessibilityIdentifier("profile_appearance")
@@ -89,13 +89,14 @@ struct ProfileContent: View {
                     if let shop {
                         Button(action: openShop) {
                             LinkRow(
-                                title: L10n.string(shop.entry.titleKey), systemImage: shop.entry.systemImage,
-                                detail: shop.hasPending ? L10n.string("profile_shop_pending") : nil)
+                                title: L10n.string(shop.entry.titleKey),
+                                detail: shop.hasPending ? L10n.string("profile_shop_pending") : nil
+                            ) { ShopEntryIcon(entry: shop.entry) }
                         }
                         .foregroundStyle(.primary)
                         .accessibilityIdentifier("profile_shop")
                         Button(action: openTransactions) {
-                            LinkRow(title: L10n.string("transactions_title"), systemImage: "list.bullet.rectangle")
+                            LinkRow(title: L10n.string("transactions_title")) { PokeIconView(.transactions) }
                         }
                         .foregroundStyle(.primary)
                         .accessibilityIdentifier("profile_transactions")
@@ -129,7 +130,11 @@ struct ProfileContent: View {
             if let promotions {
                 Section {
                     Toggle(isOn: Binding(get: { promotions.isOn ?? false }, set: promotions.set)) {
-                        Label(L10n.string("profile_promotions"), systemImage: "megaphone")
+                        Label {
+                            Text(L10n.string("profile_promotions"))
+                        } icon: {
+                            PokeIconView(.promotions)
+                        }
                     }
                     .disabled(promotions.isOn == nil || promotions.isSaving)
                     .accessibilityIdentifier("profile_promotions")

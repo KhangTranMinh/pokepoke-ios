@@ -10,6 +10,7 @@ public struct TransactionsView: View {
     public var body: some View {
         content
             .navigationTitle(L10n.string("transactions_title"))
+            .modifier(SimulatedSubtitle())
             .task { await viewModel.load() }
             .errorAlert($viewModel.error)
     }
@@ -23,12 +24,13 @@ public struct TransactionsView: View {
         case .loaded:
             if viewModel.items.isEmpty {
                 ScrollView {
-                    VStack {
-                        ContentUnavailableView(
-                            L10n.string("transactions_empty"), systemImage: "list.bullet.rectangle")
-                        SimulatedNotice()
+                    ContentUnavailableView {
+                        Label {
+                            Text(L10n.string("transactions_empty"))
+                        } icon: {
+                            PokeIconView(.transactions, size: 48)
+                        }
                     }
-                    .padding()
                     .containerRelativeFrame(.vertical)
                 }
                 .refreshable { await viewModel.load() }

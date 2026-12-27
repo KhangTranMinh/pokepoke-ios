@@ -201,6 +201,12 @@ DoD chung như đầu file; thêm: cờ tắt thì app như trước phase này.
 
 - [x] **I35: Tin in-app + tùy chọn nhận tin.** *(Cần B41.)* Đọc: phase3.md §7; api.md §21.1–21.3. Test: màn cấm; 1 tin mỗi lần mở app; ảnh lỗi; hết hạn; tắt theo dõi vẫn gửi `shown`; gửi bù khi có mạng.
 
+- [x] **I36: Icon thống nhất, dòng "mô phỏng" dưới tiêu đề, thẻ Explore gọn, bỏ cờ `cross_platform_demo`.** Đọc: screens.md §8, §16.
+
+## Để sau
+
+- **Chưa build được cho máy thật:** `PokePokeRewards.xcframework` chỉ có slice `ios-arm64-simulator`. Sửa: build lại ở `pokepoke-crossplatform` kèm `iosArm64` rồi chép sang. User đã quyết để sau; simulator phải chạy được.
+
 ## Phụ lục A — Test mẫu (đã chạy thử)
 
 ### `Tests/CoreTests/AppErrorTests.swift`

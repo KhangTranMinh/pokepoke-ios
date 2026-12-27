@@ -29,7 +29,6 @@ struct ShopContent: View {
     var body: some View {
         List {
             Section {
-                SimulatedNotice()
                 if let balance = state.balance {
                     LabeledContent(L10n.string("shop_balance")) {
                         Text(verbatim: countText(balance)).monospacedDigit()
@@ -42,13 +41,13 @@ struct ShopContent: View {
             Section {
                 if state.showsSubscription {
                     Button(action: actions.openSubscription) {
-                        ShopLinkRow(title: L10n.string("subscription_title"), systemImage: "star.circle")
+                        ShopLinkRow(title: L10n.string("subscription_title")) { PokeIconView(.subscription) }
                     }
                     .foregroundStyle(.primary)
                     .accessibilityIdentifier("shop_subscription")
                 }
                 Button(action: actions.openTransactions) {
-                    ShopLinkRow(title: L10n.string("transactions_title"), systemImage: "list.bullet.rectangle")
+                    ShopLinkRow(title: L10n.string("transactions_title")) { PokeIconView(.transactions) }
                 }
                 .foregroundStyle(.primary)
                 .accessibilityIdentifier("shop_transactions")
@@ -87,8 +86,12 @@ struct ShopContent: View {
             typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
         return layout {
-            Label(L10n.string("shop_credits", countText(pack.credits)), systemImage: "bitcoinsign.circle")
-                .font(.headline)
+            Label {
+                Text(L10n.string("shop_credits", countText(pack.credits)))
+            } icon: {
+                PokeIconView(.credit)
+            }
+            .font(.headline)
             if !typeSize.isAccessibilitySize { Spacer() }
             if state.payment.buyingProductId == pack.id {
                 ProgressView()

@@ -15,6 +15,7 @@ public struct SubscriptionView: View {
     public var body: some View {
         content
             .navigationTitle(L10n.string("subscription_title"))
+            .modifier(SimulatedSubtitle())
             .task { await viewModel.start() }
             .task(id: viewModel.subscription) { await viewModel.followDeadline() }
             .onChange(of: viewModel.payments.result) { _, _ in Task { await viewModel.paymentFinished() } }

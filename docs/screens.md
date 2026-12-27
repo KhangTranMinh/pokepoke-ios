@@ -817,8 +817,8 @@ Test: tải / lỗi / sắp xếp; revoke phiên hiện tại bị bỏ qua; rev
 
 Tab `.explore`, `.navigationTitle(explore_title)`, `NavigationStack` (iPhone và iPad). ViewModel giữ trong `AppContainer.explore`. Không gọi API nào; xem được khi chưa đăng nhập.
 
-- **Thẻ** (`ExploreCard.all`, theo thứ tự hiển thị): `id`, `route`, `systemImage`; text `explore_<id>_title` / `_text` / `_action`. Thẻ ẩn khi cờ `route.feature` tắt. Đang có `quiz` (`questionmark.circle`, §9), `rewards` (`gift`, §12).
-- **Layout**: `ScrollView` + lưới `adaptive(minimum: 320)`, rộng tối đa 900 (iPhone một cột, iPad hai cột). Mỗi thẻ: hình SF Symbol trên nền `primaryContainer` (ẩn với VoiceOver), tên, giới thiệu, nút hành động, "Cần đăng nhập" khi chưa đăng nhập. Cả thẻ là một nút (id `explore_card_<id>`).
+- **Thẻ** (`ExploreCard.all`, theo thứ tự hiển thị): `id`, `route`, `systemImage`; text `explore_<id>_title` / `_text` / `_action`. Thẻ ẩn khi cờ `route.feature` tắt. Đang có `quiz` (`questionmark.circle`, §9), `rewards` (`gift`, §12), `collection` (`rectangle.stack`, §15).
+- **Layout** (I36, thẻ gọn: ba thẻ vừa một màn iPhone 17, không phải cuộn): `ScrollView` (`scrollBounceBehavior(.basedOnSize)`) + lưới `adaptive(minimum: 320)`, rộng tối đa 900 (iPhone một cột, iPad hai cột, thẻ cùng hàng cao bằng nhau), khoảng cách thẻ 12, đệm trong thẻ 12. Hàng trên: ô 48 pt bo góc nền `primaryContainer` với SF Symbol 24 pt (ẩn với VoiceOver), cạnh đó tên (`headline`) và giới thiệu (`subheadline`, secondary). Hàng dưới: "Cần đăng nhập" (khi chưa đăng nhập) bên trái, nút hành động rộng theo chữ, cao ≥ 32 pt bên phải. Cả thẻ là một nút (id `explore_card_<id>`), đủ vùng chạm 44 pt. Chữ cỡ accessibility: xếp dọc, được cuộn.
 - **Bấm thẻ**: `router.show(card.route, in: .explore)`. Chưa đăng nhập → sheet Login → đăng nhập xong vào thẳng màn đích; đóng sheet → ở lại Explore.
 - **Không còn thẻ**: ẩn tab (navigation.md §1).
 - Test: thẻ theo cờ, cổng đăng nhập, bấm hai lần, deeplink, ẩn tab (`ExploreViewModelTests`, `ExploreContainerTests`). Không có UI test.
@@ -983,3 +983,20 @@ Trang của `pokepoke-crossplatform` (`flutter/collection`, hợp đồng `docs/
 - **App chặn**: `403 feature_disabled` / cờ tắt → Home + alert; mất phiên khi trang đang hiện → gỡ trang, mở sheet Login.
 - **Tin in-app**: được chen (trang chỉ đọc).
 - Test: `CollectionBridgeTests`, `CollectionPageTests` (`CollectionHostTests`, không bật engine), `CollectionContainerTests` (`AppShellTests`). Không có UI test (cần đăng nhập và API).
+
+## 16. Icon và dòng "mô phỏng" (I36)
+
+Mỗi khái niệm một icon, khai ở `DesignSystem` (`PokeIcon`, vẽ bằng `PokeIconView`); màn không tự ghi tên symbol cho các khái niệm này.
+
+| Khái niệm | Icon | Dùng ở |
+|---|---|---|
+| Credit | ảnh `coin` (hai đồng xu, cùng path với app Android; SF Symbols không có đồng xu trung tính) | hàng Credit ở Me, số dư / gói ở cửa hàng, lịch sử credit trống |
+| Chatbot | ảnh `robot` (cùng path với Android; SF Symbols không có robot) | nút nổi và large content viewer của nó |
+| Gói subscription | `star` | cửa hàng, hàng "Gói subscription" ở Me (khi chỉ bán gói) |
+| Lịch sử giao dịch | `receipt`; iOS < 18.2: `scroll` | Me, cửa hàng, gói, toolbar lịch sử credit, danh sách trống |
+| Tin khuyến khích | `megaphone` | Me |
+| Giao diện | `paintpalette` | Me |
+
+Ảnh vector ở `Sources/DesignSystem/Resources/Icons.xcassets` (template), lớn theo Dynamic Type.
+
+Màn cửa hàng, gói và lịch sử giao dịch nói "Mô phỏng · đừng nhập thẻ thật" ngay dưới tiêu đề (`SimulatedSubtitle`): iOS 26+ dùng `navigationSubtitle` (một dòng), iOS cũ hơn và chữ cỡ accessibility dùng dòng ghim dưới thanh điều hướng, xuống được nhiều dòng.

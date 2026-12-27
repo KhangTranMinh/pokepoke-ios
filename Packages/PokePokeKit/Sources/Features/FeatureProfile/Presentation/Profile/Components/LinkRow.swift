@@ -1,14 +1,18 @@
 import SwiftUI
 
-struct LinkRow: View {
+struct LinkRow<Icon: View>: View {
     let title: String
-    let systemImage: String
     var detail: String? = nil
+    @ViewBuilder let icon: Icon
 
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Label(title, systemImage: systemImage)
+                Label {
+                    Text(verbatim: title)
+                } icon: {
+                    icon
+                }
                 if let detail {
                     Text(verbatim: detail).font(.footnote).foregroundStyle(.secondary)
                 }

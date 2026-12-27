@@ -29,7 +29,6 @@ struct SubscriptionContent: View {
 
     var body: some View {
         List {
-            Section { SimulatedNotice() }
             PaymentSections(state: state.payment, actions: actions.payment)
             switch state.phase {
             case .loading:
@@ -44,7 +43,7 @@ struct SubscriptionContent: View {
             }
             Section {
                 Button(action: actions.openTransactions) {
-                    ShopLinkRow(title: L10n.string("transactions_title"), systemImage: "list.bullet.rectangle")
+                    ShopLinkRow(title: L10n.string("transactions_title")) { PokeIconView(.transactions) }
                 }
                 .foregroundStyle(.primary)
                 .accessibilityIdentifier("subscription_transactions")
