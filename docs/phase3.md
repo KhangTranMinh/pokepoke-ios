@@ -50,13 +50,13 @@
 ## 5. Thanh toán và gói
 
 - Mở `checkoutUrl` bằng `SFSafariViewController` trong `.sheet`. **Không** `WKWebView`, không `ASWebAuthenticationSession`.
-- **Trang thanh toán không biết gì về app** và không gọi lại app. App biết kết quả bằng `GET v1/payments/{id}`:
+- **Trang thanh toán không biết gì về app** và không gọi lại app. App biết kết quả bằng `GET v1/payments/orders/{id}`:
   - mỗi 3 giây khi trang đang mở; `succeeded`, `canceled`, `expired` → app tự đóng trang;
   - khi trang đóng: dùng `.sheet(onDismiss:)`, bắt được cả bấm Done lẫn vuốt xuống (`safariViewControllerDidFinish` chỉ chắc chắn cho nút Done). Đóng trang không cho biết kết quả;
   - khi mở lại app mà còn `payment.id` đang chờ (lưu trong `KeyValueStore`).
 - Vẫn `pending` sau khi đóng: hiện "Chưa thanh toán xong" với nút Tiếp tục (mở lại link) và Kiểm tra lại.
 - Thanh toán đang chờ nằm ở `PaymentStore` (`PaymentDomain`), sheet thanh toán đặt ở `RootView`.
-- Quyền lợi vẽ từ `benefits` của `GET v1/store`; trên iOS dòng đổi icon có hiệu lực.
+- Quyền lợi vẽ từ `benefits` của `GET v1/payments/products`; trên iOS dòng đổi icon có hiệu lực.
 
 ## 6. Avatar, khung, giao diện, icon
 

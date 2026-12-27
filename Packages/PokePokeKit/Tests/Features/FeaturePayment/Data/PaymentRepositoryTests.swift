@@ -30,7 +30,7 @@ struct PaymentRepositoryTests {
     func catalog() async throws {
         let transport = FakeTransport()
         transport.on(
-            "GET v1/store",
+            "GET v1/payments/products",
             .json(
                 status: 200,
                 body: #"""
@@ -48,7 +48,7 @@ struct PaymentRepositoryTests {
     func create(status: Int) async throws {
         let transport = FakeTransport()
         transport.on(
-            "POST v1/payments",
+            "POST v1/payments/orders",
             .json(
                 status: status,
                 body: #"{ "payment": \#(paymentJSON()), "checkoutUrl": "https://dev.example/pay/Jk3v" }"#))
@@ -65,7 +65,7 @@ struct PaymentRepositoryTests {
     func badLink() async {
         let transport = FakeTransport()
         transport.on(
-            "POST v1/payments",
+            "POST v1/payments/orders",
             .json(status: 201, body: #"{ "payment": \#(paymentJSON()), "checkoutUrl": "pokepoke://pay" }"#))
         await #expect(throws: AppError.invalidData) {
             try await makeRepository(transport).createPayment(requestId: "r", productId: "credit_100")
@@ -76,7 +76,7 @@ struct PaymentRepositoryTests {
     func payment() async throws {
         let transport = FakeTransport()
         transport.onSequence(
-            "GET v1/payments/0193f1c2",
+            "GET v1/payments/orders/0193f1c2",
             [
                 .json(status: 200, body: #"{ "payment": \#(paymentJSON(failure: #""card_declined""#)) }"#),
                 .json(status: 200, body: #"{ "payment": \#(paymentJSON(status: "succeeded", balance: "120")) }"#),
@@ -97,7 +97,7 @@ struct PaymentRepositoryTests {
     func transactions() async throws {
         let transport = FakeTransport()
         transport.on(
-            "GET v1/me/transactions",
+            "GET v1/payments/transactions",
             .json(
                 status: 200,
                 body: #"""

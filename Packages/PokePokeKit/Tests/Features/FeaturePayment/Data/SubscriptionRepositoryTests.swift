@@ -30,7 +30,7 @@ struct SubscriptionRepositoryTests {
     func catalog() async throws {
         let transport = FakeTransport()
         transport.on(
-            "GET v1/store",
+            "GET v1/payments/products",
             .json(
                 status: 200,
                 body: #"""
@@ -60,7 +60,7 @@ struct SubscriptionRepositoryTests {
     func status(raw: String, expected: Subscription.Status) async throws {
         let transport = FakeTransport()
         transport.on(
-            "GET v1/me/subscription",
+            "GET v1/payments/subscription",
             .json(
                 status: 200,
                 body: subscriptionJSON(status: raw, grace: #""2027-02-23T08:01:00Z""#, next: #""yearly""#)))
@@ -78,7 +78,7 @@ struct SubscriptionRepositoryTests {
     func none() async throws {
         let transport = FakeTransport()
         transport.on(
-            "GET v1/me/subscription",
+            "GET v1/payments/subscription",
             .json(
                 status: 200,
                 body: #"{ "subscription": null, "entitlements": { "rewardDiscountPercent": 0, "quizRetries": 0 } }"#))
@@ -88,9 +88,9 @@ struct SubscriptionRepositoryTests {
     @Test("cancel and resume send no body; plan-change sends the plan")
     func actions() async throws {
         let transport = FakeTransport()
-        transport.on("POST v1/me/subscription/cancel", .json(status: 200, body: subscriptionJSON(status: "canceled")))
-        transport.on("POST v1/me/subscription/resume", .json(status: 200, body: subscriptionJSON()))
-        transport.on("POST v1/me/subscription/plan-change", .json(status: 200, body: subscriptionJSON()))
+        transport.on("POST v1/payments/subscription/cancel", .json(status: 200, body: subscriptionJSON(status: "canceled")))
+        transport.on("POST v1/payments/subscription/resume", .json(status: 200, body: subscriptionJSON()))
+        transport.on("POST v1/payments/subscription/plan-change", .json(status: 200, body: subscriptionJSON()))
         let repository = makeRepository(transport)
         #expect(try await repository.cancelSubscription()?.status == .canceled)
         #expect(try await repository.resumeSubscription()?.status == .active)
@@ -105,7 +105,7 @@ struct SubscriptionRepositoryTests {
     func conflict(code: String) async {
         let transport = FakeTransport()
         transport.on(
-            "POST v1/me/subscription/plan-change",
+            "POST v1/payments/subscription/plan-change",
             .json(status: 409, body: #"{ "error": { "code": "\#(code)", "message": "x" } }"#))
         await #expect(throws: AppError.server(status: 409, code: code)) {
             try await makeRepository(transport).changePlan(to: "yearly")

@@ -2,15 +2,15 @@ import Types
 
 /// Cửa hàng và thanh toán mô phỏng (api.md §19). Cần đăng nhập.
 public protocol PaymentRepository: Sendable {
-    /// GET v1/store.
+    /// GET v1/payments/products.
     func catalog() async throws(AppError) -> PaymentCatalog
-    /// POST v1/payments. Gửi lại cùng `requestId` trả đúng giao dịch cũ.
+    /// POST v1/payments/orders. Gửi lại cùng `requestId` trả đúng giao dịch cũ.
     func createPayment(requestId: String, productId: String) async throws(AppError) -> PaymentCheckout
-    /// GET v1/payments/{id}. Không có (hoặc của user khác) → `.notFound`.
+    /// GET v1/payments/orders/{id}. Không có (hoặc của user khác) → `.notFound`.
     func payment(id: String) async throws(AppError) -> Payment
-    /// GET v1/me/transactions (mới nhất trước). `cursor` = `nextCursor` của trang trước, nil = trang đầu.
+    /// GET v1/payments/transactions (mới nhất trước). `cursor` = `nextCursor` của trang trước, nil = trang đầu.
     func transactions(cursor: String?) async throws(AppError) -> TransactionPage
-    /// GET v1/me/subscription; nil = chưa từng mua.
+    /// GET v1/payments/subscription; nil = chưa từng mua.
     func subscription() async throws(AppError) -> Subscription?
     /// Hủy gia hạn. Đang `past_due` thì hết ngay.
     func cancelSubscription() async throws(AppError) -> Subscription?

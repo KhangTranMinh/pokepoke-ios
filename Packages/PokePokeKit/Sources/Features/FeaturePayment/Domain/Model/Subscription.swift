@@ -1,6 +1,6 @@
 import Foundation
 
-/// Gói hiện tại của user (`GET v1/me/subscription`, api.md §19.3).
+/// Gói hiện tại của user (`GET v1/payments/subscription`, api.md §19.3).
 public struct Subscription: Equatable, Sendable {
     /// Giá trị lạ → `.unknown`: chỉ hiện, không có thao tác.
     public enum Status: String, Sendable {
