@@ -1,6 +1,6 @@
 import DesignSystem
-import Domain
 import Localization
+import PokemonDomain
 import SwiftUI
 import Types
 

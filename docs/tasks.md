@@ -208,6 +208,7 @@ DoD chung như đầu file; thêm: cờ tắt thì app như trước phase này.
 - [x] **I40: đổi tên `profile` → `me` (tab, feature, deeplink chung một tên); luật không migration.**
 - [x] **I41: chia thư mục `DesignSystem` (chỉ chuyển file).**
 - [x] **I42: đổi tên `InApp` → `InAppMessage`, cờ `inapp` → `inapp_message`; Fix I37: dòng phụ ở Me thẳng tên hàng.**
+- [x] **I43: `Business/Pokemon/{Domain,Data}`, target `PokemonDomain` / `PokemonData`.**
 
 ## Để sau
 

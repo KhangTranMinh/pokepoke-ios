@@ -1,8 +1,8 @@
-import Domain
 import Foundation
+import PokemonDomain
 import Testing
 
-@testable import AppData
+@testable import PokemonData
 
 @Test("detail record round-trips through JSON, unknown keys stay unknown")
 func detailRoundTrip() throws {

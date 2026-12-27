@@ -1,5 +1,5 @@
-import Domain
 import Foundation
+import PokemonDomain
 
 /// Bubble của chatbot (api.md §17.3). Loại lạ hoặc thiếu field → `unknown` (hiện `fallbackText`).
 public enum ChatBubble: Equatable, Sendable {

@@ -1,5 +1,5 @@
-import Domain
 import Foundation
+import PokemonDomain
 import Types
 
 /// Favourite: server là nguồn chuẩn, SwiftData là cache. Logic lạc quan / hoàn tác nằm ở FavouritesStore.

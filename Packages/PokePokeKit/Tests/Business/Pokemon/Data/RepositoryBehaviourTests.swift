@@ -3,7 +3,7 @@ import TestSupport
 import Testing
 import Types
 
-@testable import AppData
+@testable import PokemonData
 
 struct RepositoryBehaviourTests {
     let transport = FakeTransport()

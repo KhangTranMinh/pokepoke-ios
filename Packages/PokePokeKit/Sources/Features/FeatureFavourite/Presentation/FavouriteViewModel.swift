@@ -1,8 +1,8 @@
 import AuthDomain
-import Domain
 import FavouriteDomain
 import Navigation
 import Observation
+import PokemonDomain
 import Types
 
 @MainActor @Observable

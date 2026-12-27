@@ -1,5 +1,5 @@
 import DesignSystem
-import Domain
+import PokemonDomain
 import SwiftUI
 
 /// Lưới card, không biết ViewModel → preview được.

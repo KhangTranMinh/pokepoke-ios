@@ -1,8 +1,8 @@
 import AuthDomain
 import CreditDomain
-import Domain
 import FavouriteDomain
 import Foundation
+import PokemonDomain
 
 public enum Fixtures {
     public static func creditEntry(_ id: Int) -> CreditEntry {

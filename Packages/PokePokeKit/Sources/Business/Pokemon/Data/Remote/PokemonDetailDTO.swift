@@ -1,5 +1,5 @@
-import Domain
 import Foundation
+import PokemonDomain
 
 /// `public` (cùng `Stat`, `Node`, `stage`): `ChatData` đọc cùng JSON này trong bubble.
 public struct PokemonDetailDTO: Decodable, Sendable {

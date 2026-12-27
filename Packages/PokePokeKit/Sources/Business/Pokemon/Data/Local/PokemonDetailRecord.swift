@@ -1,5 +1,5 @@
-import Domain
 import Foundation
+import PokemonDomain
 
 struct PokemonDetailRecord: Codable, Sendable, Equatable {
     struct Ability: Codable, Sendable, Equatable { let name: String; let isHidden: Bool }

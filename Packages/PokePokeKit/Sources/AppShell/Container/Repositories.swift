@@ -4,12 +4,12 @@ import AppearanceDomain
 import AuthDomain
 import ChatDomain
 import CreditDomain
-import Domain
 import FavouriteDomain
 import FlagDomain
 import HeartbeatDomain
 import InAppMessageDomain
 import PaymentDomain
+import PokemonDomain
 import QuizDomain
 
 /// Mọi repository mà `AppContainer` cần: `live` đưa bản thật, test đưa fake (`makeContainer`).

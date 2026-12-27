@@ -1,6 +1,5 @@
 import AnalyticsData
 import AnalyticsDomain
-import AppData
 import AppUpdateData
 import AppearanceData
 import AuthData
@@ -17,6 +16,7 @@ import Navigation
 import Networking
 import OnboardingDomain
 import PaymentData
+import PokemonData
 import QuizData
 import ServerRules
 import Storage

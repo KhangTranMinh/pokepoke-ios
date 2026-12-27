@@ -1,5 +1,5 @@
-import Domain
 import Foundation
+import PokemonDomain
 
 /// PokemonItem trong bubble chat: kèm hệ (api.md §2).
 public struct ChatPokemon: Equatable, Sendable {

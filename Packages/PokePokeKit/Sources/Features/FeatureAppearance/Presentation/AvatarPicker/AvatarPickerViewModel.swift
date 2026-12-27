@@ -1,5 +1,5 @@
-import Domain
 import Observation
+import PokemonDomain
 import Types
 
 /// Chọn Pokémon làm avatar: danh sách phân trang và tìm, như màn Home (offline-first).

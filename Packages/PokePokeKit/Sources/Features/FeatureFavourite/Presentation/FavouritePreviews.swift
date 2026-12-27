@@ -1,5 +1,5 @@
-import Domain
 import Foundation
+import PokemonDomain
 import SwiftUI
 
 private let previewItems = (1...4).map {

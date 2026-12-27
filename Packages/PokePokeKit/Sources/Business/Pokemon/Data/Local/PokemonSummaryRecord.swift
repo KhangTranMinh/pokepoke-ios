@@ -1,5 +1,5 @@
-import Domain
 import Foundation
+import PokemonDomain
 
 struct PokemonSummaryRecord: Codable, Sendable, Equatable {
     let id: Int

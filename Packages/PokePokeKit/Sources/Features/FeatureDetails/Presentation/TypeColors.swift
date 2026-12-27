@@ -1,5 +1,5 @@
 import DesignSystem
-import Domain
+import PokemonDomain
 import SwiftUI
 
 /// Màu type Pokémon (contracts.md §3.2): cùng màu ở light / dark, nên không cần màu động.

@@ -1,6 +1,6 @@
-import Domain
 import FavouriteDomain
 import Foundation
+import PokemonDomain
 import SwiftData
 
 // Bảng SwiftData. Chỉ dùng BÊN TRONG các @ModelActor của tầng Data — không bao giờ trả ra ngoài

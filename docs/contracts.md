@@ -10,6 +10,8 @@
 >
 > **Đường dẫn từ I31e** (thay mọi ghi chú trên khi khác): `Business` chỉ còn Pokémon (`Domain/Pokemon`, `AppData/Pokemon`). Quy ước server ở module `ServerRules` (`ClientHeaders`, `HTTPErrorRules.server` thay cho `.backend`; `onUpdateRequired` nhận `updateUrl` dạng chữ), `UpdateURL` ở `AppUpdateDomain`. Model / protocol / store của feature nào nằm ở `Features/Feature<X>/Domain/{Model,Repository,State}`, DTO / cache / cài đặt ở `Features/Feature<X>/Data/{Remote,Local,Repository}` (`Events` → `FeatureAnalytics`, `FeatureFlags` → `FeatureFlag`, `Store` → `FeaturePayment`); không còn `SharedState`. `AppScreen` đổi tên `ScreenName` (`AnalyticsDomain`), `AppFeature` ở `FlagDomain`. `AppDatabase` tách thành `PokemonDatabase`, `FavouriteDatabase`, `AnalyticsDatabase` (mỗi cái một file). Khối code cũ không viết lại.
 >
+> **Đường dẫn từ I43** (thay mọi ghi chú trên khi khác): `Business/Pokemon/{Domain,Data}`; module `Domain` → `PokemonDomain`, `AppData` → `PokemonData`; test ở `Tests/Business/Pokemon/Data`.
+>
 > **`AppShell` từ I31f:** `AppContainer` chỉ dựng và giữ object; vòng đời app ở `AppLifecycle` (`container.lifecycle`), URL / notification ở `LinkOpener` (`container.links`, thay `AppContainer.open` / `openNotification` trong khối code cũ); repository truyền vào `init` gộp trong struct `Repositories`.
 
 ## 0. Ba mẫu cần nhớ

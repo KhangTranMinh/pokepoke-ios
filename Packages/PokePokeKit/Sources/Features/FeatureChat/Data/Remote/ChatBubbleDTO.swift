@@ -1,7 +1,7 @@
-import AppData
 import ChatDomain
-import Domain
 import Foundation
+import PokemonData
+import PokemonDomain
 
 /// Không bao giờ throw: một bubble hỏng không được làm mất cả câu trả lời.
 /// Loại lạ / thiếu field → `unknown(fallbackText)`; không có cả `fallbackText` → bỏ.

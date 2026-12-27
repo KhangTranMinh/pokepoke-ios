@@ -1,5 +1,5 @@
-import Domain
 import Foundation
+import PokemonDomain
 import SwiftUI
 
 #Preview("Grid") {

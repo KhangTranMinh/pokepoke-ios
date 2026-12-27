@@ -1,5 +1,5 @@
-import AppData
 import Foundation
+import PokemonData
 
 struct QuizAnswerDTO: Decodable {
     let result: String

@@ -1,6 +1,6 @@
 import DesignSystem
-import Domain
 import Localization
+import PokemonDomain
 import SwiftUI
 
 /// Sheet chọn avatar; `pick(nil)` = dùng chữ cái đầu của tên.
