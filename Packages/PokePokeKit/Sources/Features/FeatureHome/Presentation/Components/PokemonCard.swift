@@ -1,12 +1,13 @@
+import DesignSystem
 import SwiftUI
 
-/// Thẻ Pokémon trong lưới (Home, Favourite, kết quả tìm). Ảnh tải bằng RemoteImage (URLCache giữ ảnh).
-public struct PokemonCard: View {
+/// Thẻ Pokémon trong lưới của Home. Ảnh tải bằng RemoteImage (URLCache giữ ảnh).
+struct PokemonCard: View {
     let title: String
     let overline: String
     let imageURL: URL
 
-    public init(title: String, overline: String, imageURL: URL) {
+    init(title: String, overline: String, imageURL: URL) {
         self.title = title
         self.overline = overline
         self.imageURL = imageURL
@@ -14,7 +15,7 @@ public struct PokemonCard: View {
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    public var body: some View {
+    var body: some View {
         VStack(spacing: 4) {
             RemoteImage(url: imageURL, size: 96)
             Text(overline).font(.caption).foregroundStyle(.secondary)
@@ -29,10 +30,10 @@ public struct PokemonCard: View {
 }
 
 /// Lưới tự đổi số cột theo bề rộng (iPhone 2–3 cột, iPad nhiều hơn).
-public let pokemonGridColumns = [GridItem(.adaptive(minimum: 150), spacing: 12)]
+let pokemonGridColumns = [GridItem(.adaptive(minimum: 150), spacing: 12)]
 
 /// Chữ cỡ accessibility: card rộng hơn (iPhone 1 cột) để tên không bị cắt.
-public let pokemonGridColumnsLargeText = [GridItem(.adaptive(minimum: 300), spacing: 12)]
+let pokemonGridColumnsLargeText = [GridItem(.adaptive(minimum: 300), spacing: 12)]
 
 #Preview("PokemonCard") { PokemonCardSample() }
 #Preview("PokemonCard dark") { PokemonCardSample().preferredColorScheme(.dark) }
