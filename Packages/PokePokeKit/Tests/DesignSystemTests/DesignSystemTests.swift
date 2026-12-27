@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import UIKit
 
@@ -28,10 +29,10 @@ func hexExtremes() {
     #expect(white.r == 1 && white.g == 1 && white.b == 1)
 }
 
-@Test("PokeColor.primary resolves differently in light and dark")
+@Test("the default primary resolves differently in light and dark")
 func primaryLightDark() {
-    let light = rgba(UIColor(PokeColor.primary), style: .light)
-    let dark = rgba(UIColor(PokeColor.primary), style: .dark)
+    let light = rgba(UIColor(PokeTheme.standard.primary), style: .light)
+    let dark = rgba(UIColor(PokeTheme.standard.primary), style: .dark)
     #expect(abs(light.r - 0xB8 / 255) < 0.001 && abs(light.g - 0x40 / 255) < 0.001 && abs(light.b - 0x1F / 255) < 0.001)
     #expect(abs(dark.r - 0xFF / 255) < 0.001 && abs(dark.g - 0xB5 / 255) < 0.001 && abs(dark.b - 0xA0 / 255) < 0.001)
 }
@@ -52,4 +53,44 @@ func blackTextOnLight(hex: UInt32) {
     ])
 func whiteTextOnDark(hex: UInt32) {
     #expect(PokeColor.prefersWhiteText(hex: hex) == true)
+}
+
+// MARK: - Tương phản (WCAG 2.1)
+
+private func luminance(_ hex: UInt32) -> Double {
+    let c = PokeColor.components(hex: hex)
+    let linear = [c.red, c.green, c.blue].map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+}
+
+private func contrast(_ a: UInt32, _ b: UInt32) -> Double {
+    let pair = [luminance(a), luminance(b)].sorted()
+    return (pair[1] + 0.05) / (pair[0] + 0.05)
+}
+
+@Test("every theme keeps text at 4.5:1 or more in light and dark", arguments: PokeTheme.Kind.allCases)
+func themeContrast(kind: PokeTheme.Kind) {
+    let theme = PokeTheme(kind: kind)
+    let primary = theme.primaryHex, onPrimary = theme.onPrimaryHex, container = theme.primaryContainerHex
+    #expect(contrast(onPrimary.light, primary.light) >= 4.5)
+    #expect(contrast(onPrimary.dark, primary.dark) >= 4.5)
+    // `primary` làm chữ trên nền màn hình, nền List và nền sheet.
+    for background: UInt32 in [0xFFFFFF, 0xF2F2F7] { #expect(contrast(primary.light, background) >= 4.5) }
+    for background: UInt32 in [0x000000, 0x1C1C1E, 0x2C2C2E] { #expect(contrast(primary.dark, background) >= 4.5) }
+    // Chữ thường trên nền nhạt.
+    #expect(contrast(0x000000, container.light) >= 4.5)
+    #expect(contrast(0xFFFFFF, container.dark) >= 4.5)
+    // Icon `primary` trên nền nhạt (thẻ Explore): đồ họa, 3:1.
+    #expect(contrast(primary.light, container.light) >= 3)
+    #expect(contrast(primary.dark, container.dark) >= 3)
+}
+
+@Test("unknown or missing theme id draws the default")
+func themeFallback() {
+    #expect(PokeTheme(id: nil) == .standard)
+    #expect(PokeTheme(id: "shadow") == .standard)
+    #expect(PokeTheme(id: "Fire") == .standard)
+    #expect(PokeTheme(id: "fire").kind == .fire)
+    #expect(AvatarFrame(id: "neon") == nil)
+    #expect(AvatarFrame(id: "gold") == .gold)
 }

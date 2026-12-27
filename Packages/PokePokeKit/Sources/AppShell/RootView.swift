@@ -1,5 +1,6 @@
 import DesignSystem
 import EmbeddedShared
+import FeatureAppearance
 import FeatureAuth
 import FeatureChat
 import FeatureCredit
@@ -34,17 +35,19 @@ public struct RootView: View {
         Group {
             if container.update.isUpdateRequired {
                 UpdateRequiredView(updateURL: container.update.updateURL)
-                    .tint(PokeColor.primary)
+                    .tint(theme.primary)
             } else {
                 VStack(spacing: 0) {
                     if container.update.showsBanner {
                         UpdateAvailableBanner(updateURL: container.update.updateURL) { container.update.dismissBanner() }
-                            .tint(PokeColor.primary)
+                            .tint(theme.primary)
                     }
                     tabs
                 }
             }
         }
+        // Giao diện theo hệ (api.md §20): đổi là vẽ lại ngay, kể cả sheet / cover.
+        .environment(\.pokeTheme, theme)
         // Một nơi duy nhất ghi screen_viewed: route trên cùng của tab đang chọn (kèm onboarding, sheet Login).
         .onChange(of: visibleScreen, initial: true) { _, screen in container.lifecycle.screenChanged(screen) }
         .task(id: scenePhase == .active) {
@@ -62,6 +65,8 @@ public struct RootView: View {
             Task { await container.lifecycle.sendHeartbeatIfNeeded() }
         }
     }
+
+    private var theme: PokeTheme { PokeTheme(id: container.appearance.themeId) }
 
     private var visibleScreen: VisibleScreen? {
         container.update.isUpdateRequired ? nil : container.router.visibleScreen
@@ -114,14 +119,14 @@ public struct RootView: View {
             .accessibilityIdentifier("tab_me")
         }
         .tabViewStyle(.sidebarAdaptable)
-        .tint(PokeColor.primary)
+        .tint(theme.primary)
         .fullScreenCover(isPresented: Binding(get: { !container.settings.onboardingCompleted }, set: { _ in })) {
             OnboardingView(viewModel: container.makeOnboardingViewModel())
-                .tint(PokeColor.primary)  // tint của TabView không truyền vào cover / sheet
+                .tint(theme.primary)  // tint của TabView không truyền vào cover / sheet
         }
         .sheet(isPresented: $router.isLoginPresented, onDismiss: { router.loginDismissed() }) {
             LoginView(viewModel: container.makeLoginViewModel())
-                .tint(PokeColor.primary)
+                .tint(theme.primary)
         }
         // Ở RootView: rời màn nạp hay đổi bố cục iPad không làm mất trang đang mở. Trên view riêng vì đã có sheet Login.
         .background {
@@ -165,6 +170,7 @@ public struct RootView: View {
         case .subscription:
             SubscriptionView(viewModel: container.makeSubscriptionViewModel(), openTransactions: openTransactions)
         case .transactions: TransactionsView(viewModel: container.makeTransactionsViewModel())
+        case .appearance: AppearanceView(viewModel: container.makeAppearanceViewModel())
         // Hai nhánh riêng: deeplink đổi điểm vào thì dựng trang mới.
         case .rewards: container.makeRewardsScreen(startPath: "rewards", make: makeRewardsPage)
         case .rewardsCart: container.makeRewardsScreen(startPath: "rewards/cart", make: makeRewardsPage)

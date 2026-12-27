@@ -1,5 +1,6 @@
 import AnalyticsDomain
 import AppUpdateDomain
+import AppearanceDomain
 import AuthDomain
 import CreditDomain
 import FavouriteDomain
@@ -36,6 +37,7 @@ public final class AppContainer {
     public let credit: CreditStore
     public let events: EventTracker
     public let payments: PaymentStore
+    public let appearance: AppearanceStore
     let lifecycle: AppLifecycle
     public let links: LinkOpener
     /// Client thật, cho trang nhúng gọi API thay (RewardsHost). Chỉ `live` gán; test dựng container bằng fake thì nil.
@@ -52,8 +54,8 @@ public final class AppContainer {
     public private(set) lazy var favourite = FavouriteViewModel(session: session, favourites: favourites, router: router)
 
     public private(set) lazy var profile = ProfileViewModel(
-        session: session, featureFlags: featureFlags, credit: credit, payments: payments, events: events,
-        router: router,
+        session: session, featureFlags: featureFlags, credit: credit, payments: payments, appearance: appearance,
+        events: events, router: router,
         appVersion: "\(config.appVersion) (\(config.buildNumber))",
         openSettings: {
             if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
@@ -92,6 +94,11 @@ public final class AppContainer {
         let payments = PaymentStore(
             repository: repositories.shop, credit: credit, userId: { session.session?.userId }, sleep: paymentSleep)
         self.payments = payments
+        let appearance = AppearanceStore(
+            repository: repositories.appearance, userId: { session.session?.userId },
+            isEnabled: { flags.isEnabled(.appearance) })
+        self.appearance = appearance
+        payments.onPlanPayment = { Task { await appearance.refresh() } }
         let events = EventTracker(
             repository: repositories.events, sessionId: usageSessionId,
             availability: {
@@ -108,19 +115,23 @@ public final class AppContainer {
             })
         self.router = router
         lifecycle = AppLifecycle(
-            config: config, settings: settings, session: session, payments: payments, update: update,
+            config: config, settings: settings, session: session, payments: payments, appearance: appearance,
+            update: update,
             featureFlags: flags, events: events, heartbeat: heartbeat,
             notificationPermission: notificationPermission, backgroundTasks: backgroundTasks, device: device)
         links = LinkOpener(config: config, google: google, router: router, events: events)
         flags.onChange = { [weak router] in
             router?.featuresChanged()
             events.availabilityChanged()
+            Task { await appearance.refresh() }  // cờ `appearance` vừa bật
         }
         session.onUserChange = { [weak self, weak router] in
             self?.chatViewModel = nil
             credit.userChanged()
             payments.userChanged()
+            appearance.userChanged()
             Task { await payments.refresh() }
+            Task { await appearance.refresh() }
             if !session.isLoggedIn {
                 // Mất phiên khi trang nhúng đang hiện: gỡ trang và hiện Login (phase3.md §4).
                 let lostOnPage = router?.isRewardsShown == true

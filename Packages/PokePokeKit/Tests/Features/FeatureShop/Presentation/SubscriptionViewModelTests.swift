@@ -35,6 +35,7 @@ private func payment(_ status: PaymentStatus) -> Payment {
     let sleeper = ManualSleeper()
     let payments: PaymentStore
     let viewModel: SubscriptionViewModel
+    let planChanges = CallCounter()
 
     init() {
         let session = SessionStore(
@@ -47,8 +48,10 @@ private func payment(_ status: PaymentStatus) -> Payment {
             repository: repository,
             credit: CreditStore(repository: FakeCreditRepository(), userId: { session.session?.userId }),
             userId: { session.session?.userId }, sleep: { try await closedPage.sleep($0) })
+        let counter = planChanges
         viewModel = SubscriptionViewModel(
-            repository: repository, payments: payments, session: session, now: { now },
+            repository: repository, payments: payments, session: session, planChanged: { counter.increment() },
+            now: { now },
             sleep: { try await sleeper.sleep($0) })
         repository.enqueueCatalog(.success(catalog))
     }
@@ -116,6 +119,16 @@ private func payment(_ status: PaymentStatus) -> Payment {
         #expect(test.viewModel.subscription?.testMode == true)
         #expect(test.repository.subscriptionCalls == ["get", "cancel", "resume", "change:monthly"])
         #expect(test.viewModel.error == nil)
+    }
+
+    @Test("every load and change tells the rest of the app to read the benefits again")
+    func planChanged() async {
+        let test = Setup()
+        test.repository.enqueueSubscription(.success(subscription(.pastDue)))
+        test.repository.enqueueSubscription(.success(subscription(.expired)))
+        await test.viewModel.load()
+        await test.viewModel.cancel()
+        #expect(test.planChanges.value == 2)
     }
 
     @Test("cancel while past due expires at once")

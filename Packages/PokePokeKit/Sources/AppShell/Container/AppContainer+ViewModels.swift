@@ -1,4 +1,5 @@
 import AuthDomain
+import FeatureAppearance
 import FeatureAuth
 import FeatureChat
 import FeatureCredit
@@ -39,7 +40,17 @@ extension AppContainer {
 
     /// Tạo mới mỗi lần mở màn gói.
     func makeSubscriptionViewModel() -> SubscriptionViewModel {
-        SubscriptionViewModel(repository: repositories.shop, payments: payments, session: session)
+        let appearance = appearance
+        return SubscriptionViewModel(
+            repository: repositories.shop, payments: payments, session: session,
+            planChanged: { await appearance.refresh() })
+    }
+
+    /// Tạo mới mỗi lần mở màn avatar & giao diện.
+    func makeAppearanceViewModel() -> AppearanceViewModel {
+        AppearanceViewModel(
+            store: appearance, shop: repositories.shop, pokemon: repositories.pokemon, session: session,
+            featureFlags: featureFlags, router: router)
     }
 
     /// Tạo mới mỗi lần mở lịch sử giao dịch.

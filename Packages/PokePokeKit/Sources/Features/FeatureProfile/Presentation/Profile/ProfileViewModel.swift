@@ -1,7 +1,9 @@
 import AnalyticsDomain
+import AppearanceDomain
 import AuthDomain
 import CreditDomain
 import FlagDomain
+import Foundation
 import Localization
 import Navigation
 import Observation
@@ -20,18 +22,20 @@ public final class ProfileViewModel {
     @ObservationIgnored private let featureFlags: FeatureFlagsStore
     @ObservationIgnored private let credit: CreditStore
     private let payments: PaymentStore
+    private let appearance: AppearanceStore
     @ObservationIgnored private let events: EventTracker
     @ObservationIgnored private let openSettings: @MainActor () -> Void
 
     public init(
         session: SessionStore, featureFlags: FeatureFlagsStore, credit: CreditStore, payments: PaymentStore,
-        events: EventTracker, router: Router,
+        appearance: AppearanceStore, events: EventTracker, router: Router,
         appVersion: String, openSettings: @escaping @MainActor () -> Void
     ) {
         sessionStore = session
         self.featureFlags = featureFlags
         self.credit = credit
         self.payments = payments
+        self.appearance = appearance
         self.events = events
         self.router = router
         self.appVersion = appVersion
@@ -74,6 +78,13 @@ public final class ProfileViewModel {
     /// Chỉ có gói thì vào thẳng màn gói; có nạp credit thì vào cửa hàng (có hàng dẫn sang gói).
     public func openShop() { router.push(shopEntry == .subscription ? .subscription : .shop) }
     public func openTransactions() { router.push(.transactions) }
+
+    /// Hàng "Avatar & giao diện": đã đăng nhập và cờ `appearance` bật.
+    public var showsAppearance: Bool { sessionStore.isLoggedIn && featureFlags.isEnabled(.appearance) }
+    public var avatarImageURL: URL? { appearance.avatarImageURL }
+    public var avatarFrameId: String? { appearance.frameId }
+    public func openAppearance() { router.push(.appearance) }
+    public func refreshAppearance() async { await appearance.refresh() }
 
     /// `.task` của view: làm mới tên / email khi đã đăng nhập (lỗi bỏ qua).
     public func refreshAccount() async {

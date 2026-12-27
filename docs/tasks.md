@@ -194,7 +194,7 @@ DoD chung như đầu file; thêm: cờ tắt thì app như trước phase này.
 - [x] **I31h: Gom phần nối trang đa nền tảng vào `AppShell/CrossPlatform/`.** Không đổi hành vi. `RewardsScreen` → `EmbeddedPageScreen` (`Embedded/Shared`) dùng chung cho mọi trang; I30 thêm `AppContainer+Collection.swift` cạnh `AppContainer+Rewards.swift`. Thêm `EmbeddedSharedTests`. Đọc: plan.md §4.1.
 - [x] **I31i: Tách nghĩa `Store` / `Shop`, bỏ chỗ khó hiểu.** Không đổi hành vi. Tính năng cửa hàng đặt tên `Shop` ở mọi chỗ (`ShopRepository`, `ShopCatalog`, `ShopTransaction`, `Route.shop`, chuỗi `shop_*`); `…Store` chỉ còn là object giữ trạng thái / nơi lưu dữ liệu. Bốn relay → `HTTPClientHandlers`; bỏ `AppClock`, bỏ đoạn xóa `default.store`; `makeContainer` ra file riêng. Đọc: CLAUDE.md (Store và Shop).
 - [x] **I32: Gói subscription.** *(Cần B37.)* Đọc: phase3.md §5; api.md §19.3. Test: đủ 4 trạng thái, hủy / nối lại / đổi gói, chế độ test, quyền lợi lạ.
-- [ ] **I33: Avatar, khung, giao diện theo hệ.** *(Cần B38.)* Đọc: phase3.md §6; api.md §20. Test: `effective` khác `selected`; id lạ; tương phản mọi bộ màu; đăng xuất về mặc định.
+- [x] **I33: Avatar, khung, giao diện theo hệ.** *(Cần B38.)* Đọc: phase3.md §6; api.md §20. Test: `effective` khác `selected`; id lạ; tương phản mọi bộ màu; đăng xuất về mặc định.
 - [ ] **I34: Đổi icon app.** *(Cần B38.)* Đọc: phase3.md §6. Test: không gọi API khi icon không đổi; hết gói về mặc định; id lạ. Kiểm tay: 3 cấu hình, Dev / QA có dải nhãn trên mọi icon.
 
 ### Đợt 5: tin in-app

@@ -1,4 +1,5 @@
 import AnalyticsDomain
+import AppearanceDomain
 import AuthDomain
 import CreditDomain
 import FavouriteDomain
@@ -38,6 +39,8 @@ struct ProfileViewModelTests {
                 repository: FakeShopRepository(),
                 credit: CreditStore(repository: FakeCreditRepository(), userId: { session.session?.userId }),
                 userId: { session.session?.userId }),
+            appearance: AppearanceStore(
+                repository: FakeAppearanceRepository(), userId: { session.session?.userId }, isEnabled: { false }),
             events: EventTracker(
                 repository: FakeEventRepository(), sessionId: UsageSessionID(), availability: { .on }, userId: { nil }),
             router: router, appVersion: "0.1.0 (1)", openSettings: { counter.increment() })

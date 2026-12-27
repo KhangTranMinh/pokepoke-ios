@@ -24,6 +24,7 @@ struct ShopContent: View {
     let state: State
     let actions: Actions
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.pokeTheme) private var theme
 
     var body: some View {
         List {
@@ -92,7 +93,7 @@ struct ShopContent: View {
             if state.payment.buyingProductId == pack.id {
                 ProgressView()
             } else {
-                Text(verbatim: priceText(pack.priceVnd)).monospacedDigit().foregroundStyle(PokeColor.primary)
+                Text(verbatim: priceText(pack.priceVnd)).monospacedDigit().foregroundStyle(theme.primary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

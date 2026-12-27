@@ -1,12 +1,9 @@
 import SwiftUI
 import UIKit
 
-/// Bảng màu app (tông đỏ san hô + navy), mỗi role có bản light / dark.
+/// Bảng màu cố định của app (tông đỏ san hô + navy), mỗi role có bản light / dark.
+/// `primary` / `onPrimary` / `primaryContainer` đổi theo giao diện hệ → `PokeTheme` (`@Environment(\.pokeTheme)`).
 public enum PokeColor {
-    public static let primary = adaptive(light: 0xB8401F, dark: 0xFFB5A0)
-    /// Chữ / icon trên nền `primary` (dark: `primary` sáng nên chữ phải tối, trắng sẽ khó đọc).
-    public static let onPrimary = adaptive(light: 0xFFFFFF, dark: 0x5F1500)
-    public static let primaryContainer = adaptive(light: 0xFFDBD1, dark: 0x8F2A0B)
     public static let secondary = adaptive(light: 0x3D5A80, dark: 0xA9C7F0)
     public static let tertiaryContainer = adaptive(light: 0xFFDEA6, dark: 0x5C4200)
     public static let surfaceContainer = adaptive(light: 0xFCEAE5, dark: 0x271D1B)
@@ -24,6 +21,8 @@ public enum PokeColor {
 
     /// `nonisolated` + `@Sendable`: UIKit resolve màu động ngoài main thread (render thread của SwiftUI);
     /// closure mặc định `@MainActor` sẽ trap `dispatch_assert_queue` (xem decisions.md, I06a).
+    nonisolated static func adaptive(_ pair: PokeTheme.Pair) -> Color { adaptive(light: pair.light, dark: pair.dark) }
+
     private nonisolated static func adaptive(light: UInt32, dark: UInt32) -> Color {
         Color(
             UIColor { @Sendable trait in
@@ -33,9 +32,15 @@ public enum PokeColor {
 }
 
 extension View {
-    /// `.borderedProminent` với chữ `PokeColor.onPrimary` (đủ tương phản ở cả light / dark).
-    public func pokeProminentButton() -> some View {
-        buttonStyle(.borderedProminent).foregroundStyle(PokeColor.onPrimary)
+    /// `.borderedProminent` với chữ `onPrimary` của bộ màu đang dùng (đủ tương phản ở cả light / dark).
+    public func pokeProminentButton() -> some View { modifier(PokeProminentButton()) }
+}
+
+private struct PokeProminentButton: ViewModifier {
+    @Environment(\.pokeTheme) private var theme
+
+    func body(content: Content) -> some View {
+        content.buttonStyle(.borderedProminent).foregroundStyle(theme.onPrimary)
     }
 }
 
@@ -52,7 +57,7 @@ extension UIColor {
 
 private struct PokeColorSwatches: View {
     private let roles: [(String, Color)] = [
-        ("primary", PokeColor.primary), ("primaryContainer", PokeColor.primaryContainer),
+        ("primary", PokeTheme.standard.primary), ("primaryContainer", PokeTheme.standard.primaryContainer),
         ("secondary", PokeColor.secondary), ("tertiaryContainer", PokeColor.tertiaryContainer),
         ("surfaceContainer", PokeColor.surfaceContainer),
     ]

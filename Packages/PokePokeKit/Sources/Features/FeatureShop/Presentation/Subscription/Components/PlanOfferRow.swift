@@ -9,6 +9,7 @@ struct PlanOfferRow: View {
     let isDisabled: Bool
     let action: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.pokeTheme) private var theme
 
     var body: some View {
         if offer.action == .none {
@@ -35,7 +36,7 @@ struct PlanOfferRow: View {
             if isBuying {
                 ProgressView()
             } else {
-                Text(verbatim: planPriceText(offer.plan)).monospacedDigit().foregroundStyle(PokeColor.primary)
+                Text(verbatim: planPriceText(offer.plan)).monospacedDigit().foregroundStyle(theme.primary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

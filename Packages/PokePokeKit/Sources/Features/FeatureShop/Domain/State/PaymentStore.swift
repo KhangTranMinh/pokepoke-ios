@@ -32,6 +32,9 @@ public final class PaymentStore {
             && !(pending != nil && latest == nil && isChecking)
     }
 
+    /// Thanh toán mua gói vừa có kết quả (kể cả `canceled`: có thể vì đã có gói): quyền lợi phải đọc lại.
+    @ObservationIgnored public var onPlanPayment: (@MainActor () -> Void)?
+
     @ObservationIgnored private let repository: any ShopRepository
     @ObservationIgnored private let credit: CreditStore
     @ObservationIgnored private let currentUserId: @MainActor () -> String?
@@ -184,6 +187,7 @@ public final class PaymentStore {
     private func finish(_ payment: Payment, ticket: CreditStore.Ticket) {
         if pending?.paymentId == payment.id { forget() }
         result = payment
+        if [SubscriptionPlan.monthly, SubscriptionPlan.yearly].contains(payment.productId) { onPlanPayment?() }
         guard payment.status == .succeeded else { return }
         if let balance = payment.creditBalance {
             credit.update(balance: balance, ticket: ticket)

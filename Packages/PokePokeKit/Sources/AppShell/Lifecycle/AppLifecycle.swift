@@ -1,5 +1,6 @@
 import AnalyticsDomain
 import AppUpdateDomain
+import AppearanceDomain
 import AuthDomain
 import FlagDomain
 import HeartbeatDomain
@@ -16,6 +17,7 @@ final class AppLifecycle {
     private let settings: AppSettings
     private let session: SessionStore
     private let payments: PaymentStore
+    private let appearance: AppearanceStore
     private let update: AppUpdateStore
     private let featureFlags: FeatureFlagsStore
     private let events: EventTracker
@@ -28,7 +30,8 @@ final class AppLifecycle {
 
     init(
         config: AppConfig, settings: AppSettings, session: SessionStore, payments: PaymentStore,
-        update: AppUpdateStore, featureFlags: FeatureFlagsStore, events: EventTracker, heartbeat: HeartbeatScheduler,
+        appearance: AppearanceStore, update: AppUpdateStore, featureFlags: FeatureFlagsStore, events: EventTracker,
+        heartbeat: HeartbeatScheduler,
         notificationPermission: any NotificationPermission, backgroundTasks: any BackgroundTaskRunner,
         device: DeviceEnvironment
     ) {
@@ -36,6 +39,7 @@ final class AppLifecycle {
         self.settings = settings
         self.session = session
         self.payments = payments
+        self.appearance = appearance
         self.update = update
         self.featureFlags = featureFlags
         self.events = events
@@ -48,8 +52,10 @@ final class AppLifecycle {
     /// RootView `.task`: việc lúc khởi động.
     func start() async {
         async let payment: Void = payments.refresh()  // thanh toán còn chờ từ lần chạy trước
+        async let look = appearance.refresh()  // bản lưu đã vẽ; hỏi lại quyền lợi
         await session.start()
         await payment
+        _ = await look
     }
 
     /// RootView `.task` riêng: chạy song song `start()`, không chặn UI.
@@ -61,6 +67,7 @@ final class AppLifecycle {
         Task { await sendHeartbeatIfNeeded() }
         Task { await featureFlags.refreshIfStale() }
         Task { await payments.refresh() }
+        Task { await appearance.refresh() }
     }
 
     /// Xuống nền: gửi sự kiện, xin thêm thời gian để request kịp xong.

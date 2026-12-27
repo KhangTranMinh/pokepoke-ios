@@ -130,6 +130,9 @@ let features = [
     Feature(
         name: "Chat", domain: ["Domain"], data: ["Domain", "AppData"],
         screen: ["Domain", "AuthDomain", "CreditDomain", "FlagDomain"], testLayers: [.data: [], .screen: []]),
+    Feature(
+        name: "Appearance", domain: [], data: ["Storage"],
+        screen: ["Domain", "AuthDomain", "FlagDomain", "ShopDomain"], testLayers: [.domain: [], .data: [], .screen: []]),
     Feature(name: "Onboarding", domain: ["Storage"], screen: [], testLayers: [.domain: [], .screen: []]),
 
     // Chỉ có màn.
@@ -137,7 +140,7 @@ let features = [
     Feature(name: "Details", screen: ["Domain", "FavouriteDomain"], testLayers: [.screen: []]),
     Feature(name: "Explore", screen: ["AuthDomain", "FlagDomain"], testLayers: [.screen: []]),
     Feature(
-        name: "Profile", screen: ["AnalyticsDomain", "AuthDomain", "CreditDomain", "FlagDomain", "ShopDomain"],
+        name: "Profile", screen: ["AnalyticsDomain", "AppearanceDomain", "AuthDomain", "CreditDomain", "FlagDomain", "ShopDomain"],
         testLayers: [.screen: []]),
 
     // Không có màn.

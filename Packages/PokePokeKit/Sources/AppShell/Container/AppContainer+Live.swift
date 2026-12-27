@@ -2,6 +2,7 @@ import AnalyticsData
 import AnalyticsDomain
 import AppData
 import AppUpdateData
+import AppearanceData
 import AuthData
 import ChatData
 import CreditData
@@ -86,7 +87,8 @@ extension AppContainer {
             events: EventRepositoryImpl(client: client, store: defaults, container: analyticsStore),
             quiz: QuizRepositoryImpl(client: client),
             chat: ChatRepositoryImpl(client: client),
-            shop: ShopRepositoryImpl(client: client, store: defaults))
+            shop: ShopRepositoryImpl(client: client, store: defaults),
+            appearance: AppearanceRepositoryImpl(client: client, store: defaults))
         let container = AppContainer(
             config: config,
             settings: AppSettings(store: defaults),

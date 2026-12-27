@@ -910,3 +910,33 @@ Trang của `pokepoke-crossplatform` (`cmp/`, hợp đồng `docs/host-api.md`);
 - **App chặn**: `403 feature_disabled` / cờ tắt → Home + alert; mất phiên khi trang đang hiện → gỡ trang, mở sheet Login; bắt buộc cập nhật → cả cây view bị thay.
 - **Giao diện**: ngôn ngữ và sáng / tối lấy lúc mở trang, không đổi khi trang đang mở.
 - Test: `RewardsBridgeTests`, `RewardsPageTests` (`RewardsHostTests`), `RewardsContainerTests` (`AppShellTests`), `EmbeddedPageControllerTests` (`EmbeddedSharedTests`). Không có UI test (cần đăng nhập và API).
+
+## 13. Avatar, khung, giao diện theo hệ — `FeatureAppearance` (I33)
+
+Hợp đồng: api.md §20. Cờ `appearance`; tắt thì app như trước (không gọi API, giao diện mặc định).
+
+- **`AppearanceStore`** (`AppearanceDomain`): vẽ theo `effective`, không theo `selected`; lưu bản gần nhất kèm userId (mở app mất mạng vẫn vẽ đúng); đăng xuất / đổi user → mặc định ngay, câu trả lời tới muộn bị bỏ. Đọc lại khi: mở app, vào foreground, đổi user, cờ đổi, mở tab Me / màn này, màn gói tải lại hoặc đổi gói, thanh toán mua gói có kết quả.
+- **Tab Me** (đã đăng nhập): hàng tài khoản hiện avatar + khung (chưa chọn: chữ cái đầu); hàng "Avatar & giao diện" → `Route.appearance` (cần đăng nhập, cờ `appearance`; không có deeplink).
+- **Màn chọn**: avatar + tên; "Chọn avatar" (sheet: lưới Pokémon phân trang, tìm, "Dùng chữ cái đầu"); khung; giao diện. Bấm là lưu ngay (`PUT` đủ bốn field, chỉ đổi một, `iconId` giữ nguyên). Mục khóa ghi "Cần gói tháng / năm", bấm → màn gói (cờ `subscription` tắt thì không bấm được). Đã lưu mà hết gói: "Dùng lại khi có gói". `403 plan_required` → hộp thoại "Cần gói …" + "Xem gói". Id app không có: không liệt kê, vẽ mặc định, giữ nguyên khi lưu.
+- **Trang kho quà**: nhận `themeId` đang hưởng lúc mở trang (`HostConfig.themeId`).
+
+### Bảng màu (Android chép nguyên)
+
+`PokeTheme` (DesignSystem), đưa xuống qua `\.pokeTheme`. `primary` trùng màu nhấn của pokepoke-crossplatform. Chữ thường trên `primaryContainer` là đen (light) / trắng (dark). Các vai trò khác (nền, `secondary`...) không đổi theo hệ.
+
+| `themeId` | primary light / dark | onPrimary light / dark | primaryContainer light / dark |
+|---|---|---|---|
+| mặc định | `#B8401F` / `#FFB5A0` | `#FFFFFF` / `#5F1500` | `#FFDBD1` / `#8F2A0B` |
+| `fire` | `#B3421A` / `#FF9B73` | `#FFFFFF` / `#101216` | `#FFE3D7` / `#5C2109` |
+| `water` | `#0B6B9E` / `#6CC7F5` | `#FFFFFF` / `#101216` | `#D3ECFA` / `#003A59` |
+| `grass` | `#2E7031` / `#86D489` | `#FFFFFF` / `#101216` | `#D6F0D6` / `#17421A` |
+| `electric` | `#7A5900` / `#F6C945` | `#FFFFFF` / `#101216` | `#FFEDB3` / `#473500` |
+| `psychic` | `#A8326E` / `#F590C1` | `#FFFFFF` / `#101216` | `#FFE0ED` / `#5E1A3D` |
+| `dragon` | `#4B46A8` / `#B0ABFF` | `#FFFFFF` / `#101216` | `#E6E4FF` / `#2C2870` |
+
+| `frameId` | Vòng khung (gradient từ trên trái, light = dark) | Thêm |
+|---|---|---|
+| `basic` | `#7C93B8` → `#3D5A80` | — |
+| `gold` | `#F7D36A` → `#B8860B` → `#F7D36A` | ngôi sao góc dưới phải, nền `#8A6508` |
+
+Test: `AppearanceStoreTests`, `AppearanceViewModelTests`, `AvatarPickerViewModelTests`, `AppearanceRepositoryTests`, `AppearanceRefreshTests`, tương phản ở `DesignSystemTests`. Không có UI test (cần đăng nhập và API).
