@@ -5,7 +5,7 @@ import TestSupport
 import Testing
 import Types
 
-@testable import FeatureProfile
+@testable import FeatureMe
 
 @MainActor
 struct SessionsViewModelTests {

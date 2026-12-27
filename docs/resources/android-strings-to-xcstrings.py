@@ -14,13 +14,13 @@ en = load(f'{A}/ui/translation/src/main/res/values/strings.xml')
 vi = load(f'{A}/ui/translation/src/main/res/values-vi/strings.xml')
 drop = {'designsystem_show_password','designsystem_hide_password','push_channel_name','push_channel_description',
         'push_random_pokemon_title','push_random_pokemon_text','auth_no_google_account','home_detail_placeholder','ui_loading',
-        'profile_language_system','profile_language_error'}   # iOS: đổi ngôn ngữ ở Settings của iOS
+        'me_language_system','me_language_error'}   # iOS: đổi ngôn ngữ ở Settings của iOS
 add = {
   'details_value_none': ('—', '—'),
   'designsystem_ok': ('OK', 'OK'),
   'home_select_pokemon': ('Select a Pokémon', 'Chọn một Pokémon'),
-  'profile_language_footer': ('To change the app language, open Settings.', 'Để đổi ngôn ngữ của app, mở Cài đặt.'),
-  'profile_language_open_settings': ('Open Settings', 'Mở Cài đặt'),
+  'me_language_footer': ('To change the app language, open Settings.', 'Để đổi ngôn ngữ của app, mở Cài đặt.'),
+  'me_language_open_settings': ('Open Settings', 'Mở Cài đặt'),
 }
 strings = {}
 for k in en:

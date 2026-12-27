@@ -23,7 +23,7 @@ struct BalanceCard: View {
                 }
                 Text(L10n.string("credit_balance_label")).font(.subheadline).foregroundStyle(.secondary)
                 if isStale {
-                    Text(L10n.string("profile_credit_stale")).font(.footnote).foregroundStyle(.secondary)
+                    Text(L10n.string("me_credit_stale")).font(.footnote).foregroundStyle(.secondary)
                 }
             }
         }

@@ -40,7 +40,7 @@ extension Router {
                 case .home: .home
                 case .explore: .explore
                 case .favourite: .favourite
-                case .me: .profile
+                case .me: .me
                 }
             return VisibleScreen(root, tab: selectedTab)
         }

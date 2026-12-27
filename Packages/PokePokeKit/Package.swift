@@ -141,7 +141,7 @@ let features = [
     Feature(name: "Details", screen: ["Domain", "FavouriteDomain"], testLayers: [.screen: []]),
     Feature(name: "Explore", screen: ["AuthDomain", "FlagDomain"], testLayers: [.screen: []]),
     Feature(
-        name: "Profile",
+        name: "Me",
         screen: ["AnalyticsDomain", "AppearanceDomain", "AuthDomain", "CreditDomain", "FlagDomain", "InAppDomain", "PaymentDomain"],
         testLayers: [.screen: []]),
 

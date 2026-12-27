@@ -12,7 +12,7 @@ import PaymentDomain
 import Types
 
 @MainActor @Observable
-public final class ProfileViewModel {
+public final class MeViewModel {
     public let appVersion: String
     public let languageName: String
     public var isConfirmingLogout = false
@@ -44,7 +44,7 @@ public final class ProfileViewModel {
         self.router = router
         self.appVersion = appVersion
         self.openSettings = openSettings
-        languageName = L10n.string(L10n.language == "vi" ? "profile_language_vi" : "profile_language_en")
+        languageName = L10n.string(L10n.language == "vi" ? "me_language_vi" : "me_language_en")
     }
 
     /// Công tắc "Chia sẻ dữ liệu sử dụng" (api.md §15.5).

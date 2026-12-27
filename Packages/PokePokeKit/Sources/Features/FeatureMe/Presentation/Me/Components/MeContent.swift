@@ -3,7 +3,7 @@ import DesignSystem
 import Localization
 import SwiftUI
 
-/// Công tắc tin khuyến khích; nil ở `ProfileContent` = ẩn.
+/// Công tắc tin khuyến khích; nil ở `MeContent` = ẩn.
 struct PromotionsRow {
     /// nil = chưa biết: công tắc khóa.
     let isOn: Bool?
@@ -12,7 +12,7 @@ struct PromotionsRow {
 }
 
 /// Không biết ViewModel → preview được.
-struct ProfileContent: View {
+struct MeContent: View {
     let session: Session?
     var avatarImageURL: URL? = nil
     var avatarFrameId: String? = nil
@@ -46,24 +46,24 @@ struct ProfileContent: View {
                             LinkRow(title: L10n.string("appearance_title")) { PokeIconView(.appearance) }
                         }
                         .foregroundStyle(.primary)
-                        .accessibilityIdentifier("profile_appearance")
+                        .accessibilityIdentifier("me_appearance")
                     }
                     Button(action: openSessions) {
                         HStack {
-                            Label(L10n.string("profile_sessions_title"), systemImage: "lock")
+                            Label(L10n.string("me_sessions_title"), systemImage: "lock")
                             Spacer()
                             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
                         }
                         .contentShape(Rectangle())
                     }
                     .foregroundStyle(.primary)
-                    .accessibilityIdentifier("profile_sessions")
+                    .accessibilityIdentifier("me_sessions")
                 } else {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text(L10n.string("profile_login_title")).font(.headline)
-                        Button(L10n.string("profile_login_action"), action: login)
+                        Text(L10n.string("me_login_title")).font(.headline)
+                        Button(L10n.string("me_login_action"), action: login)
                             .pokeProminentButton()
-                            .accessibilityIdentifier("profile_login")
+                            .accessibilityIdentifier("me_login")
                     }
                     .padding(.vertical, 4)
                 }
@@ -73,25 +73,25 @@ struct ProfileContent: View {
                     if let credit {
                         Button(action: openCredit) { CreditRow(credit: credit) }
                             .foregroundStyle(.primary)
-                            .accessibilityIdentifier("profile_credit")
+                            .accessibilityIdentifier("me_credit")
                     }
                     if let subscription {
                         Button(action: openSubscription) {
                             LinkRow(
-                                title: L10n.string("profile_subscription"),
+                                title: L10n.string("me_subscription"),
                                 detail: subscription.hasPending
-                                    ? L10n.string("profile_payment_pending") : subscription.planName
+                                    ? L10n.string("me_payment_pending") : subscription.planName
                             ) { PokeIconView(.subscription) }
                         }
                         .foregroundStyle(.primary)
-                        .accessibilityIdentifier("profile_subscription")
+                        .accessibilityIdentifier("me_subscription")
                     }
                     if let openTransactions {
                         Button(action: openTransactions) {
                             LinkRow(title: L10n.string("transactions_title")) { PokeIconView(.transactions) }
                         }
                         .foregroundStyle(.primary)
-                        .accessibilityIdentifier("profile_transactions")
+                        .accessibilityIdentifier("me_transactions")
                     }
                 }
             }
@@ -100,14 +100,14 @@ struct ProfileContent: View {
                     // Chữ cỡ accessibility: không đủ chỗ một hàng → xếp dọc (không bẻ chữ giữa từ).
                     if typeSize.isAccessibilitySize {
                         VStack(alignment: .leading, spacing: 4) {
-                            Label(L10n.string("profile_language"), systemImage: "globe")
+                            Label(L10n.string("me_language"), systemImage: "globe")
                             Text(verbatim: languageName).foregroundStyle(.secondary)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
                     } else {
                         HStack {
-                            Label(L10n.string("profile_language"), systemImage: "globe")
+                            Label(L10n.string("me_language"), systemImage: "globe")
                             Spacer()
                             Text(verbatim: languageName).foregroundStyle(.secondary)
                         }
@@ -115,35 +115,35 @@ struct ProfileContent: View {
                     }
                 }
                 .foregroundStyle(.primary)
-                .accessibilityIdentifier("profile_language")
+                .accessibilityIdentifier("me_language")
             } footer: {
-                Text(L10n.string("profile_language_footer"))
+                Text(L10n.string("me_language_footer"))
             }
             if let promotions {
                 Section {
                     Toggle(isOn: Binding(get: { promotions.isOn ?? false }, set: promotions.set)) {
                         Label {
-                            Text(L10n.string("profile_promotions"))
+                            Text(L10n.string("me_promotions"))
                         } icon: {
                             PokeIconView(.promotions)
                         }
                     }
                     .disabled(promotions.isOn == nil || promotions.isSaving)
-                    .accessibilityIdentifier("profile_promotions")
+                    .accessibilityIdentifier("me_promotions")
                 } footer: {
-                    Text(L10n.string("profile_promotions_footer"))
+                    Text(L10n.string("me_promotions_footer"))
                 }
             }
             Section {
                 Toggle(isOn: sharesUsageData) {
-                    Label(L10n.string("profile_share_usage"), systemImage: "chart.bar")
+                    Label(L10n.string("me_share_usage"), systemImage: "chart.bar")
                 }
-                .accessibilityIdentifier("profile_share_usage")
+                .accessibilityIdentifier("me_share_usage")
             } footer: {
-                Text(L10n.string("profile_share_usage_footer"))
+                Text(L10n.string("me_share_usage_footer"))
             }
             Section {
-                LabeledContent(L10n.string("profile_version")) { Text(verbatim: appVersion) }
+                LabeledContent(L10n.string("me_version")) { Text(verbatim: appVersion) }
             }
             if session != nil {
                 Section {
@@ -151,23 +151,23 @@ struct ProfileContent: View {
                         isConfirmingLogout = true
                     } label: {
                         HStack {
-                            Text(L10n.string("profile_logout"))
+                            Text(L10n.string("me_logout"))
                             Spacer()
                             if isLoggingOut { ProgressView() }
                         }
                     }
                     .disabled(isLoggingOut)
-                    .accessibilityIdentifier("profile_logout")
+                    .accessibilityIdentifier("me_logout")
                     // Gắn vào chính nút: từ iOS 26 confirmationDialog hiện dạng popover trỏ vào view nguồn;
                     // gắn vào cả màn thì mũi tên trỏ vào đầu List.
                     .confirmationDialog(
-                        L10n.string("profile_logout_confirm_title"), isPresented: $isConfirmingLogout,
+                        L10n.string("me_logout_confirm_title"), isPresented: $isConfirmingLogout,
                         titleVisibility: .visible
                     ) {
-                        Button(L10n.string("profile_logout"), role: .destructive, action: logout)
+                        Button(L10n.string("me_logout"), role: .destructive, action: logout)
                         Button(L10n.string("designsystem_cancel"), role: .cancel) {}
                     } message: {
-                        Text(L10n.string("profile_logout_confirm_message"))
+                        Text(L10n.string("me_logout_confirm_message"))
                     }
                 }
             }

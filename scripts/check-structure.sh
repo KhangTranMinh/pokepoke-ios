@@ -175,7 +175,7 @@ for file in $(find "$TESTS/AppShellTests" -name '*.swift'); do
         fail "$file phải nằm trong {Config,Container,CrossPlatform,Lifecycle,System}/"
 done
 # "Store" chỉ là object giữ trạng thái / nơi lưu dữ liệu (đứng cuối tên: CreditStore); thứ trả bằng tiền thật là "Payment".
-found=$(grep -rnE '\b(struct|class|enum|actor|protocol) (Fake)?Store[A-Z]|"(profile_)?store_|(^|[^A-Za-z0-9_)])\.store\b' --include='*.swift' "$SOURCES" "$TESTS" || true)
+found=$(grep -rnE '\b(struct|class|enum|actor|protocol) (Fake)?Store[A-Z]|"(me_)?store_|(^|[^A-Za-z0-9_)])\.store\b' --include='*.swift' "$SOURCES" "$TESTS" || true)
 [ -z "$found" ] || fail "tính năng trả tiền đặt tên Payment, không phải Store:
 $found"
 # Thư mục test không để quá nhiều file nằm phẳng.

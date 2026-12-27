@@ -9,23 +9,23 @@ private let previewSession = Session(
 
 #Preview("Logged in") {
     NavigationStack {
-        ProfileContent(
+        MeContent(
             session: previewSession, appVersion: "0.1.0 (1)", languageName: "English", isLoggingOut: false,
             login: {}, openSessions: {}, openLanguageSettings: {},
             isConfirmingLogout: .constant(false), logout: {}
         )
-        .navigationTitle(L10n.string("profile_title"))
+        .navigationTitle(L10n.string("me_title"))
     }
 }
 
 #Preview("Logged out dark") {
     NavigationStack {
-        ProfileContent(
+        MeContent(
             session: nil, appVersion: "0.1.0 (1)", languageName: "English", isLoggingOut: false,
             login: {}, openSessions: {}, openLanguageSettings: {},
             isConfirmingLogout: .constant(false), logout: {}
         )
-        .navigationTitle(L10n.string("profile_title"))
+        .navigationTitle(L10n.string("me_title"))
     }
     .preferredColorScheme(.dark)
 }

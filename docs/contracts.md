@@ -336,7 +336,7 @@ Text(verbatim: pokemon.name)                                    // dữ liệu, 
 Text(date.formatted(.dateTime.day().month().year().hour().minute().locale(Locale(identifier: L10n.language))))
 ```
 
-Key riêng iOS (đã có trong `docs/resources/Localizable.xcstrings`): `designsystem_ok`, `home_select_pokemon` (cột phải iPad khi chưa chọn), `profile_language_footer`, `profile_language_open_settings`, `details_value_none`. Đã bỏ: `profile_language_system`, `profile_language_error` (không đổi ngôn ngữ trong app).
+Key riêng iOS (đã có trong `docs/resources/Localizable.xcstrings`): `designsystem_ok`, `home_select_pokemon` (cột phải iPad khi chưa chọn), `me_language_footer`, `me_language_open_settings`, `details_value_none`. Đã bỏ: `me_language_system`, `me_language_error` (không đổi ngôn ngữ trong app).
 
 ## 3. `DesignSystem`
 
@@ -2832,7 +2832,7 @@ Hợp đồng server: api.md §14.
 | `AppData/CreditRepositoryImpl` | `GET v1/me/credit`, `GET v1/me/credit/entries?limit=20&cursor=`; UserDefaults `credit.balance` (JSON, kèm userId) |
 | `AppState/CreditStore` | `balance`, `isStale`, `refresh()`, `userChanged()`; tính năng khác: lấy `ticket()` **trước** request, rồi `update(balance: creditBalance, ticket:)` |
 | `FeatureCredit` | `CreditHistoryViewModel` (`phase`, `items`, `load()`, `loadMore()`, `retryLoadMore()`) + `CreditHistoryView` |
-| `FeatureProfile` | hàng Credit khi đã đăng nhập và cờ `credit_balance` bật |
+| `FeatureMe` | hàng Credit khi đã đăng nhập và cờ `credit_balance` bật |
 | `Navigation` | `Route.creditHistory`; `me/credit`; `Router.signedOut()` gỡ màn này khỏi mọi tab. Route bị tạm dừng ngay sau đăng nhập: alert hiện khi sheet Login đã đóng (`loginDismissed()` từ `onDismiss`) |
 | `Networking` | query: "+" gửi thành `%2B` để cursor tới server nguyên văn |
 
@@ -2850,7 +2850,7 @@ Hợp đồng server: api.md §15.
 | `AppState/FeatureFlagsStore` | thêm `isUnknown(_:)` |
 | `Navigation` | `VisibleScreen`, `Router.visibleScreen` (onboarding > sheet Login > route trên cùng của tab đang chọn) |
 | `AppShell` | `AppContainer.events`, `screenChanged(_:)` (bỏ lần lặp), `enterBackground()`; `BackgroundTaskRunner` (`beginBackgroundTask`); `RootView`: ghi màn, gửi 30 giây khi `.active`, gửi khi `.background`; `openNotification` ghi `push_opened` |
-| `FeatureProfile` | công tắc `profile_share_usage` |
+| `FeatureMe` | công tắc `me_share_usage` |
 | App | `PrivacyInfo.xcprivacy`: `ProductInteraction`, `DeviceID`, `UserID` (liên kết user, không tracking, Analytics + AppFunctionality) |
 
 

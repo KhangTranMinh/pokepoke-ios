@@ -16,7 +16,7 @@ struct AccountRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: session.displayName).font(.headline)
                 Text(verbatim: session.email).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
-                Text(L10n.string("profile_logged_in_at", profileDateTime(session.loggedInAt)))
+                Text(L10n.string("me_logged_in_at", meDateTime(session.loggedInAt)))
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }

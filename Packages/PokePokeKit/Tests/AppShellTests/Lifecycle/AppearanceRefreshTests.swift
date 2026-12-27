@@ -1,5 +1,5 @@
 import AppearanceDomain
-import FeatureProfile
+import FeatureMe
 import Foundation
 import Navigation
 import PaymentDomain
@@ -26,13 +26,13 @@ private let plain = Appearance(selected: AppearanceSelection(themeId: "water"), 
         let repository = FakeAppearanceRepository(saved: themed, userId: Fixtures.session().userId)
         let container = try makeContainer(
             onboarded: true, loggedIn: true, featureFlags: flags(isOn), appearance: repository)
-        #expect(container.profile.showsAppearance == isOn)
+        #expect(container.me.showsAppearance == isOn)
         #expect(container.appearance.themeId == (isOn ? "water" : nil))
         let signedOut = try makeContainer(onboarded: true, loggedIn: false, featureFlags: flags(isOn))
-        #expect(!signedOut.profile.showsAppearance)
+        #expect(!signedOut.me.showsAppearance)
         guard isOn else { return }
         container.router.selectedTab = .me
-        container.profile.openAppearance()
+        container.me.openAppearance()
         #expect(container.router.mePath == [.appearance])
     }
 

@@ -107,8 +107,8 @@ private let trackingOn = ["event_tracking": true]
     func toggle() async throws {
         let events = FakeEventRepository()
         let container = try make(events: events)
-        #expect(container.profile.sharesUsageData)
-        container.profile.sharesUsageData = false
+        #expect(container.me.sharesUsageData)
+        container.me.sharesUsageData = false
         #expect(await queue(container, events).isEmpty)
         #expect(events.isSharingDisabled())
     }

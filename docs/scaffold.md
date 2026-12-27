@@ -153,11 +153,11 @@ let package = Package(
         .target(name: "FeatureHome", dependencies: featureDeps, swiftSettings: mainActor),
         .target(name: "FeatureDetails", dependencies: featureDeps, swiftSettings: mainActor),
         .target(name: "FeatureFavourite", dependencies: featureDeps, swiftSettings: mainActor),
-        .target(name: "FeatureProfile", dependencies: featureDeps, swiftSettings: mainActor),
+        .target(name: "FeatureMe", dependencies: featureDeps, swiftSettings: mainActor),
         .target(
             name: "AppShell",
             dependencies: featureDeps + ["Networking", "AppData", "FeatureOnboarding", "FeatureAuth", "FeatureHome",
-                                         "FeatureDetails", "FeatureFavourite", "FeatureProfile"],
+                                         "FeatureDetails", "FeatureFavourite", "FeatureMe"],
             swiftSettings: mainActor
         ),
         .target(name: "TestSupport", dependencies: ["Core", "Domain", "Networking", "Navigation"]),
@@ -174,7 +174,7 @@ let package = Package(
         .testTarget(name: "FeatureHomeTests", dependencies: ["FeatureHome", "TestSupport"], swiftSettings: mainActor),
         .testTarget(name: "FeatureDetailsTests", dependencies: ["FeatureDetails", "TestSupport"], swiftSettings: mainActor),
         .testTarget(name: "FeatureFavouriteTests", dependencies: ["FeatureFavourite", "TestSupport"], swiftSettings: mainActor),
-        .testTarget(name: "FeatureProfileTests", dependencies: ["FeatureProfile", "TestSupport"], swiftSettings: mainActor),
+        .testTarget(name: "FeatureMeTests", dependencies: ["FeatureMe", "TestSupport"], swiftSettings: mainActor),
         .testTarget(name: "AppShellTests", dependencies: ["AppShell", "TestSupport"], swiftSettings: mainActor),
     ]
 )

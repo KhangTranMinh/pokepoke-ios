@@ -9,8 +9,8 @@ import FeatureChat
 import FeatureExplore
 import FeatureFavourite
 import FeatureHome
+import FeatureMe
 import FeaturePayment
-import FeatureProfile
 import FlagDomain
 import Foundation
 import HeartbeatDomain
@@ -57,7 +57,7 @@ public final class AppContainer {
         cards: exploreCards, session: session, featureFlags: featureFlags, router: router)
     public private(set) lazy var favourite = FavouriteViewModel(session: session, favourites: favourites, router: router)
 
-    public private(set) lazy var profile = ProfileViewModel(
+    public private(set) lazy var me = MeViewModel(
         session: session, featureFlags: featureFlags, credit: credit, payments: payments, appearance: appearance,
         events: events, messagePreference: messagePreference, router: router,
         appVersion: "\(config.appVersion) (\(config.buildNumber))",

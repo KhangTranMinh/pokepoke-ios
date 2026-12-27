@@ -17,7 +17,7 @@ import Types
     router.selectedTab = .favourite
     #expect(router.visibleScreen.screen == .favourite)
     router.selectedTab = .me
-    #expect(router.visibleScreen.screen == .profile)
+    #expect(router.visibleScreen.screen == .me)
     router.push(.sessions)
     #expect(router.visibleScreen.screen == .sessions)
     router.open(.init(tab: .me, routes: [.credit]))

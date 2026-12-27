@@ -2,10 +2,10 @@ import DesignSystem
 import Localization
 import SwiftUI
 
-public struct ProfileView: View {
-    @Bindable var viewModel: ProfileViewModel
+public struct MeView: View {
+    @Bindable var viewModel: MeViewModel
 
-    public init(viewModel: ProfileViewModel) { self.viewModel = viewModel }
+    public init(viewModel: MeViewModel) { self.viewModel = viewModel }
 
     private var appearanceAction: (() -> Void)? {
         guard viewModel.showsAppearance else { return nil }
@@ -19,7 +19,7 @@ public struct ProfileView: View {
     }
 
     public var body: some View {
-        ProfileContent(
+        MeContent(
             session: viewModel.session, avatarImageURL: viewModel.avatarImageURL,
             avatarFrameId: viewModel.avatarFrameId,
             openAppearance: appearanceAction, appVersion: viewModel.appVersion,
@@ -40,7 +40,7 @@ public struct ProfileView: View {
             isConfirmingLogout: $viewModel.isConfirmingLogout,
             logout: { Task { await viewModel.logout() } }
         )
-        .navigationTitle(L10n.string("profile_title"))
+        .navigationTitle(L10n.string("me_title"))
         .errorAlert($viewModel.error)
         .task(id: viewModel.showsPromotions) { await viewModel.refreshPromotions() }
         .task { await viewModel.refreshAccount() }
