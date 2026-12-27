@@ -4,7 +4,7 @@ import FavouriteDomain
 import FlagDomain
 import Foundation
 import Navigation
-import ShopDomain
+import PaymentDomain
 import TestSupport
 import Testing
 import Types
@@ -37,7 +37,7 @@ private func monthly(_ status: Subscription.Status = .active) -> Subscription {
 
 @MainActor private struct Setup {
     let repository: FakeAppearanceRepository
-    let shop = FakeShopRepository()
+    let payment = FakePaymentRepository()
     let session: SessionStore
     let router: Router
     let store: AppearanceStore
@@ -52,7 +52,7 @@ private func monthly(_ status: Subscription.Status = .active) -> Subscription {
         let repository = FakeAppearanceRepository()
         repository.enqueue(.success(current))
         self.repository = repository
-        shop.enqueueSubscription(.success(subscription))
+        payment.enqueueSubscription(.success(subscription))
         let flags = FeatureFlagsStore(
             repository: FakeFeatureFlagsRepository(cached: ["appearance": true, "subscription": plans]))
         router = Router(
@@ -65,7 +65,7 @@ private func monthly(_ status: Subscription.Status = .active) -> Subscription {
         appIcon.becameActive()
         store.onChange = { Task { await appIcon.sync() } }
         viewModel = AppearanceViewModel(
-            store: store, appIcon: appIcon, shop: shop, pokemon: FakePokemonRepository(), session: session, featureFlags: flags,
+            store: store, appIcon: appIcon, payment: payment, pokemon: FakePokemonRepository(), session: session, featureFlags: flags,
             router: router)
     }
 
@@ -181,7 +181,7 @@ private func monthly(_ status: Subscription.Status = .active) -> Subscription {
     @Test("an unknown plan locks nothing and lets the server answer")
     func planUnknown() async {
         let test = Setup(current: appearance(selected: .init(), effective: .init()))
-        test.shop.enqueueSubscription(.failure(.noConnection))  // hàng đợi: lần đầu vẫn là gói tháng
+        test.payment.enqueueSubscription(.failure(.noConnection))  // hàng đợi: lần đầu vẫn là gói tháng
         await test.viewModel.load()
         #expect(test.viewModel.themeChoices.map(\.lockedPlan) == [nil, nil, "yearly"])
         let unknown = AppearanceChoice.list(

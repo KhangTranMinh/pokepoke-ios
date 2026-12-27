@@ -6,7 +6,7 @@ import FlagDomain
 import Foundation
 import Navigation
 import Observation
-import ShopDomain
+import PaymentDomain
 import Types
 
 /// Màn chọn avatar, khung, giao diện (api.md §20). Bấm một mục là lưu ngay.
@@ -29,7 +29,7 @@ public final class AppearanceViewModel {
 
     private let store: AppearanceStore
     @ObservationIgnored private let appIcon: AppIconStore
-    @ObservationIgnored private let shop: any ShopRepository
+    @ObservationIgnored private let payment: any PaymentRepository
     @ObservationIgnored private let pokemon: any PokemonRepository
     @ObservationIgnored private let session: SessionStore
     private let featureFlags: FeatureFlagsStore
@@ -38,12 +38,13 @@ public final class AppearanceViewModel {
     @ObservationIgnored private let owner: String?
 
     public init(
-        store: AppearanceStore, appIcon: AppIconStore, shop: any ShopRepository, pokemon: any PokemonRepository, session: SessionStore,
+        store: AppearanceStore, appIcon: AppIconStore, payment: any PaymentRepository, pokemon: any PokemonRepository,
+        session: SessionStore,
         featureFlags: FeatureFlagsStore, router: Router
     ) {
         self.store = store
         self.appIcon = appIcon
-        self.shop = shop
+        self.payment = payment
         self.pokemon = pokemon
         self.session = session
         self.featureFlags = featureFlags
@@ -99,7 +100,7 @@ public final class AppearanceViewModel {
 
     private func loadPlan() async {
         do throws(AppError) {
-            let subscription = try await shop.subscription()
+            let subscription = try await payment.subscription()
             guard isOwnerCurrent else { return }
             let active = subscription.flatMap { [.active, .canceled, .pastDue].contains($0.status) ? $0 : nil }
             plan = .some(active?.planId)

@@ -122,7 +122,7 @@ let features = [
         name: "Credit", domain: [], data: ["Storage"], screen: ["AuthDomain"],
         testLayers: [.domain: [], .data: [], .screen: []]),
     Feature(
-        name: "Shop", domain: ["CreditDomain"], data: ["Storage"],
+        name: "Payment", domain: ["CreditDomain"], data: ["Storage"],
         screen: ["AuthDomain", "CreditDomain", "FlagDomain"], testLayers: [.domain: [], .data: [], .screen: []]),
     Feature(
         name: "Quiz", domain: ["Domain"], data: ["AppData"],
@@ -132,7 +132,7 @@ let features = [
         screen: ["Domain", "AuthDomain", "CreditDomain", "FlagDomain"], testLayers: [.data: [], .screen: []]),
     Feature(
         name: "Appearance", domain: [], data: ["Storage"],
-        screen: ["Domain", "AuthDomain", "FlagDomain", "ShopDomain"], testLayers: [.domain: [], .data: [], .screen: []]),
+        screen: ["Domain", "AuthDomain", "FlagDomain", "PaymentDomain"], testLayers: [.domain: [], .data: [], .screen: []]),
     Feature(name: "InApp", domain: [], data: ["Storage"], screen: [], testLayers: [.domain: [], .data: []]),
     Feature(name: "Onboarding", domain: ["Storage"], screen: [], testLayers: [.domain: [], .screen: []]),
 
@@ -142,7 +142,7 @@ let features = [
     Feature(name: "Explore", screen: ["AuthDomain", "FlagDomain"], testLayers: [.screen: []]),
     Feature(
         name: "Profile",
-        screen: ["AnalyticsDomain", "AppearanceDomain", "AuthDomain", "CreditDomain", "FlagDomain", "InAppDomain", "ShopDomain"],
+        screen: ["AnalyticsDomain", "AppearanceDomain", "AuthDomain", "CreditDomain", "FlagDomain", "InAppDomain", "PaymentDomain"],
         testLayers: [.screen: []]),
 
     // Không có màn.

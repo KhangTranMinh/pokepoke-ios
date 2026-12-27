@@ -1,8 +1,8 @@
 import FeatureCredit
-import FeatureShop
+import FeaturePayment
 import SwiftUI
 
-/// Trang Credit ghép từ hai tính năng: số dư và lịch sử (`FeatureCredit`), phần nạp (`FeatureShop`).
+/// Trang Credit ghép từ hai tính năng: số dư và lịch sử (`FeatureCredit`), phần nạp (`FeaturePayment`).
 struct CreditPage: View {
     @State private var credit: CreditViewModel
     @State private var topUp: TopUpViewModel

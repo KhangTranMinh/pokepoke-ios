@@ -9,8 +9,8 @@ import FavouriteDomain
 import FlagDomain
 import HeartbeatDomain
 import InAppDomain
+import PaymentDomain
 import QuizDomain
-import ShopDomain
 
 /// Mọi repository mà `AppContainer` cần: `live` đưa bản thật, test đưa fake (`makeContainer`).
 struct Repositories {
@@ -24,7 +24,7 @@ struct Repositories {
     let events: any EventRepository
     let quiz: any QuizRepository
     let chat: any ChatRepository
-    let shop: any ShopRepository
+    let payment: any PaymentRepository
     let appearance: any AppearanceRepository
     let inApp: any InAppRepository
 }

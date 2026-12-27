@@ -865,7 +865,7 @@ Hợp đồng: api.md §17. `Route.chat`, title `chat_title`; câu trả lời c
 - VoiceOver: mỗi bubble chữ đọc kèm "Bạn:" / "Trợ lý:"; câu trả lời mới và lỗi gửi được thông báo (bubble khác chữ đọc `fallbackText`).
 - Test: `ChatViewModelTests`, `ChatRepositoryTests`, `ChatContainerTests`. Không có UI test (cần đăng nhập và API).
 
-## 11. Trang Credit, gói và lịch sử thanh toán — `FeatureCredit`, `FeatureShop` (I31, I32, I37)
+## 11. Trang Credit, gói và lịch sử thanh toán — `FeatureCredit`, `FeaturePayment` (I31, I32, I37)
 
 Hợp đồng: api.md §19.
 
@@ -884,7 +884,7 @@ Hợp đồng: api.md §19.
 3. "Nạp credit": các gói (`credit`, giá VND) — cờ `topup`. Danh sách rỗng: "Hiện chưa bán gói credit nào".
 4. "Lịch sử credit": phân trang cursor, cuộn tới cuối thì tải thêm — cờ `credit_balance`.
 
-Phần gói và phần lịch sử tải, lỗi và "Thử lại" riêng, cái này lỗi không che cái kia. Kéo xuống tải lại cả hai. Nạp xong: số dư và lịch sử tự làm mới. Phần nạp thuộc `FeatureShop` (`TopUpSections`), `AppShell` ghép vào trang của `FeatureCredit` (`CreditPage`).
+Phần gói và phần lịch sử tải, lỗi và "Thử lại" riêng, cái này lỗi không che cái kia. Kéo xuống tải lại cả hai. Nạp xong: số dư và lịch sử tự làm mới. Phần nạp thuộc `FeaturePayment` (`TopUpSections`), `AppShell` ghép vào trang của `FeatureCredit` (`CreditPage`).
 
 | Trạng thái thanh toán | Hiện |
 |---|---|
@@ -910,7 +910,7 @@ Phần gói và phần lịch sử tải, lỗi và "Thử lại" riêng, cái n
 
 **Lịch sử thanh toán** (`Route.transactions`): mọi lần trả bằng tiền thật (nạp và gói), phân trang cursor như lịch sử credit. Mỗi dòng: loại (lạ → "Khác"), gói, "Thất bại: lý do" nếu `failed`, kỳ gói, ngày + 4 số cuối thẻ, số tiền (âm khi hoàn). Dòng credit ("+300" / "-300") chỉ khi `succeeded`.
 
-Test: `PaymentStoreTests`, `TopUpViewModelTests`, `CreditViewModelTests`, `TransactionsViewModelTests`, `ShopRepositoryTests`, `ShopContainerTests`, `SubscriptionViewModelTests`, `SubscriptionRepositoryTests`, `PlanOfferTests`. Không có UI test (cần đăng nhập và API).
+Test: `PaymentStoreTests`, `TopUpViewModelTests`, `CreditViewModelTests`, `TransactionsViewModelTests`, `PaymentRepositoryTests`, `PaymentContainerTests`, `SubscriptionViewModelTests`, `SubscriptionRepositoryTests`, `PlanOfferTests`. Không có UI test (cần đăng nhập và API).
 
 ## 12. Kho quà — trang CMP (I29)
 

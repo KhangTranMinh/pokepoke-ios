@@ -5,9 +5,9 @@ import FeatureChat
 import FeatureCredit
 import FeatureDetails
 import FeatureOnboarding
+import FeaturePayment
 import FeatureProfile
 import FeatureQuiz
-import FeatureShop
 import FlagDomain
 import Navigation
 
@@ -33,27 +33,27 @@ extension AppContainer {
 
     /// Tạo mới mỗi lần mở trang Credit (phần nạp).
     func makeTopUpViewModel() -> TopUpViewModel {
-        TopUpViewModel(repository: repositories.shop, payments: payments, session: session, featureFlags: featureFlags)
+        TopUpViewModel(repository: repositories.payment, payments: payments, session: session, featureFlags: featureFlags)
     }
 
     /// Tạo mới mỗi lần mở màn gói.
     func makeSubscriptionViewModel() -> SubscriptionViewModel {
         let appearance = appearance
         return SubscriptionViewModel(
-            repository: repositories.shop, payments: payments, session: session,
+            repository: repositories.payment, payments: payments, session: session,
             planChanged: { await appearance.refresh() })
     }
 
     /// Tạo mới mỗi lần mở màn avatar & giao diện.
     func makeAppearanceViewModel() -> AppearanceViewModel {
         AppearanceViewModel(
-            store: appearance, appIcon: appIcon, shop: repositories.shop, pokemon: repositories.pokemon, session: session,
+            store: appearance, appIcon: appIcon, payment: repositories.payment, pokemon: repositories.pokemon, session: session,
             featureFlags: featureFlags, router: router)
     }
 
     /// Tạo mới mỗi lần mở lịch sử giao dịch.
     func makeTransactionsViewModel() -> TransactionsViewModel {
-        TransactionsViewModel(repository: repositories.shop, session: session)
+        TransactionsViewModel(repository: repositories.payment, session: session)
     }
 
     /// Tạo mới mỗi lần mở Details (có nút tim vì truyền `favourites`).

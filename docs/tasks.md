@@ -203,6 +203,7 @@ DoD chung như đầu file; thêm: cờ tắt thì app như trước phase này.
 
 - [x] **I36: Icon thống nhất, dòng "mô phỏng" dưới tiêu đề, thẻ Explore gọn, bỏ cờ `cross_platform_demo`.** Đọc: screens.md §8, §16.
 - [x] **I37: Trang Credit gộp số dư, nạp và lịch sử; Me ba hàng; bỏ deeplink `store`; icon credit là Poké Ball vàng.** Đọc: screens.md §11, §16, navigation.md §2.
+- [x] **I38: đổi tên `FeatureShop` → `FeaturePayment` (chỉ đổi tên).**
 
 ## Để sau
 

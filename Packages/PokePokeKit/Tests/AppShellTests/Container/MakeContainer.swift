@@ -11,8 +11,8 @@ import HeartbeatDomain
 import InAppDomain
 import Navigation
 import OnboardingDomain
+import PaymentDomain
 import QuizDomain
-import ShopDomain
 import TestSupport
 import Testing
 import Types
@@ -36,7 +36,7 @@ func makeContainer(
     events: any EventRepository = FakeEventRepository(),
     quiz: any QuizRepository = FakeQuizRepository(),
     chat: any ChatRepository = FakeChatRepository(),
-    payments: any ShopRepository = FakeShopRepository(),
+    payments: any PaymentRepository = FakePaymentRepository(),
     appearance: any AppearanceRepository = FakeAppearanceRepository(),
     backgroundTasks: any BackgroundTaskRunner = LiveBackgroundTaskRunner(),
     iconSwitcher: any AppIconSwitcher = FakeAppIconSwitcher(),
@@ -54,7 +54,7 @@ func makeContainer(
         pokemon: FakePokemonRepository(), favourites: FakeFavouritesRepository(),
         auth: auth ?? FakeAuthRepository(session: loggedIn ? Fixtures.session() : nil),
         heartbeat: heartbeat, appConfig: appConfig, featureFlags: featureFlags, credit: credit, events: events,
-        quiz: quiz, chat: chat, shop: payments, appearance: appearance, inApp: inApp)
+        quiz: quiz, chat: chat, payment: payments, appearance: appearance, inApp: inApp)
     return AppContainer(
         config: config, settings: AppSettings(store: store), repositories: repositories, google: google,
         notificationPermission: permission, backgroundTasks: backgroundTasks, iconSwitcher: iconSwitcher, isPresenting: isPresenting,

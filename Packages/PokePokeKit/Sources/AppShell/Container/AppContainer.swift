@@ -9,8 +9,8 @@ import FeatureChat
 import FeatureExplore
 import FeatureFavourite
 import FeatureHome
+import FeaturePayment
 import FeatureProfile
-import FeatureShop
 import FlagDomain
 import Foundation
 import HeartbeatDomain
@@ -18,7 +18,7 @@ import InAppDomain
 import Navigation
 import Networking
 import OnboardingDomain
-import ShopDomain
+import PaymentDomain
 import UIKit
 
 /// Composition root: dựng mọi object bằng tay, giữ các object sống suốt app (store, router, ViewModel của tab).
@@ -100,7 +100,7 @@ public final class AppContainer {
         let credit = CreditStore(repository: repositories.credit, userId: { session.session?.userId })
         self.credit = credit
         let payments = PaymentStore(
-            repository: repositories.shop, credit: credit, userId: { session.session?.userId }, sleep: paymentSleep)
+            repository: repositories.payment, credit: credit, userId: { session.session?.userId }, sleep: paymentSleep)
         self.payments = payments
         let appearance = AppearanceStore(
             repository: repositories.appearance, userId: { session.session?.userId },

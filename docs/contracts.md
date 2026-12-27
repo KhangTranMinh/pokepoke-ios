@@ -6,9 +6,9 @@
 
 > **Đường dẫn từ I31b:** target nằm trong thư mục nhóm `Sources/<Core|Common|Business|Features|App>/<Target>/` (`TestSupport` đứng riêng), test cùng nhóm. `AppSettings`, `UsageSessionID` → `AppState`; `AppConfig`, `ClientHeaders`, `UpdateURL` → `AppCommon`; `AppScreen`, `AppFeature` → `Domain`. `HTTPClient` không còn `onUpdateRequired` / `onFeatureDisabled` và không tự đọc body lỗi: nhận `errorRules: HTTPErrorRules` (bắt buộc; app dùng `.backend(onUpdateRequired:onFeatureDisabled:)`), đường dẫn `v1/heartbeat` thay bằng `HTTPRequest(reportsUnauthorized: false)`. Khối code `HTTPClient` / `AppContainer` bên dưới là bản trước I31b.
 
-> **Đường dẫn từ I31c** (thay ghi chú I31b ở trên khi khác): nhóm `Common` không còn — `DesignSystem`, `Localization`, `Navigation` đứng thẳng dưới `Sources/`; `AppState` → `SharedState` (`Business/`); `Core` tách thành `Types` (lỗi, đồng hồ, phiên bản) và `Storage` (`KeyValueStore`, `SecureStore`); `AppCommon` không còn: `ClientHeaders`, `HTTPErrorRules.backend`, `UpdateURL` → `AppData/Shared/Backend/`, `AppConfig` → `AppShell/Config/`; model / repository quiz và chat → `Features/Feature{Quiz,Chat}/{Domain,Data}`; `FeatureStore` → `FeatureShop`. Cây đầy đủ: plan.md §4.1.
+> **Đường dẫn từ I31c** (thay ghi chú I31b ở trên khi khác): nhóm `Common` không còn — `DesignSystem`, `Localization`, `Navigation` đứng thẳng dưới `Sources/`; `AppState` → `SharedState` (`Business/`); `Core` tách thành `Types` (lỗi, đồng hồ, phiên bản) và `Storage` (`KeyValueStore`, `SecureStore`); `AppCommon` không còn: `ClientHeaders`, `HTTPErrorRules.backend`, `UpdateURL` → `AppData/Shared/Backend/`, `AppConfig` → `AppShell/Config/`; model / repository quiz và chat → `Features/Feature{Quiz,Chat}/{Domain,Data}`; `FeatureStore` → `FeaturePayment`. Cây đầy đủ: plan.md §4.1.
 >
-> **Đường dẫn từ I31e** (thay mọi ghi chú trên khi khác): `Business` chỉ còn Pokémon (`Domain/Pokemon`, `AppData/Pokemon`). Quy ước server ở module `ServerRules` (`ClientHeaders`, `HTTPErrorRules.server` thay cho `.backend`; `onUpdateRequired` nhận `updateUrl` dạng chữ), `UpdateURL` ở `AppUpdateDomain`. Model / protocol / store của feature nào nằm ở `Features/Feature<X>/Domain/{Model,Repository,State}`, DTO / cache / cài đặt ở `Features/Feature<X>/Data/{Remote,Local,Repository}` (`Events` → `FeatureAnalytics`, `FeatureFlags` → `FeatureFlag`, `Store` → `FeatureShop`); không còn `SharedState`. `AppScreen` đổi tên `ScreenName` (`AnalyticsDomain`), `AppFeature` ở `FlagDomain`. `AppDatabase` tách thành `PokemonDatabase`, `FavouriteDatabase`, `AnalyticsDatabase` (mỗi cái một file). Khối code cũ không viết lại.
+> **Đường dẫn từ I31e** (thay mọi ghi chú trên khi khác): `Business` chỉ còn Pokémon (`Domain/Pokemon`, `AppData/Pokemon`). Quy ước server ở module `ServerRules` (`ClientHeaders`, `HTTPErrorRules.server` thay cho `.backend`; `onUpdateRequired` nhận `updateUrl` dạng chữ), `UpdateURL` ở `AppUpdateDomain`. Model / protocol / store của feature nào nằm ở `Features/Feature<X>/Domain/{Model,Repository,State}`, DTO / cache / cài đặt ở `Features/Feature<X>/Data/{Remote,Local,Repository}` (`Events` → `FeatureAnalytics`, `FeatureFlags` → `FeatureFlag`, `Store` → `FeaturePayment`); không còn `SharedState`. `AppScreen` đổi tên `ScreenName` (`AnalyticsDomain`), `AppFeature` ở `FlagDomain`. `AppDatabase` tách thành `PokemonDatabase`, `FavouriteDatabase`, `AnalyticsDatabase` (mỗi cái một file). Khối code cũ không viết lại.
 >
 > **`AppShell` từ I31f:** `AppContainer` chỉ dựng và giữ object; vòng đời app ở `AppLifecycle` (`container.lifecycle`), URL / notification ở `LinkOpener` (`container.links`, thay `AppContainer.open` / `openNotification` trong khối code cũ); repository truyền vào `init` gộp trong struct `Repositories`.
 
@@ -862,7 +862,7 @@ public struct HeartbeatRecord: Equatable, Sendable {
 > | `QuizRepository` | `Quiz/` | `Quiz/QuizRepositoryImpl.swift` |
 > | `EventRepository` | `Events/` | `Events/EventRepositoryImpl.swift` |
 > | `ChatRepository` | `Chat/` | `Chat/ChatRepositoryImpl.swift` |
-> | `ShopRepository` | `Shop/` | `Shop/ShopRepositoryImpl.swift` |
+> | `PaymentRepository` | `Payment/` | `Payment/PaymentRepositoryImpl.swift` |
 
 ```swift
 import Core
@@ -2900,14 +2900,14 @@ Hợp đồng server: api.md §19.1, §19.2, §19.4.
 | Chỗ | Nội dung |
 |---|---|
 | `Domain/…/AppScreen` | thêm `transactions` (I37 bỏ `store`: trang Credit ghi `credit_history`) |
-| `Domain` | `CreditPack`, `ShopCatalog`, `Payment`, `PaymentStatus` (`isFinal`), `PaymentFailure`, `PaymentCheckout`, `PendingPayment`, `ShopTransaction` (`creditChange`), `TransactionKind`, `TransactionPage`; `ShopRepository` |
-| `ShopData/ShopRepositoryImpl` | `GET v1/store`, `POST v1/payments`, `GET v1/payments/{id}`, `GET v1/me/transactions`; thanh toán đang chờ ở UserDefaults (`shop.pending_payment`) |
-| `ShopDomain/PaymentStore` | `pending`, `latest`, `result`, `checkout`, `canPurchase`; `purchase(productId:)`, `retryPurchase()`, `openPage()`, `pageClosed()`, `refresh()`, `userChanged()` |
-| `FeatureShop` | `ShopViewModel` / `ShopView`, `CheckoutView` (SFSafariViewController), `TransactionsViewModel` / `TransactionsView` |
+| `Domain` | `CreditPack`, `PaymentCatalog`, `Payment`, `PaymentStatus` (`isFinal`), `PaymentFailure`, `PaymentCheckout`, `PendingPayment`, `PaymentTransaction` (`creditChange`), `TransactionKind`, `TransactionPage`; `PaymentRepository` |
+| `PaymentData/PaymentRepositoryImpl` | `GET v1/store`, `POST v1/payments`, `GET v1/payments/{id}`, `GET v1/me/transactions`; thanh toán đang chờ ở UserDefaults (`payment.payment`) |
+| `PaymentDomain/PaymentStore` | `pending`, `latest`, `result`, `checkout`, `canPurchase`; `purchase(productId:)`, `retryPurchase()`, `openPage()`, `pageClosed()`, `refresh()`, `userChanged()` |
+| `FeaturePayment` | `TopUpViewModel` / `TopUpSections` (I37), `CheckoutView` (SFSafariViewController), `TransactionsViewModel` / `TransactionsView` |
 | `Navigation` | `Route.credit` (I37; cần đăng nhập, cờ `credit_balance` hoặc `topup`), `Route.transactions` (cần đăng nhập, không cờ); deeplink `me/credit` → tab Me + `[.credit]`; `Router.signedOut()` gỡ cả hai |
-| `AppShell` | `AppContainer.init(..., repositories:, paymentSleep:)`, `payments`, `makeShopViewModel()`, `makeTransactionsViewModel()`; `RootView` giữ sheet thanh toán |
+| `AppShell` | `AppContainer.init(..., repositories:, paymentSleep:)`, `payments`, `makePaymentViewModel()`, `makeTransactionsViewModel()`; `RootView` giữ sheet thanh toán |
 
-I32 thêm: `ShopCatalog.plans` / `.benefits` (`SubscriptionPlan`, `PlanBenefit`); `ShopRepository.subscription()`, `cancelSubscription()`, `resumeSubscription()`, `changePlan(to:)` trả `Subscription?`; mua gói qua `PaymentStore.purchase(productId:)` (`409 subscription_exists` đến ở `purchaseFailure`, `canRetry == false`, `dismissFailure()`); `Route.subscription` (cờ `subscription`, deeplink `store/subscription`), `ScreenName.subscription`; `AppContainer.makeSubscriptionViewModel()`.
+I32 thêm: `PaymentCatalog.plans` / `.benefits` (`SubscriptionPlan`, `PlanBenefit`); `PaymentRepository.subscription()`, `cancelSubscription()`, `resumeSubscription()`, `changePlan(to:)` trả `Subscription?`; mua gói qua `PaymentStore.purchase(productId:)` (`409 subscription_exists` đến ở `purchaseFailure`, `canRetry == false`, `dismissFailure()`); `Route.subscription` (cờ `subscription`, deeplink `store/subscription`), `ScreenName.subscription`; `AppContainer.makeSubscriptionViewModel()`.
 
 I33 thêm: feature `Appearance` (`AppearanceDomain`: `Appearance`, `AppearanceSelection`, `AppearanceOption`, `AppearanceUpdateOutcome`, `AppearanceRepository`, `AppearanceStore`; `AppearanceData`; `FeatureAppearance`); `Route.appearance`, `ScreenName.appearance`; `DesignSystem`: `PokeTheme` + `\.pokeTheme` (thay `PokeColor.primary` / `onPrimary` / `primaryContainer`), `AvatarFrame`, `AvatarView`; `PaymentStore.onPlanPayment`; `SubscriptionViewModel(planChanged:)`; `RewardsPageFactory` thêm `themeId`.
 
