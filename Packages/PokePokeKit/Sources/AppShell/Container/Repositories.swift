@@ -2,7 +2,7 @@ import AnalyticsDomain
 import AppUpdateDomain
 import AppearanceDomain
 import AuthDomain
-import ChatDomain
+import ChatbotDomain
 import CreditDomain
 import FavouriteDomain
 import FlagDomain
@@ -23,7 +23,7 @@ struct Repositories {
     let credit: any CreditRepository
     let events: any EventRepository
     let quiz: any QuizRepository
-    let chat: any ChatRepository
+    let chatbot: any ChatbotRepository
     let payment: any PaymentRepository
     let appearance: any AppearanceRepository
     let inAppMessage: any InAppMessageRepository

@@ -5,7 +5,7 @@ import AuthDomain
 import CreditDomain
 import FavouriteDomain
 import FeatureAuth
-import FeatureChat
+import FeatureChatbot
 import FeatureExplore
 import FeatureFavourite
 import FeatureHome
@@ -48,8 +48,8 @@ public final class AppContainer {
     public internal(set) var httpClient: HTTPClient?
     /// Thẻ của tab Explore. Test truyền thẻ giả.
     private let exploreCards: [ExploreCard]
-    /// Hội thoại đang mở: giữ ở đây để không mất khi iPad / iPhone lớn đổi bố cục; bỏ khi rời màn chat.
-    var chatViewModel: ChatViewModel?
+    /// Hội thoại đang mở: giữ ở đây để không mất khi iPad / iPhone lớn đổi bố cục; bỏ khi rời màn chatbot.
+    var chatbotViewModel: ChatbotViewModel?
 
     /// ViewModel của tab gốc: tạo một lần, giữ vị trí cuộn / dữ liệu khi đổi tab.
     public private(set) lazy var home = HomeViewModel(repository: repositories.pokemon, router: router)
@@ -154,7 +154,7 @@ public final class AppContainer {
             Task { await inAppMessage.load() }
         }
         session.onUserChange = { [weak self, weak router] in
-            self?.chatViewModel = nil
+            self?.chatbotViewModel = nil
             credit.userChanged()
             payments.userChanged()
             appearance.userChanged()

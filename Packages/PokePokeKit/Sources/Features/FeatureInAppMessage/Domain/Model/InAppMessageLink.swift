@@ -3,7 +3,7 @@ import Foundation
 /// Link của tin: chỉ các đường dẫn api.md §22 cho phép. Ngoài danh sách → nút chỉ đóng.
 public enum InAppMessageLink {
     private static let paths: Set<String> = [
-        "home", "explore", "quiz", "chat", "rewards", "rewards/cart", "collection", "me",
+        "home", "explore", "quiz", "chatbot", "rewards", "rewards/cart", "collection", "me",
         "me/credit", "me/subscription", "favourite",
     ]
 

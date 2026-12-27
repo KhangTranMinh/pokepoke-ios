@@ -211,6 +211,7 @@ DoD chung như đầu file; thêm: cờ tắt thì app như trước phase này.
 - [x] **I43: `Business/Pokemon/{Domain,Data}`, target `PokemonDomain` / `PokemonData`.**
 - [x] **I44: lịch sử credit thành trang riêng; lịch sử thanh toán hai phần (Nạp credit | Gói); thẻ Explore cả thẻ là nút.**
 - [x] **I45: màn gói: gói hiện tại gọn, hai gói cạnh nhau trong một bảng.**
+- [x] **I46: đổi `chat` thành `chatbot` ở mọi nơi (backend B55).**
 
 ## Để sau
 

@@ -32,7 +32,7 @@ private let succeeded = Payment(
         #expect(container.router.mePath == [.transactions])
     }
 
-    @Test("launch asks about the saved payment even with the flag off, and Me / quiz / chat get the balance")
+    @Test("launch asks about the saved payment even with the flag off, and Me / quiz / chatbot get the balance")
     func launch() async throws {
         let repository = FakePaymentRepository(pending: pending)
         repository.enqueuePayment(.success(succeeded))

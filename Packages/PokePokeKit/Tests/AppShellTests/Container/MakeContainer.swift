@@ -1,7 +1,7 @@
 import AnalyticsDomain
 import AppUpdateDomain
 import AppearanceDomain
-import ChatDomain
+import ChatbotDomain
 import CreditDomain
 import FeatureAuth
 import FeatureExplore
@@ -35,7 +35,7 @@ func makeContainer(
     credit: any CreditRepository = FakeCreditRepository(),
     events: any EventRepository = FakeEventRepository(),
     quiz: any QuizRepository = FakeQuizRepository(),
-    chat: any ChatRepository = FakeChatRepository(),
+    chatbot: any ChatbotRepository = FakeChatbotRepository(),
     payments: any PaymentRepository = FakePaymentRepository(),
     appearance: any AppearanceRepository = FakeAppearanceRepository(),
     backgroundTasks: any BackgroundTaskRunner = LiveBackgroundTaskRunner(),
@@ -54,7 +54,7 @@ func makeContainer(
         pokemon: FakePokemonRepository(), favourites: FakeFavouritesRepository(),
         auth: auth ?? FakeAuthRepository(session: loggedIn ? Fixtures.session() : nil),
         heartbeat: heartbeat, appConfig: appConfig, featureFlags: featureFlags, credit: credit, events: events,
-        quiz: quiz, chat: chat, payment: payments, appearance: appearance, inAppMessage: inAppMessage)
+        quiz: quiz, chatbot: chatbot, payment: payments, appearance: appearance, inAppMessage: inAppMessage)
     return AppContainer(
         config: config, settings: AppSettings(store: store), repositories: repositories, google: google,
         notificationPermission: permission, backgroundTasks: backgroundTasks, iconSwitcher: iconSwitcher, isPresenting: isPresenting,

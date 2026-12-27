@@ -240,3 +240,4 @@
 | 2026-12-28 | I45 | Nút ngắn "Hủy" / "Nối lại" (VoiceOver đọc đầy đủ); gói sẽ chuyển sang hiện "Từ kỳ sau" | Vừa một hàng; cột không có nút vẫn nói được lý do |
 | 2026-12-28 | I45 | Lời nhắc không hoàn tiền nằm dưới bảng khi `horizontalSizeClass` compact, dưới nút nâng cấp khi regular | Cột iPhone quá hẹp |
 | 2026-12-28 | I45 | Ngày của gói chỉ còn ngày (không giờ), trừ chế độ test | Gọn; kỳ test dài vài phút cần giờ |
+| 2026-12-28 | I46 | `FeatureChat` → `FeatureChatbot`, `Chat*` → `Chatbot*`, key và identifier `chatbot_*`, API `v1/chatbot[/intro]`, deeplink và tên màn `chatbot`, lý do credit `chatbot_question` (backend B55); không nhận tên cũ. Chữ hiển thị giữ nguyên | Một tên cho một khái niệm; app chưa phát hành |

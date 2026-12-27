@@ -11,8 +11,8 @@ struct BugPlacement: Equatable {
     static let standard = BugPlacement(side: .right, fraction: 0.7)
     static let size: CGFloat = 48
     static let margin: CGFloat = 8
-    /// Mép phải chừa góc dưới cho nút chat của app (trên thanh tab), để con bọ không che.
-    static let chatReserve: CGFloat = 128
+    /// Mép phải chừa góc dưới cho nút chatbot của app (trên thanh tab), để con bọ không che.
+    static let chatbotReserve: CGFloat = 128
     static let sideKey = "debugtool.bug_side"
     static let fractionKey = "debugtool.bug_fraction"
 
@@ -27,7 +27,7 @@ struct BugPlacement: Equatable {
         let a = Self.area(bounds, insets)
         let y = a.minY + a.height * min(max(fraction, 0), 1)
         guard side == .right else { return CGPoint(x: a.minX, y: y) }
-        return CGPoint(x: a.maxX, y: min(y, max(a.minY, a.maxY - Self.chatReserve)))
+        return CGPoint(x: a.maxX, y: min(y, max(a.minY, a.maxY - Self.chatbotReserve)))
     }
 
     /// Thả nút tại `point` → bám mép gần nhất.

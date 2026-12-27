@@ -1,7 +1,7 @@
 import AuthDomain
 import FeatureAppearance
 import FeatureAuth
-import FeatureChat
+import FeatureChatbot
 import FeatureCredit
 import FeatureDetails
 import FeatureMe
@@ -12,7 +12,7 @@ import FlagDomain
 import Navigation
 import PaymentDomain
 
-/// ViewModel của màn không phải tab gốc: mỗi lần gọi một object mới (view giữ bằng `@State`), trừ chat.
+/// ViewModel của màn không phải tab gốc: mỗi lần gọi một object mới (view giữ bằng `@State`), trừ chatbot.
 /// `init` của ViewModel không được có tác dụng phụ: SwiftUI gọi lại khi body chạy rồi bỏ object mới.
 extension AppContainer {
     func makeOnboardingViewModel() -> OnboardingViewModel { OnboardingViewModel(settings: settings, router: router) }
@@ -66,26 +66,26 @@ extension AppContainer {
         DetailsViewModel(pokemonId: pokemonId, repository: repositories.pokemon, favourites: favourites, router: router)
     }
 
-    // MARK: - Chat
+    // MARK: - Chatbot
 
     /// Nút nổi: cờ chatbot bật và tab đang ở gốc (bàn phím do View xét). Chưa đăng nhập vẫn hiện.
-    func showsChatButton(in tab: AppTab) -> Bool {
+    func showsChatbotButton(in tab: AppTab) -> Bool {
         featureFlags.isEnabled(.chatbot) && router.path(tab).isEmpty
     }
 
-    /// Cùng một hội thoại cho tới khi rời màn chat hoặc đổi user.
-    func currentChatViewModel() -> ChatViewModel {
-        if let chatViewModel, chatViewModel.owner == session.session?.userId { return chatViewModel }
-        let new = ChatViewModel(
-            repository: repositories.chat, session: session, credit: credit, featureFlags: featureFlags, router: router)
-        chatViewModel = new
+    /// Cùng một hội thoại cho tới khi rời màn chatbot hoặc đổi user.
+    func currentChatbotViewModel() -> ChatbotViewModel {
+        if let chatbotViewModel, chatbotViewModel.owner == session.session?.userId { return chatbotViewModel }
+        let new = ChatbotViewModel(
+            repository: repositories.chatbot, session: session, credit: credit, featureFlags: featureFlags, router: router)
+        chatbotViewModel = new
         return new
     }
 
-    var isChatOpen: Bool { AppTab.allCases.contains { router.path($0).contains(.chat) } }
+    var isChatbotOpen: Bool { AppTab.allCases.contains { router.path($0).contains(.chatbot) } }
 
-    /// RootView gọi khi `isChatOpen` đổi: mở lại là hội thoại trống.
-    func chatOpenChanged() {
-        if !isChatOpen { chatViewModel = nil }
+    /// RootView gọi khi `isChatbotOpen` đổi: mở lại là hội thoại trống.
+    func chatbotOpenChanged() {
+        if !isChatbotOpen { chatbotViewModel = nil }
     }
 }

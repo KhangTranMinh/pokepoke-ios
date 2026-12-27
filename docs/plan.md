@@ -82,7 +82,7 @@ Luật bắt buộc (checklist §10):
 | `Types` | — | `AppError`, `appErrorOf`, `AppVersion` | `TypesTests` |
 | `Storage` | — | `KeyValueStore` (+`UserDefaultsStore`), `SecureStore` (+`KeychainStore`), `ModelContainer.recreatingIfUnreadable` | `StorageTests` |
 | `Localization` | Types | `L10n`, text của `AppError`; **`Resources/Localizable.xcstrings`** | `LocalizationTests` |
-| `DesignSystem` | Types, Localization | Màu, kích thước, icon, component (`ChatButton`, `AdaptiveSplit`, `ErrorView`, `LoadMoreFooter`, `OfflineBanner`, `.errorAlert`...) | `DesignSystemTests` |
+| `DesignSystem` | Types, Localization | Màu, kích thước, icon, component (`ChatbotButton`, `AdaptiveSplit`, `ErrorView`, `LoadMoreFooter`, `OfflineBanner`, `.errorAlert`...) | `DesignSystemTests` |
 | `Networking` | Types | `HTTPTransport`, `URLSessionTransport`, `HTTPRequest`, `HTTPClient` (`throws(AppError)`), `HTTPErrorRules`, `JSONCoding` | `NetworkingTests` |
 | `PokemonDomain` | Types | Model Pokémon, `PokemonFormat`, `Snapshot`, `PokemonRepository` | — |
 | `ServerRules` | Networking | Quy ước của server mình: `ClientHeaders`, `HTTPErrorRules.server` (`ServerErrorBody`) | `ServerRulesTests` |
@@ -106,7 +106,7 @@ Target của feature (`Xxx` = `XxxDomain`):
 | `Credit` | — | Storage | Auth | `CreditStore`; lịch sử credit |
 | `Payment` | Credit | Storage | Auth, Credit, Flag | `PaymentStore`; nạp credit, thanh toán, giao dịch |
 | `Quiz` | Pokemon | PokemonData | Pokemon, Auth, Credit, Flag | Quiz (trong tab Explore) |
-| `Chat` | Pokemon | Pokemon, PokemonData | Pokemon, Auth, Credit, Flag | Chatbot |
+| `Chatbot` | Pokemon | Pokemon, PokemonData | Pokemon, Auth, Credit, Flag | Chatbot |
 | `Onboarding` | Storage | (không có) | — | `AppSettings`; Onboarding |
 | `Home` | (không có) | (không có) | Pokemon | Home (list + search) |
 | `Details` | (không có) | (không có) | Pokemon, Favourite | Details |
@@ -118,7 +118,7 @@ Target của feature (`Xxx` = `XxxDomain`):
 | `Heartbeat` | — | Storage | (không có) | `HeartbeatScheduler` |
 
 - Target UI (`DesignSystem`, `Navigation`, `Feature*`, `EmbeddedShared`, `AppShell` + test của chúng) dùng `.defaultIsolation(MainActor.self)`. `Types`, `Storage`, `Networking`, `PokemonDomain`, `PokemonData`, `<X>Domain`, `<X>Data` **không** (model / repository chạy ở mọi luồng); store trong `<X>Domain` tự ghi `@MainActor`.
-- **Chỉ `AppShell` và tầng `<X>Data` import `PokemonData`** (`<X>Data` chỉ khi đọc DTO Pokémon: Favourite, Quiz, Chat), chỉ `AppShell` import `<X>Data` và `Feature<X>`; chỉ `AppShell` và `TestSupport` import `ServerRules`; `Networking` chỉ dùng ở `PokemonData`, `<X>Data`, `AppShell`, nhóm `Embedded`.
+- **Chỉ `AppShell` và tầng `<X>Data` import `PokemonData`** (`<X>Data` chỉ khi đọc DTO Pokémon: Favourite, Quiz, Chatbot), chỉ `AppShell` import `<X>Data` và `Feature<X>`; chỉ `AppShell` và `TestSupport` import `ServerRules`; `Networking` chỉ dùng ở `PokemonData`, `<X>Data`, `AppShell`, nhóm `Embedded`.
 - Tên target tránh trùng hệ thống: **không** đặt `Network` (trùng framework của Apple) hay `Data` (trùng `Foundation.Data`: không viết được `Data.TênKiểu`) — đã gặp khi chạy thử. Tên **thư mục** thì được: `Business/Pokemon/Data` chứa module `PokemonData`.
 - Product của package: `AppShell`, `RewardsHost`, `CollectionHost` (I30) (từ I25; có 2 product nên scheme của package tên `PokePokeKit-Package`, Makefile dùng tên này). Debug tool **không** nằm trong package (debugtool.md §1).
 - Mỗi target có thư mục `Sources/<Nhóm>/<Target>/` (`path:` trong `Package.swift`) với ít nhất 1 file, mỗi test target ít nhất 1 `@Test`.
@@ -131,7 +131,7 @@ Sources/
   DesignSystem/  Localization/  Navigation/         ← giao diện dùng chung, không có nhóm
   ServerRules/                                      ← quy ước của server mình (header, mã lỗi)
   Business/      Pokemon/{Domain,Data}/                   ← Pokémon (nhiều feature dùng)
-  Features/      FeatureAuth, FeatureFavourite, FeatureCredit, FeaturePayment, FeatureQuiz, FeatureChat   {Domain,Data,Presentation}/
+  Features/      FeatureAuth, FeatureFavourite, FeatureCredit, FeaturePayment, FeatureQuiz, FeatureChatbot   {Domain,Data,Presentation}/
                  FeatureOnboarding                                                                    {Domain,Presentation}/
                  FeatureHome, FeatureDetails, FeatureExplore, FeatureMe                          {Presentation}/
                  FeatureAnalytics, FeatureFlag, FeatureAppUpdate, FeatureHeartbeat                    {Domain,Data}/, không màn
@@ -163,7 +163,7 @@ ServerRules/ (để phẳng)
 Feature<X>/Domain/{Model,Repository,State}/          State/ = store dùng chung
 Feature<X>/Data/{Remote,Local,Repository}/           Remote = DTO, body request · Local = @Model, @ModelActor, bản lưu · Repository = cài đặt
 Feature<X>/Presentation/                             một màn: View, ViewModel, Previews + Components/ (view con)
-FeatureChat/Presentation/Components/Bubbles/         mỗi loại thẻ trả lời của chatbot và mảnh của chúng
+FeatureChatbot/Presentation/Components/Bubbles/         mỗi loại thẻ trả lời của chatbot và mảnh của chúng
 Feature<X>/Presentation/<Màn>/                       từ hai màn: <Màn>View, ViewModel + Components/; dùng chung ở Presentation/
 AppShell/                     ← RootView.swift + Config/ Container/ CrossPlatform/ Lifecycle/ System/
   Container/                  ← AppContainer (+Live, +ViewModels), Repositories, HTTPClientHandlers, DeferredHandler

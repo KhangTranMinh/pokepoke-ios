@@ -47,7 +47,7 @@ extension Router {
         switch route {
         case .details(let id): return VisibleScreen(.details, pokemonId: id, tab: selectedTab, depth: routes.count)
         case .sessions: return VisibleScreen(.sessions, tab: selectedTab, depth: routes.count)
-        case .chat: return VisibleScreen(.chat, tab: selectedTab, depth: routes.count)
+        case .chatbot: return VisibleScreen(.chatbot, tab: selectedTab, depth: routes.count)
         case .quiz: return VisibleScreen(.quiz, tab: selectedTab, depth: routes.count)
         case .subscription: return VisibleScreen(.subscription, tab: selectedTab, depth: routes.count)
         case .appearance: return VisibleScreen(.appearance, tab: selectedTab, depth: routes.count)

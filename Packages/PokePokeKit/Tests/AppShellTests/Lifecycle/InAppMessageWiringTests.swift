@@ -77,7 +77,7 @@ private func message(link: String? = "quiz") -> InAppMessage {
 
     @Test("a link behind a closed flag pauses like a deeplink")
     func flaggedLink() async throws {
-        let container = try container(FakeInAppMessageRepository(messages: [message(link: "chat")]))
+        let container = try container(FakeInAppMessageRepository(messages: [message(link: "chatbot")]))
         await open(container)
         container.clickInAppMessage()
         #expect(container.router.isFeaturePausedPresented)

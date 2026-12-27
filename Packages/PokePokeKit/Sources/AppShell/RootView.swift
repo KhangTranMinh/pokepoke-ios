@@ -2,7 +2,7 @@ import DesignSystem
 import EmbeddedShared
 import FeatureAppearance
 import FeatureAuth
-import FeatureChat
+import FeatureChatbot
 import FeatureCredit
 import FeatureDetails
 import FeatureExplore
@@ -99,11 +99,11 @@ public struct RootView: View {
             Tab(L10n.string("home_tab"), systemImage: "house", value: AppTab.home) {
                 AdaptiveSplit(path: $router.homePath, placeholderKey: "home_select_pokemon") {
                     HomeView(viewModel: container.home)
-                        .chatButton(isVisible: showsChatButton(.home, split: false)) { openChat() }
+                        .chatbotButton(isVisible: showsChatbotButton(.home, split: false)) { openChatbot() }
                 } destination: { route in
                     destination(route)
                 }
-                .chatButton(isVisible: showsChatButton(.home, split: true), inset: false) { openChat() }
+                .chatbotButton(isVisible: showsChatbotButton(.home, split: true), inset: false) { openChatbot() }
             }
             .accessibilityIdentifier("tab_home")
             // Không còn thẻ nào → không có tab (Router đưa về Home nếu đang đứng ở đó).
@@ -111,7 +111,7 @@ public struct RootView: View {
                 Tab(L10n.string("explore_tab"), systemImage: "sparkles", value: AppTab.explore) {
                     NavigationStack(path: $router.explorePath) {
                         ExploreView(viewModel: container.explore)
-                            .chatButton(isVisible: container.showsChatButton(in: .explore)) { openChat() }
+                            .chatbotButton(isVisible: container.showsChatbotButton(in: .explore)) { openChatbot() }
                             .navigationDestination(for: Route.self) {
                                 destination($0).toolbarVisibility(.hidden, for: .tabBar)
                             }
@@ -122,17 +122,17 @@ public struct RootView: View {
             Tab(L10n.string("favourite_tab"), systemImage: "heart", value: AppTab.favourite) {
                 AdaptiveSplit(path: $router.favouritePath, placeholderKey: "home_select_pokemon") {
                     FavouriteView(viewModel: container.favourite)
-                        .chatButton(isVisible: showsChatButton(.favourite, split: false)) { openChat() }
+                        .chatbotButton(isVisible: showsChatbotButton(.favourite, split: false)) { openChatbot() }
                 } destination: { route in
                     destination(route)
                 }
-                .chatButton(isVisible: showsChatButton(.favourite, split: true), inset: false) { openChat() }
+                .chatbotButton(isVisible: showsChatbotButton(.favourite, split: true), inset: false) { openChatbot() }
             }
             .accessibilityIdentifier("tab_favourite")
             Tab(L10n.string("me_tab"), systemImage: "person", value: AppTab.me) {
                 NavigationStack(path: $router.mePath) {
                     MeView(viewModel: container.me)
-                        .chatButton(isVisible: container.showsChatButton(in: .me)) { openChat() }
+                        .chatbotButton(isVisible: container.showsChatbotButton(in: .me)) { openChatbot() }
                         .navigationDestination(for: Route.self) { destination($0) }
                 }
             }
@@ -163,16 +163,16 @@ public struct RootView: View {
             if !isLoggedIn { router.open(.init(tab: router.selectedTab)) }
         }
         .task { await container.lifecycle.start() }
-        .onChange(of: container.isChatOpen) { _, _ in container.chatOpenChanged() }
+        .onChange(of: container.isChatbotOpen) { _, _ in container.chatbotOpenChanged() }
         .task(id: container.settings.onboardingCompleted) { await container.lifecycle.requestNotificationPermissionIfNeeded() }
     }
 
     /// Home / Favourite trên iPad là split view: nút nằm ở góc màn hình (ngoài split), không ở cột trái.
-    private func showsChatButton(_ tab: AppTab, split: Bool) -> Bool {
-        (sizeClass == .regular) == split && container.showsChatButton(in: tab)
+    private func showsChatbotButton(_ tab: AppTab, split: Bool) -> Bool {
+        (sizeClass == .regular) == split && container.showsChatbotButton(in: tab)
     }
 
-    private func openChat() { container.router.push(.chat) }
+    private func openChatbot() { container.router.push(.chatbot) }
 
     /// Màn giữ ViewModel của mình bằng `@State`: hàm này chạy lại mỗi lần body của RootView chạy,
     /// object mới bị bỏ, object đầu tiên của màn được giữ.
@@ -194,9 +194,9 @@ public struct RootView: View {
         case .rewards: container.makeRewardsScreen(startPath: "rewards", make: makeRewardsPage)
         case .rewardsCart: container.makeRewardsScreen(startPath: "rewards/cart", make: makeRewardsPage)
         case .collection: container.makeCollectionScreen(make: makeCollectionPage)
-        case .chat:
+        case .chatbot:
             // Ô nhập nằm sát đáy: iPhone ẩn thanh tab.
-            ChatView(viewModel: container.currentChatViewModel())
+            ChatbotView(viewModel: container.currentChatbotViewModel())
                 .toolbarVisibility(sizeClass == .regular ? .automatic : .hidden, for: .tabBar)
         }
     }
