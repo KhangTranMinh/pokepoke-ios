@@ -58,6 +58,8 @@ extension Router {
         case .rewards, .rewardsCart:
             return VisibleScreen(
                 rewardsScreen ?? .rewards, tab: selectedTab, depth: routes.count, isPending: rewardsScreen == nil)
+        case .collection:
+            return VisibleScreen(.collection, tab: selectedTab, depth: routes.count, isPending: !isCollectionReported)
         }
     }
 }

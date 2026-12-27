@@ -91,9 +91,10 @@ Luật bắt buộc (checklist §10):
 | `<X>Domain` | Types + cột "Domain cần" | Model, protocol repository, store | `<X>DomainTests` |
 | `<X>Data` | Types, Networking, `<X>Domain` + cột "Data cần" | DTO, cache, cài đặt repository | `<X>DataTests` |
 | `Feature<X>` | Types, Localization, DesignSystem, Navigation, `<X>Domain` + cột "Màn cần" | View, ViewModel | `Feature<X>Tests` |
-| `EmbeddedShared` (`Embedded/Shared`) | Networking | `EmbeddedPage`, `EmbeddedPageScreen` (màn toàn màn hình cho mọi trang) + view / controller giữ trang nhúng, `RewardsPageActions`. Không link framework nào nên `AppShell` dùng được | `EmbeddedSharedTests` |
+| `EmbeddedShared` (`Embedded/Shared`) | Networking | `EmbeddedPage`, `EmbeddedPageScreen` (màn toàn màn hình cho mọi trang) + view / controller giữ trang nhúng, `RewardsPageActions`, `CollectionPageActions`. Không link framework nào nên `AppShell` dùng được | `EmbeddedSharedTests` |
 | `RewardsHost` | Types, Networking, `PokePokeRewards` (binary) | Trang CMP (I25): cầu nối `IosHostApi` qua `HTTPClient`, `RewardsPageViewController`. Target duy nhất link framework ở `Frameworks/`; product riêng, chỉ App target dùng (`App/CrossPlatform/`) | `RewardsHostTests` |
-| `AppShell` | **tất cả** trừ `RewardsHost` | `AppContainer`, `RootView`, `AppLifecycle`, `LinkOpener` | `AppShellTests` |
+| `CollectionHost` | Types, Networking, DesignSystem, Localization, `PokePokeCollection` (package `Packages/PokePokeCollection`) | Trang Flutter (I30): cầu nối `CollectionHostApi` qua `HTTPClient`, `CollectionPageViewController` (giữ engine, màn lỗi). Product riêng, chỉ App target dùng | `CollectionHostTests` |
+| `AppShell` | **tất cả** trừ `RewardsHost`, `CollectionHost` | `AppContainer`, `RootView`, `AppLifecycle`, `LinkOpener` | `AppShellTests` |
 | `TestSupport` | Types, Storage, Domain, Networking, ServerRules, mọi `<X>Domain` | `FakeTransport`, fake repository, `InMemoryKeyValueStore`, `InMemorySecureStore`, `Fixtures`, `makeBackendClient`, `serverErrorRules`, `serverHeaders` (**chỉ test target được phụ thuộc**) | — |
 
 Target của feature (`Xxx` = `XxxDomain`):
@@ -119,7 +120,7 @@ Target của feature (`Xxx` = `XxxDomain`):
 - Target UI (`DesignSystem`, `Navigation`, `Feature*`, `EmbeddedShared`, `AppShell` + test của chúng) dùng `.defaultIsolation(MainActor.self)`. `Types`, `Storage`, `Networking`, `Domain`, `AppData`, `<X>Domain`, `<X>Data` **không** (model / repository chạy ở mọi luồng); store trong `<X>Domain` tự ghi `@MainActor`.
 - **Chỉ `AppShell` và tầng `<X>Data` import `AppData`** (`<X>Data` chỉ khi đọc DTO Pokémon: Favourite, Quiz, Chat), chỉ `AppShell` import `<X>Data` và `Feature<X>`; chỉ `AppShell` và `TestSupport` import `ServerRules`; `Networking` chỉ dùng ở `AppData`, `<X>Data`, `AppShell`, nhóm `Embedded`.
 - Tên target tránh trùng hệ thống: **không** đặt `Network` (trùng framework của Apple) hay `Data` (trùng `Foundation.Data`: không viết được `Data.TênKiểu`) — đã gặp khi chạy thử. Tên **thư mục** thì được: `Business/Data` chứa module `AppData`.
-- Product của package: `AppShell`, `RewardsHost` (từ I25; có 2 product nên scheme của package tên `PokePokeKit-Package`, Makefile dùng tên này). Debug tool **không** nằm trong package (debugtool.md §1).
+- Product của package: `AppShell`, `RewardsHost`, `CollectionHost` (I30) (từ I25; có 2 product nên scheme của package tên `PokePokeKit-Package`, Makefile dùng tên này). Debug tool **không** nằm trong package (debugtool.md §1).
 - Mỗi target có thư mục `Sources/<Nhóm>/<Target>/` (`path:` trong `Package.swift`) với ít nhất 1 file, mỗi test target ít nhất 1 `@Test`.
 
 ### 4.1. Nhóm target và thư mục (I31a–I31i)
@@ -134,7 +135,7 @@ Sources/
                  FeatureOnboarding                                                                    {Domain,Presentation}/
                  FeatureHome, FeatureDetails, FeatureExplore, FeatureProfile                          {Presentation}/
                  FeatureAnalytics, FeatureFlag, FeatureAppUpdate, FeatureHeartbeat                    {Domain,Data}/, không màn
-  Embedded/      Shared/ RewardsHost/               ← phần chung + mỗi trang đa nền tảng một target cầu nối (I30: CollectionHost)
+  Embedded/      Shared/ RewardsHost/ CollectionHost/  ← phần chung + mỗi trang đa nền tảng một target cầu nối
   AppShell/                                         ← dựng và ghép app (chỗ duy nhất thấy mọi target)
   TestSupport/                                      ← chỉ test target; Fakes/ (một fake một file), Helpers/
 Tests/<cùng cây>                                    ← feature chia tầng: Tests/Features/Feature<X>/{Domain,Data,Presentation}/

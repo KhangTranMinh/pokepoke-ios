@@ -18,3 +18,21 @@ plutil -remove AvailableLibraries.0.DebugSymbolsPath Packages/PokePokeKit/Framew
 ```
 
 Rồi sửa commit nguồn ở trên, chạy `make check`.
+
+# Packages/PokePokeCollection
+
+Trang bộ sưu tập Flutter (I30): package Swift chứa `App.xcframework`, `Flutter.xcframework` và lớp bọc Swift, chép nguyên từ repo `pokepoke-crossplatform` (không sửa tay, không format). Chỉ target `CollectionHost` dùng.
+
+- Commit nguồn: `e0bac5c` (F01), Flutter 3.50.4 stable.
+- Máy thật dùng bản release, simulator dùng bản debug (JIT), chỉ slice `arm64`. Không có dSYM.
+- Mỗi lần cập nhật repo nặng thêm cỡ cả gói (binary không nén delta tốt): chỉ cập nhật khi cần.
+
+Cập nhật (chạy ở gốc repo này):
+
+```sh
+FLUTTER=<đường dẫn flutter> ../pokepoke-crossplatform/flutter/collection/native/ios/build.sh
+rm -rf Packages/PokePokeCollection
+cp -R ../pokepoke-crossplatform/flutter/collection/build/ios-package/PokePokeCollection Packages/
+```
+
+Rồi sửa commit nguồn ở trên, chạy `make check`.

@@ -24,6 +24,7 @@ public enum DeepLinkParser {
         case ["quiz"]: Router.Destination(tab: .explore, routes: [.quiz])
         case ["rewards"]: Router.Destination(tab: .explore, routes: [.rewards])
         case ["rewards", "cart"]: Router.Destination(tab: .explore, routes: [.rewardsCart])
+        case ["collection"]: Router.Destination(tab: .explore, routes: [.collection])
         case ["chat"]: Router.Destination(tab: .home, routes: [.chat])
         case ["store"]: Router.Destination(tab: .me, routes: [.shop])
         case ["store", "subscription"]: Router.Destination(tab: .me, routes: [.subscription])

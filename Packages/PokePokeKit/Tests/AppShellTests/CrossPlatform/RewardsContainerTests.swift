@@ -31,7 +31,7 @@ import UIKit
 @MainActor struct ContainerRewardsTests {
     @Test("the rewards card sits after quiz and follows its flag")
     func card() throws {
-        #expect(ExploreCard.all.map(\.id) == ["quiz", "rewards"])
+        #expect(ExploreCard.all.map(\.id).prefix(2) == ["quiz", "rewards"])
         #expect(try !container(rewards: false).explore.isVisible)
         let container = try container()
         #expect(container.explore.cards.map(\.id) == ["rewards"])

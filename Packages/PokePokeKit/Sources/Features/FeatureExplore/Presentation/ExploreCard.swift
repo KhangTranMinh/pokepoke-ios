@@ -18,9 +18,10 @@ public struct ExploreCard: Identifiable, Equatable, Sendable {
     /// Thẻ ẩn khi cờ của màn đích tắt.
     public func isVisible(isEnabled: (AppFeature) -> Bool) -> Bool { route.feature.map(isEnabled) ?? true }
 
-    /// Thẻ theo thứ tự hiển thị; thêm tính năng = thêm một dòng ở đây (quiz: I27, kho quà: I29).
+    /// Thẻ theo thứ tự hiển thị; thêm tính năng = thêm một dòng ở đây (quiz: I27, kho quà: I29, bộ sưu tập: I30).
     public static let all: [ExploreCard] = [
         ExploreCard(id: "quiz", route: .quiz, systemImage: "questionmark.circle"),
         ExploreCard(id: "rewards", route: .rewards, systemImage: "gift"),
+        ExploreCard(id: "collection", route: .collection, systemImage: "rectangle.stack"),
     ]
 }

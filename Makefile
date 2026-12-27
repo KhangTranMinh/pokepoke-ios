@@ -5,7 +5,8 @@ DERIVED = build/DerivedData
 TEST_FLAGS = -destination '$(DEST)' -parallel-testing-enabled NO
 # Framework CMP chỉ có arm64; setting của project.yml không áp cho target của package nên truyền ở dòng lệnh.
 XCB = xcodebuild -derivedDataPath $(DERIVED) -quiet EXCLUDED_ARCHS=x86_64
-FORMAT_PATHS = App AppTests UITests Packages scripts
+# Packages/PokePokeCollection chép từ pokepoke-crossplatform: không format / lint ở đây.
+FORMAT_PATHS = App AppTests UITests Packages/PokePokeKit scripts
 
 .PHONY: boot generate format lint build check-prod-clean test-unit test-ui test check check-fast clean
 generate:

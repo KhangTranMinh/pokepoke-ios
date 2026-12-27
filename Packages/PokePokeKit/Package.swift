@@ -167,6 +167,12 @@ let package = Package(
         .library(name: "AppShell", targets: ["AppShell"]),
         // Riêng để chỉ App target (và RewardsHostTests) link framework CMP.
         .library(name: "RewardsHost", targets: ["RewardsHost"]),
+        // Như trên với engine Flutter (App target và CollectionHostTests).
+        .library(name: "CollectionHost", targets: ["CollectionHost"]),
+    ],
+    dependencies: [
+        // Trang Flutter đã đóng gói (XCFramework + lớp bọc Swift), chép từ pokepoke-crossplatform.
+        .package(path: "../PokePokeCollection")
     ],
     targets: [
         target(.core, "Types"),
@@ -191,6 +197,13 @@ let package = Package(
         // Phần chung của mọi trang nhúng, không link framework nào: AppShell dùng được.
         target(.embedded, "EmbeddedShared", ["Networking"], folder: "Shared", swiftSettings: mainActor),
         target(.embedded, "RewardsHost", ["Types", "Networking", "PokePokeRewards"]),
+        // Cầu nối CollectionHostApi và màn giữ engine (I30). Target duy nhất dùng PokePokeCollection.
+        target(
+            .embedded, "CollectionHost",
+            [
+                "Types", "Networking", "DesignSystem", "Localization",
+                .product(name: "PokePokeCollection", package: "PokePokeCollection"),
+            ], swiftSettings: mainActor),
         // Chỉ test target được phụ thuộc: không thuộc nhóm nào.
         target(nil, "TestSupport", ["Types", "Storage", "Domain", "Networking", "ServerRules"] + featureDomains),
 
@@ -206,5 +219,6 @@ let package = Package(
         tests(nil, "AppShell", ["TestSupport"], swiftSettings: mainActor),
         tests(.embedded, "EmbeddedShared", folder: "SharedTests", swiftSettings: mainActor),
         tests(.embedded, "RewardsHost", ["TestSupport"]),
+        tests(.embedded, "CollectionHost", ["TestSupport"], swiftSettings: mainActor),
     ]
 )

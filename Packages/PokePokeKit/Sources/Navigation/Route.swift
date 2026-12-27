@@ -15,13 +15,15 @@ public enum Route: Hashable, Sendable {
     /// Kho quà (trang CMP, I29): hai điểm vào của cùng một trang.
     case rewards
     case rewardsCart
+    case collection
 
     public var isRewards: Bool { self == .rewards || self == .rewardsCart }
 
     /// Cần đăng nhập trước khi mở (giống app Android).
     public var requiresLogin: Bool {
         switch self {
-        case .details, .sessions, .creditHistory, .quiz, .chat, .shop, .subscription, .transactions, .appearance, .rewards, .rewardsCart:
+        case .details, .sessions, .creditHistory, .quiz, .chat, .shop, .subscription, .transactions, .appearance, .rewards, .rewardsCart,
+            .collection:
             true
         }
     }
@@ -37,6 +39,7 @@ public enum Route: Hashable, Sendable {
         case .subscription: .subscription
         case .appearance: .appearance
         case .rewards, .rewardsCart: .rewards
+        case .collection: .collection
         }
     }
 }

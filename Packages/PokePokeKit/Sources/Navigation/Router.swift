@@ -15,7 +15,10 @@ public final class Router {
     public var homePath: [Route] = []
     public var explorePath: [Route] = [] {
         // Rời kho quà (hoặc đổi điểm vào) → trang sau là trang mới, chưa báo màn nào.
-        didSet { if oldValue.first(where: \.isRewards) != explorePath.first(where: \.isRewards) { rewardsScreen = nil } }
+        didSet {
+            if oldValue.first(where: \.isRewards) != explorePath.first(where: \.isRewards) { rewardsScreen = nil }
+            if !explorePath.contains(.collection) { isCollectionReported = false }
+        }
     }
     public var favouritePath: [Route] = []
     public var mePath: [Route] = []
@@ -23,6 +26,8 @@ public final class Router {
     public var isFeaturePausedPresented = false
     /// Màn bên trong trang kho quà, do trang báo (`onScreenViewed`); nil = chưa báo.
     public var rewardsScreen: ScreenName?
+    /// Trang bộ sưu tập đã báo màn của nó (`onScreenViewed`).
+    public var isCollectionReported = false
 
     @ObservationIgnored private let isLoggedIn: @MainActor () -> Bool
     @ObservationIgnored let isOnboardingCompleted: @MainActor () -> Bool
@@ -64,6 +69,10 @@ public final class Router {
 
     /// Trang kho quà đang là màn trên cùng của tab đang chọn.
     public var isRewardsShown: Bool { path(selectedTab).last?.isRewards ?? false }
+    /// Trang bộ sưu tập đang là màn trên cùng của tab đang chọn.
+    public var isCollectionShown: Bool { path(selectedTab).last == .collection }
+    /// Một trang đa nền tảng đang hiện: mất phiên lúc này thì mở Login.
+    public var isEmbeddedPageShown: Bool { isRewardsShown || isCollectionShown }
 
     public func path(_ tab: AppTab) -> [Route] {
         switch tab {
@@ -159,7 +168,10 @@ public final class Router {
         for tab in AppTab.allCases {
             let routes = path(tab)
             if let index = routes.firstIndex(where: {
-                [.creditHistory, .quiz, .chat, .shop, .subscription, .transactions, .appearance, .rewards, .rewardsCart].contains($0)
+                [
+                    .creditHistory, .quiz, .chat, .shop, .subscription, .transactions, .appearance, .rewards, .rewardsCart,
+                    .collection,
+                ].contains($0)
             }) {
                 setPath(Array(routes[..<index]), for: tab)
             }
