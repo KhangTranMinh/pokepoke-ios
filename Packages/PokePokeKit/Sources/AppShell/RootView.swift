@@ -23,11 +23,16 @@ public struct RootView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     private let makeRewardsPage: RewardsPageFactory
+    private let makeCollectionPage: CollectionPageFactory
 
-    /// `makeRewardsPage`: App target dựng trang CMP (`RewardsHost`), để `AppShell` không link framework.
-    public init(container: AppContainer, makeRewardsPage: @escaping RewardsPageFactory) {
+    /// App target dựng trang CMP (`RewardsHost`) và trang Flutter (`CollectionHost`), để `AppShell` không link framework.
+    public init(
+        container: AppContainer, makeRewardsPage: @escaping RewardsPageFactory,
+        makeCollectionPage: @escaping CollectionPageFactory
+    ) {
         self.container = container
         self.makeRewardsPage = makeRewardsPage
+        self.makeCollectionPage = makeCollectionPage
     }
 
     /// Bắt buộc cập nhật → thay cả cây view (sheet / cover / alert đang mở bị gỡ theo), không đóng được.
@@ -189,6 +194,7 @@ public struct RootView: View {
         // Hai nhánh riêng: deeplink đổi điểm vào thì dựng trang mới.
         case .rewards: container.makeRewardsScreen(startPath: "rewards", make: makeRewardsPage)
         case .rewardsCart: container.makeRewardsScreen(startPath: "rewards/cart", make: makeRewardsPage)
+        case .collection: container.makeCollectionScreen(make: makeCollectionPage)
         case .chat:
             // Ô nhập nằm sát đáy: iPhone ẩn thanh tab.
             ChatView(viewModel: container.currentChatViewModel())

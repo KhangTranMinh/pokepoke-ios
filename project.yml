@@ -51,6 +51,8 @@ targets:
         product: AppShell
       - package: PokePokeKit
         product: RewardsHost
+      - package: PokePokeKit
+        product: CollectionHost
       - package: GoogleSignIn
         product: GoogleSignIn
   PokePokeTests:

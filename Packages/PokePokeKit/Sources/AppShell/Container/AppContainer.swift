@@ -165,7 +165,7 @@ public final class AppContainer {
             Task { await inApp.load() }
             if !session.isLoggedIn {
                 // Mất phiên khi trang nhúng đang hiện: gỡ trang và hiện Login (phase3.md §4).
-                let lostOnPage = router?.isRewardsShown == true
+                let lostOnPage = router?.isEmbeddedPageShown == true
                 router?.signedOut()
                 if lostOnPage { router?.presentLogin() }
                 events.startSession()  // sau đăng xuất là phiên sử dụng mới (api.md §15.2)

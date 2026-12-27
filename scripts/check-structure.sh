@@ -99,7 +99,7 @@ modules() {
 DOMAINS=$(modules Domain $DOMAIN_FEATURES) # <X>Domain của mọi feature
 DATAS=$(modules Data $DATA_FEATURES)       # <X>Data của mọi feature (không gồm AppData)
 SCREENS="Feature[A-Za-z]+"
-HOSTS="[A-Za-z]+Host|PokePokeRewards"
+HOSTS="[A-Za-z]+Host|PokePokeRewards|PokePokeCollection"
 APP="AppShell|EmbeddedShared|$HOSTS|TestSupport"
 FEATURES="$SCREENS|$DOMAINS|$DATAS"
 ABOVE_CORE="DesignSystem|Localization|Navigation|ServerRules|Domain|AppData|$FEATURES|$APP"

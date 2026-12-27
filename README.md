@@ -6,7 +6,7 @@ App iOS (SwiftUI, SwiftData, theo cách làm chuẩn của iOS) của Poke Poke,
 
 ## Bắt đầu
 
-Cần Xcode 27+ (iOS 27 simulator) và `brew install xcodegen`. Chỉ simulator trên Mac Apple silicon (`arm64`): framework CMP `Packages/PokePokeKit/Frameworks/` (cách cập nhật: [README](Packages/PokePokeKit/Frameworks/README.md)) không có slice `x86_64`.
+Cần Xcode 27+ (iOS 27 simulator) và `brew install xcodegen`. Chỉ simulator trên Mac Apple silicon (`arm64`): framework CMP `Packages/PokePokeKit/Frameworks/` (cách cập nhật: [README](Packages/PokePokeKit/Frameworks/README.md)) không có slice `x86_64`. Trang Flutter ở `Packages/PokePokeCollection/` (cùng README đó), build app không cần cài Flutter.
 
 ```sh
 make generate      # sinh PokePoke.xcodeproj từ project.yml (không commit file này)

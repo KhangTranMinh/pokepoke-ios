@@ -970,3 +970,16 @@ Hợp đồng: api.md §21.1–§21.3 (§21.4 push theo user chỉ Android). C�
 - **Tab Me**: công tắc "Tin khuyến khích" (đã đăng nhập và cờ `inapp` bật); đổi ngay, lỗi thì trả về và hiện alert.
 - Test: `InAppMessageStoreTests`, `MessagePreferenceStoreTests`, `InAppRepositoryTests`, `InAppWiringTests`.
 
+
+## 15. Bộ sưu tập — trang Flutter (I30)
+
+Trang của `pokepoke-crossplatform` (`flutter/collection`, hợp đồng `docs/host-api.md` mục "Trang Flutter"; API api.md §18.4); app chỉ dựng khung và cầu nối. `Route.collection` trong tab Explore. Vào từ thẻ Explore (sau thẻ kho quà) hoặc deeplink `collection`; cờ `collection`, cần đăng nhập.
+
+- **Khung**: như §12 (push, ẩn thanh điều hướng và thanh tab, tắt vuốt để quay lại; nút đóng / quay lại là của trang).
+- **Cầu nối** (`CollectionBridge`): đúng một lời gọi `GET v1/me/rewards` qua `HTTPClient`, không query, không body; lời gọi khác → lỗi, không gửi gì. Trang không nhận token.
+- **Engine** (`CollectionPageViewController`): tạo khi màn hiện, hủy khi trang bị gỡ khỏi stack; không tạo lúc mở app. Trang không báo màn trong 10 giây → hủy engine, hiện màn lỗi (Thử lại / Đóng).
+- **Cấu hình**: ngôn ngữ và giao diện hệ (`themeId`) lấy lúc mở; sáng / tối đổi theo hệ thống cả khi đang mở.
+- **Callback**: `onClose` → gỡ route; `onScreenViewed("collection")` → `screen_viewed` (route không tự ghi).
+- **App chặn**: `403 feature_disabled` / cờ tắt → Home + alert; mất phiên khi trang đang hiện → gỡ trang, mở sheet Login.
+- **Tin in-app**: được chen (trang chỉ đọc).
+- Test: `CollectionBridgeTests`, `CollectionPageTests` (`CollectionHostTests`, không bật engine), `CollectionContainerTests` (`AppShellTests`). Không có UI test (cần đăng nhập và API).
