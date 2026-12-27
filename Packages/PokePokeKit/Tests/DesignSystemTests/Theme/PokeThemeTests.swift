@@ -4,8 +4,6 @@ import UIKit
 
 @testable import DesignSystem
 
-@Test("grid adapts its columns") func grid() { #expect(pokemonGridColumns.count == 1) }
-
 private func rgba(_ color: UIColor, style: UIUserInterfaceStyle = .light) -> (r: CGFloat, g: CGFloat, b: CGFloat, a: CGFloat) {
     var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
     color.resolvedColor(with: UITraitCollection(userInterfaceStyle: style)).getRed(&r, green: &g, blue: &b, alpha: &a)

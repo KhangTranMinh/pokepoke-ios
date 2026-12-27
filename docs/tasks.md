@@ -206,6 +206,7 @@ DoD chung như đầu file; thêm: cờ tắt thì app như trước phase này.
 - [x] **I38: đổi tên `FeatureShop` → `FeaturePayment` (chỉ đổi tên).**
 - [x] **I39: đường dẫn API thanh toán gom vào `v1/payments/*` (backend B50).**
 - [x] **I40: đổi tên `profile` → `me` (tab, feature, deeplink chung một tên); luật không migration.**
+- [x] **I41: chia thư mục `DesignSystem` (chỉ chuyển file).**
 
 ## Để sau
 

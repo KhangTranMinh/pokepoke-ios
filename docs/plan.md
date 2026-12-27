@@ -82,7 +82,7 @@ Luật bắt buộc (checklist §10):
 | `Types` | — | `AppError`, `appErrorOf`, `AppVersion` | `TypesTests` |
 | `Storage` | — | `KeyValueStore` (+`UserDefaultsStore`), `SecureStore` (+`KeychainStore`), `ModelContainer.recreatingIfUnreadable` | `StorageTests` |
 | `Localization` | Types | `L10n`, text của `AppError`; **`Resources/Localizable.xcstrings`** | `LocalizationTests` |
-| `DesignSystem` | Types, Localization | Màu, kích thước, component (`PokemonCard`, `ChatButton`, `AdaptiveSplit`, `ErrorView`, `LoadMoreFooter`, `OfflineBanner`, `.errorAlert`...) | `DesignSystemTests` |
+| `DesignSystem` | Types, Localization | Màu, kích thước, icon, component (`ChatButton`, `AdaptiveSplit`, `ErrorView`, `LoadMoreFooter`, `OfflineBanner`, `.errorAlert`...) | `DesignSystemTests` |
 | `Networking` | Types | `HTTPTransport`, `URLSessionTransport`, `HTTPRequest`, `HTTPClient` (`throws(AppError)`), `HTTPErrorRules`, `JSONCoding` | `NetworkingTests` |
 | `Domain` | Types | Model Pokémon, `PokemonFormat`, `Snapshot`, `PokemonRepository` | — |
 | `ServerRules` | Networking | Quy ước của server mình: `ClientHeaders`, `HTTPErrorRules.server` (`ServerErrorBody`) | `ServerRulesTests` |
@@ -169,7 +169,7 @@ AppShell/                     ← RootView.swift + Config/ Container/ CrossPlatf
   Container/                  ← AppContainer (+Live, +ViewModels), Repositories, HTTPClientHandlers, DeferredHandler
   CrossPlatform/              ← nối trang đa nền tảng với app: mỗi trang một file AppContainer+<Trang> (+Rewards; I30: +Collection)
   Lifecycle/                  ← AppLifecycle (khởi động, lên / xuống nền, heartbeat, ghi màn, quyền notification), LinkOpener (deeplink, notification, callback Google)
-DesignSystem/                 ← Components/ Theme/
+DesignSystem/                 ← Theme/ Icon/ Components/{State,Image,Pokemon,Layout}/ (component chỉ một feature dùng thì nằm trong feature đó)
 Tests/AppShellTests/          ← Container/ CrossPlatform/ Lifecycle/ … như AppShell
 Tests/Business/DataTests/     ← Pokemon/ (Fixtures/ ở gốc)
 App/DebugTool/                ← (App target) DebugTool.swift + Bug/ Menu/ Network/ Notification/ Storage/

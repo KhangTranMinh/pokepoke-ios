@@ -27,6 +27,11 @@ only Core "Types|Storage|Networking"
 only Business "Domain|Data" # Data = module AppData
 only Business/Domain "Pokemon" # phần của riêng một feature nằm trong Features/Feature<X>/
 only Business/Data "Pokemon"
+only DesignSystem "Theme|Icon|Components|Resources"
+only DesignSystem/Components "State|Image|Pokemon|Layout"
+for file in "$SOURCES"/DesignSystem/*.swift "$SOURCES"/DesignSystem/Components/*.swift; do
+    [ ! -e "$file" ] || fail "$file phải nằm trong Theme/, Icon/ hoặc Components/{State,Image,Pokemon,Layout}/"
+done
 only Embedded "Shared|[A-Za-z]+Host" # Shared = module EmbeddedShared
 only Features "Feature[A-Za-z]+"
 
