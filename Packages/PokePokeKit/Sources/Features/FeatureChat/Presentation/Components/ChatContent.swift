@@ -31,6 +31,7 @@ struct ChatContent: View {
         var finishedTyping: (Int) -> Void = { _ in }
     }
 
+    @Environment(\.pokeTheme) private var theme
     let state: State
     @Binding var draft: String
     let actions: Actions
@@ -100,8 +101,8 @@ struct ChatContent: View {
             Text(verbatim: text)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
-                .foregroundStyle(PokeColor.onPrimary)
-                .background(PokeColor.primary, in: RoundedRectangle(cornerRadius: 18))
+                .foregroundStyle(theme.onPrimary)
+                .background(theme.primary, in: RoundedRectangle(cornerRadius: 18))
                 .accessibilityLabel(L10n.string("chat_you", text))
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.leading, 40)

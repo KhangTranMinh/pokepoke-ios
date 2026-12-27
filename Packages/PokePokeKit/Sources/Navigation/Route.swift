@@ -11,6 +11,7 @@ public enum Route: Hashable, Sendable {
     case shop
     case subscription
     case transactions
+    case appearance
     /// Kho quà (trang CMP, I29): hai điểm vào của cùng một trang.
     case rewards
     case rewardsCart
@@ -20,7 +21,8 @@ public enum Route: Hashable, Sendable {
     /// Cần đăng nhập trước khi mở (giống app Android).
     public var requiresLogin: Bool {
         switch self {
-        case .details, .sessions, .creditHistory, .quiz, .chat, .shop, .subscription, .transactions, .rewards, .rewardsCart: true
+        case .details, .sessions, .creditHistory, .quiz, .chat, .shop, .subscription, .transactions, .appearance, .rewards, .rewardsCart:
+            true
         }
     }
 
@@ -33,6 +35,7 @@ public enum Route: Hashable, Sendable {
         case .chat: .chatbot
         case .shop: .topup
         case .subscription: .subscription
+        case .appearance: .appearance
         case .rewards, .rewardsCart: .rewards
         }
     }

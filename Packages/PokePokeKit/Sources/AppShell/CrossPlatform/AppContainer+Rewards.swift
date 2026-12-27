@@ -10,7 +10,7 @@ extension AppContainer {
     func makeRewardsScreen(startPath: String, make: @escaping RewardsPageFactory) -> EmbeddedPageScreen? {
         guard let client = httpClient else { return nil }
         return EmbeddedPageScreen(
-            make: { make(client, L10n.language, startPath, self.makeRewardsPageActions()) },
+            make: { make(client, L10n.language, startPath, self.appearance.themeId, self.makeRewardsPageActions()) },
             closed: { Task { await self.rewardsPageClosed() } })
     }
 

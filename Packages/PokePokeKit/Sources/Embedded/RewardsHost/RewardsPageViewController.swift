@@ -5,16 +5,17 @@ import UIKit
 /// Trang kho quà (Compose Multiplatform). Nơi mở gọi `close()` khi gỡ trang (huỷ request đang chạy).
 /// Info.plist phải có `CADisableMinimumFrameDurationOnPhone`.
 ///
-/// Ngôn ngữ và sáng / tối lấy lúc mở trang, không đổi khi trang đang mở.
+/// Ngôn ngữ, sáng / tối và giao diện hệ lấy lúc mở trang, không đổi khi trang đang mở.
 public final class RewardsPageViewController: UIViewController {
     let bridge: RewardsBridge
     let callbacks: RewardsCallbacks
     private let language: String
     private let startPath: String
+    private let themeId: String?
 
     /// - startPath: "rewards" hoặc "rewards/cart".
     public init(
-        client: HTTPClient, language: String, startPath: String,
+        client: HTTPClient, language: String, startPath: String, themeId: String? = nil,
         onClose: @escaping @MainActor @Sendable () -> Void,
         onOpenTopup: @escaping @MainActor @Sendable () -> Void,
         onCreditChanged: @escaping @MainActor @Sendable (_ balance: Int) -> Void,
@@ -25,6 +26,7 @@ public final class RewardsPageViewController: UIViewController {
             close: onClose, openTopup: onOpenTopup, creditChanged: onCreditChanged, screenViewed: onScreenViewed)
         self.language = language
         self.startPath = startPath
+        self.themeId = themeId
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -46,7 +48,7 @@ public final class RewardsPageViewController: UIViewController {
         let page = RewardsViewControllerKt.RewardsViewController(
             hostApi: bridge,
             config: HostConfig(
-                language: language, darkTheme: traitCollection.userInterfaceStyle == .dark, themeId: nil,
+                language: language, darkTheme: traitCollection.userInterfaceStyle == .dark, themeId: themeId,
                 startPath: startPath),
             callbacks: callbacks
         )

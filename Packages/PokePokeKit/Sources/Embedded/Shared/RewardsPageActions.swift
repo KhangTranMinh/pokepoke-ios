@@ -20,6 +20,10 @@ public struct RewardsPageActions: Sendable {
 }
 
 /// - startPath: "rewards" hoặc "rewards/cart".
+/// - themeId: giao diện đang hưởng (api.md §20); nil = mặc định.
 public typealias RewardsPageFactory =
-    @MainActor (_ client: HTTPClient, _ language: String, _ startPath: String, _ actions: RewardsPageActions) ->
+    @MainActor (
+        _ client: HTTPClient, _ language: String, _ startPath: String, _ themeId: String?,
+        _ actions: RewardsPageActions
+    ) ->
     EmbeddedPage

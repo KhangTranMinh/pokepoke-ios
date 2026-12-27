@@ -5,13 +5,14 @@ import SwiftUI
 
 struct AccountRow: View {
     let session: Session
+    var avatarImageURL: URL? = nil
+    var avatarFrameId: String? = nil
 
     var body: some View {
         HStack(spacing: 16) {
-            Text(verbatim: String(session.displayName.first.map { String($0).uppercased() } ?? ""))
-                .font(.title2.weight(.semibold))
-                .frame(width: 56, height: 56)
-                .background(PokeColor.primaryContainer, in: Circle())
+            AvatarView(
+                initial: session.displayName.first.map { String($0).uppercased() } ?? "", imageURL: avatarImageURL,
+                frame: AvatarFrame(id: avatarFrameId))
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: session.displayName).font(.headline)
                 Text(verbatim: session.email).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)

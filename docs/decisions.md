@@ -178,3 +178,11 @@
 | 2026-12-27 | I32 | Gói có `id` lạ, quyền lợi có `key` lạ hoặc `values` lạ dạng → bỏ ở tầng Data; `status` lạ → hiện "Chưa rõ trạng thái", không có nút; không đọc `entitlements` | App không gọi tên được thì không bán; chưa màn nào cần `entitlements` |
 | 2026-12-27 | I32 | Đang có gói: nâng năm và trả kỳ nợ đi qua thanh toán, về tháng và "giữ gói hiện tại" gọi `plan-change`; không tự kiểm hết hạn, qua mốc thì hỏi lại server (mốc + 2 giây, ít nhất 10 giây một lần) | Bảng api.md §19.2, §19.3; job server chạy 10 giây |
 | 2026-12-27 | I32 | `subscription_exists`, `no_active_subscription`, `payment_required` có chữ riêng; hai mã sau còn tải lại màn. `subscription_exists`: nút OK thay "Thử lại" (`PurchaseFailure.canRetry`) | Gửi lại chỉ nhận đúng lỗi cũ |
+| 2026-12-27 | I33 | Màu theo hệ: `primary` lấy đúng màu nhấn đã có ở pokepoke-crossplatform, `onPrimary` / `primaryContainer` chọn thêm; chỉ ba vai trò này đổi theo hệ; bảng hex ở screens.md | Android chưa có giá trị (T53); app và trang nhúng cùng một màu |
+| 2026-12-27 | I33 | `PokeColor.primary` / `onPrimary` / `primaryContainer` bỏ; view đọc `@Environment(\.pokeTheme)`, `RootView` đặt environment và `tint` | Đổi giao diện là vẽ lại ngay; không còn chỗ lỡ dùng màu cố định |
+| 2026-12-27 | I33 | Màn chọn lưu ngay khi bấm (một `PUT` một thay đổi trên `selected`); bấm mục đang hưởng không gửi gì | Không cần nút Lưu; không xóa nhầm lựa chọn đang chờ gói |
+| 2026-12-27 | I33 | Khóa mục theo gói đọc từ `GET v1/me/subscription`; không đọc được thì không khóa, để server trả `plan_required` | `GET v1/me/appearance` không cho biết gói |
+| 2026-12-27 | I33 | Cờ `appearance` tắt: không gọi `GET` (dù server không chặn), không vẽ bản đã lưu; bản lưu giữ lại | "Cờ tắt = như trước"; bật lại thì có ngay |
+| 2026-12-27 | I33 | Quyền lợi đổi được đọc lại qua `SubscriptionViewModel(planChanged:)` và `PaymentStore.onPlanPayment`, nối ở `AppShell` | Feature không cần biết nhau |
+| 2026-12-27 | I33 | Trang kho quà nhận `themeId` lúc mở (`HostConfig` đã có sẵn trường này); đổi gói khi trang đang mở bên dưới thì trang giữ màu cũ tới lần mở sau; không sửa repo crossplatform | Như ngôn ngữ và sáng / tối |
+| 2026-12-27 | I33 | Chưa có đổi icon: model giữ `iconId` và `options.icons`, `PUT` gửi lại nguyên `selected.iconId` | I34 |

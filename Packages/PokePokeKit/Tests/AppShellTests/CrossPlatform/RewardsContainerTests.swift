@@ -158,16 +158,16 @@ import UIKit
     @Test("the screen builds the page with the real client, the language and its start path")
     func screen() throws {
         let container = try container()
-        #expect(container.makeRewardsScreen(startPath: "rewards", make: { _, _, _, _ in emptyPage() }) == nil)
+        #expect(container.makeRewardsScreen(startPath: "rewards", make: { _, _, _, _, _ in emptyPage() }) == nil)
         container.httpClient = try makeBackendClient(FakeTransport())
         var built: [String] = []
-        let screen = container.makeRewardsScreen(startPath: "rewards/cart") { _, language, startPath, _ in
-            built.append("\(language) \(startPath)")
+        let screen = container.makeRewardsScreen(startPath: "rewards/cart") { _, language, startPath, themeId, _ in
+            built.append("\(language) \(startPath) \(themeId ?? "default")")
             return emptyPage()
         }
         #expect(built.isEmpty)
         _ = try #require(screen).make()
-        #expect(built == ["\(L10n.language) rewards/cart"])
+        #expect(built == ["\(L10n.language) rewards/cart default"])
     }
 
     @Test("a balance from the page of a previous user is dropped")

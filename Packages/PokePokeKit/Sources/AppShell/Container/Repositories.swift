@@ -1,5 +1,6 @@
 import AnalyticsDomain
 import AppUpdateDomain
+import AppearanceDomain
 import AuthDomain
 import ChatDomain
 import CreditDomain
@@ -23,4 +24,5 @@ struct Repositories {
     let quiz: any QuizRepository
     let chat: any ChatRepository
     let shop: any ShopRepository
+    let appearance: any AppearanceRepository
 }

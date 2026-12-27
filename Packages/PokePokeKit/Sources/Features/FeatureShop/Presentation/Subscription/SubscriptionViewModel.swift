@@ -35,17 +35,21 @@ public final class SubscriptionViewModel {
     @ObservationIgnored private let owner: String?
     @ObservationIgnored private let now: @Sendable () -> Date
     @ObservationIgnored private let sleep: @Sendable (Duration) async throws -> Void
+    /// Gói vừa được đọc lại hoặc đổi: quyền lợi ở nơi khác (giao diện, khung) đọc lại theo.
+    @ObservationIgnored private let planChanged: @MainActor () async -> Void
     /// Tăng khi tải và khi thao tác: câu trả lời cũ hơn bị bỏ.
     @ObservationIgnored private var revision = 0
 
     public init(
         repository: any ShopRepository, payments: PaymentStore, session: SessionStore,
+        planChanged: @escaping @MainActor () async -> Void = {},
         now: @escaping @Sendable () -> Date = Date.init,
         sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) {
         self.repository = repository
         self.payments = payments
         self.session = session
+        self.planChanged = planChanged
         self.now = now
         self.sleep = sleep
         owner = session.session?.userId
@@ -72,6 +76,7 @@ public final class SubscriptionViewModel {
             benefits = catalog.benefits
             self.subscription = subscription
             phase = .loaded
+            await planChanged()
         } catch .cancelled {
         } catch {
             guard current == revision, isOwnerCurrent else { return }
@@ -130,6 +135,7 @@ public final class SubscriptionViewModel {
             guard isOwnerCurrent else { return }
             revision += 1  // lần tải bắt đầu trước khi server đổi không được ghi đè
             subscription = changed
+            await planChanged()
         } catch {
             guard isOwnerCurrent else { return }
             switch error {

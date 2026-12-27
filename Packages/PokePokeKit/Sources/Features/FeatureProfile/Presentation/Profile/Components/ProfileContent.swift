@@ -18,6 +18,10 @@ struct ShopRows {
 /// Không biết ViewModel → preview được.
 struct ProfileContent: View {
     let session: Session?
+    var avatarImageURL: URL? = nil
+    var avatarFrameId: String? = nil
+    /// nil = ẩn hàng.
+    var openAppearance: (() -> Void)? = nil
     let appVersion: String
     let languageName: String
     let isLoggingOut: Bool
@@ -38,7 +42,14 @@ struct ProfileContent: View {
         List {
             Section {
                 if let session {
-                    AccountRow(session: session)
+                    AccountRow(session: session, avatarImageURL: avatarImageURL, avatarFrameId: avatarFrameId)
+                    if let openAppearance {
+                        Button(action: openAppearance) {
+                            LinkRow(title: L10n.string("appearance_title"), systemImage: "paintpalette")
+                        }
+                        .foregroundStyle(.primary)
+                        .accessibilityIdentifier("profile_appearance")
+                    }
                     Button(action: openSessions) {
                         HStack {
                             Label(L10n.string("profile_sessions_title"), systemImage: "lock")

@@ -7,9 +7,17 @@ public struct ProfileView: View {
 
     public init(viewModel: ProfileViewModel) { self.viewModel = viewModel }
 
+    private var appearanceAction: (() -> Void)? {
+        guard viewModel.showsAppearance else { return nil }
+        return { viewModel.openAppearance() }
+    }
+
     public var body: some View {
         ProfileContent(
-            session: viewModel.session, appVersion: viewModel.appVersion, languageName: viewModel.languageName,
+            session: viewModel.session, avatarImageURL: viewModel.avatarImageURL,
+            avatarFrameId: viewModel.avatarFrameId,
+            openAppearance: appearanceAction, appVersion: viewModel.appVersion,
+            languageName: viewModel.languageName,
             isLoggingOut: viewModel.isLoggingOut, login: viewModel.login, openSessions: viewModel.openSessions,
             openLanguageSettings: viewModel.openLanguageSettings,
             credit: viewModel.showsCredit ? CreditSummary(balance: viewModel.creditBalance, isStale: viewModel.isCreditStale) : nil,
@@ -22,6 +30,7 @@ public struct ProfileView: View {
         )
         .navigationTitle(L10n.string("profile_title"))
         .task { await viewModel.refreshAccount() }
+        .task(id: viewModel.showsAppearance) { await viewModel.refreshAppearance() }
         .task(id: viewModel.showsCredit) { await viewModel.refreshCredit() }
     }
 }

@@ -11,6 +11,7 @@ struct QuizOptionButton: View {
     let title: String
     let look: Look
     let action: () -> Void
+    @Environment(\.pokeTheme) private var theme
 
     var body: some View {
         Button(action: action) {
@@ -50,7 +51,7 @@ struct QuizOptionButton: View {
         switch look {
         case .correct: .green
         case .wrong: .red
-        case .selected, .sending: PokeColor.primary
+        case .selected, .sending: theme.primary
         case .normal, .disabled: nil
         }
     }

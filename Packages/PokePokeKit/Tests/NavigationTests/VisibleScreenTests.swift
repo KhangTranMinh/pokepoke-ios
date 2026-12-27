@@ -28,6 +28,8 @@ import Types
     #expect(router.visibleScreen.screen.rawValue == "store")
     router.push(.subscription)
     #expect(router.visibleScreen.screen.rawValue == "subscription")
+    router.push(.appearance)
+    #expect(router.visibleScreen.screen.rawValue == "appearance")
     router.open(.init(tab: .home, routes: [.chat]))
     #expect(router.visibleScreen.screen.rawValue == "chat")
     router.show(.details(pokemonId: 25), in: .home)
