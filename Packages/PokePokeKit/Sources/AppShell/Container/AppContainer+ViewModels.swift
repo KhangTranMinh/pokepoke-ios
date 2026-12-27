@@ -4,9 +4,9 @@ import FeatureAuth
 import FeatureChat
 import FeatureCredit
 import FeatureDetails
+import FeatureMe
 import FeatureOnboarding
 import FeaturePayment
-import FeatureProfile
 import FeatureQuiz
 import FlagDomain
 import Navigation

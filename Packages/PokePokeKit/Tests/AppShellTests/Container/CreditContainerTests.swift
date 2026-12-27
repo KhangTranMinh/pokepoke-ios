@@ -11,8 +11,8 @@ import Types
     func flagOff() async throws {
         let credit = FakeCreditRepository(saved: ("u1", 35))
         let container = try makeContainer(onboarded: true, loggedIn: true, credit: credit)
-        #expect(!container.profile.showsCredit)
-        await container.profile.refreshCredit()
+        #expect(!container.me.showsCredit)
+        await container.me.refreshCredit()
         #expect(credit.balanceCalls == 0)
     }
 
@@ -20,7 +20,7 @@ import Types
     func loggedOut() throws {
         let container = try makeContainer(
             onboarded: true, loggedIn: false, featureFlags: FakeFeatureFlagsRepository(cached: ["credit_balance": true]))
-        #expect(!container.profile.showsCredit)
+        #expect(!container.me.showsCredit)
     }
 
     @Test("flag on: the row shows the balance and opens the Credit page")
@@ -30,12 +30,12 @@ import Types
         let container = try makeContainer(
             onboarded: true, loggedIn: true,
             featureFlags: FakeFeatureFlagsRepository(cached: ["credit_balance": true]), credit: credit)
-        #expect(container.profile.showsCredit)
-        await container.profile.refreshCredit()
-        #expect(container.profile.creditBalance == 20)
-        #expect(!container.profile.isCreditStale)
+        #expect(container.me.showsCredit)
+        await container.me.refreshCredit()
+        #expect(container.me.creditBalance == 20)
+        #expect(!container.me.isCreditStale)
         container.router.selectedTab = .me
-        container.profile.openCredit()
+        container.me.openCredit()
         #expect(container.router.mePath == [.credit])
     }
 

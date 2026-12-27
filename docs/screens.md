@@ -27,7 +27,7 @@ Packages/PokePokeKit/Tests/Features/Feature<X>Tests/<Screen>ViewModelTests.swift
 
 ## 1. Khung app — `AppShell` (I06)
 
-- `RootView` theo navigation.md §5. Tab: Home (`home_tab`, `house`), Explore (`explore_tab`, `sparkles`, chỉ khi có thẻ, §8), Favourite (`favourite_tab`, `heart`), Me (`profile_tab`, `person`); `accessibilityIdentifier` `tab_home`, `tab_explore`, `tab_favourite`, `tab_me`; `.tint(PokeColor.primary)` trên `TabView` (I06).
+- `RootView` theo navigation.md §5. Tab: Home (`home_tab`, `house`), Explore (`explore_tab`, `sparkles`, chỉ khi có thẻ, §8), Favourite (`favourite_tab`, `heart`), Me (`me_tab`, `person`); `accessibilityIdentifier` `tab_home`, `tab_explore`, `tab_favourite`, `tab_me`; `.tint(PokeColor.primary)` trên `TabView` (I06).
 - Launch screen: `UILaunchScreen` rỗng — không splash riêng.
 
 ### 1.1. Cổng phiên bản (I21, api.md §12)
@@ -756,16 +756,16 @@ Layout:
 
 Test (fake repository + store thật): chưa đăng nhập; đăng nhập + đang sync → loading; sync xong rỗng → empty; có item → items; sync lỗi mạng khi rỗng → failed, retry → items; remove lỗi → error, item quay lại; open → `favouritePath`.
 
-## 7. Tab Me — `FeatureProfile` (I11a)
+## 7. Tab Me — `FeatureMe` (I11a)
 
-Tab `.me`, `.navigationTitle(profile_title)`. ViewModel giữ trong `AppContainer.profile`.
+Tab `.me`, `.navigationTitle(me_title)`. ViewModel giữ trong `AppContainer.me`.
 
 ```swift
 @MainActor @Observable
-public final class ProfileViewModel {
+public final class MeViewModel {
     public var session: Session? { get }               // = sessionStore.session
     public let appVersion: String                      // "0.1.0 (1)"
-    public let languageName: String                    // L10n.language == "vi" ? profile_language_vi : profile_language_en
+    public let languageName: String                    // L10n.language == "vi" ? me_language_vi : me_language_en
     public var isConfirmingLogout = false
     public private(set) var isLoggingOut = false
     public init(session: SessionStore, router: Router, appVersion: String, openSettings: @escaping @MainActor () -> Void)
@@ -779,15 +779,15 @@ public final class ProfileViewModel {
 `.task` của view: `await session.refreshAccount()` khi đã đăng nhập (làm mới tên / email, lỗi bỏ qua).
 
 Layout — `List` (`.insetGrouped`):
-- Section tài khoản: đã đăng nhập → hàng lớn: vòng tròn 56pt nền `PokeColor.primaryContainer` chữ cái đầu `displayName` in hoa, `displayName` (`.headline`), `email` (`.secondary`), `profile_logged_in_at`(%@ = ngày giờ theo `L10n.language`). Hàng `NavigationLink`-style `profile_sessions_title` icon `lock` → `openSessions` (id `profile_sessions`). Chưa đăng nhập → hàng `profile_login_title` + nút `profile_login_action` (id `profile_login`).
-- Section ngôn ngữ: hàng `profile_language` (icon `globe`) giá trị `languageName` (id `profile_language`), bấm → `openLanguageSettings()`; footer `profile_language_footer`.
-- Công tắc `profile_share_usage` (icon `chart.bar`, id `profile_share_usage`, mặc định bật, hiện cả khi chưa đăng nhập và khi cờ tắt), footer `profile_share_usage_footer` (I24, contracts.md §15).
-- Section thông tin: `profile_version` = `appVersion`.
-- Đã đăng nhập: section cuối nút `profile_logout` `role: .destructive` (id `profile_logout`) → `isConfirmingLogout = true` → `.confirmationDialog(profile_logout_confirm_title, message: profile_logout_confirm_message)` nút `profile_logout` (destructive) + `designsystem_cancel`.
+- Section tài khoản: đã đăng nhập → hàng lớn: vòng tròn 56pt nền `PokeColor.primaryContainer` chữ cái đầu `displayName` in hoa, `displayName` (`.headline`), `email` (`.secondary`), `me_logged_in_at`(%@ = ngày giờ theo `L10n.language`). Hàng `NavigationLink`-style `me_sessions_title` icon `lock` → `openSessions` (id `me_sessions`). Chưa đăng nhập → hàng `me_login_title` + nút `me_login_action` (id `me_login`).
+- Section ngôn ngữ: hàng `me_language` (icon `globe`) giá trị `languageName` (id `me_language`), bấm → `openLanguageSettings()`; footer `me_language_footer`.
+- Công tắc `me_share_usage` (icon `chart.bar`, id `me_share_usage`, mặc định bật, hiện cả khi chưa đăng nhập và khi cờ tắt), footer `me_share_usage_footer` (I24, contracts.md §15).
+- Section thông tin: `me_version` = `appVersion`.
+- Đã đăng nhập: section cuối nút `me_logout` `role: .destructive` (id `me_logout`) → `isConfirmingLogout = true` → `.confirmationDialog(me_logout_confirm_title, message: me_logout_confirm_message)` nút `me_logout` (destructive) + `designsystem_cancel`.
 
-Test: tên ngôn ngữ theo `L10n.language`; logout gọi store + về tab Me; openSessions push (chưa đăng nhập → sheet Login); openLanguageSettings gọi closure. UI test: chưa đăng nhập thấy `profile_login`.
+Test: tên ngôn ngữ theo `L10n.language`; logout gọi store + về tab Me; openSessions push (chưa đăng nhập → sheet Login); openLanguageSettings gọi closure. UI test: chưa đăng nhập thấy `me_login`.
 
-### 7a. Sessions (`FeatureProfile`, I11a)
+### 7a. Sessions (`FeatureMe`, I11a)
 
 `Route.sessions` (push trên tab Me, cần đăng nhập). ViewModel mới mỗi lần (`AppContainer.makeSessionsViewModel()`).
 
@@ -809,7 +809,7 @@ public final class SessionsViewModel {
 - `revoke` (bỏ qua `isCurrent`): `revokingId = id` → `session.revokeSession(id:)` → thành công bỏ khỏi list ngay; `.notFound` coi như thành công; lỗi khác → `error`. Cuối `revokingId = nil`.
 - Đăng xuất trong lúc đang ở màn này (401) → `RootView` tự đưa về Me vì route cần đăng nhập: `AppShell` `.onChange(of: session.isLoggedIn)` → false → `router.open(.init(tab: router.selectedTab))` (xóa path).
 
-Layout: `List`; mỗi phiên: `deviceName` (rỗng → `profile_sessions_unknown_device`), phụ `profile_sessions_last_active`(%@ = ngày giờ); phiên hiện tại → nhãn `profile_sessions_this_device` màu tint; phiên khác → `.swipeActions` nút destructive `profile_logout` và nút `profile_logout` dạng `.borderless` ở cuối hàng (hoặc `ProgressView` khi `revokingId == id`) → đặt `confirming` → `.alert(profile_sessions_revoke_title(%@ = tên), message: profile_sessions_revoke_message(%@))` nút `profile_logout` + `designsystem_cancel`. Rỗng → `ContentUnavailableView(profile_sessions_empty)`.
+Layout: `List`; mỗi phiên: `deviceName` (rỗng → `me_sessions_unknown_device`), phụ `me_sessions_last_active`(%@ = ngày giờ); phiên hiện tại → nhãn `me_sessions_this_device` màu tint; phiên khác → `.swipeActions` nút destructive `me_logout` và nút `me_logout` dạng `.borderless` ở cuối hàng (hoặc `ProgressView` khi `revokingId == id`) → đặt `confirming` → `.alert(me_sessions_revoke_title(%@ = tên), message: me_sessions_revoke_message(%@))` nút `me_logout` + `designsystem_cancel`. Rỗng → `ContentUnavailableView(me_sessions_empty)`.
 
 Test: tải / lỗi / sắp xếp; revoke phiên hiện tại bị bỏ qua; revoke thành công bỏ khỏi list; 404 coi như thành công; lỗi giữ list + error.
 

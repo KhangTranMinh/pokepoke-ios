@@ -9,9 +9,9 @@ import FeatureExplore
 import FeatureFavourite
 import FeatureHome
 import FeatureInApp
+import FeatureMe
 import FeatureOnboarding
 import FeaturePayment
-import FeatureProfile
 import FeatureQuiz
 import Localization
 import Navigation
@@ -129,9 +129,9 @@ public struct RootView: View {
                 .chatButton(isVisible: showsChatButton(.favourite, split: true), inset: false) { openChat() }
             }
             .accessibilityIdentifier("tab_favourite")
-            Tab(L10n.string("profile_tab"), systemImage: "person", value: AppTab.me) {
+            Tab(L10n.string("me_tab"), systemImage: "person", value: AppTab.me) {
                 NavigationStack(path: $router.mePath) {
-                    ProfileView(viewModel: container.profile)
+                    MeView(viewModel: container.me)
                         .chatButton(isVisible: container.showsChatButton(in: .me)) { openChat() }
                         .navigationDestination(for: Route.self) { destination($0) }
                 }

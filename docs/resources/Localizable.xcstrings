@@ -1599,7 +1599,7 @@
         }
       }
     },
-    "profile_language": {
+    "me_language": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1616,7 +1616,7 @@
         }
       }
     },
-    "profile_language_en": {
+    "me_language_en": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1633,7 +1633,7 @@
         }
       }
     },
-    "profile_language_footer": {
+    "me_language_footer": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1650,7 +1650,7 @@
         }
       }
     },
-    "profile_language_open_settings": {
+    "me_language_open_settings": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1667,7 +1667,7 @@
         }
       }
     },
-    "profile_language_vi": {
+    "me_language_vi": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1684,7 +1684,7 @@
         }
       }
     },
-    "profile_logged_in_at": {
+    "me_logged_in_at": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1701,7 +1701,7 @@
         }
       }
     },
-    "profile_login_action": {
+    "me_login_action": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1718,7 +1718,7 @@
         }
       }
     },
-    "profile_login_title": {
+    "me_login_title": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1735,7 +1735,7 @@
         }
       }
     },
-    "profile_logout": {
+    "me_logout": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1752,7 +1752,7 @@
         }
       }
     },
-    "profile_logout_confirm_message": {
+    "me_logout_confirm_message": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1769,7 +1769,7 @@
         }
       }
     },
-    "profile_logout_confirm_title": {
+    "me_logout_confirm_title": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1786,7 +1786,7 @@
         }
       }
     },
-    "profile_logout_error": {
+    "me_logout_error": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1803,7 +1803,7 @@
         }
       }
     },
-    "profile_sessions_empty": {
+    "me_sessions_empty": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1820,7 +1820,7 @@
         }
       }
     },
-    "profile_sessions_last_active": {
+    "me_sessions_last_active": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1837,7 +1837,7 @@
         }
       }
     },
-    "profile_sessions_revoke_message": {
+    "me_sessions_revoke_message": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1854,7 +1854,7 @@
         }
       }
     },
-    "profile_sessions_revoke_title": {
+    "me_sessions_revoke_title": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1871,7 +1871,7 @@
         }
       }
     },
-    "profile_sessions_this_device": {
+    "me_sessions_this_device": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1888,7 +1888,7 @@
         }
       }
     },
-    "profile_sessions_title": {
+    "me_sessions_title": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1905,7 +1905,7 @@
         }
       }
     },
-    "profile_sessions_unknown_device": {
+    "me_sessions_unknown_device": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1922,7 +1922,7 @@
         }
       }
     },
-    "profile_tab": {
+    "me_tab": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1939,7 +1939,7 @@
         }
       }
     },
-    "profile_title": {
+    "me_title": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1956,7 +1956,7 @@
         }
       }
     },
-    "profile_version": {
+    "me_version": {
       "extractionState": "manual",
       "localizations": {
         "en": {

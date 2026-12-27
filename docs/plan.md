@@ -111,7 +111,7 @@ Target của feature (`Xxx` = `XxxDomain`):
 | `Home` | (không có) | (không có) | Domain | Home (list + search) |
 | `Details` | (không có) | (không có) | Domain, Favourite | Details |
 | `Explore` | (không có) | (không có) | Auth, Flag | Tab Explore, `ExploreCard` |
-| `Profile` | (không có) | (không có) | Analytics, Auth, Credit, Flag, Payment | Tab Me, Sessions |
+| `Me` | (không có) | (không có) | Analytics, Auth, Credit, Flag, Payment | Tab Me, Sessions |
 | `Analytics` | — | Storage | (không có) | `EventTracker`, `UsageSessionID`, `ScreenName`, `AnalyticsDatabase` |
 | `Flag` | — | Storage | (không có) | `FeatureFlagsStore`, `AppFeature` |
 | `AppUpdate` | — | — | (không có) | `AppUpdateStore`, `UpdateURL` |
@@ -133,7 +133,7 @@ Sources/
   Business/      Domain/Pokemon/  Data/Pokemon/          ← Pokémon (nhiều feature dùng)
   Features/      FeatureAuth, FeatureFavourite, FeatureCredit, FeaturePayment, FeatureQuiz, FeatureChat   {Domain,Data,Presentation}/
                  FeatureOnboarding                                                                    {Domain,Presentation}/
-                 FeatureHome, FeatureDetails, FeatureExplore, FeatureProfile                          {Presentation}/
+                 FeatureHome, FeatureDetails, FeatureExplore, FeatureMe                          {Presentation}/
                  FeatureAnalytics, FeatureFlag, FeatureAppUpdate, FeatureHeartbeat                    {Domain,Data}/, không màn
   Embedded/      Shared/ RewardsHost/ CollectionHost/  ← phần chung + mỗi trang đa nền tảng một target cầu nối
   AppShell/                                         ← dựng và ghép app (chỗ duy nhất thấy mọi target)
@@ -244,7 +244,7 @@ Kết quả nghiệp vụ dùng giá trị, không dùng lỗi, khi có nhánh r
 
 ## 8. Đa ngôn ngữ
 
-- Một file `Packages/PokePokeKit/Sources/Localization/Resources/Localizable.xcstrings` (en + vi). Bản đầy đủ **có sẵn** ở [`docs/resources/Localizable.xcstrings`](resources/Localizable.xcstrings) (sinh từ strings của app Android bằng `docs/resources/android-strings-to-xcstrings.py`, thêm vài key riêng iOS). I02 chỉ việc copy. Key mới: thêm vào file trong package (cả `en` và `vi`, `"extractionState": "manual"`), tiền tố theo màn (`home_`, `details_`, `favourite_`, `profile_`, `auth_`, `onboarding_`, `ui_`, `designsystem_`, `error_`).
+- Một file `Packages/PokePokeKit/Sources/Localization/Resources/Localizable.xcstrings` (en + vi). Bản đầy đủ **có sẵn** ở [`docs/resources/Localizable.xcstrings`](resources/Localizable.xcstrings) (sinh từ strings của app Android bằng `docs/resources/android-strings-to-xcstrings.py`, thêm vài key riêng iOS). I02 chỉ việc copy. Key mới: thêm vào file trong package (cả `en` và `vi`, `"extractionState": "manual"`), tiền tố theo màn (`home_`, `details_`, `favourite_`, `me_`, `auth_`, `onboarding_`, `ui_`, `designsystem_`, `error_`).
 - Định dạng: `%1$@` (chuỗi), `%1$ld` (số nguyên, truyền `Int`), `%1$.1f` (số thực, truyền `Double`).
 - **Ngôn ngữ = ngôn ngữ app đang chạy** do iOS chọn: theo danh sách ngôn ngữ của máy, hoặc người dùng chọn riêng cho app ở Settings → PokePoke → Language (iOS tự khởi động lại app sau khi đổi). Không có bộ đổi ngôn ngữ trong app, không cần cập nhật trực tiếp.
 - `Info.plist` có `CFBundleLocalizations = [en, vi]` để Settings hiện lựa chọn. **Lưu ý khi thử**: Settings chỉ hiện mục Language của app khi máy có **từ 2 ngôn ngữ trở lên** trong Settings → General → Language & Region.

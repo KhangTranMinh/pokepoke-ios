@@ -28,15 +28,15 @@ struct CreditRow: View {
     private var title: some View {
         VStack(alignment: .leading, spacing: 2) {
             Label {
-                Text(L10n.string("profile_credit"))
+                Text(L10n.string("me_credit"))
             } icon: {
                 PokeIconView(.credit)
             }
             if credit.hasPending {
-                Text(L10n.string("profile_payment_pending")).font(.footnote).foregroundStyle(.secondary)
+                Text(L10n.string("me_payment_pending")).font(.footnote).foregroundStyle(.secondary)
             }
             if credit.isStale {
-                Text(L10n.string("profile_credit_stale")).font(.footnote).foregroundStyle(.secondary)
+                Text(L10n.string("me_credit_stale")).font(.footnote).foregroundStyle(.secondary)
             }
         }
     }

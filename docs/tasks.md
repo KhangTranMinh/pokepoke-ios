@@ -73,7 +73,7 @@
   - DoD (user kiểm tay bản Dev): bấm một Pokémon → sheet Login → đăng nhập Google → Details mở (xem đủ header / stats / tiến hóa); bấm tim → toast, tab Favourite có Pokémon đó; vuốt xóa ở Favourite → mất, Details hết tim; tắt mở lại app vẫn đăng nhập. (Tab Me / Sessions / đăng xuất kiểm ở I11a.)
   - Đổi thứ tự 2026-12-18: I11 làm trước tab Me (I11a) để có đăng nhập thật sớm, kiểm tay Details / Favourite; tab Me vẫn là placeholder.
 
-- [x] **I11a: Tab Me + Sessions** (trước đây là I09). Đọc: screens.md §7, §7a. Làm: `FeatureProfile` (`ProfileViewModel`, `ProfileView`, `SessionsViewModel`, `SessionsView`); `AppContainer.profile` (lazy; `openSettings` mở `UIApplication.openSettingsURLString` bằng `UIApplication.shared.open`), `makeSessionsViewModel()`; thay tab Me + `destination(.sessions)`; `RootView` `.onChange(of: container.session.isLoggedIn)` → false thì `router.open(.init(tab: router.selectedTab))`. Test: screens.md §7, §7a. UI test: tab Me chưa đăng nhập thấy `profile_login`, hàng `profile_language` hiện "English". Kiểm tay (bản Dev, đăng nhập Google thật từ I11): tab Me hiện tên / email; Me → Sessions thấy "iPhone 18 Pro (Simulator)"; đăng xuất → Favourite về nút đăng nhập.
+- [x] **I11a: Tab Me + Sessions** (trước đây là I09). Đọc: screens.md §7, §7a. Làm: `FeatureMe` (`MeViewModel`, `MeView`, `SessionsViewModel`, `SessionsView`); `AppContainer.me` (lazy; `openSettings` mở `UIApplication.openSettingsURLString` bằng `UIApplication.shared.open`), `makeSessionsViewModel()`; thay tab Me + `destination(.sessions)`; `RootView` `.onChange(of: container.session.isLoggedIn)` → false thì `router.open(.init(tab: router.selectedTab))`. Test: screens.md §7, §7a. UI test: tab Me chưa đăng nhập thấy `me_login`, hàng `me_language` hiện "English". Kiểm tay (bản Dev, đăng nhập Google thật từ I11): tab Me hiện tên / email; Me → Sessions thấy "iPhone 18 Pro (Simulator)"; đăng xuất → Favourite về nút đăng nhập.
 
 ## Giai đoạn 3 — Ngoài app + giám sát
 
@@ -205,6 +205,7 @@ DoD chung như đầu file; thêm: cờ tắt thì app như trước phase này.
 - [x] **I37: Trang Credit gộp số dư, nạp và lịch sử; Me ba hàng; bỏ deeplink `store`; icon credit là Poké Ball vàng.** Đọc: screens.md §11, §16, navigation.md §2.
 - [x] **I38: đổi tên `FeatureShop` → `FeaturePayment` (chỉ đổi tên).**
 - [x] **I39: đường dẫn API thanh toán gom vào `v1/payments/*` (backend B50).**
+- [x] **I40: đổi tên `profile` → `me` (tab, feature, deeplink chung một tên); luật không migration.**
 
 ## Để sau
 

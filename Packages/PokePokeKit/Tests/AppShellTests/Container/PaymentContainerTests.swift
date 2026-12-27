@@ -1,4 +1,4 @@
-import FeatureProfile
+import FeatureMe
 import FlagDomain
 import Foundation
 import Navigation
@@ -23,12 +23,12 @@ private let succeeded = Payment(
 
     @Test("Me shows the payment rows only when signed in and a flag is on")
     func entries() throws {
-        #expect(!(try makeContainer(onboarded: true, loggedIn: true, featureFlags: flags(false)).profile.showsPayments))
-        #expect(!(try makeContainer(onboarded: true, loggedIn: false, featureFlags: flags(true)).profile.showsPayments))
+        #expect(!(try makeContainer(onboarded: true, loggedIn: true, featureFlags: flags(false)).me.showsPayments))
+        #expect(!(try makeContainer(onboarded: true, loggedIn: false, featureFlags: flags(true)).me.showsPayments))
         let container = try makeContainer(onboarded: true, loggedIn: true, featureFlags: flags(true))
-        #expect(container.profile.showsPayments)
+        #expect(container.me.showsPayments)
         container.router.selectedTab = .me
-        container.profile.openTransactions()
+        container.me.openTransactions()
         #expect(container.router.mePath == [.transactions])
     }
 
@@ -38,12 +38,12 @@ private let succeeded = Payment(
         repository.enqueuePayment(.success(succeeded))
         let container = try makeContainer(
             onboarded: true, loggedIn: true, featureFlags: flags(false), payments: repository)
-        #expect(container.profile.hasPendingTopUp)
-        #expect(!container.profile.hasPendingPlan)
+        #expect(container.me.hasPendingTopUp)
+        #expect(!container.me.hasPendingPlan)
         await container.lifecycle.start()
         #expect(repository.asked.first == "p1")
         #expect(container.credit.balance == 120)
-        #expect(!container.profile.hasPendingTopUp)
+        #expect(!container.me.hasPendingTopUp)
     }
 
     @Test("logout forgets the payment and leaves the Credit and history screens")
@@ -84,29 +84,29 @@ private let succeeded = Payment(
         let repository = FakeFeatureFlagsRepository(
             cached: ["credit_balance": balance, "topup": topup, "subscription": subscription])
         let credit = FakeCreditRepository(saved: ("u1", 35))
-        let profile = try makeContainer(onboarded: true, loggedIn: true, featureFlags: repository, credit: credit).profile
-        #expect(profile.showsCredit == (balance || topup))
-        #expect(profile.creditBalance == (balance ? 35 : nil))
-        #expect(profile.showsSubscription == subscription)
-        #expect(profile.showsPayments == (topup || subscription))
-        let signedOut = try makeContainer(onboarded: true, loggedIn: false, featureFlags: repository).profile
+        let me = try makeContainer(onboarded: true, loggedIn: true, featureFlags: repository, credit: credit).me
+        #expect(me.showsCredit == (balance || topup))
+        #expect(me.creditBalance == (balance ? 35 : nil))
+        #expect(me.showsSubscription == subscription)
+        #expect(me.showsPayments == (topup || subscription))
+        let signedOut = try makeContainer(onboarded: true, loggedIn: false, featureFlags: repository).me
         #expect(!signedOut.showsCredit && !signedOut.showsSubscription && !signedOut.showsPayments)
     }
 
     @Test("the plan name appears once the app has read the subscription, without a request from Me")
     func planName() throws {
         let container = try makeContainer(onboarded: true, loggedIn: true, featureFlags: flags(true))
-        #expect(container.profile.planName == nil)
+        #expect(container.me.planName == nil)
         container.payments.planLoaded(
             Subscription(
                 planId: SubscriptionPlan.monthly, status: .active, currentPeriodStart: .distantPast,
                 currentPeriodEnd: .distantFuture))
-        #expect(container.profile.planName != nil)
+        #expect(container.me.planName != nil)
         container.payments.planLoaded(
             Subscription(
                 planId: SubscriptionPlan.monthly, status: .expired, currentPeriodStart: .distantPast,
                 currentPeriodEnd: .distantPast))
-        #expect(container.profile.planName == nil)
+        #expect(container.me.planName == nil)
     }
 
     @Test("a pending plan is reminded on the subscription row, not on the Credit row")
@@ -114,11 +114,11 @@ private let succeeded = Payment(
         let plan = PendingPayment(
             userId: "u1", paymentId: "p2", productId: SubscriptionPlan.yearly,
             checkoutURL: URL(fileURLWithPath: "/pay/y"))
-        let profile = try makeContainer(
+        let me = try makeContainer(
             onboarded: true, loggedIn: true, featureFlags: flags(true), payments: FakePaymentRepository(pending: plan)
-        ).profile
-        #expect(profile.hasPendingPlan)
-        #expect(!profile.hasPendingTopUp)
+        ).me
+        #expect(me.hasPendingPlan)
+        #expect(!me.hasPendingTopUp)
     }
 
     @Test("closing the payment page leaves the user on the Credit page with the result")

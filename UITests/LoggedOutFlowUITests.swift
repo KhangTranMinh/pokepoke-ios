@@ -30,8 +30,8 @@ final class LoggedOutFlowUITests: XCTestCase {
         let app = launch()
         XCTAssertTrue(app.navigationBars["Home"].appears(timeout: 10))
         app.tabBars.buttons["Me"].tap()
-        XCTAssertTrue(app.buttons["profile_login"].appears(timeout: 5))
-        XCTAssertTrue(app.buttons["profile_language"].exists)
+        XCTAssertTrue(app.buttons["me_login"].appears(timeout: 5))
+        XCTAssertTrue(app.buttons["me_language"].exists)
         XCTAssertTrue(app.staticTexts["English"].exists)
     }
 

@@ -13,10 +13,10 @@ import TestSupport
 import Testing
 import Types
 
-@testable import FeatureProfile
+@testable import FeatureMe
 
 @MainActor
-struct ProfileViewModelTests {
+struct MeViewModelTests {
     let auth: FakeAuthRepository
     let session: SessionStore
     let router: Router
@@ -30,10 +30,10 @@ struct ProfileViewModelTests {
         router = Router(isLoggedIn: { session.isLoggedIn }, isOnboardingCompleted: { true })
     }
 
-    func makeViewModel() -> ProfileViewModel {
+    func makeViewModel() -> MeViewModel {
         let counter = settingsOpened
         let session = self.session
-        return ProfileViewModel(
+        return MeViewModel(
             session: session, featureFlags: FeatureFlagsStore(repository: FakeFeatureFlagsRepository()),
             credit: CreditStore(repository: FakeCreditRepository(), userId: { session.session?.userId }),
             payments: PaymentStore(
@@ -51,10 +51,10 @@ struct ProfileViewModelTests {
     @Test("language name follows the app language and exposes the version")
     func languageAndVersion() {
         let viewModel = makeViewModel()
-        #expect(viewModel.languageName == L10n.string(L10n.language == "vi" ? "profile_language_vi" : "profile_language_en"))
+        #expect(viewModel.languageName == L10n.string(L10n.language == "vi" ? "me_language_vi" : "me_language_en"))
         #expect(viewModel.appVersion == "0.1.0 (1)")
-        #expect(L10n.string("profile_language_en", language: "en") == "English")
-        #expect(L10n.string("profile_language_vi", language: "vi") == "Tiếng Việt")
+        #expect(L10n.string("me_language_en", language: "en") == "English")
+        #expect(L10n.string("me_language_vi", language: "vi") == "Tiếng Việt")
     }
 
     @Test("session mirrors the store")

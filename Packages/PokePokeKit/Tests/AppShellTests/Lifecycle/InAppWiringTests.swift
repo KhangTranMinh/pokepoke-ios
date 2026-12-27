@@ -92,7 +92,7 @@ private func message(link: String? = "quiz") -> InAppMessage {
         #expect(repository.sent == [PendingInAppAction(messageId: "1", action: .shown)])
         await container.session.logout()
         #expect(container.inApp.presented == nil)
-        #expect(!container.profile.showsPromotions)
+        #expect(!container.me.showsPromotions)
     }
 
     @Test("with the flag off the app behaves as before")
@@ -101,7 +101,7 @@ private func message(link: String? = "quiz") -> InAppMessage {
         let container = try container(repository, flag: false)
         await open(container)
         #expect(repository.messageCalls == 0)
-        #expect(!container.profile.showsPromotions)
+        #expect(!container.me.showsPromotions)
     }
 
     @Test("any response with X-InApp-Pending: 1 reaches the handler, others do not", arguments: [200, 402])

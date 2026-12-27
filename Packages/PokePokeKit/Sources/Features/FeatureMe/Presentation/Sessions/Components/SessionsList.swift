@@ -12,10 +12,10 @@ struct SessionsList: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: sessionName(device)).font(.headline)
-                    Text(L10n.string("profile_sessions_last_active", profileDateTime(device.lastUsedAt)))
+                    Text(L10n.string("me_sessions_last_active", meDateTime(device.lastUsedAt)))
                         .font(.footnote).foregroundStyle(.secondary)
                     if device.isCurrent {
-                        Text(L10n.string("profile_sessions_this_device")).font(.footnote).foregroundStyle(.tint)
+                        Text(L10n.string("me_sessions_this_device")).font(.footnote).foregroundStyle(.tint)
                     }
                 }
                 Spacer()
@@ -23,7 +23,7 @@ struct SessionsList: View {
                     if revokingId == device.id {
                         ProgressView()
                     } else {
-                        Button(L10n.string("profile_logout")) { onRevoke(device) }
+                        Button(L10n.string("me_logout")) { onRevoke(device) }
                             .buttonStyle(.borderless)
                             .accessibilityIdentifier("session_revoke_\(device.id)")
                     }
@@ -34,7 +34,7 @@ struct SessionsList: View {
                     Button(role: .destructive) {
                         onRevoke(device)
                     } label: {
-                        Text(L10n.string("profile_logout"))
+                        Text(L10n.string("me_logout"))
                     }
                 }
             }

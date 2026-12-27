@@ -1,4 +1,4 @@
-/// Nội dung hàng Credit; nil ở `ProfileContent` = ẩn.
+/// Nội dung hàng Credit; nil ở `MeContent` = ẩn.
 struct CreditSummary {
     /// nil = chưa biết hoặc không được hiện.
     let balance: Int?

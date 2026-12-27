@@ -141,9 +141,9 @@ import UIKit
         let container = try container(credit: credit)
         try open(container, "rewards")
         container.makeRewardsPageActions().creditChanged(100)
-        #expect(container.profile.creditBalance == 100)
+        #expect(container.me.creditBalance == 100)
         await container.rewardsPageClosed()
-        #expect(container.profile.creditBalance == 45)
+        #expect(container.me.creditBalance == 45)
     }
 
     @Test("closing with the balance flag off loads nothing")
