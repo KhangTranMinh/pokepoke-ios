@@ -2500,6 +2500,23 @@
         }
       }
     },
+    "inapp_close": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đóng"
+          }
+        }
+      }
+    },
     "onboarding_get_started": {
       "extractionState": "manual",
       "localizations": {
@@ -2887,6 +2904,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đã đăng xuất nhưng chưa xóa hết dữ liệu."
+          }
+        }
+      }
+    },
+    "profile_promotions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Promotional messages"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tin khuyến khích"
+          }
+        }
+      }
+    },
+    "profile_promotions_footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offers and reminders. Service messages are always sent."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ưu đãi và lời nhắc. Tin dịch vụ vẫn luôn được gửi."
           }
         }
       }

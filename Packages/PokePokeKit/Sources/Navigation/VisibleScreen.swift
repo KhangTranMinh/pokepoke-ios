@@ -21,6 +21,14 @@ public struct VisibleScreen: Equatable, Sendable {
 }
 
 extension Router {
+    /// Màn đang trên cùng là quiz, kho quà hay nơi trả tiền: không chen tin in-app (api.md §21.2).
+    public var blocksInAppMessage: Bool {
+        switch path(selectedTab).last {
+        case .quiz, .rewards, .rewardsCart, .shop, .subscription: true
+        default: false
+        }
+    }
+
     /// Onboarding che tất cả, rồi tới sheet Login, rồi route trên cùng của tab đang chọn (iPad: cột Details).
     public var visibleScreen: VisibleScreen {
         if !isOnboardingCompleted() { return VisibleScreen(.onboarding) }

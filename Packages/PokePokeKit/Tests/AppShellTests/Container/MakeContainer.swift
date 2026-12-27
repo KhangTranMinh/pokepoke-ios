@@ -8,6 +8,7 @@ import FeatureExplore
 import FlagDomain
 import Foundation
 import HeartbeatDomain
+import InAppDomain
 import Navigation
 import OnboardingDomain
 import QuizDomain
@@ -39,6 +40,8 @@ func makeContainer(
     appearance: any AppearanceRepository = FakeAppearanceRepository(),
     backgroundTasks: any BackgroundTaskRunner = LiveBackgroundTaskRunner(),
     iconSwitcher: any AppIconSwitcher = FakeAppIconSwitcher(),
+    inApp: any InAppRepository = FakeInAppRepository(),
+    isPresenting: @escaping @MainActor () -> Bool = { false },
     exploreCards: [ExploreCard] = ExploreCard.all
 ) throws -> AppContainer {
     let store = store ?? InMemoryKeyValueStore(onboarded ? ["onboarding.completed": "true"] : [:])
@@ -51,10 +54,10 @@ func makeContainer(
         pokemon: FakePokemonRepository(), favourites: FakeFavouritesRepository(),
         auth: auth ?? FakeAuthRepository(session: loggedIn ? Fixtures.session() : nil),
         heartbeat: heartbeat, appConfig: appConfig, featureFlags: featureFlags, credit: credit, events: events,
-        quiz: quiz, chat: chat, shop: payments, appearance: appearance)
+        quiz: quiz, chat: chat, shop: payments, appearance: appearance, inApp: inApp)
     return AppContainer(
         config: config, settings: AppSettings(store: store), repositories: repositories, google: google,
-        notificationPermission: permission, backgroundTasks: backgroundTasks, iconSwitcher: iconSwitcher,
+        notificationPermission: permission, backgroundTasks: backgroundTasks, iconSwitcher: iconSwitcher, isPresenting: isPresenting,
         exploreCards: exploreCards,
         device: DeviceEnvironment(osVersion: "27.0", deviceModel: "iPhone 17 (Simulator)"))
 }

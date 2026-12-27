@@ -75,6 +75,7 @@ public final class HTTPClient: Sendable {
         }
         let (data, response) = try await appErrorOf { try await transport.send(urlRequest) }
         let raw = HTTPRawResponse(status: response.statusCode, body: data)
+        await errorRules.onResponse(response)
         guard !(200..<300).contains(raw.status) else { return raw }
         await errorRules.onError(raw)
         if raw.status == 401, let sentToken {

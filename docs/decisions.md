@@ -193,3 +193,11 @@
 | 2026-12-27 | I34 | Icon phụ: nền dùng màu sáng của hệ, nửa trên màu đậm (bảng ở screens.md), sinh bằng `scripts/make-icons.swift` | Dùng cùng công thức với mặc định thì `fire` gần như trùng icon gốc |
 | 2026-12-27 | I34 | Fix I19: nền Dark của icon trước đây bị bỏ qua (có `fill` đè `fill-specializations`), icon trong dark mode ra nền xám; `make-icons.swift` nay chỉ ghi `fill-specializations`, đổi cả icon mặc định | Đúng ý I19 và để các icon phụ khác nhau ở dark mode |
 | 2026-12-27 | I34 | Hình xem trước trong app vẽ bằng SwiftUI (`AppIconPreview`), không dùng ảnh của `.icon`; không có dải DEV / QA | Không đọc được ảnh `.icon` bằng `UIImage(named:)`; không thêm asset |
+| 2026-12-27 | I35 | Header `X-InApp-Pending` đọc qua `HTTPErrorRules.onResponse` (mọi response), tên header chỉ ở `ServerRules` | `HTTPClient` không biết tính năng nào |
+| 2026-12-27 | I35 | "Mỗi lần mở app" tính lại khi app xuống nền; `.inactive` (control center...) không tính | Khớp cảm nhận một lần mở |
+| 2026-12-27 | I35 | Không chen tin ở cả màn cửa hàng và gói, không chỉ trang thanh toán | Đang mua thì không quảng cáo đè |
+| 2026-12-27 | I35 | Sheet / alert bất kỳ: hỏi UIKit (`presentedViewController`) và thử lại mỗi giây khi còn tin chờ | SwiftUI không cho biết alert của từng màn; không phải nối từng màn |
+| 2026-12-27 | I35 | Tin là overlay ở `RootView`, không phải sheet; view stateless nối thẳng store, không ViewModel | Không tranh chỗ với sheet Login / thanh toán |
+| 2026-12-27 | I35 | Không theo dõi mạng: gửi bù khi mở app / vào foreground, lần tải sau, hay sau hành động kế | Đơn giản; server nhận gửi muộn |
+| 2026-12-27 | I35 | Hàng chờ và id đã hiện lưu theo userId, giữ lại khi đăng xuất (tối đa 100 mỗi loại) | Đăng nhập lại mới gửi bù được, và không bao giờ gửi bằng tài khoản khác |
+| 2026-12-27 | I35 | Công tắc tin khuyến khích chỉ hiện khi cờ `inapp` bật (server không chặn) | "Cờ tắt = như trước"; iOS không có push |

@@ -2912,3 +2912,5 @@ I32 thêm: `ShopCatalog.plans` / `.benefits` (`SubscriptionPlan`, `PlanBenefit`)
 I33 thêm: feature `Appearance` (`AppearanceDomain`: `Appearance`, `AppearanceSelection`, `AppearanceOption`, `AppearanceUpdateOutcome`, `AppearanceRepository`, `AppearanceStore`; `AppearanceData`; `FeatureAppearance`); `Route.appearance`, `ScreenName.appearance`; `DesignSystem`: `PokeTheme` + `\.pokeTheme` (thay `PokeColor.primary` / `onPrimary` / `primaryContainer`), `AvatarFrame`, `AvatarView`; `PaymentStore.onPlanPayment`; `SubscriptionViewModel(planChanged:)`; `RewardsPageFactory` thêm `themeId`.
 
 I34 thêm: `AppearanceDomain`: `AppIcon`, `AppIconSwitcher`, `AppIconStore`, `AppearanceStore.confirmed` / `onChange`; `AppShell/System/LiveAppIconSwitcher`; `AppContainer(iconSwitcher:)`.
+
+I35 thêm: feature `InApp` (`InAppDomain`: `InAppMessage`, `InAppHistory`, `InAppLink`, `InAppRepository`, `InAppMessageStore`, `MessagePreferenceStore`; `InAppData`; `FeatureInApp`: `InAppMessageView`); `HTTPErrorRules.onResponse`; `HTTPErrorRules.server(onInAppPending:)`; `HTTPClientHandlers.inAppPending`; `Router.blocksInAppMessage`; `AppShell/System/PresentationProbe`.

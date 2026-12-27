@@ -4,6 +4,7 @@ import AuthDomain
 import CreditDomain
 import FlagDomain
 import Foundation
+import InAppDomain
 import Localization
 import Navigation
 import Observation
@@ -24,11 +25,13 @@ public final class ProfileViewModel {
     private let payments: PaymentStore
     private let appearance: AppearanceStore
     @ObservationIgnored private let events: EventTracker
+    private let messagePreference: MessagePreferenceStore
     @ObservationIgnored private let openSettings: @MainActor () -> Void
 
     public init(
         session: SessionStore, featureFlags: FeatureFlagsStore, credit: CreditStore, payments: PaymentStore,
-        appearance: AppearanceStore, events: EventTracker, router: Router,
+        appearance: AppearanceStore, events: EventTracker,
+        messagePreference: MessagePreferenceStore, router: Router,
         appVersion: String, openSettings: @escaping @MainActor () -> Void
     ) {
         sessionStore = session
@@ -37,6 +40,7 @@ public final class ProfileViewModel {
         self.payments = payments
         self.appearance = appearance
         self.events = events
+        self.messagePreference = messagePreference
         self.router = router
         self.appVersion = appVersion
         self.openSettings = openSettings
@@ -85,6 +89,21 @@ public final class ProfileViewModel {
     public var avatarFrameId: String? { appearance.frameId }
     public func openAppearance() { router.push(.appearance) }
     public func refreshAppearance() async { await appearance.refresh() }
+
+    /// Công tắc "Tin khuyến khích" (api.md §21.3): đã đăng nhập và cờ `inapp` bật.
+    public var showsPromotions: Bool { sessionStore.isLoggedIn && featureFlags.isEnabled(.inapp) }
+    /// nil = chưa biết.
+    public var promotions: Bool? { messagePreference.promotions }
+    public var isSavingPromotions: Bool { messagePreference.isSaving }
+    public var error: AppError? {
+        get { messagePreference.error }
+        set { messagePreference.error = newValue }
+    }
+    public func setPromotions(_ enabled: Bool) async { await messagePreference.set(enabled) }
+    public func refreshPromotions() async {
+        guard showsPromotions else { return }
+        await messagePreference.load()
+    }
 
     /// `.task` của view: làm mới tên / email khi đã đăng nhập (lỗi bỏ qua).
     public func refreshAccount() async {

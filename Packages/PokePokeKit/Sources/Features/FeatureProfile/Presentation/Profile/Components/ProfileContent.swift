@@ -15,6 +15,14 @@ struct ShopRows {
     let hasPending: Bool
 }
 
+/// Công tắc tin khuyến khích; nil ở `ProfileContent` = ẩn.
+struct PromotionsRow {
+    /// nil = chưa biết: công tắc khóa.
+    let isOn: Bool?
+    var isSaving = false
+    var set: (Bool) -> Void = { _ in }
+}
+
 /// Không biết ViewModel → preview được.
 struct ProfileContent: View {
     let session: Session?
@@ -34,6 +42,7 @@ struct ProfileContent: View {
     var openShop: () -> Void = {}
     var openTransactions: () -> Void = {}
     var sharesUsageData: Binding<Bool> = .constant(true)
+    var promotions: PromotionsRow? = nil
     @Binding var isConfirmingLogout: Bool
     let logout: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -116,6 +125,17 @@ struct ProfileContent: View {
                 .accessibilityIdentifier("profile_language")
             } footer: {
                 Text(L10n.string("profile_language_footer"))
+            }
+            if let promotions {
+                Section {
+                    Toggle(isOn: Binding(get: { promotions.isOn ?? false }, set: promotions.set)) {
+                        Label(L10n.string("profile_promotions"), systemImage: "megaphone")
+                    }
+                    .disabled(promotions.isOn == nil || promotions.isSaving)
+                    .accessibilityIdentifier("profile_promotions")
+                } footer: {
+                    Text(L10n.string("profile_promotions_footer"))
+                }
             }
             Section {
                 Toggle(isOn: sharesUsageData) {

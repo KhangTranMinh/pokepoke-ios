@@ -5,7 +5,7 @@ import Synchronization
 /// Transport giả: trả response định sẵn theo "METHOD path" (path không có "/" đầu, không query), ghi lại mọi request.
 public final class FakeTransport: HTTPTransport {
     public enum Reply: Sendable {
-        case json(status: Int, body: String)
+        case json(status: Int, body: String, headers: [String: String] = [:])
         case data(status: Int, body: Data)
         case failure(URLError.Code)
     }
@@ -39,8 +39,8 @@ public final class FakeTransport: HTTPTransport {
         guard let reply = queued ?? replies.withLock({ $0[key] }) else { throw URLError(.cannotFindHost) }
         let url = request.url ?? URL(fileURLWithPath: "/")
         switch reply {
-        case .json(let status, let body):
-            return (Data(body.utf8), HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)!)
+        case .json(let status, let body, let headers):
+            return (Data(body.utf8), HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: headers)!)
         case .data(let status, let body):
             return (body, HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)!)
         case .failure(let code):
