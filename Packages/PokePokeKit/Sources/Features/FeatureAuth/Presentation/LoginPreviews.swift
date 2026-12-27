@@ -1,8 +1,8 @@
 import AuthDomain
-import Domain
 import FavouriteDomain
 import Foundation
 import Navigation
+import PokemonDomain
 import SwiftUI
 import Types
 

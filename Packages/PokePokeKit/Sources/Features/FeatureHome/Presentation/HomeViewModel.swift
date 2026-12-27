@@ -1,6 +1,6 @@
-import Domain
 import Navigation
 import Observation
+import PokemonDomain
 import Types
 
 @MainActor @Observable

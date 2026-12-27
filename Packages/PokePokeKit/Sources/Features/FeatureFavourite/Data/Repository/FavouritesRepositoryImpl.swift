@@ -1,7 +1,7 @@
-import Domain
 import FavouriteDomain
 import Foundation
 import Networking
+import PokemonDomain
 import SwiftData
 import Types
 import os

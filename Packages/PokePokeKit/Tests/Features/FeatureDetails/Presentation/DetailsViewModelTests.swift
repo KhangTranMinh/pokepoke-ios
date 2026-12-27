@@ -1,7 +1,7 @@
-import Domain
 import FavouriteDomain
 import Localization
 import Navigation
+import PokemonDomain
 import TestSupport
 import Testing
 import Types

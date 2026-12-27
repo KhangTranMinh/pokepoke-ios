@@ -1,12 +1,12 @@
 import AppearanceDomain
 import AuthDomain
 import DesignSystem
-import Domain
 import FlagDomain
 import Foundation
 import Navigation
 import Observation
 import PaymentDomain
+import PokemonDomain
 import Types
 
 /// Màn chọn avatar, khung, giao diện (api.md §20). Bấm một mục là lưu ngay.

@@ -1,5 +1,5 @@
 import ChatDomain
-import Domain
+import PokemonDomain
 import SwiftUI
 import Types
 

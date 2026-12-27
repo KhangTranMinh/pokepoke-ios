@@ -1,5 +1,5 @@
-import Domain
 import Navigation
+import PokemonDomain
 import TestSupport
 import Testing
 import Types

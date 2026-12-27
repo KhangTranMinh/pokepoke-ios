@@ -1,6 +1,6 @@
-import AppData
 import FavouriteDomain
 import Foundation
+import PokemonData
 
 // JSON của backend (api.md §2–§6). Tên field y hệt JSON. Field không dùng bỏ qua.
 

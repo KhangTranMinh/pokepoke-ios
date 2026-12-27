@@ -1,5 +1,5 @@
-import Domain
 import Foundation
+import PokemonDomain
 
 // JSON của backend (api.md §2–§6). Tên field y hệt JSON. Field không dùng bỏ qua.
 

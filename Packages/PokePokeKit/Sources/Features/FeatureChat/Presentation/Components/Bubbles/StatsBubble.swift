@@ -1,6 +1,6 @@
 import ChatDomain
-import Domain
 import Localization
+import PokemonDomain
 import SwiftUI
 
 struct StatsBubble: View {

@@ -1,6 +1,6 @@
 import ChatDomain
-import Domain
 import Localization
+import PokemonDomain
 import SwiftUI
 
 /// Hai Pokémon cạnh nhau, không tô con nào hơn. Chữ cỡ accessibility: xếp dọc.

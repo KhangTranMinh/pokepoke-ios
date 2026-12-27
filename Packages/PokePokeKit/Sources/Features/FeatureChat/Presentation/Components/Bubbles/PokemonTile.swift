@@ -1,6 +1,6 @@
 import ChatDomain
 import DesignSystem
-import Domain
+import PokemonDomain
 import SwiftUI
 
 /// Ảnh + tên + hệ, bấm mở Details.

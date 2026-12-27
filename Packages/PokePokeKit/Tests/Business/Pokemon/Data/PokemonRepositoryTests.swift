@@ -4,7 +4,7 @@ import TestSupport
 import Testing
 import Types
 
-@testable import AppData
+@testable import PokemonData
 
 func fixture(_ name: String) throws -> String {
     let url = try #require(Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Fixtures"))

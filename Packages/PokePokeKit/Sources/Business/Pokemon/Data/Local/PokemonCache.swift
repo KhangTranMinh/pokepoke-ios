@@ -1,5 +1,5 @@
-import Domain
 import Foundation
+import PokemonDomain
 import SwiftData
 
 /// Đọc / ghi cache Pokémon trên một ModelContext riêng (@ModelActor = actor có context của nó).

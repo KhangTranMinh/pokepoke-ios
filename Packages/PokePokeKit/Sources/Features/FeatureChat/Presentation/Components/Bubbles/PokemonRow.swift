@@ -1,6 +1,6 @@
 import ChatDomain
 import DesignSystem
-import Domain
+import PokemonDomain
 import SwiftUI
 
 /// Thẻ một Pokémon: ảnh bên trái, tên và hệ bên phải; chữ cỡ accessibility thì xếp dọc.

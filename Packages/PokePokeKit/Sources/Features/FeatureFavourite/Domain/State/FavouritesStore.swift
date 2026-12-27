@@ -1,6 +1,6 @@
-import Domain
 import Foundation
 import Observation
+import PokemonDomain
 import Types
 
 /// Danh sách favourite dùng chung cho tab Favourite, nút tim ở Details. SwiftUI quan sát trực tiếp.

@@ -1,5 +1,5 @@
-import Domain
 import Foundation
+import PokemonDomain
 
 public enum QuizVerdict: Equatable, Sendable {
     case correct

@@ -1,5 +1,5 @@
-import Domain
 import Foundation
+import PokemonDomain
 
 public struct FavouritePokemon: Equatable, Sendable {
     public let pokemon: PokemonSummary

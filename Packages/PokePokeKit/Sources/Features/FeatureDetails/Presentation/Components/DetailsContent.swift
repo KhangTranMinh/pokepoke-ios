@@ -1,5 +1,5 @@
 import DesignSystem
-import Domain
+import PokemonDomain
 import SwiftUI
 
 /// Nội dung đã tải xong, không biết ViewModel → preview được.

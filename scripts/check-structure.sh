@@ -24,9 +24,7 @@ only() {
 }
 only . "Core|DesignSystem|Localization|Navigation|ServerRules|Business|Features|Embedded|AppShell|TestSupport"
 only Core "Types|Storage|Networking"
-only Business "Domain|Data" # Data = module AppData
-only Business/Domain "Pokemon" # phần của riêng một feature nằm trong Features/Feature<X>/
-only Business/Data "Pokemon"
+only Business "[A-Z][A-Za-z]+" # phần của riêng một feature nằm trong Features/Feature<X>/
 only DesignSystem "Theme|Icon|Components|Resources"
 only DesignSystem/Components "State|Image|Pokemon|Layout"
 for file in "$SOURCES"/DesignSystem/*.swift "$SOURCES"/DesignSystem/Components/*.swift; do
@@ -101,54 +99,69 @@ modules() {
     echo "${result#|}"
 }
 
+# Mảng dùng chung nhiều feature: Business/<X>/{Domain,Data}, cùng hình dạng với feature, không có Presentation.
+BUSINESS=""
+for dir in "$SOURCES"/Business/*; do
+    name=${dir##*/}
+    only "Business/$name" "Domain|Data"
+    for file in "$dir"/*.swift; do
+        [ ! -e "$file" ] || fail "$file phải nằm trong Domain/ hoặc Data/"
+    done
+    BUSINESS="$BUSINESS $name"
+done
+BUSINESS_DOMAINS=$(modules Domain $BUSINESS)
+BUSINESS_DATAS=$(modules Data $BUSINESS)
+
 DOMAINS=$(modules Domain $DOMAIN_FEATURES) # <X>Domain của mọi feature
-DATAS=$(modules Data $DATA_FEATURES)       # <X>Data của mọi feature (không gồm AppData)
+DATAS=$(modules Data $DATA_FEATURES)       # <X>Data của mọi feature (không gồm <X>Data của Business)
 SCREENS="Feature[A-Za-z]+"
 HOSTS="[A-Za-z]+Host|PokePokeRewards|PokePokeCollection"
 APP="AppShell|EmbeddedShared|$HOSTS|TestSupport"
 FEATURES="$SCREENS|$DOMAINS|$DATAS"
-ABOVE_CORE="DesignSystem|Localization|Navigation|ServerRules|Domain|AppData|$FEATURES|$APP"
+ABOVE_CORE="DesignSystem|Localization|Navigation|ServerRules|$BUSINESS_DOMAINS|$BUSINESS_DATAS|$FEATURES|$APP"
 
 forbid Core "$ABOVE_CORE" "nhóm Core chỉ được import nhóm Core"
 forbid Core/Types "Storage|Networking" "target Types không import target nào của package"
 forbid Core/Storage "Networking" "target Storage chỉ được import Types"
 for module in DesignSystem Localization; do
-    forbid $module "AppData|Networking|ServerRules|$FEATURES|$APP" "$module không import AppData, Networking, ServerRules, feature, Embedded, AppShell"
+    forbid $module "$BUSINESS_DATAS|Networking|ServerRules|$FEATURES|$APP" "$module không import $BUSINESS_DATAS, Networking, ServerRules, feature, Embedded, AppShell"
 done
-forbid DesignSystem "Navigation|Domain" "DesignSystem không biết app có màn / model nào (nhận giá trị hoặc generic)"
+forbid DesignSystem "Navigation|$BUSINESS_DOMAINS" "DesignSystem không biết app có màn / model nào (nhận giá trị hoặc generic)"
 # Navigation cần tên màn gửi lên server (ScreenName) và cờ tính năng (AppFeature), không cần gì khác của feature.
-allow Navigation "Foundation|Observation|Types|Domain|AnalyticsDomain|FlagDomain" \
-    "Navigation chỉ được import Types, Domain, AnalyticsDomain, FlagDomain"
+allow Navigation "Foundation|Observation|Types|$BUSINESS_DOMAINS|AnalyticsDomain|FlagDomain" \
+    "Navigation chỉ được import Types, $BUSINESS_DOMAINS, AnalyticsDomain, FlagDomain"
 forbid Business "DesignSystem|Localization|Navigation|ServerRules|$FEATURES|$APP" \
     "nhóm Business không import UI, ServerRules, feature, Embedded, AppShell"
 # Quy ước của server mình: chỉ AppShell và TestSupport dùng.
 allow ServerRules "Foundation|Networking" "ServerRules chỉ được import Networking"
-allow Business/Domain "Foundation|Types" "Domain là Swift thuần, chỉ dùng Types"
-forbid Embedded "AppData|ServerRules|$FEATURES|AppShell|TestSupport" "Embedded không import AppData, ServerRules, feature, AppShell"
+for x in $BUSINESS; do
+    allow "Business/$x/Domain" "Foundation|Types" "Business/$x/Domain là Swift thuần, chỉ dùng Types"
+done
+forbid Embedded "$BUSINESS_DATAS|ServerRules|$FEATURES|AppShell|TestSupport" "Embedded không import $BUSINESS_DATAS, ServerRules, feature, AppShell"
 # Framework của trang nhúng chỉ ở <X>Host: Shared và AppShell (kèm test) không kéo theo.
 forbid Embedded/Shared "$HOSTS" "Embedded/Shared không import trang nhúng nào"
 forbid AppShell "$HOSTS" "AppShell không import trang nhúng nào (App target nối)"
-forbid TestSupport "$SCREENS|$DATAS" "TestSupport chỉ dùng Domain, <X>Domain, AppData và Core"
+forbid TestSupport "$SCREENS|$DATAS" "TestSupport chỉ dùng <X>Domain, $BUSINESS_DATAS và Core"
 # TestSupport chỉ dành cho test target.
 for dir in Features AppShell; do
     forbid $dir "TestSupport" "chỉ test target được import TestSupport"
 done
 
 # <X>Domain: Swift thuần (được Observation, os, Synchronization cho store).
-PURE="Foundation|Observation|os|Synchronization|Types|Storage|Domain|$DOMAINS"
+PURE="Foundation|Observation|os|Synchronization|Types|Storage|$BUSINESS_DOMAINS|$DOMAINS"
 for x in $DOMAIN_FEATURES; do
     allow "Features/Feature$x/Domain" "$PURE" "Feature$x/Domain chỉ được import $PURE"
 done
 # <X>Data: không UI, không <Y>Data của feature khác.
 for x in $DATA_FEATURES; do
-    data="Foundation|SwiftData|os|Synchronization|Types|Storage|Networking|Domain|AppData|$DOMAINS"
+    data="Foundation|SwiftData|os|Synchronization|Types|Storage|Networking|$BUSINESS_DOMAINS|$BUSINESS_DATAS|$DOMAINS"
     allow "Features/Feature$x/Data" "$data" "Feature$x/Data chỉ được import $data"
 done
 # Màn (Presentation): không tới dữ liệu / mạng / feature khác.
-NO_DATA="Networking|ServerRules|AppData|$DATAS|$SCREENS|AppShell|EmbeddedShared|$HOSTS"
+NO_DATA="Networking|ServerRules|$BUSINESS_DATAS|$DATAS|$SCREENS|AppShell|EmbeddedShared|$HOSTS"
 for dir in "$SOURCES"/Features/*/Presentation; do
     screen=${dir#"$SOURCES"/Features/}
-    forbid "Features/$screen" "$NO_DATA" "$screen không import Networking, ServerRules, AppData, <X>Data, feature khác, AppShell"
+    forbid "Features/$screen" "$NO_DATA" "$screen không import Networking, ServerRules, $BUSINESS_DATAS, <X>Data, feature khác, AppShell"
 done
 
 # --- Nhóm Core không chứa hiểu biết về app này (đường dẫn, header, mã lỗi, tên tính năng của backend) ---
@@ -164,8 +177,10 @@ layout() {
         echo "${file#"$SOURCES/$1"/}" | grep -qE "^($2)\.swift$" || fail "$file phải nằm trong $3"
     done
 }
-layout Business/Domain "Pokemon/(Model|Repository)/[^/]+" "Pokemon/{Model,Repository}/"
-layout Business/Data "Pokemon/(Remote|Local|Repository)/[^/]+" "Pokemon/{Remote,Local,Repository}/"
+for x in $BUSINESS; do
+    layout "Business/$x/Domain" "(Model|Repository|State)/[^/]+" "{Model,Repository,State}/"
+    layout "Business/$x/Data" "(Remote|Local|Repository)/[^/]+" "{Remote,Local,Repository}/"
+done
 # AppShell: chỉ RootView.swift ở gốc; màn của feature giữ ViewModel của mình, không có wrapper ở đây.
 layout AppShell "RootView|(Config|Container|CrossPlatform|Lifecycle|System)/[^/]+" \
     "RootView.swift hoặc {Config,Container,CrossPlatform,Lifecycle,System}/"
@@ -203,8 +218,8 @@ done
 ALLOWED="
 AppShell/System/BackgroundTaskRunner.swift
 AppShell/System/NotificationPermission.swift
-Business/Domain/Pokemon/Model/EvolutionCondition.swift
-Business/Domain/Pokemon/Model/PokemonStat.swift
+Business/Pokemon/Domain/Model/EvolutionCondition.swift
+Business/Pokemon/Domain/Model/PokemonStat.swift
 Features/FeatureAnalytics/Domain/Model/UsageEvent.swift
 Features/FeatureAuth/Data/Remote/DeviceSessionListDTO.swift
 Features/FeatureCredit/Domain/Model/CreditEntry.swift
@@ -215,7 +230,7 @@ Features/FeatureQuiz/Domain/Model/QuizBatch.swift
 Features/FeaturePayment/Domain/Model/Payment.swift
 Features/FeaturePayment/Domain/Model/PaymentTransaction.swift
 "
-for file in $(find "$SOURCES/AppShell" "$SOURCES/Business/Domain" "$SOURCES/Business/Data" "$SOURCES"/Features/*/Domain \
+for file in $(find "$SOURCES/AppShell" "$SOURCES"/Business/*/Domain "$SOURCES"/Business/*/Data "$SOURCES"/Features/*/Domain \
     "$SOURCES"/Features/*/Data -name '*.swift'); do
     name=${file#"$SOURCES"/}
     case "$ALLOWED" in *"

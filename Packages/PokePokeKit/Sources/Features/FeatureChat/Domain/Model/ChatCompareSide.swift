@@ -1,5 +1,5 @@
-import Domain
 import Foundation
+import PokemonDomain
 
 /// Một bên của bubble `compare`.
 public struct ChatCompareSide: Equatable, Sendable {
