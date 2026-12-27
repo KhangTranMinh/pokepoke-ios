@@ -1,5 +1,6 @@
-// Sinh app icon nhiều lớp (Icon Composer `.icon`) cho 3 môi trường: App/AppIcon{,-Dev,-QA}.icon.
-// Lớp nền trong suốt 1024×1024: ball.png (dùng chung), band-dev.png, band-qa.png; màu nền khai trong icon.json.
+// Sinh app icon nhiều lớp (Icon Composer `.icon`) cho 3 môi trường: App/AppIcon{,-Dev,-QA}.icon, mỗi môi trường
+// thêm 4 icon phụ `-Fire`, `-Water`, `-Electric`, `-Dragon` (I34). Lớp nền trong suốt 1024×1024: ball.png,
+// band-dev.png, band-qa.png; màu nền khai trong icon.json.
 // Chạy từ gốc repo: xcrun swift scripts/make-icons.swift
 // Chỉ dùng CoreGraphics + ImageIO + CoreText (không thư viện ngoài).
 import CoreGraphics
@@ -20,7 +21,6 @@ func color(_ hex: UInt32) -> CGColor {
 }
 
 // Màu theo PokeColor (DesignSystem).
-let ballTop = color(0x7A2410)
 let ballBottom = color(0xFFFFFF)
 let outline = color(0x2A1410)
 let ribbon = color(0x1B2A41)
@@ -37,7 +37,24 @@ func newContext() -> CGContext {
         bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
 }
 
-func renderBall() -> CGImage {
+/// Màu một icon. Icon phụ lấy từ `PokeTheme` (DesignSystem): nền light = `primary` dark, nửa trên = `primary`
+/// light; nền dark = `primaryContainer` dark. `AppIconPreview` (FeatureAppearance) vẽ cùng màu.
+struct Variant {
+    let suffix: String
+    let top: UInt32
+    let fill: UInt32
+    let darkFill: UInt32
+}
+
+let variants = [
+    Variant(suffix: "", top: 0x7A2410, fill: 0xB8401F, darkFill: 0x5F1500),
+    Variant(suffix: "-Fire", top: 0xB3421A, fill: 0xFF9B73, darkFill: 0x5C2109),
+    Variant(suffix: "-Water", top: 0x0B6B9E, fill: 0x6CC7F5, darkFill: 0x003A59),
+    Variant(suffix: "-Electric", top: 0x7A5900, fill: 0xF6C945, darkFill: 0x473500),
+    Variant(suffix: "-Dragon", top: 0x4B46A8, fill: 0xB0ABFF, darkFill: 0x2C2870),
+]
+
+func renderBall(top: UInt32) -> CGImage {
     let ctx = newContext()
     let centre = CGPoint(x: ballCentre.x, y: CGFloat(size) - ballCentre.y)
     let radius = ballRadius
@@ -47,7 +64,7 @@ func renderBall() -> CGImage {
     ctx.saveGState()
     ctx.addEllipse(in: ball)
     ctx.clip()
-    ctx.setFillColor(ballTop)
+    ctx.setFillColor(color(top))
     ctx.fill(CGRect(x: ball.minX, y: centre.y, width: ball.width, height: radius))
     ctx.setFillColor(ballBottom)
     ctx.fill(CGRect(x: ball.minX, y: ball.minY, width: ball.width, height: radius))
@@ -92,8 +109,16 @@ func write(_ image: CGImage, to path: String) {
     guard CGImageDestinationFinalize(dest) else { fatalError("Không ghi được \(path)") }
 }
 
+/// Màu nền chỉ khai trong `fill-specializations` (mục không có `appearance` là Light): có thêm `fill` thì màu Dark
+/// bị bỏ qua.
 /// icon.json: nhóm đầu là lớp trên cùng (dải), nhóm sau là Pokéball. Nền Light / Dark khai ở đây.
-func iconJSON(band: String?) -> String {
+/// "srgb:r,g,b,1" như Icon Composer ghi.
+func iconColor(_ hex: UInt32) -> String {
+    let parts = [(hex >> 16) & 0xFF, (hex >> 8) & 0xFF, hex & 0xFF].map { String(format: "%.5f", Double($0) / 255) }
+    return "srgb:\(parts.joined(separator: ",")),1.00000"
+}
+
+func iconJSON(band: String?, variant: Variant) -> String {
     var groups: [String] = []
     if let band {
         groups.append(
@@ -119,9 +144,9 @@ func iconJSON(band: String?) -> String {
         """)
     return """
         {
-          "fill" : { "solid" : "srgb:0.72157,0.25098,0.12157,1.00000" },
           "fill-specializations" : [
-            { "appearance" : "dark", "value" : { "solid" : "srgb:0.37255,0.08235,0.00000,1.00000" } }
+            { "value" : { "solid" : "\(iconColor(variant.fill))" } },
+            { "appearance" : "dark", "value" : { "solid" : "\(iconColor(variant.darkFill))" } }
           ],
           "groups" : [
         \(groups.joined(separator: ",\n"))
@@ -131,12 +156,14 @@ func iconJSON(band: String?) -> String {
         """
 }
 
-let ball = renderBall()
-for (name, band) in [("AppIcon-Dev", "band-dev"), ("AppIcon-QA", "band-qa"), ("AppIcon", nil)] as [(String, String?)] {
-    let dir = "App/\(name).icon"
-    try? FileManager.default.removeItem(atPath: dir)
-    write(ball, to: "\(dir)/Assets/ball.png")
-    if let band { write(renderBand(label: band == "band-dev" ? "DEV" : "QA"), to: "\(dir)/Assets/\(band).png") }
-    try iconJSON(band: band).write(toFile: "\(dir)/icon.json", atomically: true, encoding: .utf8)
-    print("wrote \(dir)")
+for variant in variants {
+    let ball = renderBall(top: variant.top)
+    for (name, band) in [("AppIcon-Dev", "band-dev"), ("AppIcon-QA", "band-qa"), ("AppIcon", nil)] as [(String, String?)] {
+        let dir = "App/\(name)\(variant.suffix).icon"
+        try? FileManager.default.removeItem(atPath: dir)
+        write(ball, to: "\(dir)/Assets/ball.png")
+        if let band { write(renderBand(label: band == "band-dev" ? "DEV" : "QA"), to: "\(dir)/Assets/\(band).png") }
+        try iconJSON(band: band, variant: variant).write(toFile: "\(dir)/icon.json", atomically: true, encoding: .utf8)
+        print("wrote \(dir)")
+    }
 }

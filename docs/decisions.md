@@ -186,3 +186,10 @@
 | 2026-12-27 | I33 | Quyền lợi đổi được đọc lại qua `SubscriptionViewModel(planChanged:)` và `PaymentStore.onPlanPayment`, nối ở `AppShell` | Feature không cần biết nhau |
 | 2026-12-27 | I33 | Trang kho quà nhận `themeId` lúc mở (`HostConfig` đã có sẵn trường này); đổi gói khi trang đang mở bên dưới thì trang giữ màu cũ tới lần mở sau; không sửa repo crossplatform | Như ngôn ngữ và sáng / tối |
 | 2026-12-27 | I33 | Chưa có đổi icon: model giữ `iconId` và `options.icons`, `PUT` gửi lại nguyên `selected.iconId` | I34 |
+| 2026-12-27 | I34 | Đăng xuất / mất phiên → icon mặc định (kể cả khi cờ tắt), đổi lúc app active | Icon phụ là quyền lợi của tài khoản; khung / giao diện cũng về mặc định ngay (phase3.md §6, api.md §20 "xóa khi đăng xuất") |
+| 2026-12-27 | I34 | Đang đăng nhập chỉ đổi icon theo câu trả lời của server trong lần chạy này, không theo bản lưu | Bản lưu cũ có thể làm iOS hiện hai thông báo liền nhau |
+| 2026-12-27 | I34 | "Lần mở app sau" khi đổi lỗi = sau khi app xuống nền rồi active lại (hoặc chạy lại); bấm mục đang hưởng cũng thử lại | Không lặp, vẫn tự sửa |
+| 2026-12-27 | I34 | Cờ `appearance` tắt khi đang đăng nhập: giữ icon đang đặt | "Cờ tắt = không đụng gì" |
+| 2026-12-27 | I34 | Icon phụ: nền dùng màu sáng của hệ, nửa trên màu đậm (bảng ở screens.md), sinh bằng `scripts/make-icons.swift` | Dùng cùng công thức với mặc định thì `fire` gần như trùng icon gốc |
+| 2026-12-27 | I34 | Fix I19: nền Dark của icon trước đây bị bỏ qua (có `fill` đè `fill-specializations`), icon trong dark mode ra nền xám; `make-icons.swift` nay chỉ ghi `fill-specializations`, đổi cả icon mặc định | Đúng ý I19 và để các icon phụ khác nhau ở dark mode |
+| 2026-12-27 | I34 | Hình xem trước trong app vẽ bằng SwiftUI (`AppIconPreview`), không dùng ảnh của `.icon`; không có dải DEV / QA | Không đọc được ảnh `.icon` bằng `UIImage(named:)`; không thêm asset |

@@ -917,7 +917,7 @@ Hợp đồng: api.md §20. Cờ `appearance`; tắt thì app như trước (kh�
 
 - **`AppearanceStore`** (`AppearanceDomain`): vẽ theo `effective`, không theo `selected`; lưu bản gần nhất kèm userId (mở app mất mạng vẫn vẽ đúng); đăng xuất / đổi user → mặc định ngay, câu trả lời tới muộn bị bỏ. Đọc lại khi: mở app, vào foreground, đổi user, cờ đổi, mở tab Me / màn này, màn gói tải lại hoặc đổi gói, thanh toán mua gói có kết quả.
 - **Tab Me** (đã đăng nhập): hàng tài khoản hiện avatar + khung (chưa chọn: chữ cái đầu); hàng "Avatar & giao diện" → `Route.appearance` (cần đăng nhập, cờ `appearance`; không có deeplink).
-- **Màn chọn**: avatar + tên; "Chọn avatar" (sheet: lưới Pokémon phân trang, tìm, "Dùng chữ cái đầu"); khung; giao diện. Bấm là lưu ngay (`PUT` đủ bốn field, chỉ đổi một, `iconId` giữ nguyên). Mục khóa ghi "Cần gói tháng / năm", bấm → màn gói (cờ `subscription` tắt thì không bấm được). Đã lưu mà hết gói: "Dùng lại khi có gói". `403 plan_required` → hộp thoại "Cần gói …" + "Xem gói". Id app không có: không liệt kê, vẽ mặc định, giữ nguyên khi lưu.
+- **Màn chọn**: avatar + tên; "Chọn avatar" (sheet: lưới Pokémon phân trang, tìm, "Dùng chữ cái đầu"); khung; giao diện; icon app (I34). Bấm là lưu ngay (`PUT` đủ bốn field, chỉ đổi một). Mục khóa ghi "Cần gói tháng / năm", bấm → màn gói (cờ `subscription` tắt thì không bấm được). Đã lưu mà hết gói: "Dùng lại khi có gói". `403 plan_required` → hộp thoại "Cần gói …" + "Xem gói". Id app không có: không liệt kê, vẽ mặc định, giữ nguyên khi lưu.
 - **Trang kho quà**: nhận `themeId` đang hưởng lúc mở trang (`HostConfig.themeId`).
 
 ### Bảng màu (Android chép nguyên)
@@ -940,3 +940,20 @@ Hợp đồng: api.md §20. Cờ `appearance`; tắt thì app như trước (kh�
 | `gold` | `#F7D36A` → `#B8860B` → `#F7D36A` | ngôi sao góc dưới phải, nền `#8A6508` |
 
 Test: `AppearanceStoreTests`, `AppearanceViewModelTests`, `AvatarPickerViewModelTests`, `AppearanceRepositoryTests`, `AppearanceRefreshTests`, tương phản ở `DesignSystemTests`. Không có UI test (cần đăng nhập và API).
+
+### Icon app (I34)
+
+- Section "Icon app" dùng cùng hàng chọn / khóa như khung; ẩn khi máy không đổi được icon (`supportsAlternateIcons`). Bấm mục đang hưởng = thử đổi lại (khi lần trước lỗi).
+- **`AppIconStore`** (`AppearanceDomain`) giữ icon theo `effective.iconId` qua khe `AppIconSwitcher` (bản thật `AppShell/System/LiveAppIconSwitcher`). Chỉ gọi hệ thống khi: icon cần khác icon đang đặt, scene `.active`, và quyền lợi đã được server trả trong lần chạy này (bản lưu thôi thì không). null / id lạ → mặc định. Đăng xuất / mất phiên → mặc định. Cờ `appearance` tắt (đang đăng nhập) → không đụng. Lỗi: ghi log, không lặp; thử lại sau khi app xuống nền rồi mở lại.
+- **File icon**: `xcrun swift scripts/make-icons.swift` sinh 15 `.icon` (3 cấu hình × mặc định + 4). Hình học, Pokéball và dải DEV / QA như I19; chỉ đổi màu nửa trên và nền:
+
+| Icon | nửa trên | nền light | nền dark |
+|---|---|---|---|
+| mặc định | `#7A2410` | `#B8401F` | `#5F1500` |
+| `fire` | `#B3421A` | `#FF9B73` | `#5C2109` |
+| `water` | `#0B6B9E` | `#6CC7F5` | `#003A59` |
+| `electric` | `#7A5900` | `#F6C945` | `#473500` |
+| `dragon` | `#4B46A8` | `#B0ABFF` | `#2C2870` |
+
+- Tên icon phụ: `<icon chính>-<Id>` (`AppIcon-Dev-Fire`), khai ở `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES` trong `configs/*.xcconfig`. `make lint` kiểm mọi case của `AppIcon` có file và được khai ở cả ba.
+- Test: `AppIconStoreTests`, `AppIconLifecycleTests`, `AppearanceViewModelTests`. Kiểm tay: đổi icon trên máy / simulator ở Dev, QA, Prod.

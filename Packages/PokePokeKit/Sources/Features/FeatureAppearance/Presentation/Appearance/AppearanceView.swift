@@ -45,12 +45,13 @@ public struct AppearanceView: View {
             AppearanceContent(
                 state: .init(
                     name: viewModel.name, avatarImageURL: viewModel.avatarImageURL, frame: viewModel.frame,
-                    frames: viewModel.frameChoices, themes: viewModel.themeChoices,
+                    frames: viewModel.frameChoices, themes: viewModel.themeChoices, icons: viewModel.iconChoices,
                     canOpenSubscription: viewModel.canOpenSubscription, isSaving: viewModel.isSaving),
                 actions: .init(
                     pickAvatar: { isPickingAvatar = true },
                     selectFrame: { choice in Task { await viewModel.selectFrame(choice) } },
-                    selectTheme: { choice in Task { await viewModel.selectTheme(choice) } })
+                    selectTheme: { choice in Task { await viewModel.selectTheme(choice) } },
+                    selectIcon: { choice in Task { await viewModel.selectIcon(choice) } })
             )
             .refreshable { await viewModel.load() }
         }

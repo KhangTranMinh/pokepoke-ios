@@ -28,6 +28,7 @@ public final class AppearanceViewModel {
     private var plan: String??
 
     private let store: AppearanceStore
+    @ObservationIgnored private let appIcon: AppIconStore
     @ObservationIgnored private let shop: any ShopRepository
     @ObservationIgnored private let pokemon: any PokemonRepository
     @ObservationIgnored private let session: SessionStore
@@ -37,10 +38,11 @@ public final class AppearanceViewModel {
     @ObservationIgnored private let owner: String?
 
     public init(
-        store: AppearanceStore, shop: any ShopRepository, pokemon: any PokemonRepository, session: SessionStore,
+        store: AppearanceStore, appIcon: AppIconStore, shop: any ShopRepository, pokemon: any PokemonRepository, session: SessionStore,
         featureFlags: FeatureFlagsStore, router: Router
     ) {
         self.store = store
+        self.appIcon = appIcon
         self.shop = shop
         self.pokemon = pokemon
         self.session = session
@@ -78,6 +80,14 @@ public final class AppearanceViewModel {
             current: appearance.effective.themeId, saved: appearance.selected.themeId, plan: plan)
     }
 
+    /// Rỗng khi máy không đổi được icon → ẩn cả section.
+    var iconChoices: [AppearanceChoice] {
+        guard appIcon.isSupported, let appearance = store.appearance else { return [] }
+        return AppearanceChoice.list(
+            options: appearance.icons, known: { AppIcon(rawValue: $0) != nil }, current: appearance.effective.iconId,
+            saved: appearance.selected.iconId, plan: plan)
+    }
+
     /// `.task` của màn (cả khi quay lại từ màn gói), Retry, kéo để làm mới.
     public func load() async {
         loadError = nil
@@ -111,6 +121,12 @@ public final class AppearanceViewModel {
         guard !choice.isCurrent else { return }
         if choice.lockedPlan != nil { return openSubscription() }
         await save(change)
+    }
+
+    func selectIcon(_ choice: AppearanceChoice) async {
+        // Mục đang hưởng mà máy chưa đổi được: bấm lại là thử lại.
+        if choice.isCurrent { return await appIcon.retry() }
+        await select(choice) { $0.iconId = choice.itemId }
     }
 
     /// Avatar miễn phí; nil = chữ cái đầu.

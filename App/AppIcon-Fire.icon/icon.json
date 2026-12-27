@@ -1,0 +1,16 @@
+{
+  "fill-specializations" : [
+    { "value" : { "solid" : "srgb:1.00000,0.60784,0.45098,1.00000" } },
+    { "appearance" : "dark", "value" : { "solid" : "srgb:0.36078,0.12941,0.03529,1.00000" } }
+  ],
+  "groups" : [
+    {
+      "layers" : [
+        { "image-name" : "ball.png", "name" : "ball" }
+      ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
+      "translucency" : { "enabled" : false, "value" : 0.5 }
+    }
+  ],
+  "supported-platforms" : { "squares" : "shared" }
+}

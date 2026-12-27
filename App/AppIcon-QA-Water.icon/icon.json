@@ -1,0 +1,23 @@
+{
+  "fill-specializations" : [
+    { "value" : { "solid" : "srgb:0.42353,0.78039,0.96078,1.00000" } },
+    { "appearance" : "dark", "value" : { "solid" : "srgb:0.00000,0.22745,0.34902,1.00000" } }
+  ],
+  "groups" : [
+    {
+      "layers" : [
+        { "image-name" : "band-qa.png", "name" : "band-qa" }
+      ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
+      "translucency" : { "enabled" : false, "value" : 0.5 }
+    },
+    {
+      "layers" : [
+        { "image-name" : "ball.png", "name" : "ball" }
+      ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
+      "translucency" : { "enabled" : false, "value" : 0.5 }
+    }
+  ],
+  "supported-platforms" : { "squares" : "shared" }
+}

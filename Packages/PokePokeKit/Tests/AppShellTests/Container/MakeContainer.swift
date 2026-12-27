@@ -38,6 +38,7 @@ func makeContainer(
     payments: any ShopRepository = FakeShopRepository(),
     appearance: any AppearanceRepository = FakeAppearanceRepository(),
     backgroundTasks: any BackgroundTaskRunner = LiveBackgroundTaskRunner(),
+    iconSwitcher: any AppIconSwitcher = FakeAppIconSwitcher(),
     exploreCards: [ExploreCard] = ExploreCard.all
 ) throws -> AppContainer {
     let store = store ?? InMemoryKeyValueStore(onboarded ? ["onboarding.completed": "true"] : [:])
@@ -53,6 +54,7 @@ func makeContainer(
         quiz: quiz, chat: chat, shop: payments, appearance: appearance)
     return AppContainer(
         config: config, settings: AppSettings(store: store), repositories: repositories, google: google,
-        notificationPermission: permission, backgroundTasks: backgroundTasks, exploreCards: exploreCards,
+        notificationPermission: permission, backgroundTasks: backgroundTasks, iconSwitcher: iconSwitcher,
+        exploreCards: exploreCards,
         device: DeviceEnvironment(osVersion: "27.0", deviceModel: "iPhone 17 (Simulator)"))
 }

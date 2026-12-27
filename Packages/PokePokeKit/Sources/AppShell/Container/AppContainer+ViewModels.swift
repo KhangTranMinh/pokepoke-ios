@@ -49,7 +49,7 @@ extension AppContainer {
     /// Tạo mới mỗi lần mở màn avatar & giao diện.
     func makeAppearanceViewModel() -> AppearanceViewModel {
         AppearanceViewModel(
-            store: appearance, shop: repositories.shop, pokemon: repositories.pokemon, session: session,
+            store: appearance, appIcon: appIcon, shop: repositories.shop, pokemon: repositories.pokemon, session: session,
             featureFlags: featureFlags, router: router)
     }
 

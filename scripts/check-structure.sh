@@ -221,4 +221,17 @@ $name
         fail "$file khai báo $count kiểu, tách mỗi kiểu một file (hoặc thêm vào danh sách được phép)"
     fi
 done
+# --- Icon phụ: mọi id app biết (`AppIcon`) có file icon và được khai ở cả ba cấu hình ---
+ICONS=$(sed -nE 's/^ *case ([a-z, ]+)$/\1/p' "$SOURCES/Features/FeatureAppearance/Domain/Model/AppIcon.swift" | tr -d ' ' | tr ',' ' ')
+[ -n "$ICONS" ] || fail "không đọc được danh sách AppIcon"
+for env in Dev QA Prod; do
+    primary=AppIcon-$env
+    [ "$env" != Prod ] || primary=AppIcon
+    for id in $ICONS; do
+        name=$primary-$(echo "$id" | awk '{ print toupper(substr($0, 1, 1)) substr($0, 2) }')
+        [ -f "App/$name.icon/icon.json" ] || fail "thiếu App/$name.icon (chạy scripts/make-icons.swift)"
+        grep -qE "^ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = (.* )?$name( |\$)" "configs/$env.xcconfig" ||
+            fail "configs/$env.xcconfig chưa khai icon phụ $name"
+    done
+done
 exit $status
