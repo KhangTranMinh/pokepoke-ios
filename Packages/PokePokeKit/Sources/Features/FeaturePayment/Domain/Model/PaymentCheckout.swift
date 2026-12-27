@@ -1,6 +1,6 @@
 import Foundation
 
-/// Kết quả `POST v1/payments`: giao dịch và link trang thanh toán.
+/// Kết quả `POST v1/payments/orders`: giao dịch và link trang thanh toán.
 public struct PaymentCheckout: Equatable, Sendable {
     public let payment: Payment
     public let url: URL

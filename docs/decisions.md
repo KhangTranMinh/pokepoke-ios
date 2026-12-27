@@ -225,3 +225,4 @@
 | 2026-12-27 | I37 | Cả hai cờ của hàng Credit tắt mà còn nạp dở: Me không nhắc (màn gói vẫn hiện được thanh toán) | Hàng đang ẩn |
 | 2026-12-27 | I37 | Icon credit: Poké Ball vector (cùng path Android), luôn vàng `#A87200` / `#FFC72C`, tô ngay trong `PokeIconView`; thay đồng xu của I36 | User quyết; test tương phản ≥ 3:1 cả bộ màu theo hệ |
 | 2026-12-27 | I38 | `Shop*` → `Payment*` (target, thư mục, kiểu, chuỗi `payment_*`, identifier); key UserDefaults `shop.pending_payment` → `payment.pending`, không chuyển dữ liệu cũ; giữ `v1/store`, `topup`, `subscription`, deeplink, tên màn, chữ người dùng thấy | Khớp Android; `shop` chỉ còn nghĩa kho quà; app chưa có người dùng |
+| 2026-12-27 | I39 | API thanh toán: `v1/payments/{products,orders,orders/{id},transactions,subscription}`; JSON, lỗi, cờ giữ nguyên; không đổi tên trong code (không tên nào lặp chữ `store` cũ); deeplink `me/subscription` giữ | Theo B50; dòng I38 nói giữ `v1/store` nay hết hiệu lực |

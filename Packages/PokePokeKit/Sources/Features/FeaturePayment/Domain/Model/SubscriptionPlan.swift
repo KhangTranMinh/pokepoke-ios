@@ -1,6 +1,6 @@
 import Foundation
 
-/// Gói subscription của `GET v1/store` (api.md §19.1). Tên gói do client dịch theo `id`.
+/// Gói subscription của `GET v1/payments/products` (api.md §19.1). Tên gói do client dịch theo `id`.
 public struct SubscriptionPlan: Equatable, Sendable, Identifiable {
     public static let monthly = "monthly"
     public static let yearly = "yearly"

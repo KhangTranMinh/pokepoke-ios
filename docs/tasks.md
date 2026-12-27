@@ -178,7 +178,7 @@ DoD chung như đầu file; thêm: cờ tắt thì app như trước phase này.
 
 ### Đợt 4: thanh toán và gói
 
-> Kể cả I30, I32–I35: đặt file theo plan.md §4.1 (cây từ I31e). Mọi thứ của một tính năng ở `Features/Feature<X>/{Domain,Data,Presentation}` (target `<X>Domain`, `<X>Data`, `Feature<X>`; thêm vào `features` trong `Package.swift`); feature khác chỉ dùng `<X>Domain`. `Business` chỉ cho Pokémon. I32 (subscription) → `FeatureShop`; I33 / I34 (giao diện, icon) → `FeatureAppearance`; I35 (tin in-app) → `FeatureInApp`; I30 → `FeatureCollection` + `Embedded/CollectionHost`, dùng lại `Embedded/Shared`. Mỗi file một kiểu chính, fake mới ở `TestSupport/Fakes/`. Màn mới được push = View tự giữ ViewModel + `make<X>ViewModel()` ở `AppContainer+ViewModels` + một nhánh trong `RootView.destination` (I31f); repository mới thêm vào `Repositories`.
+> Kể cả I30, I32–I35: đặt file theo plan.md §4.1 (cây từ I31e). Mọi thứ của một tính năng ở `Features/Feature<X>/{Domain,Data,Presentation}` (target `<X>Domain`, `<X>Data`, `Feature<X>`; thêm vào `features` trong `Package.swift`); feature khác chỉ dùng `<X>Domain`. `Business` chỉ cho Pokémon. I32 (subscription) → `FeaturePayment`; I33 / I34 (giao diện, icon) → `FeatureAppearance`; I35 (tin in-app) → `FeatureInApp`; I30 → `FeatureCollection` + `Embedded/CollectionHost`, dùng lại `Embedded/Shared`. Mỗi file một kiểu chính, fake mới ở `TestSupport/Fakes/`. Màn mới được push = View tự giữ ViewModel + `make<X>ViewModel()` ở `AppContainer+ViewModels` + một nhánh trong `RootView.destination` (I31f); repository mới thêm vào `Repositories`.
 
 - [x] **I31: Nạp credit + lịch sử giao dịch.** *(Cần B35, B36.)* Đọc: phase3.md §5; api.md §19.1, §19.2, §19.4. Test: Done và vuốt xuống đều hỏi server; tự đóng trang khi có kết quả; app bị tắt giữa chừng; `processing`; bấm mua hai lần chỉ tạo một.
 - [x] **I31a: Sắp xếp lại cấu trúc file.** Thư mục theo tính năng ở `Domain` / `AppData`, mỗi file một kiểu chính, view con ở `Components/`, một fake một file; không đổi hành vi (plan.md §4.1).
@@ -204,6 +204,7 @@ DoD chung như đầu file; thêm: cờ tắt thì app như trước phase này.
 - [x] **I36: Icon thống nhất, dòng "mô phỏng" dưới tiêu đề, thẻ Explore gọn, bỏ cờ `cross_platform_demo`.** Đọc: screens.md §8, §16.
 - [x] **I37: Trang Credit gộp số dư, nạp và lịch sử; Me ba hàng; bỏ deeplink `store`; icon credit là Poké Ball vàng.** Đọc: screens.md §11, §16, navigation.md §2.
 - [x] **I38: đổi tên `FeatureShop` → `FeaturePayment` (chỉ đổi tên).**
+- [x] **I39: đường dẫn API thanh toán gom vào `v1/payments/*` (backend B50).**
 
 ## Để sau
 

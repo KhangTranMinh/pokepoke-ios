@@ -2901,7 +2901,7 @@ Hợp đồng server: api.md §19.1, §19.2, §19.4.
 |---|---|
 | `Domain/…/AppScreen` | thêm `transactions` (I37 bỏ `store`: trang Credit ghi `credit_history`) |
 | `Domain` | `CreditPack`, `PaymentCatalog`, `Payment`, `PaymentStatus` (`isFinal`), `PaymentFailure`, `PaymentCheckout`, `PendingPayment`, `PaymentTransaction` (`creditChange`), `TransactionKind`, `TransactionPage`; `PaymentRepository` |
-| `PaymentData/PaymentRepositoryImpl` | `GET v1/store`, `POST v1/payments`, `GET v1/payments/{id}`, `GET v1/me/transactions`; thanh toán đang chờ ở UserDefaults (`payment.payment`) |
+| `PaymentData/PaymentRepositoryImpl` | `GET v1/payments/products`, `POST v1/payments/orders`, `GET v1/payments/orders/{id}`, `GET v1/payments/transactions`; thanh toán đang chờ ở UserDefaults (`payment.payment`) |
 | `PaymentDomain/PaymentStore` | `pending`, `latest`, `result`, `checkout`, `canPurchase`; `purchase(productId:)`, `retryPurchase()`, `openPage()`, `pageClosed()`, `refresh()`, `userChanged()` |
 | `FeaturePayment` | `TopUpViewModel` / `TopUpSections` (I37), `CheckoutView` (SFSafariViewController), `TransactionsViewModel` / `TransactionsView` |
 | `Navigation` | `Route.credit` (I37; cần đăng nhập, cờ `credit_balance` hoặc `topup`), `Route.transactions` (cần đăng nhập, không cờ); deeplink `me/credit` → tab Me + `[.credit]`; `Router.signedOut()` gỡ cả hai |

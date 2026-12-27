@@ -18,7 +18,7 @@ public struct PaymentRepositoryImpl: PaymentRepository {
     }
 
     public func catalog() async throws(AppError) -> PaymentCatalog {
-        let dto = try await client.send(HTTPRequest(.get, "v1/store"), as: PaymentCatalogDTO.self)
+        let dto = try await client.send(HTTPRequest(.get, "v1/payments/products"), as: PaymentCatalogDTO.self)
         let knownPlans = [SubscriptionPlan.monthly, SubscriptionPlan.yearly]
         return PaymentCatalog(
             creditPacks: dto.creditPacks.map { CreditPack(id: $0.id, credits: $0.credits, priceVnd: $0.priceVnd) },
@@ -34,20 +34,20 @@ public struct PaymentRepositoryImpl: PaymentRepository {
     }
 
     public func subscription() async throws(AppError) -> Subscription? {
-        try await subscription(HTTPRequest(.get, "v1/me/subscription"))
+        try await subscription(HTTPRequest(.get, "v1/payments/subscription"))
     }
 
     public func cancelSubscription() async throws(AppError) -> Subscription? {
-        try await subscription(HTTPRequest(.post, "v1/me/subscription/cancel"))
+        try await subscription(HTTPRequest(.post, "v1/payments/subscription/cancel"))
     }
 
     public func resumeSubscription() async throws(AppError) -> Subscription? {
-        try await subscription(HTTPRequest(.post, "v1/me/subscription/resume"))
+        try await subscription(HTTPRequest(.post, "v1/payments/subscription/resume"))
     }
 
     public func changePlan(to planId: String) async throws(AppError) -> Subscription? {
         let body = try await appErrorOf { try JSONCoding.encoder.encode(["planId": planId]) }
-        return try await subscription(HTTPRequest(.post, "v1/me/subscription/plan-change", body: body))
+        return try await subscription(HTTPRequest(.post, "v1/payments/subscription/plan-change", body: body))
     }
 
     /// Bốn endpoint của gói trả cùng một dạng.
@@ -59,20 +59,20 @@ public struct PaymentRepositoryImpl: PaymentRepository {
         let body = try await appErrorOf {
             try JSONCoding.encoder.encode(["requestId": requestId, "productId": productId])
         }
-        let dto = try await client.send(HTTPRequest(.post, "v1/payments", body: body), as: PaymentCheckoutDTO.self)
+        let dto = try await client.send(HTTPRequest(.post, "v1/payments/orders", body: body), as: PaymentCheckoutDTO.self)
         // SFSafariViewController chỉ mở được http(s), đưa scheme khác vào là crash.
         guard ["https", "http"].contains(dto.checkoutUrl.scheme?.lowercased()) else { throw .invalidData }
         return PaymentCheckout(payment: dto.payment.model, url: dto.checkoutUrl)
     }
 
     public func payment(id: String) async throws(AppError) -> Payment {
-        try await client.send(HTTPRequest(.get, "v1/payments/\(id)"), as: PaymentResponseDTO.self).payment.model
+        try await client.send(HTTPRequest(.get, "v1/payments/orders/\(id)"), as: PaymentResponseDTO.self).payment.model
     }
 
     public func transactions(cursor: String?) async throws(AppError) -> TransactionPage {
         var query = [URLQueryItem(name: "limit", value: String(Self.pageSize))]
         if let cursor { query.append(URLQueryItem(name: "cursor", value: cursor)) }
-        let page = try await client.send(HTTPRequest(.get, "v1/me/transactions", query: query), as: TransactionPageDTO.self)
+        let page = try await client.send(HTTPRequest(.get, "v1/payments/transactions", query: query), as: TransactionPageDTO.self)
         return TransactionPage(
             items: page.items.map {
                 PaymentTransaction(
