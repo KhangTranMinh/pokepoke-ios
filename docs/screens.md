@@ -920,9 +920,9 @@ Test: `PaymentStoreTests`, `TopUpViewModelTests`, `CreditViewModelTests`, `Credi
 
 ## 12. Kho quà — trang CMP (I29)
 
-Trang của `pokepoke-crossplatform` (`cmp/`, hợp đồng `docs/host-api.md`); app chỉ dựng khung và cầu nối. `Route.rewards` (kho) và `.rewardsCart` (giỏ) trong tab Explore.
+Trang của `pokepoke-crossplatform` (`cmp/`, hợp đồng `docs/host-api.md`); app chỉ dựng khung và cầu nối. `Route.rewards` (kho) và `.rewardsCart` (giỏ) trong tab Explore. Từ thư viện 0.4.1 (I47) giao diện theo [`pokepoke-crossplatform/docs/design.md`](https://github.com/KhangTranMinh/pokepoke-crossplatform/blob/main/docs/design.md).
 
-- **Khung**: push trong stack của tab (không `fullScreenCover`), ẩn thanh điều hướng và thanh tab, trang phủ cả safe area và tự chừa. Nút ✕ / quay lại là của trang. Vuốt để quay lại bị tắt (sẽ gỡ cả trang từ màn trong, kể cả khi đơn đang gửi).
+- **Khung**: push trong stack của tab (không `fullScreenCover`), ẩn thanh điều hướng và thanh tab, trang phủ cả safe area và tự chừa. Trang tự vẽ thanh trên (chevron ở mọi màn, vì app đẩy trang vào stack; không có ✕) và thanh dưới; app không thêm thanh hay nút đóng nào. Vuốt để quay lại bị tắt (sẽ gỡ cả trang từ màn trong, kể cả khi đơn đang gửi).
 - **Cầu nối** (`RewardsBridge`): chỉ đúng cặp method + đường dẫn của api.md §18, `GET v1/me/credit`, `GET v1/features`; gọi qua `HTTPClient` (Bearer, refresh, header); trang nhận nguyên mã và body. Trang bị gỡ khỏi stack → hủy request.
 - **Callback**: `onClose` → gỡ route; `onOpenTopup` → push `.store` đè lên trang (Back về trang, trang tự tải lại), cờ `topup` tắt → ở lại và báo "tạm dừng"; `onCreditChanged` → `CreditStore`; `onScreenViewed` (`rewards`, `cart`) → `screen_viewed` (route không tự ghi).
 - **Đóng trang** → tải lại số dư (cờ `credit_balance` bật): đơn có thể đã gửi mà trang chưa kịp báo.
@@ -992,7 +992,7 @@ Hợp đồng: api.md §21.1–§21.3 (§21.4 push theo user chỉ Android). C�
 
 ## 15. Bộ sưu tập — trang Flutter (I30)
 
-Trang của `pokepoke-crossplatform` (`flutter/collection`, hợp đồng `docs/host-api.md` mục "Trang Flutter"; API api.md §18.4); app chỉ dựng khung và cầu nối. `Route.collection` trong tab Explore. Vào từ thẻ Explore (sau thẻ kho quà) hoặc deeplink `collection`; cờ `collection`, cần đăng nhập.
+Trang của `pokepoke-crossplatform` (`flutter/collection`, hợp đồng `docs/host-api.md` mục "Trang Flutter"; API api.md §18.4); app chỉ dựng khung và cầu nối. `Route.collection` trong tab Explore. Từ package 0.2.1 (I47) giao diện theo [`pokepoke-crossplatform/docs/design.md`](https://github.com/KhangTranMinh/pokepoke-crossplatform/blob/main/docs/design.md). Vào từ thẻ Explore (sau thẻ kho quà) hoặc deeplink `collection`; cờ `collection`, cần đăng nhập.
 
 - **Khung**: như §12 (push, ẩn thanh điều hướng và thanh tab, tắt vuốt để quay lại; nút đóng / quay lại là của trang).
 - **Cầu nối** (`CollectionBridge`): đúng một lời gọi `GET v1/me/rewards` qua `HTTPClient`, không query, không body; lời gọi khác → lỗi, không gửi gì. Trang không nhận token.

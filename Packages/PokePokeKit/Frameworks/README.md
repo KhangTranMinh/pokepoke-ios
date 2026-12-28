@@ -2,7 +2,7 @@
 
 Trang kho quà Compose Multiplatform, build từ repo [`pokepoke-crossplatform`](https://github.com/KhangTranMinh/pokepoke-crossplatform). Chỉ target `RewardsHost` dùng.
 
-- Commit nguồn: `d5ecb69f214686aa36974ba8bb69f1ba988693b2` (C03, thư viện 0.3.0).
+- Commit nguồn: `72eaf5c` (C11, thư viện 0.4.1).
 - Framework động, bản release, **chỉ slice `arm64` cho simulator** (build phải loại `x86_64`, `project.yml` / `Makefile`).
 - Bỏ `dSYMs` (và khóa `DebugSymbolsPath` trong `Info.plist`): không dùng để gỡ lỗi Kotlin.
 
@@ -23,7 +23,7 @@ Rồi sửa commit nguồn ở trên, chạy `make check`.
 
 Trang bộ sưu tập Flutter (I30): package Swift chứa `App.xcframework`, `Flutter.xcframework` và lớp bọc Swift, chép nguyên từ repo `pokepoke-crossplatform` (không sửa tay, không format). Chỉ target `CollectionHost` dùng.
 
-- Commit nguồn: `e0bac5c` (F01), Flutter 3.50.4 stable.
+- Commit nguồn: `72eaf5c` (C11, package 0.2.1), Flutter 3.50.4 stable.
 - Máy thật dùng bản release, simulator dùng bản debug (JIT), chỉ slice `arm64`. Không có dSYM.
 - Mỗi lần cập nhật repo nặng thêm cỡ cả gói (binary không nén delta tốt): chỉ cập nhật khi cần.
 
