@@ -898,17 +898,21 @@ Kéo xuống tải lại số dư và phần nạp. Nạp xong: số dư tự l�
 
 **Trang thanh toán**: `CheckoutView` trong sheet của `RootView`. Trang mở: hỏi mỗi 3 giây, có kết quả cuối thì tự đóng. Đóng (Done hoặc vuốt xuống): hỏi ngay; `processing` thì hỏi tiếp tối đa 60 giây. Mở lại app / vào foreground: hỏi nếu còn chờ.
 
-**Màn gói** (`Route.subscription`, cờ `subscription`, deeplink `me/subscription`): thẻ thanh toán (dùng chung với trang Credit); gói hiện tại; các gói; quyền lợi; hàng "Lịch sử thanh toán". Tải lại khi: mở màn, kéo, app quay lại từ nền, thanh toán có kết quả, qua mốc hết kỳ (cộng 2 giây, cách nhau ít nhất 10 giây).
+**Màn gói** (`Route.subscription`, cờ `subscription`, deeplink `me/subscription`): thẻ thanh toán (dùng chung với trang Credit); gói hiện tại; bảng gói. Không có phần quyền lợi riêng, không có hàng lịch sử thanh toán (mở từ Me). Tải lại khi: mở màn, kéo, app quay lại từ nền, thanh toán có kết quả, qua mốc hết kỳ (cộng 2 giây, cách nhau ít nhất 10 giây).
 
-| Gói | Hiện | Nút | Bấm gói kia |
+**Gói hiện tại** (gọn): hàng 1 "Gói tháng · •••• 0103" + nút chữ nhỏ ở cuối (vùng chạm 44 pt); hàng 2 theo trạng thái. Không ghi "Đang dùng". Ngày chỉ có ngày; `testMode` thêm giờ đủ giây và một dòng "Chế độ test".
+
+| Trạng thái | Hàng 2 | Nút | Bấm gói kia |
 |---|---|---|---|
-| chưa có | "Chưa có gói" | — | mua cả hai |
-| `active` | "Đang dùng", ngày tự gia hạn | Hủy gia hạn (hỏi lại) | tháng → năm: mua, đổi ngay; năm → tháng: `plan-change` |
-| `canceled` | "Đã hủy gia hạn", dùng đến | Nối lại | như `active` |
-| `past_due` | "Gia hạn lỗi", hạn `graceEndsAt` | Hủy (hết ngay) | gói đang nợ: trả bằng thẻ mới; gói kia như `active` |
-| `expired` | "Đã hết hạn" | — | mua cả hai |
+| chưa có | (một dòng "Chưa có gói") | — | mua cả hai |
+| `active` | "Gia hạn <ngày>" | "Hủy" (hỏi lại) | tháng → năm: nâng cấp, đổi ngay; năm → tháng: `plan-change` |
+| `canceled` | "Đã hủy · dùng đến <ngày>" | "Nối lại" | như `active` |
+| `past_due` | "Gia hạn lỗi · trả trước <ngày>" (đỏ) | "Hủy" (hết ngay) | gói đang nợ: "Trả tiền"; gói kia như `active` |
+| `expired` | "Đã hết hạn <ngày>" | — | mua cả hai |
 
-`nextPlanId` → "Kỳ sau chuyển sang …" + "Giữ gói hiện tại" (`plan-change` gói đang dùng). `testMode` → dòng "Chế độ test", giờ đủ giây. Quyền lợi: ba mức Miễn phí / tháng / năm (`-1` "Tất cả", `0` "Không"); không có `ios` trong `platforms` → làm mờ "Không có trên iOS"; `key` lạ → bỏ dòng. `409 subscription_exists` → thông báo riêng, nút OK, không có "Thử lại".
+`nextPlanId` → "Kỳ sau chuyển sang …" + "Giữ gói hiện tại" (`plan-change` gói đang dùng).
+
+**Bảng gói**: hai cột "Tháng" | "Năm" (không có cột Miễn phí): tên, giá, mỗi quyền lợi một hàng (`-1` "Tất cả", `0` "Không"; quyền lợi không có `ios` trong `platforms` và `key` lạ thì không hiện), cuối cột là nút "Đăng ký" / "Nâng cấp" / "Đổi khi hết kỳ" / "Trả tiền", hoặc chữ "Đang dùng" / "Từ kỳ sau". Cột gói đang dùng (chưa hết hạn) tô nhẹ. "Phần còn lại của kỳ hiện tại không được hoàn tiền" nằm dưới bảng (compact) hoặc dưới nút nâng cấp (regular). VoiceOver đọc mỗi ô "quyền lợi, gói, giá trị". Chữ cỡ accessibility: xếp chồng từng gói. `409 subscription_exists` → thông báo riêng, nút OK, không có "Thử lại".
 
 **Lịch sử thanh toán** (`Route.transactions`): mọi lần trả bằng tiền thật, hai phần chọn bằng segmented control ghim trên đầu: "Nạp credit" (`type=topup`) | "Gói" (`type=subscription`); hoàn tiền nằm ở phần của thứ được hoàn. Mỗi phần có danh sách, cursor, đang tải, lỗi, rỗng, kéo tải lại riêng và chỉ tải khi được xem lần đầu; đổi phần không tải lại. Mỗi dòng hai hàng: sản phẩm ("Gói 300 credit", "Gói tháng · gia hạn", "… · hoàn tiền"; sản phẩm lạ → tên loại, loại lạ → "Khác") + số tiền (âm khi hoàn); ngày giờ · •••• 4 số + "+300 credit" khi có đổi (chỉ `succeeded`). `failed`: số tiền làm mờ, hàng thứ ba là lý do màu đỏ. Không hiện kỳ gói.
 
@@ -1008,7 +1012,7 @@ Mỗi khái niệm một icon, khai ở `DesignSystem` (`PokeIcon`, vẽ bằng 
 | Credit | ảnh `pokeball` (Poké Ball, cùng path với app Android), luôn màu vàng `#A87200` sáng / `#FFC72C` tối (tương phản ≥ 3:1 trên nền danh sách và nền nhạt của mọi bộ màu); số bên cạnh giữ màu chữ thường | hàng Credit ở Me, thẻ số dư, gói nạp, lịch sử credit trống |
 | Chatbot | ảnh `robot` (cùng path với Android; SF Symbols không có robot) | nút nổi và large content viewer của nó |
 | Gói subscription | `star` | màn gói, hàng "Gói thành viên" ở Me |
-| Lịch sử thanh toán | `receipt`; iOS < 18.2: `scroll` | Me, màn gói, danh sách trống |
+| Lịch sử thanh toán | `receipt`; iOS < 18.2: `scroll` | Me, danh sách trống |
 | Tin khuyến khích | `megaphone` | Me |
 | Giao diện | `paintpalette` | Me |
 

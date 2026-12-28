@@ -4,12 +4,10 @@ import SwiftUI
 
 public struct SubscriptionView: View {
     @State private var viewModel: SubscriptionViewModel
-    let openTransactions: () -> Void
     @Environment(\.scenePhase) private var scenePhase
 
-    public init(viewModel: SubscriptionViewModel, openTransactions: @escaping () -> Void) {
+    public init(viewModel: SubscriptionViewModel) {
         _viewModel = State(initialValue: viewModel)
-        self.openTransactions = openTransactions
     }
 
     public var body: some View {
@@ -45,8 +43,7 @@ public struct SubscriptionView: View {
                     changePlan: { plan in Task { await viewModel.changePlan(to: plan) } },
                     payment: .init(
                         payments, retryPurchase: { Task { await viewModel.retryPurchase() } }),
-                    reload: { Task { await viewModel.load() } },
-                    openTransactions: openTransactions)
+                    reload: { Task { await viewModel.load() } })
             )
             .refreshable { await viewModel.start() }
         }

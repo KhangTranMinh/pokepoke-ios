@@ -4053,13 +4053,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Switch from the next period"
+            "value": "Switch at period end"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đổi từ kỳ sau"
+            "value": "Đổi khi hết kỳ"
           }
         }
       }
@@ -4070,13 +4070,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pay again with a new card"
+            "value": "Pay"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thanh toán lại bằng thẻ mới"
+            "value": "Trả tiền"
           }
         }
       }
@@ -4104,13 +4104,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Switch now, the rest of the current period is not refunded"
+            "value": "Upgrade"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đổi ngay, không hoàn phần còn lại của kỳ"
+            "value": "Nâng cấp"
           }
         }
       }
@@ -4200,23 +4200,6 @@
         }
       }
     },
-    "subscription_benefits": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Benefits"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quyền lợi"
-          }
-        }
-      }
-    },
     "subscription_cancel": {
       "extractionState": "manual",
       "localizations": {
@@ -4268,6 +4251,23 @@
         }
       }
     },
+    "subscription_cancel_short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hủy"
+          }
+        }
+      }
+    },
     "subscription_cancel_title": {
       "extractionState": "manual",
       "localizations": {
@@ -4285,19 +4285,36 @@
         }
       }
     },
-    "subscription_card": {
+    "subscription_column_monthly": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Card •••• %@"
+            "value": "Monthly"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thẻ •••• %@"
+            "value": "Tháng"
+          }
+        }
+      }
+    },
+    "subscription_column_yearly": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yearly"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Năm"
           }
         }
       }
@@ -4342,13 +4359,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Benefits last until %@"
+            "value": "Canceled · benefits until %@"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dùng được đến %@"
+            "value": "Đã hủy · dùng đến %@"
           }
         }
       }
@@ -4359,13 +4376,30 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ended on %@"
+            "value": "Expired %@"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hết hạn lúc %@"
+            "value": "Đã hết hạn %@"
+          }
+        }
+      }
+    },
+    "subscription_from_next_period": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From next period"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Từ kỳ sau"
           }
         }
       }
@@ -4376,13 +4410,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pay before %@ to keep your benefits."
+            "value": "Renewal failed · pay before %@"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thanh toán trước %@ để giữ quyền lợi."
+            "value": "Gia hạn lỗi · trả trước %@"
           }
         }
       }
@@ -4434,23 +4468,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chưa có gói"
-          }
-        }
-      }
-    },
-    "subscription_not_available": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not available"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không có trên iOS"
           }
         }
       }
@@ -4529,13 +4546,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Renews on %@"
+            "value": "Renews %@"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tự gia hạn lúc %@"
+            "value": "Gia hạn %@"
           }
         }
       }
@@ -4557,6 +4574,23 @@
         }
       }
     },
+    "subscription_resume_short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nối lại"
+          }
+        }
+      }
+    },
     "subscription_status_active": {
       "extractionState": "manual",
       "localizations": {
@@ -4570,57 +4604,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đang dùng"
-          }
-        }
-      }
-    },
-    "subscription_status_canceled": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Renewal canceled"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã hủy gia hạn"
-          }
-        }
-      }
-    },
-    "subscription_status_expired": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Expired"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã hết hạn"
-          }
-        }
-      }
-    },
-    "subscription_status_past_due": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Renewal failed"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gia hạn lỗi"
           }
         }
       }
@@ -4659,23 +4642,6 @@
         }
       }
     },
-    "subscription_tier_free": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Free"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Miễn phí"
-          }
-        }
-      }
-    },
     "subscription_title": {
       "extractionState": "manual",
       "localizations": {
@@ -4689,6 +4655,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gói thành viên"
+          }
+        }
+      }
+    },
+    "subscription_upgrade_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The rest of the current period is not refunded."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phần còn lại của kỳ hiện tại không được hoàn tiền."
           }
         }
       }

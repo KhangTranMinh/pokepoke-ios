@@ -18,6 +18,20 @@ public struct PlanOffer: Equatable, Sendable, Identifiable {
     public let action: Action
     public var id: String { plan.id }
 
+    /// Chữ đứng thay nút ở gói không bấm được: gói đang dùng, gói sẽ chuyển sang kỳ sau.
+    public enum Note: Equatable, Sendable { case current, next }
+
+    public func note(_ subscription: Subscription?) -> Note? {
+        guard action == .none, let subscription, subscription.status != .unknown else { return nil }
+        if plan.id == subscription.planId { return .current }
+        return plan.id == subscription.nextPlanId ? .next : nil
+    }
+
+    /// Gói đang dùng (để tô nhẹ cột của nó).
+    public func isCurrent(_ subscription: Subscription?) -> Bool {
+        subscription.map { $0.status != .expired && $0.planId == plan.id } ?? false
+    }
+
     public static func offers(plans: [SubscriptionPlan], subscription: Subscription?) -> [PlanOffer] {
         plans.map { PlanOffer(plan: $0, action: action(for: $0.id, subscription: subscription)) }
     }

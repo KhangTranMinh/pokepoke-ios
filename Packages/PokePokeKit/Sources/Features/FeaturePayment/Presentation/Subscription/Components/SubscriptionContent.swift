@@ -21,7 +21,6 @@ struct SubscriptionContent: View {
         var changePlan: (String) -> Void = { _ in }
         var payment = PaymentSectionsActions()
         var reload: () -> Void = {}
-        var openTransactions: () -> Void = {}
     }
 
     let state: State
@@ -41,13 +40,6 @@ struct SubscriptionContent: View {
             case .loaded:
                 loaded
             }
-            Section {
-                Button(action: actions.openTransactions) {
-                    PaymentLinkRow(title: L10n.string("transactions_title")) { PokeIconView(.transactions) }
-                }
-                .foregroundStyle(.primary)
-                .accessibilityIdentifier("subscription_transactions")
-            }
         }
         .listStyle(.insetGrouped)
         .frame(maxWidth: 700)
@@ -58,27 +50,24 @@ struct SubscriptionContent: View {
         CurrentPlanSection(
             subscription: state.subscription, isWorking: state.isWorking, cancel: actions.cancel,
             resume: actions.resume, changePlan: actions.changePlan)
-        Section(L10n.string("subscription_plans")) {
-            if state.offers.isEmpty {
+        if state.offers.isEmpty {
+            Section(L10n.string("subscription_plans")) {
                 Text(L10n.string("subscription_empty")).foregroundStyle(.secondary)
             }
-            ForEach(state.offers) { offer in
-                PlanOfferRow(
-                    offer: offer, isBuying: state.payment.buyingProductId == offer.plan.id,
-                    isDisabled: state.isWorking || (offer.action != .changeAtPeriodEnd && !state.payment.canPurchase)
-                ) {
+        } else {
+            PlanComparison(
+                offers: state.offers, benefits: state.benefits.filter(\.isAvailableOnIOS),
+                subscription: state.subscription, buyingProductId: state.payment.buyingProductId,
+                isDisabled: {
+                    state.isWorking || ($0.action != .changeAtPeriodEnd && !state.payment.canPurchase)
+                },
+                choose: { offer in
                     if offer.action == .changeAtPeriodEnd {
                         actions.changePlan(offer.plan.id)
                     } else {
                         actions.subscribe(offer.plan.id)
                     }
-                }
-            }
-        }
-        if !state.benefits.isEmpty {
-            Section(L10n.string("subscription_benefits")) {
-                ForEach(state.benefits) { BenefitRow(benefit: $0) }
-            }
+                })
         }
     }
 }

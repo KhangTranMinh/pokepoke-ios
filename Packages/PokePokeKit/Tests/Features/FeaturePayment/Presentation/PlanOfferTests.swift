@@ -50,3 +50,28 @@ private typealias Action = PlanOffer.Action
         #expect(actions(subscription(.unknown, plan: "monthly")) == [.none, .none])
     }
 }
+
+@Test("a plan without a button says it is in use or comes next; only the running plan is highlighted")
+func notes() {
+    let plans = [
+        SubscriptionPlan(id: SubscriptionPlan.monthly, priceVnd: 1),
+        SubscriptionPlan(id: SubscriptionPlan.yearly, priceVnd: 2),
+    ]
+    func subscription(_ status: Subscription.Status, next: String? = nil) -> Subscription {
+        Subscription(
+            planId: SubscriptionPlan.yearly, status: status, currentPeriodStart: .distantPast,
+            currentPeriodEnd: .distantFuture, nextPlanId: next)
+    }
+    func notes(_ value: Subscription?) -> [PlanOffer.Note?] {
+        PlanOffer.offers(plans: plans, subscription: value).map { $0.note(value) }
+    }
+    func current(_ value: Subscription?) -> [Bool] {
+        PlanOffer.offers(plans: plans, subscription: value).map { $0.isCurrent(value) }
+    }
+    #expect(notes(subscription(.active)) == [nil, .current])
+    #expect(notes(subscription(.active, next: SubscriptionPlan.monthly)) == [.next, .current])
+    #expect(notes(subscription(.unknown)) == [nil, nil])
+    #expect(notes(nil) == [nil, nil])
+    #expect(current(subscription(.pastDue)) == [false, true])
+    #expect(current(subscription(.expired)) == [false, false])
+}
