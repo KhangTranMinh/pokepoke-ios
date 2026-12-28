@@ -8,7 +8,7 @@ struct PromotionsRow {
     /// nil = chưa biết: công tắc khóa.
     let isOn: Bool?
     var isSaving = false
-    var set: (Bool) -> Void = { _ in }
+    var set: @MainActor (Bool) -> Void = { _ in }
 }
 
 /// Không biết ViewModel → preview được.
