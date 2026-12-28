@@ -54,7 +54,7 @@
   - mỗi 3 giây khi trang đang mở; `succeeded`, `canceled`, `expired` → app tự đóng trang;
   - khi trang đóng: dùng `.sheet(onDismiss:)`, bắt được cả bấm Done lẫn vuốt xuống (`safariViewControllerDidFinish` chỉ chắc chắn cho nút Done). Đóng trang không cho biết kết quả;
   - khi mở lại app mà còn `payment.id` đang chờ (lưu trong `KeyValueStore`).
-- Vẫn `pending` sau khi đóng: hiện "Chưa thanh toán xong" với nút Tiếp tục (mở lại link) và Kiểm tra lại.
+- Vẫn `pending` sau khi đóng: không hiện gì, thanh toán tự hết hạn (I49; screens.md §11).
 - Thanh toán đang chờ nằm ở `PaymentStore` (`PaymentDomain`), sheet thanh toán đặt ở `RootView`.
 - Quyền lợi vẽ từ `benefits` của `GET v1/payments/products`; trên iOS dòng đổi icon có hiệu lực.
 

@@ -873,32 +873,34 @@ Hợp đồng: api.md §19.
 
 | Hàng | Hiện khi | Ghi thêm | Mở |
 |---|---|---|---|
-| Credit | `credit_balance` hoặc `topup` | số dư (chỉ khi `credit_balance`); "Có thanh toán đang chờ" khi đang chờ nạp | `.credit` |
-| Gói thành viên | `subscription` | "Có thanh toán đang chờ" khi đang chờ mua gói, không thì tên gói nếu app đã đọc (không gọi thêm) | `.subscription` |
+| Credit | `credit_balance` hoặc `topup` | số dư (chỉ khi `credit_balance`) | `.credit` |
+| Gói thành viên | `subscription` | tên gói nếu app đã đọc (không gọi thêm) | `.subscription` |
 | Lịch sử thanh toán | `topup` hoặc `subscription` | — | `.transactions` |
 
 **Trang Credit** (`Route.credit`, deeplink `me/credit`, tên màn `credit`; mở khi `credit_balance` hoặc `topup` bật), từ trên xuống:
 
 1. Thẻ số dư (nền theo bộ màu, số lớn) — cờ `credit_balance`.
-2. Kết quả, giao dịch đang chờ, lỗi tạo thanh toán + "Thử lại" (cùng `requestId`). Thanh toán còn dở vẫn hiện khi `topup` tắt.
+2. Thanh toán thành công, dòng "Đang xử lý thanh toán…", lỗi tạo thanh toán + "Thử lại" (cùng `requestId`). Đang xử lý một lần nạp thì vẫn hiện khi `topup` tắt.
 3. "Nạp credit": các gói (`credit`, giá VND) — cờ `topup`. Danh sách rỗng: "Hiện chưa bán gói credit nào".
 4. Một hàng "Lịch sử credit" có mũi tên, mở trang lịch sử — cờ `credit_balance`. Trang Credit không tải lịch sử.
 
 Kéo xuống tải lại số dư và phần nạp. Nạp xong: số dư tự làm mới. Phần nạp thuộc `FeaturePayment` (`TopUpSections`), `AppShell` ghép vào trang của `FeatureCredit` (`CreditPage`).
 
-| Trạng thái thanh toán | Hiện |
+**Không nhắc thanh toán bỏ dở** (I49): user có tối đa một thanh toán đang mở (api.md §19.2), đóng trang thì thôi, nó tự hết hạn.
+
+| Sau khi đóng trang / lúc hỏi lại | Hiện (cả trang Credit và màn gói) |
 |---|---|
-| `pending` (đã đóng trang) | "Chưa thanh toán xong" + lý do `lastFailureCode` nếu có, "Tiếp tục" (mở lại link), "Kiểm tra lại" |
-| `processing` | "Đang xử lý", "Kiểm tra lại"; khóa nút mua |
-| hỏi lỗi | thêm "Chưa kiểm tra được trạng thái" |
-| `succeeded` | "Thanh toán thành công" + số dư mới |
-| `canceled` / `expired` | "Đã hủy" / "Đã hết hạn" (+ lý do) |
+| `pending` (kể cả có `lastFailureCode`), `canceled`, `expired`, hỏi lỗi | không gì cả |
+| `processing` | một dòng "Đang xử lý thanh toán…" (vòng xoay + chữ, không nút), chỉ ở màn của thanh toán đó (nạp → Credit, gói → màn gói); nút mua ở cả hai màn bị khóa |
+| `succeeded` | "Thanh toán thành công" + số dư mới, hoặc gói mới |
+
+Bấm mua luôn gửi request mới (`requestId` mới) rồi mở `checkoutUrl` nhận được, kể cả khi server trả thanh toán đang xử lý hay của sản phẩm khác. Gửi lại sau lỗi mạng ("Thử lại") giữ `requestId`. App vẫn lưu `userId` + id thanh toán đang mở để nhận ra lần trả xong ngay trước khi app bị tắt (hỏi lặng lẽ lúc mở app / đăng nhập / foreground; kết thúc mà không thành công thì quên).
 
 **Lịch sử credit** (`Route.creditHistory`, tên màn `credit_history`; cần đăng nhập, cờ `credit_balance`): phân trang cursor, cuộn tới cuối thì tải thêm, kéo tải lại; đang tải / lỗi + "Thử lại" / rỗng chiếm cả màn. Mỗi dòng hai hàng: lý do + số credit (cộng: xanh); ngày giờ + "Số dư: N". Chữ cỡ accessibility: xếp dọc.
 
-**Trang thanh toán**: `CheckoutView` trong sheet của `RootView`. Trang mở: hỏi mỗi 3 giây, có kết quả cuối thì tự đóng. Đóng (Done hoặc vuốt xuống): hỏi ngay; `processing` thì hỏi tiếp tối đa 60 giây. Mở lại app / vào foreground: hỏi nếu còn chờ.
+**Trang thanh toán**: `CheckoutView` trong sheet của `RootView`. Trang mở: hỏi mỗi 3 giây, có kết quả cuối thì tự đóng. Đóng (Done hoặc vuốt xuống): hỏi ngay; `processing` thì hỏi mỗi 3 giây trong 60 giây, sau đó mỗi 10 giây chừng nào dòng "đang xử lý" còn hiện. Mở lại app / vào foreground: hỏi nếu còn chờ.
 
-**Màn gói** (`Route.subscription`, cờ `subscription`, deeplink `me/subscription`): thẻ thanh toán (dùng chung với trang Credit); gói hiện tại; bảng gói. Không có phần quyền lợi riêng, không có hàng lịch sử thanh toán (mở từ Me). Tải lại khi: mở màn, kéo, app quay lại từ nền, thanh toán có kết quả, qua mốc hết kỳ (cộng 2 giây, cách nhau ít nhất 10 giây).
+**Màn gói** (`Route.subscription`, cờ `subscription`, deeplink `me/subscription`): phần thanh toán (dùng chung với trang Credit); gói hiện tại; bảng gói. Không có phần quyền lợi riêng, không có hàng lịch sử thanh toán (mở từ Me). Tải lại khi: mở màn, kéo, app quay lại từ nền, thanh toán mua gói có kết quả cuối, qua mốc hết kỳ (cộng 2 giây, cách nhau ít nhất 10 giây).
 
 **Gói hiện tại** (gọn): hàng 1 "Gói tháng · •••• 0103" + nút chữ nhỏ ở cuối (vùng chạm 44 pt); hàng 2 theo trạng thái. Không ghi "Đang dùng". Ngày chỉ có ngày; `testMode` thêm giờ đủ giây và một dòng "Chế độ test".
 

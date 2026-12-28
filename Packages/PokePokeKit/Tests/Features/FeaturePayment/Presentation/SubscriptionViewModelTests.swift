@@ -218,7 +218,7 @@ private func payment(_ status: PaymentStatus) -> Payment {
         #expect(test.repository.created[0] == test.repository.created[1])
     }
 
-    @Test("a payment canceled without a failure code reloads the plan")
+    @Test("a canceled plan payment shows nothing but still reloads the plan")
     func canceledPayment() async {
         let test = Setup()
         test.repository.enqueueSubscription(.success(nil))
@@ -230,8 +230,8 @@ private func payment(_ status: PaymentStatus) -> Payment {
         await test.viewModel.subscribe("monthly")
         test.payments.checkout = nil
         await test.payments.pageClosed()
-        #expect(test.payments.result?.status == .canceled)
-        #expect(test.payments.result?.lastFailure == nil)
+        #expect(test.payments.result == nil)
+        #expect(test.payments.finishedPlanPayments == 1)
         await test.viewModel.paymentFinished()
         #expect(test.viewModel.subscription?.status == .active)
     }

@@ -14,14 +14,16 @@ public struct Payment: Equatable, Sendable, Identifiable {
     public let productId: String
     public let amountVnd: Int
     public let status: PaymentStatus
-    public let lastFailure: PaymentFailure?
     /// Chỉ có khi nạp credit đã `succeeded`: số dư lúc hỏi.
     public let creditBalance: Int?
     public init(
-        id: String, productId: String, amountVnd: Int, status: PaymentStatus, lastFailure: PaymentFailure? = nil,
+        id: String, productId: String, amountVnd: Int, status: PaymentStatus,
         creditBalance: Int? = nil
     ) {
         self.id = id; self.productId = productId; self.amountVnd = amountVnd; self.status = status
-        self.lastFailure = lastFailure; self.creditBalance = creditBalance
+        self.creditBalance = creditBalance
     }
+
+    /// Mua gói (màn Gói); còn lại là nạp credit (trang Credit).
+    public var isPlan: Bool { [SubscriptionPlan.monthly, SubscriptionPlan.yearly].contains(productId) }
 }

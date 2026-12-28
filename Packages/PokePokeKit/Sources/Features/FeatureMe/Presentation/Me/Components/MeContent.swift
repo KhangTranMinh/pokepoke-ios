@@ -79,8 +79,7 @@ struct MeContent: View {
                         Button(action: openSubscription) {
                             LinkRow(
                                 title: L10n.string("me_subscription"),
-                                detail: subscription.hasPending
-                                    ? L10n.string("me_payment_pending") : subscription.planName
+                                detail: subscription.planName
                             ) { PokeIconView(.subscription) }
                         }
                         .foregroundStyle(.primary)

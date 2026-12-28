@@ -27,7 +27,6 @@ struct CreditRow: View {
     }
 
     private var details: [String] {
-        (credit.hasPending ? [L10n.string("me_payment_pending")] : [])
-            + (credit.isStale ? [L10n.string("me_credit_stale")] : [])
+        credit.isStale ? [L10n.string("me_credit_stale")] : []
     }
 }

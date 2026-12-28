@@ -10,7 +10,7 @@ public struct TopUpSections: View {
         let payments = viewModel.payments
         TopUpContent(
             state: .init(
-                packs: viewModel.packs, phase: viewModel.phase, payment: .init(payments),
+                packs: viewModel.packs, phase: viewModel.phase, payment: .init(payments, forPlan: false),
                 showsPacks: viewModel.showsPacks),
             actions: .init(
                 purchase: { pack in Task { await viewModel.purchase(pack) } },

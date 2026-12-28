@@ -105,11 +105,8 @@ public final class SubscriptionViewModel {
         if payments.purchaseFailure?.canRetry == false { await load() }
     }
 
-    /// Thanh toán vừa có kết quả. `canceled` không có lý do nghĩa là đã có gói rồi → vẫn tải lại.
-    public func paymentFinished() async {
-        guard payments.result != nil else { return }
-        await load()
-    }
+    /// Một thanh toán mua gói vừa có kết quả cuối; `canceled` có thể vì đã có gói → vẫn tải lại.
+    public func paymentFinished() async { await load() }
 
     // MARK: - Hủy / nối lại / đổi gói
 
