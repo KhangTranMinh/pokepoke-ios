@@ -9,17 +9,16 @@ import Types
 private let pageURL = URL(fileURLWithPath: "/pay/abc")
 
 private func payment(
-    _ status: PaymentStatus, id: String = "p1", failure: PaymentFailure? = nil, balance: Int? = nil
+    _ status: PaymentStatus, id: String = "p1", product: String = "credit_300", balance: Int? = nil
 ) -> Payment {
-    Payment(
-        id: id, productId: "credit_300", amountVnd: 25000, status: status, lastFailure: failure, creditBalance: balance)
+    Payment(id: id, productId: product, amountVnd: 25000, status: status, creditBalance: balance)
 }
 
 private func checkout(_ status: PaymentStatus = .pending, id: String = "p1") -> PaymentCheckout {
     PaymentCheckout(payment: payment(status, id: id), url: pageURL)
 }
 
-private let saved = PendingPayment(userId: "u1", paymentId: "p1", productId: "credit_300", checkoutURL: pageURL)
+private let saved = PendingPayment(userId: "u1", paymentId: "p1")
 
 private nonisolated final class RequestIds: Sendable {
     private let next = Mutex(0)
@@ -74,7 +73,7 @@ private nonisolated final class RequestIds: Sendable {
         await until { sleeper.isWaiting }
         let asked = repository.asked.count
         sleeper.tick()
-        await until { repository.asked.count > asked && !store.isChecking }
+        await until { repository.asked.count > asked && (sleeper.isWaiting || store.pending == nil) }
     }
 
     func closePage() async {
@@ -153,34 +152,86 @@ private nonisolated final class RequestIds: Sendable {
         #expect(test.store.buyingProductId == nil)
     }
 
-    @Test("closing the page (Done or swipe) asks the server; pending keeps Continue")
-    func closeAsks() async {
+    @Test(
+        "closing the page without a success shows nothing",
+        arguments: [PaymentStatus.pending, .canceled, .expired])
+    func closedWithoutPaying(status: PaymentStatus) async {
         let test = Setup()
         test.repository.enqueueCheckout(.success(checkout()))
-        test.repository.enqueuePayment(.success(payment(.pending, failure: .cardDeclined)))
+        test.repository.enqueuePayment(.success(payment(status)))
         await test.store.purchase(productId: "credit_300")
         await test.closePage()
         #expect(test.repository.asked == ["p1"])
-        #expect(test.store.pending == saved)
-        #expect(test.store.latest?.lastFailure == .cardDeclined)
         #expect(test.store.result == nil)
-        #expect(!test.sleeper.isWaiting)  // pending: không hỏi tiếp
-        test.store.openPage()
-        #expect(test.store.checkout == CheckoutPage(id: "p1", url: pageURL))
+        #expect(test.store.processing == nil)
+        #expect(test.store.purchaseFailure == nil)
+        #expect(test.store.canPurchase)
+        // Còn chờ thì nhớ (để hỏi lại), đã kết thúc thì quên.
+        #expect((test.repository.savedPendingPayment() != nil) == (status == .pending))
     }
 
-    @Test("polls every 3 seconds; pending with a failure is not final; a result closes the page and sets the balance")
+    @Test("closing the page offline shows nothing, keeps the payment, and buying stays possible")
+    func closedOffline() async {
+        let test = Setup()
+        test.repository.enqueueCheckout(.success(checkout()))
+        test.repository.enqueuePayment(.failure(.noConnection))
+        await test.store.purchase(productId: "credit_300")
+        await test.closePage()
+        #expect(test.store.result == nil)
+        #expect(test.store.processing == nil)
+        #expect(test.store.canPurchase)
+        #expect(test.repository.savedPendingPayment() == saved)
+    }
+
+    @Test("pressing buy again sends a new request and opens the page it gets back")
+    func buyAgain() async {
+        let test = Setup(pending: saved)
+        let other = URL(fileURLWithPath: "/pay/def")
+        test.repository.enqueueCheckout(
+            .success(PaymentCheckout(payment: payment(.pending, id: "p2", product: "credit_100"), url: other)))
+        await test.store.purchase(productId: "credit_100")
+        #expect(test.repository.created == [.init("req-1", "credit_100")])
+        #expect(test.store.checkout == CheckoutPage(id: "p2", url: other))
+        #expect(test.repository.savedPendingPayment() == PendingPayment(userId: "u1", paymentId: "p2"))
+    }
+
+    @Test("a buy answered with a payment in processing, of another product, opens its page")
+    func buyWhileProcessing() async {
+        let test = Setup()
+        test.repository.enqueueCheckout(
+            .success(PaymentCheckout(payment: payment(.processing, id: "p9", product: "yearly"), url: pageURL)))
+        await test.store.purchase(productId: "credit_300")
+        #expect(test.store.checkout == CheckoutPage(id: "p9", url: pageURL))
+        #expect(test.store.processing?.isPlan == true)
+    }
+
+    @Test("an old payment that succeeded is still announced when buying again overtakes its check")
+    func successOvertaken() async {
+        let test = Setup(pending: saved)
+        let gate = Gate()
+        test.repository.enqueuePayment(.success(payment(.succeeded, balance: 320)), gate: gate)
+        test.repository.enqueueCheckout(.success(checkout(id: "p2")))
+        let checking = Task { await test.store.refresh() }
+        await test.until { test.repository.asked.count == 1 }
+        await test.store.purchase(productId: "credit_300")
+        await gate.open()
+        await checking.value
+        #expect(test.store.result?.id == "p1")
+        #expect(test.repository.savedPendingPayment() == PendingPayment(userId: "u1", paymentId: "p2"))
+    }
+
+    @Test("polls every 3 seconds; pending is not final; a result closes the page and sets the balance")
     func polling() async {
         let test = Setup()
         test.repository.enqueueCheckout(.success(checkout()))
-        test.repository.enqueuePayment(.success(payment(.pending, failure: .cardDeclined)))
+        test.repository.enqueuePayment(.success(payment(.pending)))
         test.repository.enqueuePayment(.success(payment(.processing)))
         test.repository.enqueuePayment(.success(payment(.succeeded, balance: 320)))
         await test.store.purchase(productId: "credit_300")
         await test.poll()
         #expect(test.store.checkout != nil)
         await test.poll()
-        #expect(test.store.latest?.status == .processing)
+        #expect(test.store.processing != nil)
         await test.poll()
         #expect(test.store.checkout == nil)
         #expect(test.store.pending == nil)
@@ -192,20 +243,6 @@ private nonisolated final class RequestIds: Sendable {
         #expect(test.repository.asked.count == 3)
     }
 
-    @Test(
-        "canceled and expired are final and leave the balance alone",
-        arguments: [PaymentStatus.canceled, .expired])
-    func otherResults(status: PaymentStatus) async {
-        let test = Setup(pending: saved)
-        test.repository.enqueuePayment(.success(payment(status)))
-        await test.store.refresh()
-        #expect(test.store.result?.status == status)
-        #expect(test.store.pending == nil)
-        #expect(test.repository.savedPendingPayment() == nil)
-        #expect(test.credit.balance == nil)
-        #expect(test.creditRepository.balanceCalls == 0)
-    }
-
     @Test("offline while polling keeps going and catches the result later")
     func offline() async {
         let test = Setup()
@@ -214,28 +251,48 @@ private nonisolated final class RequestIds: Sendable {
         test.repository.enqueuePayment(.success(payment(.succeeded, balance: 320)))
         await test.store.purchase(productId: "credit_300")
         await test.poll()
-        #expect(test.store.checkFailed)
+        #expect(test.store.result == nil)
         #expect(test.store.checkout != nil)
         await test.poll()
         #expect(test.store.result?.status == .succeeded)
-        #expect(!test.store.checkFailed)
     }
 
-    @Test("processing after closing: asks for 60 seconds then waits for the user, who can still refresh")
-    func processingTimeout() async {
+    @Test("processing: 3 seconds for 60 seconds, then slowly while the line is on screen, until it ends")
+    func processingSlow() async {
         let test = Setup(pending: saved)
-        test.repository.enqueuePayment(.success(payment(.processing)))
+        let answers = Array(repeating: PaymentStatus.processing, count: PaymentStore.maxClosedPolls + 2) + [.pending]
+        for status in answers { test.repository.enqueuePayment(.success(payment(status))) }
         await test.store.refresh()
         #expect(!test.store.canPurchase)
         for _ in 0..<PaymentStore.maxClosedPolls { await test.poll() }
         await test.until { test.sleeper.isWaiting }
         test.sleeper.tick()
         try? await Task.sleep(for: .milliseconds(20))
-        #expect(!test.sleeper.isWaiting)
+        #expect(!test.sleeper.isWaiting)  // vòng nhanh đã dừng; màn không hiện thì không hỏi
         #expect(test.repository.asked.count == 1 + PaymentStore.maxClosedPolls)
-        #expect(test.store.pending == saved)
+
+        let line = Task { await test.store.followProcessing() }
+        await test.poll()
+        #expect(test.sleeper.durations.last == PaymentStore.slowPollInterval)
+        #expect(!test.store.canPurchase)
+        await test.until { test.sleeper.isWaiting }
+        test.sleeper.tick()
+        await line.value  // server nói `pending`: dòng và khóa nút biến mất
+        #expect(test.store.processing == nil)
+        #expect(test.store.canPurchase)
+        #expect(test.store.result == nil)
+    }
+
+    @Test("leaving the screen stops the slow asking")
+    func processingLineGone() async {
+        let test = Setup(pending: saved)
+        test.repository.enqueuePayment(.success(payment(.processing)))
         await test.store.refresh()
-        #expect(test.repository.asked.count == 2 + PaymentStore.maxClosedPolls)
+        let line = Task { await test.store.followProcessing() }
+        await test.until { test.sleeper.durations.contains(PaymentStore.slowPollInterval) }
+        line.cancel()
+        await line.value
+        #expect(test.repository.asked.count == 1)
     }
 
     @Test("an answer sent before the page closed does not replace the newer one")
@@ -253,7 +310,7 @@ private nonisolated final class RequestIds: Sendable {
         await gate.open()
         try? await Task.sleep(for: .milliseconds(20))
         #expect(test.store.result?.status == .succeeded)
-        #expect(test.store.latest == nil)
+        #expect(test.store.processing == nil)
         #expect(test.store.pending == nil)
     }
 

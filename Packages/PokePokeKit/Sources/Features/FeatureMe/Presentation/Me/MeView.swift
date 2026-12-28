@@ -28,11 +28,10 @@ public struct MeView: View {
             openLanguageSettings: viewModel.openLanguageSettings,
             credit: viewModel.showsCredit
                 ? CreditSummary(
-                    balance: viewModel.creditBalance, isStale: viewModel.isCreditStale,
-                    hasPending: viewModel.hasPendingTopUp) : nil,
+                    balance: viewModel.creditBalance, isStale: viewModel.isCreditStale) : nil,
             openCredit: viewModel.openCredit,
             subscription: viewModel.showsSubscription
-                ? SubscriptionSummary(planName: viewModel.planName, hasPending: viewModel.hasPendingPlan) : nil,
+                ? SubscriptionSummary(planName: viewModel.planName) : nil,
             openSubscription: viewModel.openSubscription,
             openTransactions: viewModel.showsPayments ? { viewModel.openTransactions() } : nil,
             sharesUsageData: $viewModel.sharesUsageData,

@@ -245,3 +245,6 @@
 | 2026-12-28 | I47 | Giữ màu nền ấm của trang (`#FFF8F6` / `#1A110F` ở bộ mặc định), khác màu nền hệ thống của màn native | Trang dùng bảng màu chung với Android (docs/design.md của repo cross); không sửa ở app |
 | 2026-12-28 | I47 | iOS dùng chevron ở mọi màn của hai trang, không ✕ (user quyết) | App đẩy trang vào stack điều hướng nên nút đầu là quay lại |
 | 2026-12-28 | I48 | `showBadge` quyết ở một chỗ trong App target (`PageBadge`, `#if DEBUGTOOL`): Dev / QA bật, Prod tắt; `RewardsPageViewController` và `CollectionPageViewController` nhận tham số bắt buộc. `PokePokeRewards` 0.5.0, `PokePokeCollection` 0.3.0 (pokepoke-crossplatform `cdd2624`) | Cùng cách với debug tool; package không biết môi trường; không mặc định để nơi mở không quên |
+| 2026-12-28 | I49 | Sau 60 giây hỏi 3 giây một lần, dòng "đang xử lý" hỏi tiếp mỗi 10 giây bằng `.task` của chính nó | Chỉ hỏi khi dòng còn trên màn; 10 giây bằng nhịp tải lại tối thiểu của màn gói |
+| 2026-12-28 | I49 | Không còn khóa nút mua lúc đang hỏi thanh toán cũ; câu trả lời `succeeded` được nhận cả khi đã có lần bấm mua mới hơn | Bấm mua luôn được gửi; lần trả thành công không bị mất thông báo |
+| 2026-12-28 | I49 | `PendingPayment` chỉ còn `userId`, `paymentId`; bỏ `Payment.lastFailure` | Không còn chỗ dùng (app chưa phát hành, không chuyển dữ liệu) |

@@ -9,8 +9,7 @@ import Types
 
 @testable import AppShell
 
-private let pending = PendingPayment(
-    userId: "u1", paymentId: "p1", productId: "credit_100", checkoutURL: URL(fileURLWithPath: "/pay/x"))
+private let pending = PendingPayment(userId: "u1", paymentId: "p1")
 
 private let succeeded = Payment(
     id: "p1", productId: "credit_100", amountVnd: 10000, status: .succeeded, creditBalance: 120)
@@ -38,12 +37,10 @@ private let succeeded = Payment(
         repository.enqueuePayment(.success(succeeded))
         let container = try makeContainer(
             onboarded: true, loggedIn: true, featureFlags: flags(false), payments: repository)
-        #expect(container.me.hasPendingTopUp)
-        #expect(!container.me.hasPendingPlan)
         await container.lifecycle.start()
         #expect(repository.asked.first == "p1")
         #expect(container.credit.balance == 120)
-        #expect(!container.me.hasPendingTopUp)
+        #expect(container.payments.pending == nil)
     }
 
     @Test("logout forgets the payment and leaves the Credit and history screens")
@@ -107,18 +104,6 @@ private let succeeded = Payment(
                 planId: SubscriptionPlan.monthly, status: .expired, currentPeriodStart: .distantPast,
                 currentPeriodEnd: .distantPast))
         #expect(container.me.planName == nil)
-    }
-
-    @Test("a pending plan is reminded on the subscription row, not on the Credit row")
-    func pendingPlan() throws {
-        let plan = PendingPayment(
-            userId: "u1", paymentId: "p2", productId: SubscriptionPlan.yearly,
-            checkoutURL: URL(fileURLWithPath: "/pay/y"))
-        let me = try makeContainer(
-            onboarded: true, loggedIn: true, featureFlags: flags(true), payments: FakePaymentRepository(pending: plan)
-        ).me
-        #expect(me.hasPendingPlan)
-        #expect(!me.hasPendingTopUp)
     }
 
     @Test("closing the payment page leaves the user on the Credit page with the result")

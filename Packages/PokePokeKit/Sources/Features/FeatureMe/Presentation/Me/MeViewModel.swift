@@ -89,12 +89,6 @@ public final class MeViewModel {
     }
     public func openTransactions() { router.push(.transactions) }
 
-    /// Thanh toán mua gói đang chờ: nhắc ở hàng gói; còn lại là nạp credit, nhắc ở hàng Credit.
-    public var hasPendingPlan: Bool {
-        payments.pending.map { [SubscriptionPlan.monthly, SubscriptionPlan.yearly].contains($0.productId) } ?? false
-    }
-    public var hasPendingTopUp: Bool { payments.pending != nil && !hasPendingPlan }
-
     /// Hàng "Avatar & giao diện": đã đăng nhập và cờ `appearance` bật.
     public var showsAppearance: Bool { sessionStore.isLoggedIn && featureFlags.isEnabled(.appearance) }
     public var avatarImageURL: URL? { appearance.avatarImageURL }

@@ -37,9 +37,9 @@ public final class TopUpViewModel {
 
     /// Cờ `topup` che danh sách gói.
     public var showsPacks: Bool { featureFlags.isEnabled(.topup) }
-    /// Cả phần nạp: có gói để bán, hoặc còn thanh toán dở / kết quả chưa đóng.
+    /// Cả phần nạp: có gói để bán, hoặc đang xử lý một lần nạp / có kết quả hay lỗi chưa đóng.
     public var isShown: Bool {
-        showsPacks || payments.pending != nil || payments.result != nil || payments.purchaseFailure != nil
+        showsPacks || payments.processing?.isPlan == false || payments.result != nil || payments.purchaseFailure != nil
     }
 
     /// Mở trang, kéo làm mới: giao dịch đang chờ và danh sách gói.

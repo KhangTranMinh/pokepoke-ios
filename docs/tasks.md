@@ -214,6 +214,7 @@ DoD chung như đầu file; thêm: cờ tắt thì app như trước phase này.
 - [x] **I46: đổi `chat` thành `chatbot` ở mọi nơi (backend B55).**
 - [x] **I47: thư viện giao diện mới: `PokePokeRewards` 0.4.1, `PokePokeCollection` 0.2.1.**
 - [x] **I48: nhãn công nghệ trên hai trang cho người test (Dev / QA); thư viện 0.5.0 và 0.3.0.**
+- [x] **I49: bỏ phần "chưa thanh toán xong / tiếp tục / kiểm tra lại"; chỉ còn dòng "đang xử lý" và thông báo thành công (backend B57).**
 
 ## Để sau
 

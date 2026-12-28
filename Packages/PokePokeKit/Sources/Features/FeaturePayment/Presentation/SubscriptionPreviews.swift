@@ -25,12 +25,12 @@ private func previewSubscription(
         cardLast4: "0103", testMode: testMode)
 }
 
-private func screen(_ subscription: Subscription?) -> some View {
+private func screen(_ subscription: Subscription?, payment: PaymentSectionsState = .init()) -> some View {
     NavigationStack {
         SubscriptionContent(
             state: .init(
                 subscription: subscription,
-                offers: PlanOffer.offers(plans: previewPlans, subscription: subscription), benefits: previewBenefits),
+                offers: PlanOffer.offers(plans: previewPlans, subscription: subscription), benefits: previewBenefits, payment: payment),
             actions: .init()
         )
         .navigationTitle(L10n.string("subscription_title"))
@@ -45,3 +45,4 @@ private func screen(_ subscription: Subscription?) -> some View {
 #Preview("Yearly changing to monthly") {
     screen(previewSubscription(.active, plan: SubscriptionPlan.yearly, next: SubscriptionPlan.monthly))
 }
+#Preview("Processing") { screen(nil, payment: .init(isProcessing: true, canPurchase: false)) }

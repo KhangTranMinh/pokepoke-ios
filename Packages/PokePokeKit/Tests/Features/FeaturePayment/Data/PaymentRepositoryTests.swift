@@ -85,11 +85,10 @@ struct PaymentRepositoryTests {
             ])
         let repository = makeRepository(transport)
         let pending = try await repository.payment(id: "0193f1c2")
-        #expect(pending.lastFailure == .cardDeclined)
         #expect(!pending.status.isFinal)
         #expect(try await repository.payment(id: "0193f1c2").creditBalance == 120)
         let unknown = try await repository.payment(id: "0193f1c2")
-        #expect(unknown.status == .unknown && !unknown.status.isFinal && unknown.lastFailure == .other)
+        #expect(unknown.status == .unknown && !unknown.status.isFinal)
         await #expect(throws: AppError.notFound) { try await repository.payment(id: "0193f1c2") }
     }
 
@@ -127,11 +126,9 @@ struct PaymentRepositoryTests {
     }
 
     @Test("the pending payment survives a new repository and can be cleared")
-    func pending() throws {
+    func pending() {
         let store = InMemoryKeyValueStore()
-        let pending = PendingPayment(
-            userId: "u1", paymentId: "p1", productId: "credit_100",
-            checkoutURL: try #require(URL(string: "https://dev.example/pay/x")))
+        let pending = PendingPayment(userId: "u1", paymentId: "p1")
         makeRepository(FakeTransport(), store: store).savePendingPayment(pending)
         let again = makeRepository(FakeTransport(), store: store)
         #expect(again.savedPendingPayment() == pending)

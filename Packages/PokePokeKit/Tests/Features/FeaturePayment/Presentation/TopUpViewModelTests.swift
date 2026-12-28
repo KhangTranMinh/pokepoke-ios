@@ -54,29 +54,31 @@ private let catalog = PaymentCatalog(creditPacks: [CreditPack(id: "credit_100", 
         #expect(viewModel.packs.isEmpty)
     }
 
-    @Test("topup off with an unfinished payment: the part stays, without packs")
-    func flagOffPending() {
-        repository.savePendingPayment(
-            PendingPayment(
-                userId: "u1", paymentId: "p1", productId: "credit_100", checkoutURL: URL(fileURLWithPath: "/pay")))
-        let viewModel = makeViewModel(topUpFlag: false)
-        #expect(!viewModel.showsPacks)
-        #expect(viewModel.isShown)
-    }
-
-    @Test("only a successful payment asks for the history to be reloaded", arguments: [true, false])
-    func succeeded(isSuccess: Bool) async {
-        repository.savePendingPayment(
-            PendingPayment(
-                userId: "u1", paymentId: "p1", productId: "credit_100", checkoutURL: URL(fileURLWithPath: "/pay")))
-        repository.enqueuePayment(
-            .success(
-                Payment(
-                    id: "p1", productId: "credit_100", amountVnd: 10000, status: isSuccess ? .succeeded : .canceled,
-                    creditBalance: 120)))
+    @Test("an unfinished payment leaves nothing on either screen", arguments: ["credit_100", "monthly"])
+    func unfinished(product: String) async {
+        repository.savePendingPayment(PendingPayment(userId: "u1", paymentId: "p1"))
+        repository.enqueuePayment(.success(Payment(id: "p1", productId: product, amountVnd: 1, status: .pending)))
         let viewModel = makeViewModel(topUpFlag: false)
         await viewModel.start()
-        #expect(viewModel.isShown)
+        #expect(!viewModel.isShown)
+        for forPlan in [false, true] {
+            let state = PaymentSectionsState(viewModel.payments, forPlan: forPlan)
+            #expect(state.result == nil && state.failure == nil && !state.isProcessing && state.canPurchase)
+        }
+    }
+
+    @Test("processing shows only on its own screen and locks buying on both", arguments: ["credit_100", "monthly"])
+    func processing(product: String) async {
+        repository.savePendingPayment(PendingPayment(userId: "u1", paymentId: "p1"))
+        repository.enqueuePayment(.success(Payment(id: "p1", productId: product, amountVnd: 1, status: .processing)))
+        let viewModel = makeViewModel(topUpFlag: false)
+        await viewModel.start()
+        let isPlan = product == "monthly"
+        #expect(viewModel.isShown == !isPlan)
+        #expect(PaymentSectionsState(viewModel.payments, forPlan: false).isProcessing == !isPlan)
+        #expect(PaymentSectionsState(viewModel.payments, forPlan: true).isProcessing == isPlan)
+        #expect(!PaymentSectionsState(viewModel.payments, forPlan: false).canPurchase)
+        #expect(!PaymentSectionsState(viewModel.payments, forPlan: true).canPurchase)
     }
 
     @Test("failure, then retry; a later failure keeps the loaded packs")

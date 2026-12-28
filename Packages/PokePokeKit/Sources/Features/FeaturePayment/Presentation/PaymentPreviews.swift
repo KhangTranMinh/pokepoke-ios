@@ -10,9 +10,6 @@ let previewPacks = [
     CreditPack(id: "credit_1000", credits: 1000, priceVnd: 70000),
 ]
 
-private let previewPending = PendingPayment(
-    userId: "u1", paymentId: "p1", productId: "credit_300", checkoutURL: URL(fileURLWithPath: "/pay"))
-
 let previewTransactions = [
     PaymentTransaction(
         id: "3", kind: .refund, productId: "credit_300", amountVnd: -25000, status: .succeeded, cardLast4: "0103",
@@ -31,17 +28,9 @@ private func topUp(_ state: TopUpContent.State) -> some View {
 }
 
 #Preview("Top up") { topUp(.init(packs: previewPacks)) }
-#Preview("Top up unfinished dark") {
-    topUp(
-        .init(
-            packs: previewPacks,
-            payment: .init(
-                pending: previewPending,
-                latest: Payment(
-                    id: "p1", productId: "credit_300", amountVnd: 25000, status: .pending,
-                    lastFailure: .cardDeclined)))
-    )
-    .preferredColorScheme(.dark)
+#Preview("Top up processing dark") {
+    topUp(.init(packs: previewPacks, payment: .init(isProcessing: true, canPurchase: false)))
+        .preferredColorScheme(.dark)
 }
 #Preview("Top up succeeded large text") {
     topUp(

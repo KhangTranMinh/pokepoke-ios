@@ -9,32 +9,31 @@ import os
 @MainActor @Observable
 public final class PaymentStore {
     public static let pollInterval: Duration = .seconds(3)
-    /// `processing` sau khi đóng trang: hỏi tối đa 60 giây rồi để user tự làm mới.
+    /// `processing` sau khi đóng trang: hỏi mỗi 3 giây trong 60 giây, sau đó hỏi chậm khi màn còn hiện.
     public static let maxClosedPolls = 20
+    public static let slowPollInterval: Duration = .seconds(10)
 
     /// Thanh toán chưa có kết quả (đã lưu trên máy).
     public private(set) var pending: PendingPayment?
     /// Trả lời gần nhất của server cho `pending`; nil = chưa biết.
     public private(set) var latest: Payment?
-    /// Thanh toán vừa có kết quả cuối.
+    /// Thanh toán vừa thành công; hủy, hết hạn hay bỏ dở thì không báo gì.
     public private(set) var result: Payment?
     /// RootView bind `.sheet(item:)`; đóng sheet → gọi `pageClosed()`.
     public var checkout: CheckoutPage?
     public private(set) var buyingProductId: String?
     public private(set) var purchaseFailure: PurchaseFailure?
-    public private(set) var isChecking = false
-    /// Lần hỏi gần nhất lỗi (mất mạng...).
-    public private(set) var checkFailed = false
     /// Gói đang dùng theo lần đọc gần nhất; nil = chưa biết hoặc không có. Không gọi request riêng.
     public private(set) var planId: String?
 
-    /// Không mua khi: đang tạo, trang đang mở, hoặc giao dịch trước còn đang xử lý / đang được hỏi lần đầu.
-    public var canPurchase: Bool {
-        buyingProductId == nil && checkout == nil && latest?.status != .processing
-            && !(pending != nil && latest == nil && isChecking)
-    }
+    /// Thanh toán đang được thu (thẻ chậm): chỉ lúc này mới hiện dòng "đang xử lý" và khóa nút mua.
+    public var processing: Payment? { latest?.status == .processing ? latest : nil }
+    /// Không mua khi: đang tạo, trang đang mở, hoặc đang xử lý.
+    public var canPurchase: Bool { buyingProductId == nil && checkout == nil && processing == nil }
+    /// Tăng mỗi khi một thanh toán mua gói có kết quả cuối (kể cả `canceled`: có thể vì đã có gói).
+    public private(set) var finishedPlanPayments = 0
 
-    /// Thanh toán mua gói vừa có kết quả (kể cả `canceled`: có thể vì đã có gói): quyền lợi phải đọc lại.
+    /// Thanh toán mua gói vừa có kết quả cuối: quyền lợi phải đọc lại.
     @ObservationIgnored public var onPlanPayment: (@MainActor () -> Void)?
 
     @ObservationIgnored private let repository: any PaymentRepository
@@ -48,6 +47,9 @@ public final class PaymentStore {
     /// Tăng mỗi lần bắt đầu hỏi: chỉ nhận câu trả lời của lần hỏi mới nhất.
     @ObservationIgnored private var revision = 0
     @ObservationIgnored private var polling: Task<Void, Never>?
+    /// Vòng 3 giây đã hết 60 giây mà vẫn `processing`.
+    @ObservationIgnored private var fastPollingEnded = false
+    @ObservationIgnored private var succeededId: String?
     private let log = Logger(subsystem: "pokepoke", category: "Payment")
 
     public init(
@@ -73,8 +75,7 @@ public final class PaymentStore {
         checkout = nil
         buyingProductId = nil
         purchaseFailure = nil
-        isChecking = false
-        checkFailed = false
+        fastPollingEnded = false
         planId = nil
         restore()
     }
@@ -117,14 +118,12 @@ public final class PaymentStore {
             buyingProductId = nil
             guard !created.payment.status.isFinal else { return finish(created.payment, ticket: ticket) }
             revision += 1  // câu trả lời đang bay của giao dịch trước không còn dùng
-            isChecking = false
-            checkFailed = false
-            let next = PendingPayment(
-                userId: userId, paymentId: created.payment.id, productId: productId, checkoutURL: created.url)
+            let next = PendingPayment(userId: userId, paymentId: created.payment.id)
             pending = next
             repository.savePendingPayment(next)  // lưu trước khi mở trang: app bị tắt vẫn hỏi lại được
             latest = created.payment
-            openPage()
+            checkout = CheckoutPage(id: created.payment.id, url: created.url)
+            startPolling()
         } catch {
             guard generation == userGeneration else { return }
             buyingProductId = nil
@@ -134,13 +133,6 @@ public final class PaymentStore {
             default: purchaseFailure = PurchaseFailure(requestId: requestId, productId: productId, error: error)
             }
         }
-    }
-
-    /// Mở (lại) trang của giao dịch đang chờ.
-    public func openPage() {
-        guard let pending else { return }
-        checkout = CheckoutPage(id: pending.paymentId, url: pending.checkoutURL)
-        startPolling()
     }
 
     /// Màn gói vừa đọc hoặc đổi gói.
@@ -161,42 +153,53 @@ public final class PaymentStore {
         await refresh()
     }
 
-    /// Đóng trang, mở app, vào foreground, nút "Kiểm tra lại". `processing` thì tiếp tục hỏi.
+    /// Đóng trang, mở app, đăng nhập, vào foreground, mở màn. `processing` thì tiếp tục hỏi.
     public func refresh() async {
         await check()
-        if checkout == nil, latest?.status == .processing { startPolling() }
+        if checkout == nil, processing != nil { startPolling() }
+    }
+
+    /// Chạy khi dòng "đang xử lý" đang hiện (`.task` của nó): hỏi chậm sau khi vòng 3 giây dừng.
+    public func followProcessing() async {
+        while !Task.isCancelled, processing != nil {
+            do { try await sleep(Self.slowPollInterval) } catch { return }
+            guard !Task.isCancelled else { return }
+            if fastPollingEnded { await check() }
+        }
     }
 
     private func check() async {
         guard let asked = pending else { return }
         revision += 1
         let current = revision
+        let generation = userGeneration
         let ticket = credit.ticket()
-        isChecking = true
         do throws(AppError) {
             let payment = try await repository.payment(id: asked.paymentId)
-            guard current == revision else { return }
-            isChecking = false
-            checkFailed = false
+            // `succeeded` là kết quả cuối: nhận cả khi đã có lần hỏi / lần bấm mới hơn, để không mất thông báo.
+            guard generation == userGeneration, current == revision || payment.status == .succeeded else { return }
             if payment.status.isFinal { finish(payment, ticket: ticket) } else { latest = payment }
         } catch {
             guard current == revision else { return }
-            isChecking = false
             switch error {
             case .cancelled: break
             case .notFound: forget()  // giao dịch không còn (mất theo tài khoản)
-            default:
-                checkFailed = true
-                log.error("payment lỗi: \(String(describing: error))")
+            // Mất mạng...: không báo gì, lần sau hỏi lại.
+            default: log.error("payment lỗi: \(String(describing: error))")
             }
         }
     }
 
     private func finish(_ payment: Payment, ticket: CreditStore.Ticket) {
+        if payment.status == .succeeded, payment.id == succeededId { return }
         if pending?.paymentId == payment.id { forget() }
-        result = payment
-        if [SubscriptionPlan.monthly, SubscriptionPlan.yearly].contains(payment.productId) { onPlanPayment?() }
+        if payment.isPlan {
+            finishedPlanPayments += 1
+            onPlanPayment?()
+        }
         guard payment.status == .succeeded else { return }
+        succeededId = payment.id
+        result = payment
         if let balance = payment.creditBalance {
             credit.update(balance: balance, ticket: ticket)
         } else {
@@ -207,7 +210,6 @@ public final class PaymentStore {
     private func forget() {
         pending = nil
         latest = nil
-        checkFailed = false
         checkout = nil
         repository.clearPendingPayment()
         polling?.cancel()
@@ -216,6 +218,7 @@ public final class PaymentStore {
     /// Trang mở: hỏi tới khi có kết quả cuối. Trang đóng: chỉ hỏi khi `processing`, tối đa `maxClosedPolls` lần.
     private func startPolling() {
         polling?.cancel()
+        fastPollingEnded = false
         let sleep = sleep
         polling = Task { [weak self] in
             var closedPolls = 0
@@ -223,7 +226,11 @@ public final class PaymentStore {
                 do { try await sleep(Self.pollInterval) } catch { return }
                 guard let self, !Task.isCancelled, pending != nil else { return }
                 if checkout == nil {
-                    guard latest?.status == .processing, closedPolls < Self.maxClosedPolls else { return }
+                    guard processing != nil else { return }
+                    guard closedPolls < Self.maxClosedPolls else {
+                        fastPollingEnded = true
+                        return
+                    }
                     closedPolls += 1
                 }
                 await check()

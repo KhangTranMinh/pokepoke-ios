@@ -2857,23 +2857,6 @@
         }
       }
     },
-    "me_payment_pending": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A payment is waiting"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Có thanh toán đang chờ"
-          }
-        }
-      }
-    },
     "me_promotions": {
       "extractionState": "manual",
       "localizations": {
@@ -3282,91 +3265,6 @@
         }
       }
     },
-    "payment_canceled": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Payment canceled"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã hủy thanh toán"
-          }
-        }
-      }
-    },
-    "payment_check_again": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Check again"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kiểm tra lại"
-          }
-        }
-      }
-    },
-    "payment_check_failed": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couldn't check the payment status."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chưa kiểm tra được trạng thái thanh toán."
-          }
-        }
-      }
-    },
-    "payment_checking": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Checking your payment…"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đang kiểm tra thanh toán…"
-          }
-        }
-      }
-    },
-    "payment_continue": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continue"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tiếp tục"
-          }
-        }
-      }
-    },
     "payment_credits": {
       "extractionState": "manual",
       "localizations": {
@@ -3397,23 +3295,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hiện chưa bán gói credit nào."
-          }
-        }
-      }
-    },
-    "payment_expired": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Payment expired"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thanh toán đã hết hạn"
           }
         }
       }
@@ -3554,23 +3435,6 @@
         }
       }
     },
-    "payment_plan_not_charged": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nothing was charged."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bạn không bị trừ tiền."
-          }
-        }
-      }
-    },
     "payment_plan_yearly": {
       "extractionState": "manual",
       "localizations": {
@@ -3594,30 +3458,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Processing payment"
+            "value": "Processing payment…"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đang xử lý thanh toán"
-          }
-        }
-      }
-    },
-    "payment_processing_message": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The card is slow to respond. This can take a moment."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thẻ đang phản hồi chậm. Chờ một chút."
+            "value": "Đang xử lý thanh toán…"
           }
         }
       }
@@ -3669,23 +3516,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thanh toán thành công"
-          }
-        }
-      }
-    },
-    "payment_unfinished": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Payment not finished"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chưa thanh toán xong"
           }
         }
       }
