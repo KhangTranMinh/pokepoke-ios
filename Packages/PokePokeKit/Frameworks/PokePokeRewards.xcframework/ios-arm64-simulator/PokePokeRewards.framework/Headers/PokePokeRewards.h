@@ -178,8 +178,8 @@ __attribute__((swift_name("HostCompletion")))
 __attribute__((objc_subclassing_restricted))
 __attribute__((swift_name("HostConfig")))
 @interface PPRHostConfig : PPRBase
-- (instancetype)initWithLanguage:(NSString *)language darkTheme:(BOOL)darkTheme themeId:(NSString * _Nullable)themeId startPath:(NSString *)startPath __attribute__((swift_name("init(language:darkTheme:themeId:startPath:)"))) __attribute__((objc_designated_initializer));
-- (PPRHostConfig *)doCopyLanguage:(NSString *)language darkTheme:(BOOL)darkTheme themeId:(NSString * _Nullable)themeId startPath:(NSString *)startPath __attribute__((swift_name("doCopy(language:darkTheme:themeId:startPath:)")));
+- (instancetype)initWithLanguage:(NSString *)language darkTheme:(BOOL)darkTheme themeId:(NSString * _Nullable)themeId startPath:(NSString *)startPath showBadge:(BOOL)showBadge __attribute__((swift_name("init(language:darkTheme:themeId:startPath:showBadge:)"))) __attribute__((objc_designated_initializer));
+- (PPRHostConfig *)doCopyLanguage:(NSString *)language darkTheme:(BOOL)darkTheme themeId:(NSString * _Nullable)themeId startPath:(NSString *)startPath showBadge:(BOOL)showBadge __attribute__((swift_name("doCopy(language:darkTheme:themeId:startPath:showBadge:)")));
 - (BOOL)isEqual:(id _Nullable)other __attribute__((swift_name("isEqual(_:)")));
 - (NSUInteger)hash __attribute__((swift_name("hash()")));
 - (NSString *)description __attribute__((swift_name("description()")));
@@ -187,6 +187,9 @@ __attribute__((swift_name("HostConfig")))
 
 /** "en" | "vi" */
 @property (readonly) NSString *language __attribute__((swift_name("language")));
+
+/** Vẽ nhãn công nghệ cho người test; app chính tắt ở prod. */
+@property (readonly) BOOL showBadge __attribute__((swift_name("showBadge")));
 
 /** "rewards" | "rewards/cart" */
 @property (readonly) NSString *startPath __attribute__((swift_name("startPath")));

@@ -8,7 +8,7 @@ import Networking
         client: HTTPClient, language: String, themeId: String?, actions: CollectionPageActions
     ) -> EmbeddedPage {
         let page = CollectionPageViewController(
-            client: client, language: language, themeId: themeId, onClose: actions.close,
+            client: client, language: language, themeId: themeId, showBadge: PageBadge.isShown, onClose: actions.close,
             onScreenViewed: actions.screenViewed)
         return EmbeddedPage(controller: page, close: page.close)
     }
