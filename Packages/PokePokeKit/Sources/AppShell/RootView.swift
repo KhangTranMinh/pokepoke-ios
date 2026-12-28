@@ -181,11 +181,14 @@ public struct RootView: View {
         case .details(let id): DetailsView(viewModel: container.makeDetailsViewModel(pokemonId: id))
         case .sessions: SessionsView(viewModel: container.makeSessionsViewModel())
         case .credit:
-            CreditPage(credit: container.makeCreditViewModel(), topUp: container.makeTopUpViewModel())
+            CreditPage(
+                credit: container.makeCreditViewModel(), topUp: container.makeTopUpViewModel(),
+                openHistory: openCreditHistory)
+        case .creditHistory: CreditHistoryView(viewModel: container.makeCreditHistoryViewModel())
         case .quiz: QuizView(viewModel: container.makeQuizViewModel())
         case .subscription:
             SubscriptionView(viewModel: container.makeSubscriptionViewModel(), openTransactions: openTransactions)
-        case .transactions: TransactionsView(viewModel: container.makeTransactionsViewModel())
+        case .transactions: TransactionsView(makeViewModel: container.makeTransactionsViewModel)
         case .appearance: AppearanceView(viewModel: container.makeAppearanceViewModel())
         // Hai nhánh riêng: deeplink đổi điểm vào thì dựng trang mới.
         case .rewards: container.makeRewardsScreen(startPath: "rewards", make: makeRewardsPage)
@@ -197,6 +200,8 @@ public struct RootView: View {
                 .toolbarVisibility(sizeClass == .regular ? .automatic : .hidden, for: .tabBar)
         }
     }
+
+    private func openCreditHistory() { container.router.push(.creditHistory) }
 
     private func openTransactions() { container.router.push(.transactions) }
 }

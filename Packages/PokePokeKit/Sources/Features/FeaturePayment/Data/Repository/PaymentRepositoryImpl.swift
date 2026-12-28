@@ -69,8 +69,11 @@ public struct PaymentRepositoryImpl: PaymentRepository {
         try await client.send(HTTPRequest(.get, "v1/payments/orders/\(id)"), as: PaymentResponseDTO.self).payment.model
     }
 
-    public func transactions(cursor: String?) async throws(AppError) -> TransactionPage {
-        var query = [URLQueryItem(name: "limit", value: String(Self.pageSize))]
+    public func transactions(type: TransactionFilter, cursor: String?) async throws(AppError) -> TransactionPage {
+        var query = [
+            URLQueryItem(name: "type", value: type.rawValue),
+            URLQueryItem(name: "limit", value: String(Self.pageSize)),
+        ]
         if let cursor { query.append(URLQueryItem(name: "cursor", value: cursor)) }
         let page = try await client.send(HTTPRequest(.get, "v1/payments/transactions", query: query), as: TransactionPageDTO.self)
         return TransactionPage(

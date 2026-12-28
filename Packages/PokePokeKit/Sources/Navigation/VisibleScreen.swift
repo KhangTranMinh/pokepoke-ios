@@ -52,7 +52,8 @@ extension Router {
         case .subscription: return VisibleScreen(.subscription, tab: selectedTab, depth: routes.count)
         case .appearance: return VisibleScreen(.appearance, tab: selectedTab, depth: routes.count)
         case .transactions: return VisibleScreen(.transactions, tab: selectedTab, depth: routes.count)
-        case .credit: return VisibleScreen(.creditHistory, tab: selectedTab, depth: routes.count)
+        case .credit: return VisibleScreen(.credit, tab: selectedTab, depth: routes.count)
+        case .creditHistory: return VisibleScreen(.creditHistory, tab: selectedTab, depth: routes.count)
         // Tên màn do trang báo, route không tự ghi (không ghi hai lần).
         case .rewards, .rewardsCart:
             return VisibleScreen(

@@ -21,6 +21,7 @@ public final class FakePaymentRepository: PaymentRepository {
         var asked: [String] = []
         var pages: [(Result<TransactionPage, AppError>, Gate?)] = []
         var cursors: [String?] = []
+        var types: [TransactionFilter] = []
         var subscriptions: [(Result<Subscription?, AppError>, Gate?)] = []
         var subscriptionCalls: [String] = []
         var pending: PendingPayment?
@@ -46,6 +47,7 @@ public final class FakePaymentRepository: PaymentRepository {
     /// `paymentId` của từng lần hỏi.
     public var asked: [String] { state.withLock { $0.asked } }
     public var cursors: [String?] { state.withLock { $0.cursors } }
+    public var types: [TransactionFilter] { state.withLock { $0.types } }
 
     private static func next<T>(_ list: [(Result<T, AppError>, Gate?)], _ index: Int) -> (Result<T, AppError>, Gate?) {
         list.isEmpty ? (.failure(.noConnection), nil) : list[min(index, list.count - 1)]
@@ -80,10 +82,11 @@ public final class FakePaymentRepository: PaymentRepository {
         return try result.get()
     }
 
-    public func transactions(cursor: String?) async throws(AppError) -> TransactionPage {
+    public func transactions(type: TransactionFilter, cursor: String?) async throws(AppError) -> TransactionPage {
         let (result, gate) = state.withLock { state in
             let next = Self.next(state.pages, state.cursors.count)
             state.cursors.append(cursor)
+            state.types.append(type)
             return next
         }
         await gate?.wait()

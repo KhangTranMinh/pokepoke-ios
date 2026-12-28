@@ -10,10 +10,14 @@ private let previewEntries = [
 ]
 
 #Preview("Credit") {
-    CreditContent(state: .init(balance: 69, items: previewEntries), actions: .init()) {}
+    CreditContent(balance: 69) {}
+}
+
+#Preview("Credit history") {
+    CreditHistoryContent(phase: .loaded, items: previewEntries)
 }
 
 #Preview("Credit history error dark") {
-    CreditContent(state: .init(balance: 69, isStale: true, phase: .failed(.noConnection)), actions: .init()) {}
+    CreditHistoryContent(phase: .failed(.noConnection), items: [])
         .preferredColorScheme(.dark)
 }

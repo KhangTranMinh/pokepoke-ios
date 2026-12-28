@@ -1,48 +1,25 @@
 import DesignSystem
 import Localization
+import PaymentDomain
 import SwiftUI
 
 public struct TransactionsView: View {
-    @State private var viewModel: TransactionsViewModel
+    /// Mỗi phần một danh sách, con trỏ và trạng thái riêng; đổi phần không tải lại.
+    @State private var topUps: TransactionsViewModel
+    @State private var plans: TransactionsViewModel
+    @State private var selected = TransactionFilter.topup
 
-    public init(viewModel: TransactionsViewModel) { _viewModel = State(initialValue: viewModel) }
-
-    public var body: some View {
-        content
-            .navigationTitle(L10n.string("transactions_title"))
-            .modifier(SimulatedSubtitle())
-            .task { await viewModel.load() }
-            .errorAlert($viewModel.error)
+    public init(makeViewModel: (TransactionFilter) -> TransactionsViewModel) {
+        _topUps = State(initialValue: makeViewModel(.topup))
+        _plans = State(initialValue: makeViewModel(.subscription))
     }
 
-    @ViewBuilder private var content: some View {
-        switch viewModel.phase {
-        case .loading:
-            ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
-        case .failed(let error):
-            ErrorView(error: error) { Task { await viewModel.load() } }
-        case .loaded:
-            if viewModel.items.isEmpty {
-                ScrollView {
-                    ContentUnavailableView {
-                        Label {
-                            Text(L10n.string("transactions_empty"))
-                        } icon: {
-                            PokeIconView(.transactions, size: 48)
-                        }
-                    }
-                    .containerRelativeFrame(.vertical)
-                }
-                .refreshable { await viewModel.load() }
-            } else {
-                TransactionList(
-                    items: viewModel.items, nextCursor: viewModel.nextCursor,
-                    loadMoreError: viewModel.loadMoreError,
-                    loadMore: { Task { await viewModel.loadMore() } },
-                    retry: { Task { await viewModel.retryLoadMore() } }
-                )
-                .refreshable { await viewModel.load() }
-            }
-        }
+    public var body: some View {
+        TransactionPane(viewModel: selected == .topup ? topUps : plans)
+            .id(selected)
+            .safeAreaInset(edge: .top, spacing: 0) { TransactionFilterPicker(selected: $selected) }
+            .background(Color(.systemGroupedBackground))
+            .navigationTitle(L10n.string("transactions_title"))
+            .modifier(SimulatedSubtitle())
     }
 }

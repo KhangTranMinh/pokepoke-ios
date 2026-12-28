@@ -170,7 +170,7 @@ public final class Router {
             let routes = path(tab)
             if let index = routes.firstIndex(where: {
                 [
-                    .credit, .quiz, .chat, .subscription, .transactions, .appearance, .rewards, .rewardsCart,
+                    .credit, .creditHistory, .quiz, .chat, .subscription, .transactions, .appearance, .rewards, .rewardsCart,
                     .collection,
                 ].contains($0)
             }) {

@@ -7,7 +7,7 @@
 | Thành phần | Cách làm | Ai điều khiển |
 |---|---|---|
 | Tab Home / Explore / Favourite / Me (Explore ẩn khi không có thẻ) | `TabView(selection: $router.selectedTab)` + `.tabViewStyle(.sidebarAdaptable)` (iPad: thanh tab nổi, đổi được thành sidebar) | `router.selectedTab` |
-| Màn trong tab | Mỗi tab một path `[Route]` (`router.homePath`, `explorePath`, `favouritePath`, `mePath`). `Route`: `.details(pokemonId:)`, `.sessions`, `.credit` (trang Credit; mở khi cờ `credit_balance` hoặc `topup` bật), `.quiz` (sau cờ `quiz`), `.chat` (sau cờ `chatbot`), `.subscription` (sau cờ `subscription`), `.appearance` (sau cờ `appearance`), `.transactions` (không cờ), `.rewards` / `.rewardsCart` (sau cờ `rewards`, kho quà / giỏ) | `router.show` / `push` / `open` |
+| Màn trong tab | Mỗi tab một path `[Route]` (`router.homePath`, `explorePath`, `favouritePath`, `mePath`). `Route`: `.details(pokemonId:)`, `.sessions`, `.credit` (trang Credit; mở khi cờ `credit_balance` hoặc `topup` bật), `.creditHistory` (lịch sử credit; cờ `credit_balance`), `.quiz` (sau cờ `quiz`), `.chat` (sau cờ `chatbot`), `.subscription` (sau cờ `subscription`), `.appearance` (sau cờ `appearance`), `.transactions` (không cờ), `.rewards` / `.rewardsCart` (sau cờ `rewards`, kho quà / giỏ) | `router.show` / `push` / `open` |
 | iPad | Tab Home, Favourite: `NavigationSplitView` — cột trái là màn gốc, cột phải là `path[0]` (Details) và các màn push tiếp. Tab Explore, Me: `NavigationStack`. Màn push trong tab Explore ẩn thanh tab | `AdaptiveSplit` tự chọn theo `horizontalSizeClass` |
 | Onboarding | `.fullScreenCover` hiện khi `!settings.onboardingCompleted` | `OnboardingViewModel.finish()` đặt `onboardingCompleted = true` |
 | Login | `.sheet(isPresented: $router.isLoginPresented)` | `Router` mở khi cần đăng nhập; `LoginViewModel` gọi `loginSucceeded()` / `loginDismissed()` |
@@ -23,7 +23,7 @@ ViewModel **không** tự đổi path: luôn gọi hàm của `Router`.
 | `open(Destination)` | deeplink, notification | chọn tab + đặt cả path; chưa xong onboarding → để dành tới `onboardingFinished()` |
 | `presentLogin()` | nút "Đăng nhập" ở Favourite / Me | mở sheet, không có đích chờ |
 
-**Luật đăng nhập** (giống Android): `Route.details`, `.sessions`, `.credit`, `.quiz`, `.chat`, `.subscription`, `.appearance`, `.transactions`, `.rewards` và `.rewardsCart` cần đăng nhập. Mở khi chưa đăng nhập → path dừng trước route đó, sheet Login hiện; đăng nhập xong (`loginSucceeded`) → mở đủ đích; đóng sheet (`loginDismissed`, nút X hoặc vuốt xuống) → bỏ đích.
+**Luật đăng nhập** (giống Android): `Route.details`, `.sessions`, `.credit`, `.creditHistory`, `.quiz`, `.chat`, `.subscription`, `.appearance`, `.transactions`, `.rewards` và `.rewardsCart` cần đăng nhập. Mở khi chưa đăng nhập → path dừng trước route đó, sheet Login hiện; đăng nhập xong (`loginSucceeded`) → mở đủ đích; đóng sheet (`loginDismissed`, nút X hoặc vuốt xuống) → bỏ đích.
 
 Ví dụ (test mẫu `AppShellTests.coldStart`, đã chạy thử): app chưa onboarding, mở bằng `pokepoke-dev://pokemon/25` → Onboarding (link để dành) → Skip → sheet Login (tab Home, path rỗng) → đăng nhập → Details #25.
 

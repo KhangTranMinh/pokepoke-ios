@@ -817,8 +817,8 @@ Test: tải / lỗi / sắp xếp; revoke phiên hiện tại bị bỏ qua; rev
 
 Tab `.explore`, `.navigationTitle(explore_title)`, `NavigationStack` (iPhone và iPad). ViewModel giữ trong `AppContainer.explore`. Không gọi API nào; xem được khi chưa đăng nhập.
 
-- **Thẻ** (`ExploreCard.all`, theo thứ tự hiển thị): `id`, `route`, `systemImage`; text `explore_<id>_title` / `_text` / `_action`. Thẻ ẩn khi cờ `route.feature` tắt. Đang có `quiz` (`questionmark.circle`, §9), `rewards` (`gift`, §12), `collection` (`rectangle.stack`, §15).
-- **Layout** (I36, thẻ gọn: ba thẻ vừa một màn iPhone 17, không phải cuộn): `ScrollView` (`scrollBounceBehavior(.basedOnSize)`) + lưới `adaptive(minimum: 320)`, rộng tối đa 900 (iPhone một cột, iPad hai cột, thẻ cùng hàng cao bằng nhau), khoảng cách thẻ 12, đệm trong thẻ 12. Hàng trên: ô 48 pt bo góc nền `primaryContainer` với SF Symbol 24 pt (ẩn với VoiceOver), cạnh đó tên (`headline`) và giới thiệu (`subheadline`, secondary). Hàng dưới: "Cần đăng nhập" (khi chưa đăng nhập) bên trái, nút hành động rộng theo chữ, cao ≥ 32 pt bên phải. Cả thẻ là một nút (id `explore_card_<id>`), đủ vùng chạm 44 pt. Chữ cỡ accessibility: xếp dọc, được cuộn.
+- **Thẻ** (`ExploreCard.all`, theo thứ tự hiển thị): `id`, `route`, `systemImage`; text `explore_<id>_title` / `_text`. Thẻ ẩn khi cờ `route.feature` tắt. Đang có `quiz` (`questionmark.circle`, §9), `rewards` (`gift`, §12), `collection` (`rectangle.stack`, §15).
+- **Layout** (I44: cả thẻ là một nút, không có nút riêng; ba thẻ vừa một màn iPhone 17, không phải cuộn): `ScrollView` (`scrollBounceBehavior(.basedOnSize)`) + lưới `adaptive(minimum: 320)`, rộng tối đa 900 (iPhone một cột, iPad hai cột, thẻ cùng hàng cao bằng nhau), khoảng cách thẻ 12, đệm trong thẻ 20. Ô 64 pt bo góc nền `primaryContainer` với SF Symbol 32 pt (ẩn với VoiceOver), cạnh đó tên (`title3` đậm), giới thiệu (`subheadline`) và chữ nhỏ "Cần đăng nhập" (khi chưa đăng nhập), cuối thẻ mũi tên `chevron.right`. Id `explore_card_<id>`. Chữ cỡ accessibility: ô hình + mũi tên một hàng, chữ xếp dưới, được cuộn.
 - **Bấm thẻ**: `router.show(card.route, in: .explore)`. Chưa đăng nhập → sheet Login → đăng nhập xong vào thẳng màn đích; đóng sheet → ở lại Explore.
 - **Không còn thẻ**: ẩn tab (navigation.md §1).
 - Test: thẻ theo cờ, cổng đăng nhập, bấm hai lần, deeplink, ẩn tab (`ExploreViewModelTests`, `ExploreContainerTests`). Không có UI test.
@@ -865,7 +865,7 @@ Hợp đồng: api.md §17. `Route.chat`, title `chat_title`; câu trả lời c
 - VoiceOver: mỗi bubble chữ đọc kèm "Bạn:" / "Trợ lý:"; câu trả lời mới và lỗi gửi được thông báo (bubble khác chữ đọc `fallbackText`).
 - Test: `ChatViewModelTests`, `ChatRepositoryTests`, `ChatContainerTests`. Không có UI test (cần đăng nhập và API).
 
-## 11. Trang Credit, gói và lịch sử thanh toán — `FeatureCredit`, `FeaturePayment` (I31, I32, I37)
+## 11. Trang Credit, gói và lịch sử — `FeatureCredit`, `FeaturePayment` (I31, I32, I37, I44)
 
 Hợp đồng: api.md §19.
 
@@ -877,14 +877,14 @@ Hợp đồng: api.md §19.
 | Gói thành viên | `subscription` | "Có thanh toán đang chờ" khi đang chờ mua gói, không thì tên gói nếu app đã đọc (không gọi thêm) | `.subscription` |
 | Lịch sử thanh toán | `topup` hoặc `subscription` | — | `.transactions` |
 
-**Trang Credit** (`Route.credit`, deeplink `me/credit`, tên màn `credit_history`; mở khi `credit_balance` hoặc `topup` bật), từ trên xuống:
+**Trang Credit** (`Route.credit`, deeplink `me/credit`, tên màn `credit`; mở khi `credit_balance` hoặc `topup` bật), từ trên xuống:
 
 1. Thẻ số dư (nền theo bộ màu, số lớn) — cờ `credit_balance`.
 2. Kết quả, giao dịch đang chờ, lỗi tạo thanh toán + "Thử lại" (cùng `requestId`). Thanh toán còn dở vẫn hiện khi `topup` tắt.
 3. "Nạp credit": các gói (`credit`, giá VND) — cờ `topup`. Danh sách rỗng: "Hiện chưa bán gói credit nào".
-4. "Lịch sử credit": phân trang cursor, cuộn tới cuối thì tải thêm — cờ `credit_balance`.
+4. Một hàng "Lịch sử credit" có mũi tên, mở trang lịch sử — cờ `credit_balance`. Trang Credit không tải lịch sử.
 
-Phần gói và phần lịch sử tải, lỗi và "Thử lại" riêng, cái này lỗi không che cái kia. Kéo xuống tải lại cả hai. Nạp xong: số dư và lịch sử tự làm mới. Phần nạp thuộc `FeaturePayment` (`TopUpSections`), `AppShell` ghép vào trang của `FeatureCredit` (`CreditPage`).
+Kéo xuống tải lại số dư và phần nạp. Nạp xong: số dư tự làm mới. Phần nạp thuộc `FeaturePayment` (`TopUpSections`), `AppShell` ghép vào trang của `FeatureCredit` (`CreditPage`).
 
 | Trạng thái thanh toán | Hiện |
 |---|---|
@@ -893,6 +893,8 @@ Phần gói và phần lịch sử tải, lỗi và "Thử lại" riêng, cái n
 | hỏi lỗi | thêm "Chưa kiểm tra được trạng thái" |
 | `succeeded` | "Thanh toán thành công" + số dư mới |
 | `canceled` / `expired` | "Đã hủy" / "Đã hết hạn" (+ lý do) |
+
+**Lịch sử credit** (`Route.creditHistory`, tên màn `credit_history`; cần đăng nhập, cờ `credit_balance`): phân trang cursor, cuộn tới cuối thì tải thêm, kéo tải lại; đang tải / lỗi + "Thử lại" / rỗng chiếm cả màn. Mỗi dòng hai hàng: lý do + số credit (cộng: xanh); ngày giờ + "Số dư: N". Chữ cỡ accessibility: xếp dọc.
 
 **Trang thanh toán**: `CheckoutView` trong sheet của `RootView`. Trang mở: hỏi mỗi 3 giây, có kết quả cuối thì tự đóng. Đóng (Done hoặc vuốt xuống): hỏi ngay; `processing` thì hỏi tiếp tối đa 60 giây. Mở lại app / vào foreground: hỏi nếu còn chờ.
 
@@ -908,9 +910,9 @@ Phần gói và phần lịch sử tải, lỗi và "Thử lại" riêng, cái n
 
 `nextPlanId` → "Kỳ sau chuyển sang …" + "Giữ gói hiện tại" (`plan-change` gói đang dùng). `testMode` → dòng "Chế độ test", giờ đủ giây. Quyền lợi: ba mức Miễn phí / tháng / năm (`-1` "Tất cả", `0` "Không"); không có `ios` trong `platforms` → làm mờ "Không có trên iOS"; `key` lạ → bỏ dòng. `409 subscription_exists` → thông báo riêng, nút OK, không có "Thử lại".
 
-**Lịch sử thanh toán** (`Route.transactions`): mọi lần trả bằng tiền thật (nạp và gói), phân trang cursor như lịch sử credit. Mỗi dòng: loại (lạ → "Khác"), gói, "Thất bại: lý do" nếu `failed`, kỳ gói, ngày + 4 số cuối thẻ, số tiền (âm khi hoàn). Dòng credit ("+300" / "-300") chỉ khi `succeeded`.
+**Lịch sử thanh toán** (`Route.transactions`): mọi lần trả bằng tiền thật, hai phần chọn bằng segmented control ghim trên đầu: "Nạp credit" (`type=topup`) | "Gói" (`type=subscription`); hoàn tiền nằm ở phần của thứ được hoàn. Mỗi phần có danh sách, cursor, đang tải, lỗi, rỗng, kéo tải lại riêng và chỉ tải khi được xem lần đầu; đổi phần không tải lại. Mỗi dòng hai hàng: sản phẩm ("Gói 300 credit", "Gói tháng · gia hạn", "… · hoàn tiền"; sản phẩm lạ → tên loại, loại lạ → "Khác") + số tiền (âm khi hoàn); ngày giờ · •••• 4 số + "+300 credit" khi có đổi (chỉ `succeeded`). `failed`: số tiền làm mờ, hàng thứ ba là lý do màu đỏ. Không hiện kỳ gói.
 
-Test: `PaymentStoreTests`, `TopUpViewModelTests`, `CreditViewModelTests`, `TransactionsViewModelTests`, `PaymentRepositoryTests`, `PaymentContainerTests`, `SubscriptionViewModelTests`, `SubscriptionRepositoryTests`, `PlanOfferTests`. Không có UI test (cần đăng nhập và API).
+Test: `PaymentStoreTests`, `TopUpViewModelTests`, `CreditViewModelTests`, `CreditHistoryViewModelTests`, `TransactionsViewModelTests`, `PaymentRepositoryTests`, `PaymentContainerTests`, `SubscriptionViewModelTests`, `SubscriptionRepositoryTests`, `PlanOfferTests`. Không có UI test (cần đăng nhập và API).
 
 ## 12. Kho quà — trang CMP (I29)
 

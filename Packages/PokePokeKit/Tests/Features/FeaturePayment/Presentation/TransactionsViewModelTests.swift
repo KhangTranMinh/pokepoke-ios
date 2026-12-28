@@ -32,8 +32,44 @@ private func page(_ ids: [String], next: String? = nil) -> TransactionPage {
     let repository = FakePaymentRepository()
     let session = makeSession()
 
-    private func makeViewModel() -> TransactionsViewModel {
-        TransactionsViewModel(repository: repository, session: session)
+    private func makeViewModel(_ filter: TransactionFilter = .topup) -> TransactionsViewModel {
+        TransactionsViewModel(filter: filter, repository: repository, session: session)
+    }
+
+    @Test("each part asks for its own type, with its own cursor, and loads only once when shown")
+    func parts() async {
+        repository.enqueuePage(.success(page(["2"], next: "t1")))
+        repository.enqueuePage(.success(page(["9"], next: "s1")))
+        repository.enqueuePage(.success(page(["1"])))
+        let topUps = makeViewModel()
+        let plans = makeViewModel(.subscription)
+        await topUps.loadIfNeeded()
+        await plans.loadIfNeeded()
+        await topUps.loadIfNeeded()  // quay lại: không tải nữa
+        await topUps.loadMore()
+        #expect(repository.types == [.topup, .subscription, .topup])
+        #expect(repository.cursors == [nil, nil, "t1"])
+        #expect(topUps.items.map(\.id) == ["2", "1"])
+        #expect(plans.items.map(\.id) == ["9"])
+        #expect(plans.nextCursor == "s1")
+    }
+
+    @Test("a title names the product, a renewal and a refund say so, an unknown product shows the kind")
+    func titles() {
+        func title(_ kind: TransactionKind, _ product: String, credits: Int? = nil) -> String {
+            transactionTitle(
+                PaymentTransaction(
+                    id: "1", kind: kind, productId: product, amountVnd: 1, status: .succeeded, credits: credits,
+                    createdAt: Date(timeIntervalSince1970: 0)))
+        }
+        let pack = L10n.string("payment_pack", "300")
+        let monthly = L10n.string("payment_plan_monthly")
+        #expect(title(.topup, "credit_300", credits: 300) == pack)
+        #expect(title(.refund, "credit_300", credits: -300) == L10n.string("transactions_product_refund", pack))
+        #expect(title(.subscriptionPurchase, "monthly") == monthly)
+        #expect(title(.subscriptionRenewal, "monthly") == L10n.string("transactions_product_renewal", monthly))
+        #expect(title(.refund, "monthly") == L10n.string("transactions_product_refund", monthly))
+        #expect(title(.other, "gift") == L10n.string("transactions_kind_other"))
     }
 
     @Test("pages by cursor, drops duplicates and stops at the end")

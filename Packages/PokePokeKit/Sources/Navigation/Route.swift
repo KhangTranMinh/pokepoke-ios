@@ -5,8 +5,9 @@ import Types
 public enum Route: Hashable, Sendable {
     case details(pokemonId: Int)
     case sessions
-    /// Trang Credit: số dư, nạp, lịch sử.
+    /// Trang Credit: số dư, nạp, lối vào lịch sử.
     case credit
+    case creditHistory
     case quiz
     case chat
     case subscription
@@ -22,8 +23,8 @@ public enum Route: Hashable, Sendable {
     /// Cần đăng nhập trước khi mở (giống app Android).
     public var requiresLogin: Bool {
         switch self {
-        case .details, .sessions, .credit, .quiz, .chat, .subscription, .transactions, .appearance, .rewards, .rewardsCart,
-            .collection:
+        case .details, .sessions, .credit, .creditHistory, .quiz, .chat, .subscription, .transactions, .appearance,
+            .rewards, .rewardsCart, .collection:
             true
         }
     }
@@ -34,6 +35,7 @@ public enum Route: Hashable, Sendable {
         switch self {
         case .details, .sessions, .transactions: []
         case .credit: [.creditBalance, .topup]
+        case .creditHistory: [.creditBalance]
         case .quiz: [.quiz]
         case .chat: [.chatbot]
         case .subscription: [.subscription]

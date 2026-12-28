@@ -10,6 +10,7 @@ import FeaturePayment
 import FeatureQuiz
 import FlagDomain
 import Navigation
+import PaymentDomain
 
 /// ViewModel của màn không phải tab gốc: mỗi lần gọi một object mới (view giữ bằng `@State`), trừ chat.
 /// `init` của ViewModel không được có tác dụng phụ: SwiftUI gọi lại khi body chạy rồi bỏ object mới.
@@ -22,7 +23,11 @@ extension AppContainer {
 
     /// Tạo mới mỗi lần mở trang Credit.
     func makeCreditViewModel() -> CreditViewModel {
-        CreditViewModel(repository: repositories.credit, credit: credit, featureFlags: featureFlags, session: session)
+        CreditViewModel(credit: credit, featureFlags: featureFlags)
+    }
+
+    func makeCreditHistoryViewModel() -> CreditHistoryViewModel {
+        CreditHistoryViewModel(repository: repositories.credit, session: session)
     }
 
     /// Tạo mới mỗi lần mở quiz.
@@ -52,8 +57,8 @@ extension AppContainer {
     }
 
     /// Tạo mới mỗi lần mở lịch sử giao dịch.
-    func makeTransactionsViewModel() -> TransactionsViewModel {
-        TransactionsViewModel(repository: repositories.payment, session: session)
+    func makeTransactionsViewModel(filter: TransactionFilter) -> TransactionsViewModel {
+        TransactionsViewModel(filter: filter, repository: repositories.payment, session: session)
     }
 
     /// Tạo mới mỗi lần mở Details (có nút tim vì truyền `favourites`).

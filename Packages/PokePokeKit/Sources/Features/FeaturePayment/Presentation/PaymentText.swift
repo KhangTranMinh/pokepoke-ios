@@ -20,10 +20,15 @@ func paymentFailureText(_ failure: PaymentFailure) -> String { L10n.string("paym
 
 func transactionKindText(_ kind: TransactionKind) -> String { L10n.string("transactions_kind_\(kind.rawValue)") }
 
-/// Tên sản phẩm của một dòng lịch sử; không biết thì nil.
-func transactionProductText(_ item: PaymentTransaction) -> String? {
-    if let credits = item.credits { return L10n.string("payment_pack", countText(abs(credits))) }
-    return planNameText(item.productId)
+/// Dòng đầu của lịch sử: sản phẩm, thêm "gia hạn" / "hoàn tiền". Sản phẩm lạ → tên loại giao dịch.
+func transactionTitle(_ item: PaymentTransaction) -> String {
+    let product = item.credits.map { L10n.string("payment_pack", countText(abs($0))) } ?? planNameText(item.productId)
+    guard let product else { return transactionKindText(item.kind) }
+    return switch item.kind {
+    case .subscriptionRenewal: L10n.string("transactions_product_renewal", product)
+    case .refund: L10n.string("transactions_product_refund", product)
+    case .topup, .subscriptionPurchase, .other: product
+    }
 }
 
 /// Tên gói subscription; không phải gói app biết thì nil.

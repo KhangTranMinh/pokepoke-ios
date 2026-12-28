@@ -143,6 +143,7 @@ import Types
     let router = Router(isLoggedIn: { true }, isOnboardingCompleted: { true }, isFeatureEnabled: { _ in gated.enabled })
     gated.enabled = true
     router.show(.credit, in: .me)
+    router.show(.creditHistory, in: .me)
     router.selectedTab = .favourite
     router.signedOut()
     #expect(router.mePath.isEmpty)
@@ -153,6 +154,7 @@ import Types
     #expect(Route.credit.features == [.creditBalance, .topup])
     #expect(Route.subscription.features == [.subscription])
     #expect(Route.transactions.features.isEmpty)
+    #expect(Route.creditHistory.features == [.creditBalance] && Route.creditHistory.requiresLogin)
     #expect(Route.credit.requiresLogin && Route.transactions.requiresLogin)
 }
 

@@ -196,7 +196,7 @@ import UIKit
         actions.screenViewed("home")
         #expect(container.router.visibleScreen.screen == .cart)
         actions.openTopup()
-        #expect(container.router.visibleScreen.screen == .creditHistory)
+        #expect(container.router.visibleScreen.screen == .credit)
         container.router.explorePath.removeLast()
         #expect(container.router.visibleScreen.screen == .cart)
         actions.close()
