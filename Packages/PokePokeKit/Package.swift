@@ -131,7 +131,7 @@ let features = [
         name: "Quiz", domain: ["PokemonDomain"], data: ["PokemonData"],
         screen: ["PokemonDomain", "AuthDomain", "CreditDomain", "FlagDomain"], testLayers: [.data: [], .screen: []]),
     Feature(
-        name: "Chat", domain: ["PokemonDomain"], data: ["PokemonDomain", "PokemonData"],
+        name: "Chatbot", domain: ["PokemonDomain"], data: ["PokemonDomain", "PokemonData"],
         screen: ["PokemonDomain", "AuthDomain", "CreditDomain", "FlagDomain"], testLayers: [.data: [], .screen: []]),
     Feature(
         name: "Appearance", domain: [], data: ["Storage"],

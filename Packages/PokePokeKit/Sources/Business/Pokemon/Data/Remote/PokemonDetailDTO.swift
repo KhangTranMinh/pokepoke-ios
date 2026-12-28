@@ -1,7 +1,7 @@
 import Foundation
 import PokemonDomain
 
-/// `public` (cùng `Stat`, `Node`, `stage`): `ChatData` đọc cùng JSON này trong bubble.
+/// `public` (cùng `Stat`, `Node`, `stage`): `ChatbotData` đọc cùng JSON này trong bubble.
 public struct PokemonDetailDTO: Decodable, Sendable {
     struct Ability: Decodable, Sendable { let name: String; let isHidden: Bool }
     public struct Stat: Decodable, Sendable { public let name: String; public let baseValue: Int }

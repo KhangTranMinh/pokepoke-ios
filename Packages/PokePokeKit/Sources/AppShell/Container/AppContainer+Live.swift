@@ -3,7 +3,7 @@ import AnalyticsDomain
 import AppUpdateData
 import AppearanceData
 import AuthData
-import ChatData
+import ChatbotData
 import CreditData
 import FavouriteData
 import FeatureAuth
@@ -88,7 +88,7 @@ extension AppContainer {
             credit: CreditRepositoryImpl(client: client, store: defaults),
             events: EventRepositoryImpl(client: client, store: defaults, container: analyticsStore),
             quiz: QuizRepositoryImpl(client: client),
-            chat: ChatRepositoryImpl(client: client),
+            chatbot: ChatbotRepositoryImpl(client: client),
             payment: PaymentRepositoryImpl(client: client, store: defaults),
             appearance: AppearanceRepositoryImpl(client: client, store: defaults),
             inAppMessage: InAppMessageRepositoryImpl(client: client, store: defaults))

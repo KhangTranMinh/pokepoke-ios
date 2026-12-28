@@ -6,7 +6,7 @@
 
 > **Đường dẫn từ I31b:** target nằm trong thư mục nhóm `Sources/<Core|Common|Business|Features|App>/<Target>/` (`TestSupport` đứng riêng), test cùng nhóm. `AppSettings`, `UsageSessionID` → `AppState`; `AppConfig`, `ClientHeaders`, `UpdateURL` → `AppCommon`; `AppScreen`, `AppFeature` → `Domain`. `HTTPClient` không còn `onUpdateRequired` / `onFeatureDisabled` và không tự đọc body lỗi: nhận `errorRules: HTTPErrorRules` (bắt buộc; app dùng `.backend(onUpdateRequired:onFeatureDisabled:)`), đường dẫn `v1/heartbeat` thay bằng `HTTPRequest(reportsUnauthorized: false)`. Khối code `HTTPClient` / `AppContainer` bên dưới là bản trước I31b.
 
-> **Đường dẫn từ I31c** (thay ghi chú I31b ở trên khi khác): nhóm `Common` không còn — `DesignSystem`, `Localization`, `Navigation` đứng thẳng dưới `Sources/`; `AppState` → `SharedState` (`Business/`); `Core` tách thành `Types` (lỗi, đồng hồ, phiên bản) và `Storage` (`KeyValueStore`, `SecureStore`); `AppCommon` không còn: `ClientHeaders`, `HTTPErrorRules.backend`, `UpdateURL` → `AppData/Shared/Backend/`, `AppConfig` → `AppShell/Config/`; model / repository quiz và chat → `Features/Feature{Quiz,Chat}/{Domain,Data}`; `FeatureStore` → `FeaturePayment`. Cây đầy đủ: plan.md §4.1.
+> **Đường dẫn từ I31c** (thay ghi chú I31b ở trên khi khác): nhóm `Common` không còn — `DesignSystem`, `Localization`, `Navigation` đứng thẳng dưới `Sources/`; `AppState` → `SharedState` (`Business/`); `Core` tách thành `Types` (lỗi, đồng hồ, phiên bản) và `Storage` (`KeyValueStore`, `SecureStore`); `AppCommon` không còn: `ClientHeaders`, `HTTPErrorRules.backend`, `UpdateURL` → `AppData/Shared/Backend/`, `AppConfig` → `AppShell/Config/`; model / repository quiz và chatbot → `Features/Feature{Quiz,Chatbot}/{Domain,Data}`; `FeatureStore` → `FeaturePayment`. Cây đầy đủ: plan.md §4.1.
 >
 > **Đường dẫn từ I31e** (thay mọi ghi chú trên khi khác): `Business` chỉ còn Pokémon (`Domain/Pokemon`, `AppData/Pokemon`). Quy ước server ở module `ServerRules` (`ClientHeaders`, `HTTPErrorRules.server` thay cho `.backend`; `onUpdateRequired` nhận `updateUrl` dạng chữ), `UpdateURL` ở `AppUpdateDomain`. Model / protocol / store của feature nào nằm ở `Features/Feature<X>/Domain/{Model,Repository,State}`, DTO / cache / cài đặt ở `Features/Feature<X>/Data/{Remote,Local,Repository}` (`Events` → `FeatureAnalytics`, `FeatureFlags` → `FeatureFlag`, `Store` → `FeaturePayment`); không còn `SharedState`. `AppScreen` đổi tên `ScreenName` (`AnalyticsDomain`), `AppFeature` ở `FlagDomain`. `AppDatabase` tách thành `PokemonDatabase`, `FavouriteDatabase`, `AnalyticsDatabase` (mỗi cái một file). Khối code cũ không viết lại.
 >
@@ -863,7 +863,7 @@ public struct HeartbeatRecord: Equatable, Sendable {
 > | `CreditRepository` | `Credit/` | `Credit/CreditRepositoryImpl.swift` |
 > | `QuizRepository` | `Quiz/` | `Quiz/QuizRepositoryImpl.swift` |
 > | `EventRepository` | `Events/` | `Events/EventRepositoryImpl.swift` |
-> | `ChatRepository` | `Chat/` | `Chat/ChatRepositoryImpl.swift` |
+> | `ChatbotRepository` | `Chatbot/` | `Chatbot/ChatbotRepositoryImpl.swift` |
 > | `PaymentRepository` | `Payment/` | `Payment/PaymentRepositoryImpl.swift` |
 
 ```swift
@@ -2238,9 +2238,9 @@ public final class CallRecorder<Value: Sendable>: Sendable {
 
 ## 9. `AppShell/Container/AppContainer.swift` (đã chạy thử)
 
-> **I31a:** `AppContainer*.swift` ở `AppShell/Container/`, `DeviceEnvironment` / `NotificationPermission` / `BackgroundTaskRunner` ở `AppShell/System/`, wrapper giữ ViewModel ở `AppShell/Screens/`, trang nhúng ở `Embedded/Shared/`, `AdaptiveSplit` / nút chat nổi ở `DesignSystem/Components/` (I31d).
+> **I31a:** `AppContainer*.swift` ở `AppShell/Container/`, `DeviceEnvironment` / `NotificationPermission` / `BackgroundTaskRunner` ở `AppShell/System/`, wrapper giữ ViewModel ở `AppShell/Screens/`, trang nhúng ở `Embedded/Shared/`, `AdaptiveSplit` / nút chatbot nổi ở `DesignSystem/Components/` (I31d).
 >
-> **I31f:** không còn `AppShell/Screens/` (View của feature tự giữ ViewModel). `Container/`: `AppContainer.swift` (dựng, nối, giữ object), `+Live`, `+ViewModels` (`make…ViewModel`, hội thoại chat đang mở), `Repositories.swift`; `Lifecycle/`: `AppLifecycle`, `LinkOpener`; `CrossPlatform/AppContainer+Rewards.swift` (I31h; màn toàn màn hình là `EmbeddedPageScreen` ở `Embedded/Shared`). `AppContainer.init` là `internal`, nhận `repositories:`. Test thêm repository mới chỉ sửa `makeContainer` (`Container/MakeContainer.swift`).
+> **I31f:** không còn `AppShell/Screens/` (View của feature tự giữ ViewModel). `Container/`: `AppContainer.swift` (dựng, nối, giữ object), `+Live`, `+ViewModels` (`make…ViewModel`, hội thoại chatbot đang mở), `Repositories.swift`; `Lifecycle/`: `AppLifecycle`, `LinkOpener`; `CrossPlatform/AppContainer+Rewards.swift` (I31h; màn toàn màn hình là `EmbeddedPageScreen` ở `Embedded/Shared`). `AppContainer.init` là `internal`, nhận `repositories:`. Test thêm repository mới chỉ sửa `makeContainer` (`Container/MakeContainer.swift`).
 >
 > **I31i:** bốn relay (`UnauthorizedRelay`, `TokenRefreshRelay`, `UpdateRequiredRelay`, `FeatureDisabledRelay`) gộp thành `HTTPClientHandlers` (bốn `DeferredHandler`, gắn hàm thật ở `connect(to:)`) trong `Container/`; code mẫu và các mục bên dưới còn tên cũ thì hiểu theo tên này. `AppClock` / `SystemClock` đã bỏ (không ai dùng).
 
@@ -2887,13 +2887,13 @@ Hợp đồng server: api.md §17.
 
 | Chỗ | Nội dung |
 |---|---|
-| `Domain/…/AppScreen` | thêm `chat` |
-| `Domain` | `ChatBubble` (`text`, `image`, `pokemonCard`, `pokemonList`, `stats`, `evolutionChain`, `compare`, `unknown`; `spokenText`), `ChatPokemon`, `ChatCompareSide`, `ChatAction`, `ChatIntro`, `ChatReply`; `ChatRepository`: `intro()`, `send(messageId:text:context:)` |
-| `AppData/ChatRepositoryImpl` | `GET v1/chat/intro`, `POST v1/chat`; bubble giải mã từng cái, không throw; action lạ bị bỏ |
-| `FeatureChat` | `ChatViewModel` (`phase`, `messages`, `suggestions`, `draft`, `canSend`, `isSending`, `sendError`, `resendableRow`, `balance`; `start()`, `load()`, `send()`, `send(suggestion:)`, `retry()`, `resend()`, `visibleActions(_:)`, `openQuiz()`, `showPokemon(_:)`), `ChatView`, `ChatButton` |
-| `Navigation` | `Route.chat` (cần đăng nhập, cờ `chatbot`); deeplink `chat` → tab Home + `[.chat]`; `Router.signedOut()` gỡ màn này |
-| `AppShell` | `AppContainer.init(..., chatRepository:)`, `showsChatButton(in:)`, `currentChatViewModel()`, `isChatOpen`, `chatOpenChanged()`; `RootView.ChatScreen`, `ChatButtonPlacement` |
-| `App/DebugTool` | `BugPlacement.chatReserve`: con bọ mép phải không xuống vùng nút chat |
+| `Domain/…/AppScreen` | thêm `chatbot` |
+| `Domain` | `ChatbotBubble` (`text`, `image`, `pokemonCard`, `pokemonList`, `stats`, `evolutionChain`, `compare`, `unknown`; `spokenText`), `ChatbotPokemon`, `ChatbotCompareSide`, `ChatbotAction`, `ChatbotIntro`, `ChatbotReply`; `ChatbotRepository`: `intro()`, `send(messageId:text:context:)` |
+| `AppData/ChatbotRepositoryImpl` | `GET v1/chatbot/intro`, `POST v1/chatbot`; bubble giải mã từng cái, không throw; action lạ bị bỏ |
+| `FeatureChatbot` | `ChatbotViewModel` (`phase`, `messages`, `suggestions`, `draft`, `canSend`, `isSending`, `sendError`, `resendableRow`, `balance`; `start()`, `load()`, `send()`, `send(suggestion:)`, `retry()`, `resend()`, `visibleActions(_:)`, `openQuiz()`, `showPokemon(_:)`), `ChatbotView`, `ChatbotButton` |
+| `Navigation` | `Route.chatbot` (cần đăng nhập, cờ `chatbot`); deeplink `chatbot` → tab Home + `[.chatbot]`; `Router.signedOut()` gỡ màn này |
+| `AppShell` | `AppContainer.init(..., chatbotRepository:)`, `showsChatbotButton(in:)`, `currentChatbotViewModel()`, `isChatbotOpen`, `chatbotOpenChanged()`; `RootView.ChatbotScreen`, `ChatbotButtonPlacement` |
+| `App/DebugTool` | `BugPlacement.chatbotReserve`: con bọ mép phải không xuống vùng nút chatbot |
 
 ## 19. Nạp credit và lịch sử giao dịch (đặc tả, I31)
 

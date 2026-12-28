@@ -375,7 +375,7 @@
         }
       }
     },
-    "chat_assistant": {
+    "chatbot_assistant": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -392,7 +392,7 @@
         }
       }
     },
-    "chat_balance": {
+    "chatbot_balance": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -409,7 +409,7 @@
         }
       }
     },
-    "chat_cost": {
+    "chatbot_cost": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -426,7 +426,7 @@
         }
       }
     },
-    "chat_input_hint": {
+    "chatbot_input_hint": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -443,7 +443,7 @@
         }
       }
     },
-    "chat_length": {
+    "chatbot_length": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -460,7 +460,7 @@
         }
       }
     },
-    "chat_open_button": {
+    "chatbot_open_button": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -477,7 +477,7 @@
         }
       }
     },
-    "chat_play_quiz": {
+    "chatbot_play_quiz": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -494,7 +494,7 @@
         }
       }
     },
-    "chat_resend": {
+    "chatbot_resend": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -511,7 +511,7 @@
         }
       }
     },
-    "chat_send": {
+    "chatbot_send": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -528,7 +528,7 @@
         }
       }
     },
-    "chat_send_failed": {
+    "chatbot_send_failed": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -545,7 +545,7 @@
         }
       }
     },
-    "chat_title": {
+    "chatbot_title": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -562,7 +562,7 @@
         }
       }
     },
-    "chat_topup": {
+    "chatbot_topup": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -579,7 +579,7 @@
         }
       }
     },
-    "chat_total": {
+    "chatbot_total": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -596,7 +596,7 @@
         }
       }
     },
-    "chat_typing": {
+    "chatbot_typing": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -613,7 +613,7 @@
         }
       }
     },
-    "chat_you": {
+    "chatbot_you": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -766,7 +766,7 @@
         }
       }
     },
-    "credit_reason_chat_question": {
+    "credit_reason_chatbot_question": {
       "extractionState": "manual",
       "localizations": {
         "en": {

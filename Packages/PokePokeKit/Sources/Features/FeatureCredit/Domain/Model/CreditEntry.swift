@@ -6,7 +6,7 @@ public enum CreditReason: String, CaseIterable, Sendable {
     case adminAdjust = "admin_adjust"
     case quizCorrect = "quiz_correct"
     case quizRetryCorrect = "quiz_retry_correct"
-    case chatQuestion = "chat_question"
+    case chatbotQuestion = "chatbot_question"
     case rewardRedeem = "reward_redeem"
     case topup, refund
     case other

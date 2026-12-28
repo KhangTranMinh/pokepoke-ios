@@ -21,7 +21,7 @@ Packages/PokePokeKit/Tests/Features/Feature<X>Tests/<Screen>ViewModelTests.swift
 - ViewModel: dữ liệu `public private(set) var`; thứ View bind / đóng alert `public var` (`query`, `error`). Trạng thái màn là enum nhỏ (`Phase`) thay vì nhiều Bool. Lỗi một lần → `public var error: AppError?` + `.errorAlert($viewModel.error)`.
 - View: `.task { await viewModel.loadIfNeeded() }` tải lần đầu; nút gọi `Task { await viewModel.x() }`; `.refreshable { await viewModel.refresh() }`.
 - Test: `@MainActor struct XxxViewModelTests`, fake ở `TestSupport` (contracts.md §8.2), `Router(isLoggedIn: { true }, isOnboardingCompleted: { true })`. Mỗi gạch đầu dòng logic dưới đây là ít nhất một `@Test`.
-- Import: model / protocol repository ở `PokemonDomain` (Pokémon); store dùng chung ở `<X>Domain` của feature (từ I31e; `SessionStore` ở `AuthDomain`, `FavouritesStore` ở `FavouriteDomain`) → ViewModel / test nhận store thì thêm `import <X>Domain` (khối code cũ ghi `import AppState`: tên trước I31c). Model của quiz / chat ở `QuizDomain` / `ChatDomain`.
+- Import: model / protocol repository ở `PokemonDomain` (Pokémon); store dùng chung ở `<X>Domain` của feature (từ I31e; `SessionStore` ở `AuthDomain`, `FavouritesStore` ở `FavouriteDomain`) → ViewModel / test nhận store thì thêm `import <X>Domain` (khối code cũ ghi `import AppState`: tên trước I31c). Model của quiz / chatbot ở `QuizDomain` / `ChatbotDomain`.
 - `accessibilityIdentifier` ghi trong từng màn là bắt buộc (UI test dùng).
 - Màn dạng form (Login, Me, Sessions) dùng `List` / `Form` chuẩn, tự đẹp trên iPad; nội dung tự vẽ giới hạn `.frame(maxWidth: 600)`.
 
@@ -843,13 +843,13 @@ Tab `.explore`, `.navigationTitle(explore_title)`, `NavigationStack` (iPhone và
 - Layout: một cột rộng tối đa 600; 2 cột nút, chữ cỡ accessibility thì 1 cột. Ảnh luôn trên nền sáng (kể cả dark mode). VoiceOver: ảnh là "Bóng đen của một Pokémon" tới khi lộ đáp án; kết quả được đọc lên; trạng thái nút có icon và giá trị đọc, không chỉ màu.
 - Test: `QuizViewModelTests`, `QuizRepositoryTests`, `QuizContainerTests`. Không có UI test (cần đăng nhập và API).
 
-## 10. Chatbot — `FeatureChat` (I28)
+## 10. Chatbot — `FeatureChatbot` (I28)
 
-Hợp đồng: api.md §17. `Route.chat`, title `chat_title`; câu trả lời của bot chỉ có tiếng Việt.
+Hợp đồng: api.md §17. `Route.chatbot`, title `chatbot_title`; câu trả lời của bot chỉ có tiếng Việt.
 
-**Nút nổi** (`ChatButton`, id `chat_button`): góc dưới phải màn gốc của mỗi tab, trên thanh tab. Hiện khi cờ `chatbot` bật, tab đang ở gốc, bàn phím đóng (kể cả chưa đăng nhập: bấm → Login → vào thẳng chat). Danh sách chừa chỗ cuối để nút không che.
+**Nút nổi** (`ChatbotButton`, id `chatbot_button`): góc dưới phải màn gốc của mỗi tab, trên thanh tab. Hiện khi cờ `chatbot` bật, tab đang ở gốc, bàn phím đóng (kể cả chưa đăng nhập: bấm → Login → vào thẳng chatbot). Danh sách chừa chỗ cuối để nút không che.
 
-**Màn chat**
+**Màn chatbot**
 
 | Phần | Nội dung |
 |---|---|
@@ -858,12 +858,12 @@ Hợp đồng: api.md §17. `Route.chat`, title `chat_title`; câu trả lời c
 | Đáy | Gợi ý (cuộn ngang), ô nhập nhiều dòng, nút gửi. Bộ đếm `n/200` từ 151 ký tự, đỏ khi quá và khóa nút gửi |
 
 - `phase`: `loading`, `ready`, `failed` (`ErrorView` + Retry, lỗi của `intro`).
-- Bubble (`ChatBubble`): `text`; `image` (ảnh 220); `pokemon_card`; `pokemon_list` (ngang); `stats` (thanh 0…255 + tổng); `evolution_chain` (cuộn ngang, nhiều nhánh xếp dọc); `compare` (hai cột, không tô bên hơn); lạ / hỏng → chữ `fallbackText`. Bấm Pokémon (ảnh, thẻ, chuỗi, so sánh) → Details, Back về đúng hội thoại.
+- Bubble (`ChatbotBubble`): `text`; `image` (ảnh 220); `pokemon_card`; `pokemon_list` (ngang); `stats` (thanh 0…255 + tổng); `evolution_chain` (cuộn ngang, nhiều nhánh xếp dọc); `compare` (hai cột, không tô bên hơn); lạ / hỏng → chữ `fallbackText`. Bấm Pokémon (ảnh, thẻ, chuỗi, so sánh) → Details, Back về đúng hội thoại.
 - Hết credit: nút "Chơi quiz" (khi cờ `quiz` bật) và "Hỏi lại câu này" (cùng `messageId`).
 - Một câu đang gửi tại một thời điểm. Đăng xuất / đổi user: bỏ hội thoại, câu trả lời tới muộn bị bỏ.
 - Chữ trợ lý hiện dần (tắt khi Reduce Motion). Chữ cỡ accessibility: gợi ý xếp dọc trong phần cuộn, so sánh xếp dọc.
 - VoiceOver: mỗi bubble chữ đọc kèm "Bạn:" / "Trợ lý:"; câu trả lời mới và lỗi gửi được thông báo (bubble khác chữ đọc `fallbackText`).
-- Test: `ChatViewModelTests`, `ChatRepositoryTests`, `ChatContainerTests`. Không có UI test (cần đăng nhập và API).
+- Test: `ChatbotViewModelTests`, `ChatbotRepositoryTests`, `ChatbotContainerTests`. Không có UI test (cần đăng nhập và API).
 
 ## 11. Trang Credit, gói và lịch sử — `FeatureCredit`, `FeaturePayment` (I31, I32, I37, I44)
 

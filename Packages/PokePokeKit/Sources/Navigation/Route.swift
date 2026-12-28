@@ -9,7 +9,7 @@ public enum Route: Hashable, Sendable {
     case credit
     case creditHistory
     case quiz
-    case chat
+    case chatbot
     case subscription
     case transactions
     case appearance
@@ -23,7 +23,7 @@ public enum Route: Hashable, Sendable {
     /// Cần đăng nhập trước khi mở (giống app Android).
     public var requiresLogin: Bool {
         switch self {
-        case .details, .sessions, .credit, .creditHistory, .quiz, .chat, .subscription, .transactions, .appearance,
+        case .details, .sessions, .credit, .creditHistory, .quiz, .chatbot, .subscription, .transactions, .appearance,
             .rewards, .rewardsCart, .collection:
             true
         }
@@ -37,7 +37,7 @@ public enum Route: Hashable, Sendable {
         case .credit: [.creditBalance, .topup]
         case .creditHistory: [.creditBalance]
         case .quiz: [.quiz]
-        case .chat: [.chatbot]
+        case .chatbot: [.chatbot]
         case .subscription: [.subscription]
         case .appearance: [.appearance]
         case .rewards, .rewardsCart: [.rewards]
