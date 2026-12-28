@@ -16,6 +16,7 @@ public final class CollectionPageViewController: UIViewController {
 
     private let language: String
     private let themeId: String?
+    private let showBadge: Bool
     private let onClose: @MainActor () -> Void
     private let onScreenViewed: @MainActor (String) -> Void
     private let startTimeout: Duration
@@ -28,19 +29,21 @@ public final class CollectionPageViewController: UIViewController {
     private var isClosed = false
 
     public convenience init(
-        client: HTTPClient, language: String, themeId: String?, onClose: @escaping @MainActor () -> Void,
+        client: HTTPClient, language: String, themeId: String?, showBadge: Bool,
+        onClose: @escaping @MainActor () -> Void,
         onScreenViewed: @escaping @MainActor (String) -> Void
     ) {
         let api = CollectionBridge(client: client)
         self.init(
-            language: language, themeId: themeId, onClose: onClose, onScreenViewed: onScreenViewed,
+            language: language, themeId: themeId, showBadge: showBadge, onClose: onClose,
+            onScreenViewed: onScreenViewed,
             makeEngine: {
                 CollectionViewController(hostApi: api, config: $0, onClose: $1, onScreenViewed: $2)
             })
     }
 
     init(
-        language: String, themeId: String?, onClose: @escaping @MainActor () -> Void,
+        language: String, themeId: String?, showBadge: Bool, onClose: @escaping @MainActor () -> Void,
         onScreenViewed: @escaping @MainActor (String) -> Void, startTimeout: Duration = .seconds(10),
         sleep: @escaping @Sendable (Duration) async throws -> Void = {
             try await Task.sleep(for: $0, clock: .suspending)  // app ngủ thì không tính giờ
@@ -49,6 +52,7 @@ public final class CollectionPageViewController: UIViewController {
     ) {
         self.language = language
         self.themeId = themeId
+        self.showBadge = showBadge
         self.onClose = onClose
         self.onScreenViewed = onScreenViewed
         self.startTimeout = startTimeout
@@ -81,7 +85,9 @@ public final class CollectionPageViewController: UIViewController {
     }
 
     private var config: CollectionConfig {
-        CollectionConfig(language: language, darkTheme: traitCollection.userInterfaceStyle == .dark, themeId: themeId)
+        CollectionConfig(
+            language: language, darkTheme: traitCollection.userInterfaceStyle == .dark, themeId: themeId,
+            showBadge: showBadge)
     }
 
     private func start() {

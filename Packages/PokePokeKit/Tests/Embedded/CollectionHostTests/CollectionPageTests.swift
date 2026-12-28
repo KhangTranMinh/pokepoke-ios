@@ -38,9 +38,9 @@ struct CollectionPageTests {
     private let events = CallRecorder<String>()
     private let sleeper = ManualSleeper()
 
-    private func makePage() -> CollectionPageViewController {
+    private func makePage(showBadge: Bool = false) -> CollectionPageViewController {
         let page = CollectionPageViewController(
-            language: "vi", themeId: "fire", onClose: { [events] in events.record("close") },
+            language: "vi", themeId: "fire", showBadge: showBadge, onClose: { [events] in events.record("close") },
             onScreenViewed: { [events] in events.record("screen \($0)") },
             sleep: { [sleeper] in try await sleeper.sleep($0) },
             makeEngine: { [engines] config, onClose, onScreenViewed in
@@ -67,6 +67,14 @@ struct CollectionPageTests {
         #expect(engines.made[0].configs.map(\.themeId) == ["fire"])
         #expect(engines.made[0].configs.map(\.startPath) == ["collection"])
         #expect(page.children.first === engines.made[0])
+        page.close()
+    }
+
+    @Test("the tester badge follows what the app asked for", arguments: [true, false])
+    func badge(shown: Bool) {
+        let page = makePage(showBadge: shown)
+        page.viewIsAppearing(false)
+        #expect(engines.made[0].configs.map(\.showBadge) == [shown])
         page.close()
     }
 

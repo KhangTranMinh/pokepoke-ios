@@ -10,12 +10,12 @@ struct RewardsPageTests {
     private let events = CallRecorder<String>()
     private let replies = CallRecorder<RewardsReply>()
 
-    private func makePage(transport: any HTTPTransport) throws -> RewardsPageViewController {
+    private func makePage(transport: any HTTPTransport, showBadge: Bool = false) throws -> RewardsPageViewController {
         let client = HTTPClient(
             baseURL: try #require(URL(string: "https://example.test/")), transport: transport, headers: { [:] },
             token: { "t" }, onUnauthorized: { _ in }, errorRules: serverErrorRules())
         return RewardsPageViewController(
-            client: client, language: "en", startPath: "rewards",
+            client: client, language: "en", startPath: "rewards", showBadge: showBadge,
             onClose: { [events] in events.record("close") },
             onOpenTopup: { [events] in events.record("topup") },
             onCreditChanged: { [events] in events.record("credit \($0)") },
@@ -24,6 +24,14 @@ struct RewardsPageTests {
 
     private func drainMainActor() async {
         for _ in 0..<5 { await Task { @MainActor in }.value }
+    }
+
+    @Test("the page config carries the app's values, with the tester badge on or off", arguments: [true, false])
+    func badge(shown: Bool) throws {
+        let config = try makePage(transport: FakeTransport(), showBadge: shown).config
+        #expect(config.showBadge == shown)
+        #expect(config.language == "en")
+        #expect(config.startPath == "rewards")
     }
 
     @Test("page callbacks arrive on the main actor in the order the page called them")

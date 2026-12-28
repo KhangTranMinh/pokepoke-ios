@@ -12,10 +12,12 @@ public final class RewardsPageViewController: UIViewController {
     private let language: String
     private let startPath: String
     private let themeId: String?
+    private let showBadge: Bool
 
     /// - startPath: "rewards" hoặc "rewards/cart".
+    /// - showBadge: nhãn công nghệ cho người test; app chính quyết theo môi trường.
     public init(
-        client: HTTPClient, language: String, startPath: String, themeId: String? = nil,
+        client: HTTPClient, language: String, startPath: String, themeId: String? = nil, showBadge: Bool,
         onClose: @escaping @MainActor @Sendable () -> Void,
         onOpenTopup: @escaping @MainActor @Sendable () -> Void,
         onCreditChanged: @escaping @MainActor @Sendable (_ balance: Int) -> Void,
@@ -27,6 +29,7 @@ public final class RewardsPageViewController: UIViewController {
         self.language = language
         self.startPath = startPath
         self.themeId = themeId
+        self.showBadge = showBadge
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -41,15 +44,19 @@ public final class RewardsPageViewController: UIViewController {
         callbacks.close()
     }
 
+    var config: HostConfig {
+        HostConfig(
+            language: language, darkTheme: traitCollection.userInterfaceStyle == .dark, themeId: themeId,
+            startPath: startPath, showBadge: showBadge)
+    }
+
     /// `viewIsAppearing`: lúc này trait (sáng / tối) đã đúng.
     public override func viewIsAppearing(_ animated: Bool) {
         super.viewIsAppearing(animated)
         guard children.isEmpty else { return }
         let page = RewardsViewControllerKt.RewardsViewController(
             hostApi: bridge,
-            config: HostConfig(
-                language: language, darkTheme: traitCollection.userInterfaceStyle == .dark, themeId: themeId,
-                startPath: startPath),
+            config: config,
             callbacks: callbacks
         )
         addChild(page)

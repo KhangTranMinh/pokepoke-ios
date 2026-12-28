@@ -125,6 +125,7 @@ extension CollectionConfig {
             "darkTheme": darkTheme,
             "themeId": themeId as Any? ?? NSNull(),
             "startPath": startPath,
+            "showBadge": showBadge,
         ]
     }
 }

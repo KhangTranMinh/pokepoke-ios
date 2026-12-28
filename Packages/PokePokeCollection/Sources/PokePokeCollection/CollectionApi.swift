@@ -30,11 +30,17 @@ public struct CollectionConfig: Sendable, Equatable {
     /// api.md §20
     public var themeId: String?
     public var startPath: String
+    /// Vẽ nhãn công nghệ cho người test; app chính tắt ở prod.
+    public var showBadge: Bool
 
-    public init(language: String, darkTheme: Bool, themeId: String?, startPath: String = "collection") {
+    public init(
+        language: String, darkTheme: Bool, themeId: String?, startPath: String = "collection",
+        showBadge: Bool = false
+    ) {
         self.language = language
         self.darkTheme = darkTheme
         self.themeId = themeId
         self.startPath = startPath
+        self.showBadge = showBadge
     }
 }
