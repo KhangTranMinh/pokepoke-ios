@@ -86,7 +86,7 @@ public final class CollectionViewController: UIViewController {
     }
 }
 
-/// Trang cho SwiftUI, thường mở bằng `fullScreenCover`.
+/// Trang cho SwiftUI, đẩy vào stack điều hướng và ẩn thanh của hệ thống.
 public struct CollectionPage: UIViewControllerRepresentable {
     private let hostApi: any CollectionHostApi
     private let config: CollectionConfig

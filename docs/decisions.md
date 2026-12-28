@@ -241,3 +241,6 @@
 | 2026-12-28 | I45 | Lời nhắc không hoàn tiền nằm dưới bảng khi `horizontalSizeClass` compact, dưới nút nâng cấp khi regular | Cột iPhone quá hẹp |
 | 2026-12-28 | I45 | Ngày của gói chỉ còn ngày (không giờ), trừ chế độ test | Gọn; kỳ test dài vài phút cần giờ |
 | 2026-12-28 | I46 | `FeatureChat` → `FeatureChatbot`, `Chat*` → `Chatbot*`, key và identifier `chatbot_*`, API `v1/chatbot[/intro]`, deeplink và tên màn `chatbot`, lý do credit `chatbot_question` (backend B55); không nhận tên cũ. Chữ hiển thị giữ nguyên | Một tên cho một khái niệm; app chưa phát hành |
+| 2026-12-28 | I47 | `PokePokeRewards` 0.4.1 và `PokePokeCollection` 0.2.1 (pokepoke-crossplatform `72eaf5c`), chép đúng theo `Frameworks/README.md`; không đổi code app (API công khai giữ nguyên, khung nhúng đã ẩn thanh điều hướng và để trang tự chừa safe area) | Không cần |
+| 2026-12-28 | I47 | Giữ màu nền ấm của trang (`#FFF8F6` / `#1A110F` ở bộ mặc định), khác màu nền hệ thống của màn native | Trang dùng bảng màu chung với Android (docs/design.md của repo cross); không sửa ở app |
+| 2026-12-28 | I47 | iOS dùng chevron ở mọi màn của hai trang, không ✕ (user quyết) | App đẩy trang vào stack điều hướng nên nút đầu là quay lại |
