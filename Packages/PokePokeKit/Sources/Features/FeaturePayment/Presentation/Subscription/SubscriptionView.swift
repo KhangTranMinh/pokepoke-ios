@@ -17,6 +17,7 @@ public struct SubscriptionView: View {
             .task { await viewModel.start() }
             .task(id: viewModel.subscription) { await viewModel.followDeadline() }
             .onChange(of: viewModel.payments.finishedPlanPayments) { _, _ in Task { await viewModel.paymentFinished() } }
+            .onChange(of: viewModel.payments.purchaseFailure) { _, _ in Task { await viewModel.purchaseFailed() } }
             .onChange(of: scenePhase) { old, phase in
                 if phase == .active, old == .background { Task { await viewModel.load() } }
             }
@@ -25,7 +26,7 @@ public struct SubscriptionView: View {
 
     @ViewBuilder private var content: some View {
         let payments = viewModel.payments
-        let hasPayment = payments.processing?.isPlan == true || payments.result != nil
+        let hasPayment = payments.processing?.isPlan == true
         switch viewModel.phase {
         case .loading where !hasPayment:
             ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -35,14 +36,13 @@ public struct SubscriptionView: View {
             SubscriptionContent(
                 state: .init(
                     phase: viewModel.phase, subscription: viewModel.subscription, offers: viewModel.offers,
-                    benefits: viewModel.benefits, payment: .init(payments, forPlan: true), isWorking: viewModel.isWorking),
+                    benefits: viewModel.benefits, purchase: .init(payments, forPlan: true), isWorking: viewModel.isWorking),
                 actions: .init(
                     subscribe: { plan in Task { await viewModel.subscribe(plan) } },
                     cancel: { Task { await viewModel.cancel() } },
                     resume: { Task { await viewModel.resume() } },
                     changePlan: { plan in Task { await viewModel.changePlan(to: plan) } },
-                    payment: .init(
-                        payments, retryPurchase: { Task { await viewModel.retryPurchase() } }),
+                    followProcessing: { await payments.followProcessing() },
                     reload: { Task { await viewModel.load() } })
             )
             .refreshable { await viewModel.start() }

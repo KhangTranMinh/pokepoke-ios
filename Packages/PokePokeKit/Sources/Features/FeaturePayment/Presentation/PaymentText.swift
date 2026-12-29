@@ -60,3 +60,20 @@ func benefitValueText(_ value: Int, key: PlanBenefit.Key) -> String {
     default: key == .rewardDiscountPercent ? L10n.string("subscription_value_percent", countText(value)) : countText(value)
     }
 }
+
+/// Nội dung alert thành công; nil = chỉ có tiêu đề. Gói: tên gói; credit: số vừa cộng và số dư, thiếu gì bỏ câu đó.
+func paymentSuccessMessage(_ success: PaymentSuccess, language: String = L10n.language) -> String? {
+    let payment = success.payment
+    let count = { (value: Int) in value.formatted(.number.locale(Locale(identifier: language))) }
+    if payment.isPlan {
+        let column =
+            payment.productId == SubscriptionPlan.yearly
+            ? "subscription_column_yearly" : "subscription_column_monthly"
+        return L10n.string("payment_success_plan", language: language, [L10n.string(column, language: language)])
+    }
+    let sentences = [
+        success.credits.map { L10n.string("payment_success_added", language: language, [count($0)]) },
+        payment.creditBalance.map { L10n.string("payment_new_balance", language: language, [count($0)]) },
+    ].compactMap { $0 }
+    return sentences.isEmpty ? nil : sentences.joined(separator: " ")
+}

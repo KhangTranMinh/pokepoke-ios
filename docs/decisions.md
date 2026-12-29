@@ -248,3 +248,7 @@
 | 2026-12-28 | I49 | Sau 60 giây hỏi 3 giây một lần, dòng "đang xử lý" hỏi tiếp mỗi 10 giây bằng `.task` của chính nó | Chỉ hỏi khi dòng còn trên màn; 10 giây bằng nhịp tải lại tối thiểu của màn gói |
 | 2026-12-28 | I49 | Không còn khóa nút mua lúc đang hỏi thanh toán cũ; câu trả lời `succeeded` được nhận cả khi đã có lần bấm mua mới hơn | Bấm mua luôn được gửi; lần trả thành công không bị mất thông báo |
 | 2026-12-28 | I49 | `PendingPayment` chỉ còn `userId`, `paymentId`; bỏ `Payment.lastFailure` | Không còn chỗ dùng (app chưa phát hành, không chuyển dữ liệu) |
+| 2026-12-29 | I50 | Alert chờ bằng cách xét lại mỗi 0,3 giây (cờ của app + `PresentationProbe`), không nối từng `onDismiss` | Một chỗ cho mọi sheet / cover / dialog, kể cả cái thêm sau; `presentedViewController` còn tới khi đóng xong |
+| 2026-12-29 | I50 | Bản lưu thanh toán chỉ bỏ khi user bấm OK ở alert thành công | App bị tắt trước khi báo được thì lần sau vẫn báo |
+| 2026-12-29 | I50 | Nhiều lần thành công chưa đọc xếp hàng, báo lần lượt | Không mất lần nào khi kết quả cũ tới lúc đang mua cái mới |
+| 2026-12-29 | I50 | Câu gói dùng tên cột "Tháng" / "Năm" ("Bạn đang dùng gói Năm." / "You are now on the Yearly plan.") | Đúng mẫu đã chốt, không thêm chuỗi tên gói |

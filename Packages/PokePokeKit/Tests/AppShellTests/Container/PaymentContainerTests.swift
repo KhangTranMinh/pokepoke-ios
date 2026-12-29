@@ -14,6 +14,8 @@ private let pending = PendingPayment(userId: "u1", paymentId: "p1")
 private let succeeded = Payment(
     id: "p1", productId: "credit_100", amountVnd: 10000, status: .succeeded, creditBalance: 120)
 
+@MainActor private final class Flag { var isOn = false }
+
 @Suite("Container payments (api.md §19)")
 @MainActor struct ContainerPaymentTests {
     private func flags(_ topup: Bool) -> FakeFeatureFlagsRepository {
@@ -41,6 +43,34 @@ private let succeeded = Payment(
         #expect(repository.asked.first == "p1")
         #expect(container.credit.balance == 120)
         #expect(container.payments.pending == nil)
+    }
+
+    @Test("the success alert shows on any screen, and waits for every cover and sheet to be gone")
+    func successAlertGating() async throws {
+        let repository = FakePaymentRepository(pending: pending)
+        repository.enqueuePayment(.success(succeeded))
+        let covered = Flag()
+        let container = try makeContainer(
+            onboarded: true, loggedIn: true, featureFlags: flags(true), payments: repository,
+            isPresenting: { covered.isOn })
+        container.router.selectedTab = .home
+        await container.payments.refresh()
+
+        covered.isOn = true  // sheet đang đóng: UIKit còn báo đang trình bày
+        let waiting = Task { await container.paymentAlerts.present() }
+        try? await Task.sleep(for: .milliseconds(450))
+        #expect(container.paymentAlerts.current == nil)
+        covered.isOn = false
+        container.router.isLoginPresented = true
+        try? await Task.sleep(for: .milliseconds(450))
+        #expect(container.paymentAlerts.current == nil)
+        container.router.isLoginPresented = false
+        await waiting.value
+        #expect(container.paymentAlerts.current != nil)
+
+        await container.session.logout()
+        #expect(container.paymentAlerts.current == nil)
+        #expect(container.paymentAlerts.next == nil)
     }
 
     @Test("logout forgets the payment and leaves the Credit and history screens")
@@ -116,7 +146,7 @@ private let succeeded = Payment(
         container.router.push(.credit)
         await container.payments.pageClosed()
         #expect(container.router.mePath == [.credit])
-        #expect(container.payments.result?.status == .succeeded)
+        #expect(container.payments.result?.payment.status == .succeeded)
         #expect(container.credit.balance == 120)
     }
 

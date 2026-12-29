@@ -91,17 +91,10 @@ public final class SubscriptionViewModel {
     public func subscribe(_ planId: String) async {
         guard !isWorking else { return }
         await payments.purchase(productId: planId)
-        await reloadIfAlreadySubscribed()
     }
 
-    public func retryPurchase() async {
-        guard !isWorking else { return }
-        await payments.retryPurchase()
-        await reloadIfAlreadySubscribed()
-    }
-
-    /// `409 subscription_exists`: gói trên màn đã cũ.
-    private func reloadIfAlreadySubscribed() async {
+    /// Lần mua vừa lỗi. `409 subscription_exists`: gói trên màn đã cũ.
+    public func purchaseFailed() async {
         if payments.purchaseFailure?.canRetry == false { await load() }
     }
 

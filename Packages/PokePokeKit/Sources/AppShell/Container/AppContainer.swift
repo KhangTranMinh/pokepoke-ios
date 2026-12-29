@@ -38,6 +38,7 @@ public final class AppContainer {
     public let credit: CreditStore
     public let events: EventTracker
     public let payments: PaymentStore
+    let paymentAlerts: PaymentAlertPresenter
     public let appearance: AppearanceStore
     let appIcon: AppIconStore
     public let inAppMessage: InAppMessageStore
@@ -135,9 +136,19 @@ public final class AppContainer {
                 !update.isUpdateRequired && settings.onboardingCompleted && !router.isLoginPresented
                     && !router.isFeaturePausedPresented && !router.blocksInAppMessage
                     && payments.checkout == nil && payments.buyingProductId == nil && !isPresenting()
+                    // Alert thanh toán đang chờ đi trước: không chồng hai thứ.
+                    && payments.result == nil && payments.purchaseFailure == nil
             },
             now: inAppMessageNow, sleep: inAppMessageSleep)
         self.inAppMessage = inAppMessage
+        paymentAlerts = PaymentAlertPresenter(
+            payments: payments,
+            canPresent: {
+                !update.isUpdateRequired && settings.onboardingCompleted && !router.isLoginPresented
+                    && !router.isFeaturePausedPresented && payments.checkout == nil && payments.buyingProductId == nil
+                    && inAppMessage.presented == nil && !isPresenting()
+            },
+            canStay: { !update.isUpdateRequired })
         let messagePreference = MessagePreferenceStore(repository: repositories.inAppMessage)
         self.messagePreference = messagePreference
         lifecycle = AppLifecycle(
