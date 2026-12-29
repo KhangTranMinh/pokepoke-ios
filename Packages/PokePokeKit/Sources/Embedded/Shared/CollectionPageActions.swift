@@ -1,3 +1,4 @@
+import DesignSystem
 import Networking
 
 /// Việc trang bộ sưu tập nhờ app làm (`CollectionCallbacks`, pokepoke-crossplatform/docs/host-api.md).
@@ -14,7 +15,7 @@ public struct CollectionPageActions: Sendable {
     }
 }
 
-/// - themeId: giao diện đang hưởng (api.md §20); nil = mặc định.
+/// - theme: giao diện hệ đang hưởng (api.md §20); trang nhận màu từ nó.
 public typealias CollectionPageFactory =
-    @MainActor (_ client: HTTPClient, _ language: String, _ themeId: String?, _ actions: CollectionPageActions) ->
+    @MainActor (_ client: HTTPClient, _ language: String, _ theme: PokeTheme, _ actions: CollectionPageActions) ->
     EmbeddedPage

@@ -935,7 +935,7 @@ Test: `PaymentStoreTests`, `TopUpViewModelTests`, `CreditViewModelTests`, `Credi
 
 ## 12. Kho quà — trang CMP (I29)
 
-Trang của `pokepoke-crossplatform` (`cmp/`, hợp đồng `docs/host-api.md`); app chỉ dựng khung và cầu nối. `Route.rewards` (kho) và `.rewardsCart` (giỏ) trong tab Explore. Từ thư viện 0.5.0 (I48) giao diện theo [`pokepoke-crossplatform/docs/design.md`](https://github.com/KhangTranMinh/pokepoke-crossplatform/blob/main/docs/design.md).
+Trang của `pokepoke-crossplatform` (`cmp/`, hợp đồng `docs/host-api.md`); app chỉ dựng khung và cầu nối. `Route.rewards` (kho) và `.rewardsCart` (giỏ) trong tab Explore. Từ thư viện 0.6.0 (I51) giao diện theo [`pokepoke-crossplatform/docs/design.md`](https://github.com/KhangTranMinh/pokepoke-crossplatform/blob/main/docs/design.md).
 
 - **Khung**: push trong stack của tab (không `fullScreenCover`), ẩn thanh điều hướng và thanh tab, trang phủ cả safe area và tự chừa. Trang tự vẽ thanh trên (chevron ở mọi màn, vì app đẩy trang vào stack; không có ✕) và thanh dưới; app không thêm thanh hay nút đóng nào. Vuốt để quay lại bị tắt (sẽ gỡ cả trang từ màn trong, kể cả khi đơn đang gửi).
 - **Nhãn công nghệ** (I48): trang tự vẽ nhãn "CMP <version>" / "Flutter <version>" cho người test; app không vẽ gì. `showBadge` bật ở Dev / QA, tắt ở Prod (`App/CrossPlatform/PageBadge.swift`, `#if DEBUGTOOL`), áp dụng cho cả §15.
@@ -943,7 +943,7 @@ Trang của `pokepoke-crossplatform` (`cmp/`, hợp đồng `docs/host-api.md`);
 - **Callback**: `onClose` → gỡ route; `onOpenTopup` → push `.store` đè lên trang (Back về trang, trang tự tải lại), cờ `topup` tắt → ở lại và báo "tạm dừng"; `onCreditChanged` → `CreditStore`; `onScreenViewed` (`rewards`, `cart`) → `screen_viewed` (route không tự ghi).
 - **Đóng trang** → tải lại số dư (cờ `credit_balance` bật): đơn có thể đã gửi mà trang chưa kịp báo.
 - **App chặn**: `403 feature_disabled` / cờ tắt → Home + alert; mất phiên khi trang đang hiện → gỡ trang, mở sheet Login; bắt buộc cập nhật → cả cây view bị thay.
-- **Giao diện**: ngôn ngữ và sáng / tối lấy lúc mở trang, không đổi khi trang đang mở.
+- **Giao diện**: ngôn ngữ lấy lúc mở trang; màu do app đưa vào (mục 'Màu của hai trang cross'). Trang CMP nhận màu đúng một lần, nên đổi giao diện hệ hoặc sáng / tối khi đang mở là dựng lại trang ở màn vừa báo (`rewards` / `rewards/cart`), không ghi thêm `screen_viewed`. Đã gửi đơn đổi quà thì không dựng lại cho tới khi trang báo sang màn khác (đơn đang gửi, chưa rõ kết quả hay màn nhận thẻ không bị mất).
 - Test: `RewardsBridgeTests`, `RewardsPageTests` (`RewardsHostTests`), `RewardsContainerTests` (`AppShellTests`), `EmbeddedPageControllerTests` (`EmbeddedSharedTests`). Không có UI test (cần đăng nhập và API).
 
 ## 13. Avatar, khung, giao diện theo hệ — `FeatureAppearance` (I33)
@@ -953,7 +953,7 @@ Hợp đồng: api.md §20. Cờ `appearance`; tắt thì app như trước (kh�
 - **`AppearanceStore`** (`AppearanceDomain`): vẽ theo `effective`, không theo `selected`; lưu bản gần nhất kèm userId (mở app mất mạng vẫn vẽ đúng); đăng xuất / đổi user → mặc định ngay, câu trả lời tới muộn bị bỏ. Đọc lại khi: mở app, vào foreground, đổi user, cờ đổi, mở tab Me / màn này, màn gói tải lại hoặc đổi gói, thanh toán mua gói có kết quả.
 - **Tab Me** (đã đăng nhập): hàng tài khoản hiện avatar + khung (chưa chọn: chữ cái đầu); hàng "Avatar & giao diện" → `Route.appearance` (cần đăng nhập, cờ `appearance`; không có deeplink).
 - **Màn chọn**: avatar + tên; "Chọn avatar" (sheet: lưới Pokémon phân trang, tìm, "Dùng chữ cái đầu"); khung; giao diện; icon app (I34). Bấm là lưu ngay (`PUT` đủ bốn field, chỉ đổi một). Mục khóa ghi "Cần gói tháng / năm", bấm → màn gói (cờ `subscription` tắt thì không bấm được). Đã lưu mà hết gói: "Dùng lại khi có gói". `403 plan_required` → hộp thoại "Cần gói …" + "Xem gói". Id app không có: không liệt kê, vẽ mặc định, giữ nguyên khi lưu.
-- **Trang kho quà**: nhận `themeId` đang hưởng lúc mở trang (`HostConfig.themeId`).
+- **Màu của hai trang cross** (I51, `pokepoke-crossplatform/docs/host-api.md` mục "Màu"): app đưa 12 vai `0xRRGGBB` (`EmbeddedPalette`, một mapping cho cả hai trang), đổi ngay khi giao diện hệ hoặc sáng / tối đổi. `accent`, `onAccent`, `container` = bảng dưới; `gold` = `PokeColor.gold`; màu trung tính là của app iOS: `background` `systemGroupedBackground`, `surface` / `inset` = secondary / tertiary grouped, `text` = `onContainer` = `label`, `outline` = `opaqueSeparator`, `muted` `#636366` / `#AEAEB2` (`secondaryLabel` không đủ 4,5:1), `error` `#D70015` / `#FF6961`.
 
 ### Bảng màu (Android chép nguyên)
 
@@ -961,8 +961,8 @@ Hợp đồng: api.md §20. Cờ `appearance`; tắt thì app như trước (kh�
 
 | `themeId` | primary light / dark | onPrimary light / dark | primaryContainer light / dark |
 |---|---|---|---|
-| mặc định | `#B8401F` / `#FFB5A0` | `#FFFFFF` / `#5F1500` | `#FFDBD1` / `#8F2A0B` |
-| `fire` | `#B3421A` / `#FF9B73` | `#FFFFFF` / `#101216` | `#FFE3D7` / `#5C2109` |
+| mặc định | `#BE1E37` / `#FF8A80` | `#FFFFFF` / `#4A0808` | `#FFDADC` / `#7F1420` |
+| `fire` | `#B24700` / `#FFA552` | `#FFFFFF` / `#101216` | `#FFE4C7` / `#5A2C00` |
 | `water` | `#0B6B9E` / `#6CC7F5` | `#FFFFFF` / `#101216` | `#D3ECFA` / `#003A59` |
 | `grass` | `#2E7031` / `#86D489` | `#FFFFFF` / `#101216` | `#D6F0D6` / `#17421A` |
 | `electric` | `#7A5900` / `#F6C945` | `#FFFFFF` / `#101216` | `#FFEDB3` / `#473500` |
@@ -984,8 +984,8 @@ Test: `AppearanceStoreTests`, `AppearanceViewModelTests`, `AvatarPickerViewModel
 
 | Icon | nửa trên | nền light | nền dark |
 |---|---|---|---|
-| mặc định | `#7A2410` | `#B8401F` | `#5F1500` |
-| `fire` | `#B3421A` | `#FF9B73` | `#5C2109` |
+| mặc định | `#7A1020` | `#BE1E37` | `#4A0808` |
+| `fire` | `#B24700` | `#FFA552` | `#5A2C00` |
 | `water` | `#0B6B9E` | `#6CC7F5` | `#003A59` |
 | `electric` | `#7A5900` | `#F6C945` | `#473500` |
 | `dragon` | `#4B46A8` | `#B0ABFF` | `#2C2870` |
@@ -1008,12 +1008,12 @@ Hợp đồng: api.md §21.1–§21.3 (§21.4 push theo user chỉ Android). C�
 
 ## 15. Bộ sưu tập — trang Flutter (I30)
 
-Trang của `pokepoke-crossplatform` (`flutter/collection`, hợp đồng `docs/host-api.md` mục "Trang Flutter"; API api.md §18.4); app chỉ dựng khung và cầu nối. `Route.collection` trong tab Explore. Từ package 0.3.0 (I48) giao diện theo [`pokepoke-crossplatform/docs/design.md`](https://github.com/KhangTranMinh/pokepoke-crossplatform/blob/main/docs/design.md). Vào từ thẻ Explore (sau thẻ kho quà) hoặc deeplink `collection`; cờ `collection`, cần đăng nhập.
+Trang của `pokepoke-crossplatform` (`flutter/collection`, hợp đồng `docs/host-api.md` mục "Trang Flutter"; API api.md §18.4); app chỉ dựng khung và cầu nối. `Route.collection` trong tab Explore. Từ package 0.4.0 (I51) giao diện theo [`pokepoke-crossplatform/docs/design.md`](https://github.com/KhangTranMinh/pokepoke-crossplatform/blob/main/docs/design.md). Vào từ thẻ Explore (sau thẻ kho quà) hoặc deeplink `collection`; cờ `collection`, cần đăng nhập.
 
 - **Khung**: như §12 (push, ẩn thanh điều hướng và thanh tab, tắt vuốt để quay lại; nút đóng / quay lại là của trang).
 - **Cầu nối** (`CollectionBridge`): đúng một lời gọi `GET v1/me/rewards` qua `HTTPClient`, không query, không body; lời gọi khác → lỗi, không gửi gì. Trang không nhận token.
 - **Engine** (`CollectionPageViewController`): tạo khi màn hiện, hủy khi trang bị gỡ khỏi stack; không tạo lúc mở app. Trang không báo màn trong 10 giây → hủy engine, hiện màn lỗi (Thử lại / Đóng).
-- **Cấu hình**: ngôn ngữ và giao diện hệ (`themeId`) lấy lúc mở; sáng / tối đổi theo hệ thống cả khi đang mở.
+- **Cấu hình**: ngôn ngữ lấy lúc mở; màu (mục 'Màu của hai trang cross') và `darkTheme` đổi cả khi đang mở (`update(config:)`, không mở lại trang).
 - **Callback**: `onClose` → gỡ route; `onScreenViewed("collection")` → `screen_viewed` (route không tự ghi).
 - **App chặn**: `403 feature_disabled` / cờ tắt → Home + alert; mất phiên khi trang đang hiện → gỡ trang, mở sheet Login.
 - **Tin in-app**: được chen (trang chỉ đọc).

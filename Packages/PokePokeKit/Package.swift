@@ -190,13 +190,13 @@ let appTargets: [Target] = [
     // Trang CMP (I25): cầu nối IosHostApi qua HTTPClient. Target duy nhất dùng PokePokeRewards (Frameworks/README.md).
     .binaryTarget(name: "PokePokeRewards", path: "Frameworks/PokePokeRewards.xcframework"),
     // Phần chung của mọi trang nhúng, không link framework nào: AppShell dùng được.
-    target(.embedded, "EmbeddedShared", ["Networking"], folder: "Shared", swiftSettings: mainActor),
-    target(.embedded, "RewardsHost", ["Types", "Networking", "PokePokeRewards"]),
+    target(.embedded, "EmbeddedShared", ["Networking", "DesignSystem"], folder: "Shared", swiftSettings: mainActor),
+    target(.embedded, "RewardsHost", ["Types", "Networking", "DesignSystem", "EmbeddedShared", "PokePokeRewards"]),
     // Cầu nối CollectionHostApi và màn giữ engine (I30). Target duy nhất dùng PokePokeCollection.
     target(
         .embedded, "CollectionHost",
         [
-            "Types", "Networking", "DesignSystem", "Localization",
+            "Types", "Networking", "DesignSystem", "Localization", "EmbeddedShared",
             .product(name: "PokePokeCollection", package: "PokePokeCollection"),
         ], swiftSettings: mainActor),
     // Chỉ test target được phụ thuộc: không thuộc nhóm nào.

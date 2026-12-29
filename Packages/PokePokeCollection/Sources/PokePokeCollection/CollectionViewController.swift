@@ -75,12 +75,12 @@ public final class CollectionViewController: UIViewController {
         engine = nil
     }
 
-    // Nền trước khung hình đầu tiên, như PageColors.background.
+    // Nền trước khung hình đầu tiên: đúng màu nền của trang.
     private func applyBackground() {
-        let color =
-            bridge.config.darkTheme
-            ? UIColor(red: 0x0F / 255, green: 0x11 / 255, blue: 0x14 / 255, alpha: 1)
-            : UIColor(red: 0xF4 / 255, green: 0xF5 / 255, blue: 0xF7 / 255, alpha: 1)
+        let rgb = bridge.config.colors.background
+        let color = UIColor(
+            red: CGFloat((rgb >> 16) & 0xFF) / 255, green: CGFloat((rgb >> 8) & 0xFF) / 255,
+            blue: CGFloat(rgb & 0xFF) / 255, alpha: 1)
         view.backgroundColor = color
         page?.view.backgroundColor = color
     }
@@ -115,18 +115,6 @@ public struct CollectionPage: UIViewControllerRepresentable {
 
     public static func dismantleUIViewController(_ controller: CollectionViewController, coordinator: ()) {
         controller.close()
-    }
-}
-
-extension CollectionConfig {
-    var flutterValue: [String: Any] {
-        [
-            "language": language,
-            "darkTheme": darkTheme,
-            "themeId": themeId as Any? ?? NSNull(),
-            "startPath": startPath,
-            "showBadge": showBadge,
-        ]
     }
 }
 

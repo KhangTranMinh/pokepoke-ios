@@ -47,8 +47,8 @@ struct Variant {
 }
 
 let variants = [
-    Variant(suffix: "", top: 0x7A2410, fill: 0xB8401F, darkFill: 0x5F1500),
-    Variant(suffix: "-Fire", top: 0xB3421A, fill: 0xFF9B73, darkFill: 0x5C2109),
+    Variant(suffix: "", top: 0x7A1020, fill: 0xBE1E37, darkFill: 0x4A0808),
+    Variant(suffix: "-Fire", top: 0xB24700, fill: 0xFFA552, darkFill: 0x5A2C00),
     Variant(suffix: "-Water", top: 0x0B6B9E, fill: 0x6CC7F5, darkFill: 0x003A59),
     Variant(suffix: "-Electric", top: 0x7A5900, fill: 0xF6C945, darkFill: 0x473500),
     Variant(suffix: "-Dragon", top: 0x4B46A8, fill: 0xB0ABFF, darkFill: 0x2C2870),

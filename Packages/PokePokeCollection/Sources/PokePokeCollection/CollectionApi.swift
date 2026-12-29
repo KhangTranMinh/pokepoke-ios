@@ -27,19 +27,18 @@ public struct CollectionConfig: Sendable, Equatable {
     /// "en" | "vi"
     public var language: String
     public var darkTheme: Bool
-    /// api.md §20
-    public var themeId: String?
+    public var colors: CollectionColors
     public var startPath: String
     /// Vẽ nhãn công nghệ cho người test; app chính tắt ở prod.
     public var showBadge: Bool
 
     public init(
-        language: String, darkTheme: Bool, themeId: String?, startPath: String = "collection",
+        language: String, darkTheme: Bool, colors: CollectionColors, startPath: String = "collection",
         showBadge: Bool = false
     ) {
         self.language = language
         self.darkTheme = darkTheme
-        self.themeId = themeId
+        self.colors = colors
         self.startPath = startPath
         self.showBadge = showBadge
     }

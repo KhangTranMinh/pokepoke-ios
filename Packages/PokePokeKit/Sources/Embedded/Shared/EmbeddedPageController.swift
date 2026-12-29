@@ -1,3 +1,4 @@
+import DesignSystem
 import UIKit
 
 public final class EmbeddedPageController: UIViewController {
@@ -40,6 +41,10 @@ public final class EmbeddedPageController: UIViewController {
         super.viewWillDisappear(animated)
         for gesture in disabledGestures { gesture.isEnabled = true }
         disabledGestures = []
+    }
+
+    func apply(theme: PokeTheme) {
+        if !isClosed { page.apply(theme) }
     }
 
     func close() {

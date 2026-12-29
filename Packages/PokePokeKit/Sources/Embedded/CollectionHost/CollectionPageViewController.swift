@@ -1,3 +1,5 @@
+import DesignSystem
+import EmbeddedShared
 import Networking
 import PokePokeCollection
 import SwiftUI
@@ -6,7 +8,7 @@ import UIKit
 /// Trang bộ sưu tập (Flutter). Engine tạo khi màn hiện, huỷ khi nơi mở gọi `close()`.
 ///
 /// Thư viện không báo engine có chạy được không: trang không báo màn của nó trong `startTimeout` thì coi là hỏng.
-/// Sáng / tối đổi theo hệ thống khi đang mở; ngôn ngữ và giao diện hệ lấy lúc mở.
+/// Màu (sáng / tối, giao diện hệ) đổi ngay khi đang mở; ngôn ngữ lấy lúc mở.
 public final class CollectionPageViewController: UIViewController {
     typealias MakeEngine =
         @MainActor (
@@ -15,7 +17,7 @@ public final class CollectionPageViewController: UIViewController {
         ) -> any CollectionEngineController
 
     private let language: String
-    private let themeId: String?
+    private var theme: PokeTheme
     private let showBadge: Bool
     private let onClose: @MainActor () -> Void
     private let onScreenViewed: @MainActor (String) -> Void
@@ -29,13 +31,13 @@ public final class CollectionPageViewController: UIViewController {
     private var isClosed = false
 
     public convenience init(
-        client: HTTPClient, language: String, themeId: String?, showBadge: Bool,
+        client: HTTPClient, language: String, theme: PokeTheme, showBadge: Bool,
         onClose: @escaping @MainActor () -> Void,
         onScreenViewed: @escaping @MainActor (String) -> Void
     ) {
         let api = CollectionBridge(client: client)
         self.init(
-            language: language, themeId: themeId, showBadge: showBadge, onClose: onClose,
+            language: language, theme: theme, showBadge: showBadge, onClose: onClose,
             onScreenViewed: onScreenViewed,
             makeEngine: {
                 CollectionViewController(hostApi: api, config: $0, onClose: $1, onScreenViewed: $2)
@@ -43,7 +45,7 @@ public final class CollectionPageViewController: UIViewController {
     }
 
     init(
-        language: String, themeId: String?, showBadge: Bool, onClose: @escaping @MainActor () -> Void,
+        language: String, theme: PokeTheme, showBadge: Bool, onClose: @escaping @MainActor () -> Void,
         onScreenViewed: @escaping @MainActor (String) -> Void, startTimeout: Duration = .seconds(10),
         sleep: @escaping @Sendable (Duration) async throws -> Void = {
             try await Task.sleep(for: $0, clock: .suspending)  // app ngủ thì không tính giờ
@@ -51,7 +53,7 @@ public final class CollectionPageViewController: UIViewController {
         makeEngine: @escaping MakeEngine
     ) {
         self.language = language
-        self.themeId = themeId
+        self.theme = theme
         self.showBadge = showBadge
         self.onClose = onClose
         self.onScreenViewed = onScreenViewed
@@ -66,9 +68,9 @@ public final class CollectionPageViewController: UIViewController {
 
     public override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        paint()
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (page: CollectionPageViewController, _) in
-            page.engine?.update(config: page.config)
+            page.recolour()
         }
     }
 
@@ -84,11 +86,30 @@ public final class CollectionPageViewController: UIViewController {
         stopEngine()
     }
 
+    /// Giao diện hệ đang hưởng vừa đổi.
+    public func apply(theme: PokeTheme) {
+        guard theme != self.theme else { return }
+        self.theme = theme
+        recolour()
+    }
+
+    private var palette: EmbeddedPalette {
+        EmbeddedPalette(theme: theme, isDark: traitCollection.userInterfaceStyle == .dark)
+    }
+
     private var config: CollectionConfig {
         CollectionConfig(
-            language: language, darkTheme: traitCollection.userInterfaceStyle == .dark, themeId: themeId,
-            showBadge: showBadge)
+            language: language, darkTheme: traitCollection.userInterfaceStyle == .dark,
+            colors: CollectionColors(palette), showBadge: showBadge)
     }
+
+    private func recolour() {
+        paint()
+        engine?.update(config: config)
+    }
+
+    /// Nền sau trang (thấy lúc engine chưa vẽ) cùng màu nền trang.
+    private func paint() { view.backgroundColor = UIColor(hex: UInt32(palette.background)) }
 
     private func start() {
         guard !isClosed else { return }

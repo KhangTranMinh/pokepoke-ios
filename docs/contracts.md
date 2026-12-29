@@ -488,12 +488,12 @@ public let pokemonGridColumns = [GridItem(.adaptive(minimum: 150), spacing: 12)]
 
 ### 3.2. Màu — `DesignSystem/Theme/PokeColor.swift` (đặc tả, I03)
 
-`public enum PokeColor` với `static let <role>: Color`, mỗi màu tạo bằng `Color(UIColor { $0.userInterfaceStyle == .dark ? dark : light })` từ hex (viết helper `UIColor(hex: 0xB8401F)`). **Bắt buộc:** hàm tạo màu động là `nonisolated` và closure ghi `@Sendable` (`private nonisolated static func adaptive(light:dark:)`, `UIColor { @Sendable trait in … }`) — DesignSystem có default isolation MainActor, closure mặc định thành `@MainActor` nhưng UIKit gọi nó ở render thread → crash `_dispatch_assert_queue_fail` (đã gặp ở I06a):
+`public enum PokeColor` với `static let <role>: Color`, mỗi màu tạo bằng `Color(UIColor { $0.userInterfaceStyle == .dark ? dark : light })` từ hex (viết helper `UIColor(hex: 0xBE1E37)`). **Bắt buộc:** hàm tạo màu động là `nonisolated` và closure ghi `@Sendable` (`private nonisolated static func adaptive(light:dark:)`, `UIColor { @Sendable trait in … }`) — DesignSystem có default isolation MainActor, closure mặc định thành `@MainActor` nhưng UIKit gọi nó ở render thread → crash `_dispatch_assert_queue_fail` (đã gặp ở I06a):
 
 | Role | Light | Dark |
 |---|---|---|
-| primary | `#B8401F` | `#FFB5A0` |
-| primaryContainer | `#FFDBD1` | `#8F2A0B` |
+| primary | `#BE1E37` | `#FF8A80` |
+| primaryContainer | `#FFDADC` | `#7F1420` |
 | secondary | `#3D5A80` | `#A9C7F0` |
 | tertiaryContainer | `#FFDEA6` | `#5C4200` |
 | surfaceContainer | `#FCEAE5` | `#271D1B` |
@@ -2914,6 +2914,8 @@ I44 thêm: `Route.creditHistory` (cần đăng nhập, cờ `credit_balance`; `s
 I32 thêm: `PaymentCatalog.plans` / `.benefits` (`SubscriptionPlan`, `PlanBenefit`); `PaymentRepository.subscription()`, `cancelSubscription()`, `resumeSubscription()`, `changePlan(to:)` trả `Subscription?`; mua gói qua `PaymentStore.purchase(productId:)` (`409 subscription_exists` đến ở `purchaseFailure`, `canRetry == false`, `dismissFailure()`); `Route.subscription` (cờ `subscription`, deeplink `store/subscription`), `ScreenName.subscription`; `AppContainer.makeSubscriptionViewModel()`.
 
 I33 thêm: feature `Appearance` (`AppearanceDomain`: `Appearance`, `AppearanceSelection`, `AppearanceOption`, `AppearanceUpdateOutcome`, `AppearanceRepository`, `AppearanceStore`; `AppearanceData`; `FeatureAppearance`); `Route.appearance`, `ScreenName.appearance`; `DesignSystem`: `PokeTheme` + `\.pokeTheme` (thay `PokeColor.primary` / `onPrimary` / `primaryContainer`), `AvatarFrame`, `AvatarView`; `PaymentStore.onPlanPayment`; `SubscriptionViewModel(planChanged:)`; `RewardsPageFactory` thêm `themeId`.
+
+I51: `RewardsPageFactory` / `CollectionPageFactory` nhận `PokeTheme` thay `themeId`; `EmbeddedPage` thêm `apply(PokeTheme)` (`EmbeddedPageView` gọi từ `\.pokeTheme`); `EmbeddedShared` phụ thuộc thêm `DesignSystem` và có `EmbeddedPalette(theme:isDark:)` (12 vai màu `Int32`); `RewardsHost` phụ thuộc thêm `DesignSystem`, `EmbeddedShared`; `CollectionHost` thêm `EmbeddedShared`.
 
 I34 thêm: `AppearanceDomain`: `AppIcon`, `AppIconSwitcher`, `AppIconStore`, `AppearanceStore.confirmed` / `onChange`; `AppShell/System/LiveAppIconSwitcher`; `AppContainer(iconSwitcher:)`.
 

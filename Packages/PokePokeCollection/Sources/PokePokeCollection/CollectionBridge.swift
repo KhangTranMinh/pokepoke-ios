@@ -1,6 +1,6 @@
 import Foundation
 
-let collectionChannelName = "com.khangtm.pokepoke/collection/v1"
+let collectionChannelName = "com.khangtm.pokepoke/collection/v2"
 
 /// Câu trả lời cho một lời gọi của trang, chưa dính kiểu của Flutter để test được.
 enum CollectionReply: Equatable {
@@ -81,5 +81,17 @@ final class CollectionBridge {
             self?.tasks[id] = nil
             reply(answer)
         }
+    }
+}
+
+extension CollectionConfig {
+    var flutterValue: [String: Any] {
+        [
+            "language": language,
+            "darkTheme": darkTheme,
+            "colors": colors.flutterValue,
+            "startPath": startPath,
+            "showBadge": showBadge,
+        ]
     }
 }
