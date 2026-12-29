@@ -37,9 +37,9 @@ public final class TopUpViewModel {
 
     /// Cờ `topup` che danh sách gói.
     public var showsPacks: Bool { featureFlags.isEnabled(.topup) }
-    /// Cả phần nạp: có gói để bán, hoặc đang xử lý một lần nạp / có kết quả hay lỗi chưa đóng.
+    /// Cả phần nạp: có gói để bán, hoặc đang xử lý một lần nạp.
     public var isShown: Bool {
-        showsPacks || payments.processing?.isPlan == false || payments.result != nil || payments.purchaseFailure != nil
+        showsPacks || payments.processing?.isPlan == false
     }
 
     /// Mở trang, kéo làm mới: giao dịch đang chờ và danh sách gói.
@@ -65,5 +65,5 @@ public final class TopUpViewModel {
         }
     }
 
-    public func purchase(_ pack: CreditPack) async { await payments.purchase(productId: pack.id) }
+    public func purchase(_ pack: CreditPack) async { await payments.purchase(productId: pack.id, credits: pack.credits) }
 }

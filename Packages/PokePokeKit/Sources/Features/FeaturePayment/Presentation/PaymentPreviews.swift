@@ -29,19 +29,10 @@ private func topUp(_ state: TopUpContent.State) -> some View {
 
 #Preview("Top up") { topUp(.init(packs: previewPacks)) }
 #Preview("Top up processing dark") {
-    topUp(.init(packs: previewPacks, payment: .init(isProcessing: true, canPurchase: false)))
+    topUp(.init(packs: previewPacks, purchase: .init(isProcessing: true, canPurchase: false)))
         .preferredColorScheme(.dark)
 }
-#Preview("Top up succeeded large text") {
-    topUp(
-        .init(
-            packs: previewPacks,
-            payment: .init(
-                result: Payment(
-                    id: "p1", productId: "credit_300", amountVnd: 25000, status: .succeeded, creditBalance: 320)))
-    )
-    .dynamicTypeSize(.accessibility3)
-}
+#Preview("Top up large text") { topUp(.init(packs: previewPacks)).dynamicTypeSize(.accessibility3) }
 #Preview("Transactions") {
     TransactionList(items: previewTransactions, nextCursor: nil, loadMoreError: nil, loadMore: {}, retry: {})
 }

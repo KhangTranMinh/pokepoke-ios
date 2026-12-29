@@ -61,6 +61,8 @@ public struct RootView: View {
                 .tint(theme.primary)
             }
         }
+        // Thanh toán thành công / lỗi mua: alert trên mọi màn, chờ sheet đóng hẳn (PaymentAlertPresenter).
+        .paymentAlerts(container.paymentAlerts)
         // Giao diện theo hệ (api.md §20): đổi là vẽ lại ngay, kể cả sheet / cover.
         .environment(\.pokeTheme, theme)
         // Một nơi duy nhất ghi screen_viewed: route trên cùng của tab đang chọn (kèm onboarding, sheet Login).

@@ -8,13 +8,14 @@ struct TopUpContent: View {
     struct State {
         var packs: [CreditPack] = []
         var phase: TopUpViewModel.Phase = .loaded
-        var payment = PaymentSectionsState()
+        var purchase = PurchaseState()
         var showsPacks = true
     }
 
     struct Actions {
         var purchase: (CreditPack) -> Void = { _ in }
-        var payment = PaymentSectionsActions()
+        /// Chạy chừng nào dòng "đang xử lý" còn hiện.
+        var followProcessing: @MainActor () async -> Void = {}
         var reload: () -> Void = {}
     }
 
@@ -24,7 +25,7 @@ struct TopUpContent: View {
     @Environment(\.pokeTheme) private var theme
 
     var body: some View {
-        PaymentSections(state: state.payment, actions: actions.payment)
+        if state.purchase.isProcessing { ProcessingSection(follow: actions.followProcessing) }
         if state.showsPacks {
             Section(L10n.string("credit_topup_section")) { packRows }
         }
@@ -47,7 +48,7 @@ struct TopUpContent: View {
                     packLabel(pack).contentShape(Rectangle())
                 }
                 .foregroundStyle(.primary)
-                .disabled(!state.payment.canPurchase)
+                .disabled(!state.purchase.canPurchase)
                 .accessibilityIdentifier("payment_pack_\(pack.id)")
             }
         }
@@ -66,7 +67,7 @@ struct TopUpContent: View {
             }
             .font(.headline)
             if !typeSize.isAccessibilitySize { Spacer() }
-            if state.payment.buyingProductId == pack.id {
+            if state.purchase.buyingProductId == pack.id {
                 ProgressView()
             } else {
                 Text(verbatim: priceText(pack.priceVnd)).monospacedDigit().foregroundStyle(theme.primary)

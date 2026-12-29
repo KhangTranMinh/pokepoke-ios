@@ -3390,13 +3390,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "New balance: %@ credits"
+            "value": "New balance: %@."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Số dư mới: %@ credit"
+            "value": "Số dư mới: %@."
           }
         }
       }
@@ -3499,6 +3499,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mô phỏng · đừng nhập thẻ thật"
+          }
+        }
+      }
+    },
+    "payment_success_added": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ credits added."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã cộng %@ credit."
+          }
+        }
+      }
+    },
+    "payment_success_plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You are now on the %@ plan."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn đang dùng gói %@."
           }
         }
       }

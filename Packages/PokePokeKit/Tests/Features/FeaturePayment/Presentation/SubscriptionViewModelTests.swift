@@ -193,27 +193,28 @@ private func payment(_ status: PaymentStatus) -> Payment {
     }
 
     @Test("subscription_exists has its own failure, cannot be retried and reloads the plan")
-    func alreadySubscribed() async {
+    func alreadySubscribed() async throws {
         let test = Setup()
         test.repository.enqueueSubscription(.success(nil))
         test.repository.enqueueSubscription(.success(subscription(.active)))
         test.repository.enqueueCheckout(.failure(.server(status: 409, code: "subscription_exists")))
         await test.viewModel.load()
         await test.viewModel.subscribe("monthly")
+        await test.viewModel.purchaseFailed()
         #expect(test.payments.purchaseFailure?.canRetry == false)
         #expect(test.viewModel.subscription?.status == .active)
-        await test.viewModel.retryPurchase()
+        await test.payments.retryPurchase(try #require(test.payments.purchaseFailure))
         #expect(test.repository.created.count == 1)
         test.payments.dismissFailure()
         #expect(test.payments.purchaseFailure == nil)
     }
 
     @Test("retrying a lost request reuses the requestId")
-    func retry() async {
+    func retry() async throws {
         let test = Setup()
         test.repository.enqueueCheckout(.failure(.noConnection))
         await test.viewModel.subscribe("yearly")
-        await test.viewModel.retryPurchase()
+        await test.payments.retryPurchase(try #require(test.payments.purchaseFailure))
         #expect(test.repository.created.count == 2)
         #expect(test.repository.created[0] == test.repository.created[1])
     }

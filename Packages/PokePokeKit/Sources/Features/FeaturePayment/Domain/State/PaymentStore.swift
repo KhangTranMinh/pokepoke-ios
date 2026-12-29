@@ -17,8 +17,9 @@ public final class PaymentStore {
     public private(set) var pending: PendingPayment?
     /// Trả lời gần nhất của server cho `pending`; nil = chưa biết.
     public private(set) var latest: Payment?
-    /// Thanh toán vừa thành công; hủy, hết hạn hay bỏ dở thì không báo gì.
-    public private(set) var result: Payment?
+    /// Lần thành công chờ báo lâu nhất; `dismissResult()` khi user đã đọc. Hủy, hết hạn hay bỏ dở thì không báo.
+    public var result: PaymentSuccess? { successes.first }
+    private var successes: [PaymentSuccess] = []
     /// RootView bind `.sheet(item:)`; đóng sheet → gọi `pageClosed()`.
     public var checkout: CheckoutPage?
     public private(set) var buyingProductId: String?
@@ -49,7 +50,7 @@ public final class PaymentStore {
     @ObservationIgnored private var polling: Task<Void, Never>?
     /// Vòng 3 giây đã hết 60 giây mà vẫn `processing`.
     @ObservationIgnored private var fastPollingEnded = false
-    @ObservationIgnored private var succeededId: String?
+    @ObservationIgnored private var succeededIds: Set<String> = []
     private let log = Logger(subsystem: "pokepoke", category: "Payment")
 
     public init(
@@ -71,7 +72,7 @@ public final class PaymentStore {
         revision += 1
         polling?.cancel()
         latest = nil
-        result = nil
+        successes = []
         checkout = nil
         buyingProductId = nil
         purchaseFailure = nil
@@ -93,32 +94,38 @@ public final class PaymentStore {
 
     // MARK: - Mua
 
-    /// Một lần bấm mua = một `requestId`.
-    public func purchase(productId: String) async {
+    /// Một lần bấm mua = một `requestId`. `credits`: số credit của gói bấm mua.
+    public func purchase(productId: String, credits: Int? = nil) async {
         guard canPurchase else { return }
-        await create(productId: productId, requestId: makeRequestId())
+        await create(productId: productId, requestId: makeRequestId(), credits: credits)
     }
 
-    /// Thử lại cùng lần bấm: cùng `requestId` nên server không tạo giao dịch thứ hai.
-    public func retryPurchase() async {
-        guard canPurchase, let failure = purchaseFailure, failure.canRetry else { return }
-        await create(productId: failure.productId, requestId: failure.requestId)
+    /// Thử lại cùng lần bấm: cùng `requestId` nên server không tạo giao dịch thứ hai. Nhận `failure` làm tham số
+    /// vì alert đóng có thể đã xóa `purchaseFailure` trước khi nút chạy.
+    public func retryPurchase(_ failure: PurchaseFailure) async {
+        guard canPurchase, failure.canRetry else { return }
+        await create(productId: failure.productId, requestId: failure.requestId, credits: failure.credits)
     }
 
-    private func create(productId: String, requestId: String) async {
+    private func create(productId: String, requestId: String, credits: Int?) async {
         guard let userId else { return }
         buyingProductId = productId  // đặt trước await: bấm hai lần chỉ gửi một
         purchaseFailure = nil
-        result = nil
         let generation = userGeneration
         let ticket = credit.ticket()
         do throws(AppError) {
             let created = try await repository.createPayment(requestId: requestId, productId: productId)
             guard generation == userGeneration else { return }
             buyingProductId = nil
-            guard !created.payment.status.isFinal else { return finish(created.payment, ticket: ticket) }
+            // Server có thể trả thanh toán đang xử lý của sản phẩm khác: số credit vừa bấm không phải của nó.
+            let paidCredits =
+                created.payment.productId == productId
+                ? credits : (pending?.paymentId == created.payment.id ? pending?.credits : nil)
+            guard !created.payment.status.isFinal else {
+                return finish(created.payment, credits: paidCredits, ticket: ticket)
+            }
             revision += 1  // câu trả lời đang bay của giao dịch trước không còn dùng
-            let next = PendingPayment(userId: userId, paymentId: created.payment.id)
+            let next = PendingPayment(userId: userId, paymentId: created.payment.id, credits: paidCredits)
             pending = next
             repository.savePendingPayment(next)  // lưu trước khi mở trang: app bị tắt vẫn hỏi lại được
             latest = created.payment
@@ -130,7 +137,9 @@ public final class PaymentStore {
             switch error {
             // Cờ vừa tắt: HTTPClient đã báo FeatureFlagsStore, app tự rời màn và hiện "Tính năng tạm dừng".
             case .cancelled, .server(status: 403, code: "feature_disabled"): break
-            default: purchaseFailure = PurchaseFailure(requestId: requestId, productId: productId, error: error)
+            default:
+                purchaseFailure = PurchaseFailure(
+                    requestId: requestId, productId: productId, error: error, credits: credits)
             }
         }
     }
@@ -140,7 +149,12 @@ public final class PaymentStore {
         planId = subscription.flatMap { $0.status == .expired ? nil : $0.planId }
     }
 
-    public func dismissResult() { result = nil }
+    /// User đã đọc: giờ mới bỏ bản lưu (app bị tắt trước đó thì lần sau hỏi lại và báo lại).
+    public func dismissResult() {
+        guard !successes.isEmpty else { return }
+        let told = successes.removeFirst()
+        if repository.savedPendingPayment()?.paymentId == told.payment.id { repository.clearPendingPayment() }
+    }
 
     public func dismissFailure() { purchaseFailure = nil }
 
@@ -178,7 +192,11 @@ public final class PaymentStore {
             let payment = try await repository.payment(id: asked.paymentId)
             // `succeeded` là kết quả cuối: nhận cả khi đã có lần hỏi / lần bấm mới hơn, để không mất thông báo.
             guard generation == userGeneration, current == revision || payment.status == .succeeded else { return }
-            if payment.status.isFinal { finish(payment, ticket: ticket) } else { latest = payment }
+            if payment.status.isFinal {
+                finish(payment, credits: asked.credits, ticket: ticket)
+            } else {
+                latest = payment
+            }
         } catch {
             guard current == revision else { return }
             switch error {
@@ -190,16 +208,17 @@ public final class PaymentStore {
         }
     }
 
-    private func finish(_ payment: Payment, ticket: CreditStore.Ticket) {
-        if payment.status == .succeeded, payment.id == succeededId { return }
-        if pending?.paymentId == payment.id { forget() }
+    private func finish(_ payment: Payment, credits: Int?, ticket: CreditStore.Ticket) {
+        let succeeded = payment.status == .succeeded
+        if succeeded, succeededIds.contains(payment.id) { return }
+        if pending?.paymentId == payment.id { forget(keepingSaved: succeeded) }
         if payment.isPlan {
             finishedPlanPayments += 1
             onPlanPayment?()
         }
-        guard payment.status == .succeeded else { return }
-        succeededId = payment.id
-        result = payment
+        guard succeeded else { return }
+        succeededIds.insert(payment.id)
+        successes.append(PaymentSuccess(payment: payment, credits: credits))
         if let balance = payment.creditBalance {
             credit.update(balance: balance, ticket: ticket)
         } else {
@@ -207,11 +226,11 @@ public final class PaymentStore {
         }
     }
 
-    private func forget() {
+    private func forget(keepingSaved: Bool = false) {
         pending = nil
         latest = nil
         checkout = nil
-        repository.clearPendingPayment()
+        if !keepingSaved { repository.clearPendingPayment() }
         polling?.cancel()
     }
 

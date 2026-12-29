@@ -10,7 +10,7 @@ struct SubscriptionContent: View {
         var subscription: Subscription?
         var offers: [PlanOffer] = []
         var benefits: [PlanBenefit] = []
-        var payment = PaymentSectionsState()
+        var purchase = PurchaseState()
         var isWorking = false
     }
 
@@ -19,7 +19,8 @@ struct SubscriptionContent: View {
         var cancel: () -> Void = {}
         var resume: () -> Void = {}
         var changePlan: (String) -> Void = { _ in }
-        var payment = PaymentSectionsActions()
+        /// Chạy chừng nào dòng "đang xử lý" còn hiện.
+        var followProcessing: @MainActor () async -> Void = {}
         var reload: () -> Void = {}
     }
 
@@ -28,7 +29,7 @@ struct SubscriptionContent: View {
 
     var body: some View {
         List {
-            PaymentSections(state: state.payment, actions: actions.payment)
+            if state.purchase.isProcessing { ProcessingSection(follow: actions.followProcessing) }
             switch state.phase {
             case .loading:
                 Section { ProgressView().frame(maxWidth: .infinity) }
@@ -57,9 +58,9 @@ struct SubscriptionContent: View {
         } else {
             PlanComparison(
                 offers: state.offers, benefits: state.benefits.filter(\.isAvailableOnIOS),
-                subscription: state.subscription, buyingProductId: state.payment.buyingProductId,
+                subscription: state.subscription, buyingProductId: state.purchase.buyingProductId,
                 isDisabled: {
-                    state.isWorking || ($0.action != .changeAtPeriodEnd && !state.payment.canPurchase)
+                    state.isWorking || ($0.action != .changeAtPeriodEnd && !state.purchase.canPurchase)
                 },
                 choose: { offer in
                     if offer.action == .changeAtPeriodEnd {

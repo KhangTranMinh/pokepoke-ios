@@ -111,7 +111,7 @@ private nonisolated final class RequestIds: Sendable {
     }
 
     @Test("retry after a network error reuses the requestId; a new press does not")
-    func retry() async {
+    func retry() async throws {
         let test = Setup()
         test.repository.enqueueCheckout(.failure(.noConnection))
         test.repository.enqueueCheckout(.failure(.noConnection))
@@ -119,9 +119,11 @@ private nonisolated final class RequestIds: Sendable {
         await test.store.purchase(productId: "credit_300")
         #expect(test.store.purchaseFailure?.error == .noConnection)
         #expect(test.store.checkout == nil)
-        await test.store.retryPurchase()
+        let failure = try #require(test.store.purchaseFailure)
+        test.store.dismissFailure()  // alert đóng có thể xóa trước khi nút "Thử lại" chạy
+        await test.store.retryPurchase(failure)
         #expect(test.store.purchaseFailure != nil)
-        await test.store.retryPurchase()
+        await test.store.retryPurchase(try #require(test.store.purchaseFailure))
         #expect(test.repository.created.map(\.requestId) == ["req-1", "req-1", "req-1"])
         #expect(test.store.purchaseFailure == nil)
         #expect(test.store.checkout != nil)
@@ -138,8 +140,9 @@ private nonisolated final class RequestIds: Sendable {
             .success(PaymentCheckout(payment: payment(.succeeded, balance: 320), url: pageURL)))
         await test.store.purchase(productId: "credit_300")
         #expect(test.store.checkout == nil)
-        #expect(test.store.result?.status == .succeeded)
+        #expect(test.store.result?.payment.status == .succeeded)
         #expect(test.credit.balance == 320)
+        test.store.dismissResult()
         #expect(test.repository.savedPendingPayment() == nil)
     }
 
@@ -216,8 +219,10 @@ private nonisolated final class RequestIds: Sendable {
         await test.store.purchase(productId: "credit_300")
         await gate.open()
         await checking.value
-        #expect(test.store.result?.id == "p1")
+        #expect(test.store.result?.payment.id == "p1")
         #expect(test.repository.savedPendingPayment() == PendingPayment(userId: "u1", paymentId: "p2"))
+        test.store.dismissResult()  // đã đọc kết quả cũ: bản lưu của thanh toán mới còn nguyên
+        #expect(test.repository.savedPendingPayment() != nil)
     }
 
     @Test("polls every 3 seconds; pending is not final; a result closes the page and sets the balance")
@@ -235,7 +240,7 @@ private nonisolated final class RequestIds: Sendable {
         await test.poll()
         #expect(test.store.checkout == nil)
         #expect(test.store.pending == nil)
-        #expect(test.store.result?.status == .succeeded)
+        #expect(test.store.result?.payment.status == .succeeded)
         #expect(test.credit.balance == 320)
         #expect(test.creditRepository.saved == 320)
         #expect(test.sleeper.durations.allSatisfy { $0 == .seconds(3) })
@@ -254,7 +259,7 @@ private nonisolated final class RequestIds: Sendable {
         #expect(test.store.result == nil)
         #expect(test.store.checkout != nil)
         await test.poll()
-        #expect(test.store.result?.status == .succeeded)
+        #expect(test.store.result?.payment.status == .succeeded)
     }
 
     @Test("processing: 3 seconds for 60 seconds, then slowly while the line is on screen, until it ends")
@@ -309,7 +314,7 @@ private nonisolated final class RequestIds: Sendable {
         await test.closePage()
         await gate.open()
         try? await Task.sleep(for: .milliseconds(20))
-        #expect(test.store.result?.status == .succeeded)
+        #expect(test.store.result?.payment.status == .succeeded)
         #expect(test.store.processing == nil)
         #expect(test.store.pending == nil)
     }
@@ -321,8 +326,74 @@ private nonisolated final class RequestIds: Sendable {
         test.repository.enqueuePayment(.success(payment(.succeeded, balance: 320)))
         await test.store.refresh()
         #expect(test.repository.asked == ["p1"])
-        #expect(test.store.result?.status == .succeeded)
+        #expect(test.store.result?.payment.status == .succeeded)
         #expect(test.credit.balance == 320)
+    }
+
+    @Test("the credits of the pack bought are kept with the pending payment, through a restart")
+    func credits() async {
+        let test = Setup()
+        test.repository.enqueueCheckout(.success(checkout()))
+        await test.store.purchase(productId: "credit_300", credits: 300)
+        let kept = PendingPayment(userId: "u1", paymentId: "p1", credits: 300)
+        #expect(test.repository.savedPendingPayment() == kept)
+
+        let restarted = Setup(pending: kept)
+        restarted.repository.enqueuePayment(.success(payment(.succeeded, balance: 420)))
+        await restarted.store.refresh()
+        #expect(restarted.store.result?.credits == 300)
+        #expect(restarted.store.result?.payment.creditBalance == 420)
+    }
+
+    @Test("a payment of another product answered to a press does not take that pack's credits")
+    func creditsOfAnother() async {
+        let test = Setup()
+        test.repository.enqueueCheckout(
+            .success(PaymentCheckout(payment: payment(.processing, id: "p9", product: "credit_1000"), url: pageURL)))
+        await test.store.purchase(productId: "credit_300", credits: 300)
+        #expect(test.repository.savedPendingPayment() == PendingPayment(userId: "u1", paymentId: "p9"))
+    }
+
+    @Test("a success is told once: kept until read, through a new press and a restart")
+    func toldOnce() async {
+        let test = Setup(pending: saved)
+        test.repository.enqueuePayment(.success(payment(.succeeded, balance: 320)))
+        test.repository.enqueueCheckout(.success(checkout(id: "p2")))
+        await test.store.refresh()
+        // Chưa đọc: còn trong bản lưu để app bị tắt vẫn báo lại.
+        #expect(test.repository.savedPendingPayment() == saved)
+        await test.store.refresh()
+        #expect(test.repository.asked == ["p1"])
+        await test.store.purchase(productId: "credit_300")
+        #expect(test.store.result?.payment.id == "p1")
+        test.store.dismissResult()
+        #expect(test.store.result == nil)
+        await test.closePage()  // server trả lại đúng `p1` đã thành công: không báo lần hai
+        #expect(test.store.result == nil)
+    }
+
+    @Test("a second success waits behind the first")
+    func twoSuccesses() async {
+        let test = Setup()
+        test.repository.enqueueCheckout(.success(PaymentCheckout(payment: payment(.succeeded), url: pageURL)))
+        test.repository.enqueueCheckout(.success(PaymentCheckout(payment: payment(.succeeded, id: "p2"), url: pageURL)))
+        await test.store.purchase(productId: "credit_300")
+        await test.store.purchase(productId: "credit_300")
+        #expect(test.store.result?.payment.id == "p1")
+        test.store.dismissResult()
+        #expect(test.store.result?.payment.id == "p2")
+        test.store.dismissResult()
+        #expect(test.store.result == nil)
+    }
+
+    @Test("signing out drops a success not yet told")
+    func signOutUntold() async {
+        let test = Setup(pending: saved)
+        test.repository.enqueuePayment(.success(payment(.succeeded)))
+        await test.store.refresh()
+        test.signOut()
+        #expect(test.store.result == nil)
+        #expect(test.repository.savedPendingPayment() == nil)
     }
 
     @Test("another user never sees or asks about it")

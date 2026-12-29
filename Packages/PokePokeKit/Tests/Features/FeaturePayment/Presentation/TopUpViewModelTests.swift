@@ -62,8 +62,9 @@ private let catalog = PaymentCatalog(creditPacks: [CreditPack(id: "credit_100", 
         await viewModel.start()
         #expect(!viewModel.isShown)
         for forPlan in [false, true] {
-            let state = PaymentSectionsState(viewModel.payments, forPlan: forPlan)
-            #expect(state.result == nil && state.failure == nil && !state.isProcessing && state.canPurchase)
+            let state = PurchaseState(viewModel.payments, forPlan: forPlan)
+            #expect(!state.isProcessing && state.canPurchase)
+            #expect(viewModel.payments.result == nil && viewModel.payments.purchaseFailure == nil)
         }
     }
 
@@ -75,10 +76,10 @@ private let catalog = PaymentCatalog(creditPacks: [CreditPack(id: "credit_100", 
         await viewModel.start()
         let isPlan = product == "monthly"
         #expect(viewModel.isShown == !isPlan)
-        #expect(PaymentSectionsState(viewModel.payments, forPlan: false).isProcessing == !isPlan)
-        #expect(PaymentSectionsState(viewModel.payments, forPlan: true).isProcessing == isPlan)
-        #expect(!PaymentSectionsState(viewModel.payments, forPlan: false).canPurchase)
-        #expect(!PaymentSectionsState(viewModel.payments, forPlan: true).canPurchase)
+        #expect(PurchaseState(viewModel.payments, forPlan: false).isProcessing == !isPlan)
+        #expect(PurchaseState(viewModel.payments, forPlan: true).isProcessing == isPlan)
+        #expect(!PurchaseState(viewModel.payments, forPlan: false).canPurchase)
+        #expect(!PurchaseState(viewModel.payments, forPlan: true).canPurchase)
     }
 
     @Test("failure, then retry; a later failure keeps the loaded packs")

@@ -880,7 +880,7 @@ Hợp đồng: api.md §19.
 **Trang Credit** (`Route.credit`, deeplink `me/credit`, tên màn `credit`; mở khi `credit_balance` hoặc `topup` bật), từ trên xuống:
 
 1. Thẻ số dư (nền theo bộ màu, số lớn) — cờ `credit_balance`.
-2. Thanh toán thành công, dòng "Đang xử lý thanh toán…", lỗi tạo thanh toán + "Thử lại" (cùng `requestId`). Đang xử lý một lần nạp thì vẫn hiện khi `topup` tắt.
+2. Dòng "Đang xử lý thanh toán…" khi đang xử lý một lần nạp (hiện cả khi `topup` tắt). Trong trang không có gì khác về thanh toán.
 3. "Nạp credit": các gói (`credit`, giá VND) — cờ `topup`. Danh sách rỗng: "Hiện chưa bán gói credit nào".
 4. Một hàng "Lịch sử credit" có mũi tên, mở trang lịch sử — cờ `credit_balance`. Trang Credit không tải lịch sử.
 
@@ -892,9 +892,22 @@ Kéo xuống tải lại số dư và phần nạp. Nạp xong: số dư tự l�
 |---|---|
 | `pending` (kể cả có `lastFailureCode`), `canceled`, `expired`, hỏi lỗi | không gì cả |
 | `processing` | một dòng "Đang xử lý thanh toán…" (vòng xoay + chữ, không nút), chỉ ở màn của thanh toán đó (nạp → Credit, gói → màn gói); nút mua ở cả hai màn bị khóa |
-| `succeeded` | "Thanh toán thành công" + số dư mới, hoặc gói mới |
+| `succeeded` | alert "Thanh toán thành công" (xem dưới) |
 
 Bấm mua luôn gửi request mới (`requestId` mới) rồi mở `checkoutUrl` nhận được, kể cả khi server trả thanh toán đang xử lý hay của sản phẩm khác. Gửi lại sau lỗi mạng ("Thử lại") giữ `requestId`. App vẫn lưu `userId` + id thanh toán đang mở để nhận ra lần trả xong ngay trước khi app bị tắt (hỏi lặng lẽ lúc mở app / đăng nhập / foreground; kết thúc mà không thành công thì quên).
+
+**Alert thanh toán** (I50; `FeaturePayment/Presentation/Alert`, gắn ở `RootView`, hiện trên mọi màn):
+
+| Alert | Nội dung | Nút |
+|---|---|---|
+| Nạp credit thành công | "Đã cộng 300 credit. Số dư mới: 420." (không biết số credit → chỉ số dư; không biết số dư → bỏ câu đó) | OK |
+| Mua gói thành công | "Bạn đang dùng gói Năm." | OK |
+| Không tạo được thanh toán | message của lỗi | "Thử lại" (cùng `requestId`) + "Hủy"; `409 subscription_exists`: chỉ OK |
+
+- Mỗi lần một alert; thành công trước lỗi. Số dư, gói, quyền lợi cập nhật ngay, không chờ bấm OK.
+- Chờ tới khi không còn gì che: trang thanh toán và sheet Login đã đóng hẳn, xong onboarding, không ở màn bắt buộc cập nhật, không có tin in-app, alert, dialog hay sheet nào (`PaymentAlertPresenter`, xét lại mỗi 0,3 giây). Bị gỡ mà chưa bấm nút thì hiện lại. Tin in-app không chen vào khi còn alert chờ.
+- Mỗi lần thành công báo đúng một lần (tính theo lúc bấm nút). Chưa bấm mà app bị tắt thì lần mở sau hỏi lại và báo; đăng xuất / đổi user thì bỏ.
+- Server không trả số credit: app lưu số credit của gói đã bấm cùng thanh toán đang chờ.
 
 **Lịch sử credit** (`Route.creditHistory`, tên màn `credit_history`; cần đăng nhập, cờ `credit_balance`): phân trang cursor, cuộn tới cuối thì tải thêm, kéo tải lại; đang tải / lỗi + "Thử lại" / rỗng chiếm cả màn. Mỗi dòng hai hàng: lý do + số credit (cộng: xanh); ngày giờ + "Số dư: N". Chữ cỡ accessibility: xếp dọc.
 
