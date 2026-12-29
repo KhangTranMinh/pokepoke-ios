@@ -6,7 +6,7 @@
 #import <Foundation/NSString.h>
 #import <Foundation/NSValue.h>
 
-@class PPRHostCompletion, PPRHostConfig, PPRHostResponse, PPRKotlinArray<T>, PPRKotlinException, PPRKotlinIllegalStateException, PPRKotlinRuntimeException, PPRKotlinThrowable, UIViewController;
+@class PPRHostCompletion, PPRHostConfig, PPRHostResponse, PPRKotlinArray<T>, PPRKotlinException, PPRKotlinIllegalStateException, PPRKotlinRuntimeException, PPRKotlinThrowable, PPRRewardsPageColors, UIViewController;
 
 @protocol PPRHostCallbacks, PPRHostRequest, PPRIosHostApi, PPRKotlinIterator;
 
@@ -178,12 +178,12 @@ __attribute__((swift_name("HostCompletion")))
 __attribute__((objc_subclassing_restricted))
 __attribute__((swift_name("HostConfig")))
 @interface PPRHostConfig : PPRBase
-- (instancetype)initWithLanguage:(NSString *)language darkTheme:(BOOL)darkTheme themeId:(NSString * _Nullable)themeId startPath:(NSString *)startPath showBadge:(BOOL)showBadge __attribute__((swift_name("init(language:darkTheme:themeId:startPath:showBadge:)"))) __attribute__((objc_designated_initializer));
-- (PPRHostConfig *)doCopyLanguage:(NSString *)language darkTheme:(BOOL)darkTheme themeId:(NSString * _Nullable)themeId startPath:(NSString *)startPath showBadge:(BOOL)showBadge __attribute__((swift_name("doCopy(language:darkTheme:themeId:startPath:showBadge:)")));
+- (instancetype)initWithLanguage:(NSString *)language colors:(PPRRewardsPageColors *)colors startPath:(NSString *)startPath showBadge:(BOOL)showBadge __attribute__((swift_name("init(language:colors:startPath:showBadge:)"))) __attribute__((objc_designated_initializer));
+- (PPRHostConfig *)doCopyLanguage:(NSString *)language colors:(PPRRewardsPageColors *)colors startPath:(NSString *)startPath showBadge:(BOOL)showBadge __attribute__((swift_name("doCopy(language:colors:startPath:showBadge:)")));
 - (BOOL)isEqual:(id _Nullable)other __attribute__((swift_name("isEqual(_:)")));
 - (NSUInteger)hash __attribute__((swift_name("hash()")));
 - (NSString *)description __attribute__((swift_name("description()")));
-@property (readonly) BOOL darkTheme __attribute__((swift_name("darkTheme")));
+@property (readonly) PPRRewardsPageColors *colors __attribute__((swift_name("colors")));
 
 /** "en" | "vi" */
 @property (readonly) NSString *language __attribute__((swift_name("language")));
@@ -193,9 +193,6 @@ __attribute__((swift_name("HostConfig")))
 
 /** "rewards" | "rewards/cart" */
 @property (readonly) NSString *startPath __attribute__((swift_name("startPath")));
-
-/** api.md §20 */
-@property (readonly) NSString * _Nullable themeId __attribute__((swift_name("themeId")));
 @end
 
 __attribute__((swift_name("KotlinThrowable")))
@@ -261,6 +258,48 @@ __attribute__((swift_name("IosHostApi")))
 
 /** Gọi đúng một hàm của [completion] khi xong. Trả về handle để trang hủy request. */
 - (id<PPRHostRequest>)sendMethod:(NSString *)method path:(NSString *)path body:(NSString * _Nullable)body completion:(PPRHostCompletion *)completion __attribute__((swift_name("send(method:path:body:completion:)")));
+@end
+
+
+/**
+ * Màu của trang, do app chính đưa vào (docs/host-api.md, mục "Màu"). Mỗi giá trị là màu đặc `0xRRGGBB`; byte cao
+ * hơn bị bỏ qua. App chính chịu trách nhiệm tương phản.
+ */
+__attribute__((objc_subclassing_restricted))
+__attribute__((swift_name("RewardsPageColors")))
+@interface PPRRewardsPageColors : PPRBase
+- (instancetype)initWithBackground:(int32_t)background surface:(int32_t)surface inset:(int32_t)inset text:(int32_t)text muted:(int32_t)muted outline:(int32_t)outline accent:(int32_t)accent onAccent:(int32_t)onAccent container:(int32_t)container onContainer:(int32_t)onContainer gold:(int32_t)gold error:(int32_t)error __attribute__((swift_name("init(background:surface:inset:text:muted:outline:accent:onAccent:container:onContainer:gold:error:)"))) __attribute__((objc_designated_initializer));
+- (PPRRewardsPageColors *)doCopyBackground:(int32_t)background surface:(int32_t)surface inset:(int32_t)inset text:(int32_t)text muted:(int32_t)muted outline:(int32_t)outline accent:(int32_t)accent onAccent:(int32_t)onAccent container:(int32_t)container onContainer:(int32_t)onContainer gold:(int32_t)gold error:(int32_t)error __attribute__((swift_name("doCopy(background:surface:inset:text:muted:outline:accent:onAccent:container:onContainer:gold:error:)")));
+
+/**
+ * Màu của trang, do app chính đưa vào (docs/host-api.md, mục "Màu"). Mỗi giá trị là màu đặc `0xRRGGBB`; byte cao
+ * hơn bị bỏ qua. App chính chịu trách nhiệm tương phản.
+ */
+- (BOOL)isEqual:(id _Nullable)other __attribute__((swift_name("isEqual(_:)")));
+
+/**
+ * Màu của trang, do app chính đưa vào (docs/host-api.md, mục "Màu"). Mỗi giá trị là màu đặc `0xRRGGBB`; byte cao
+ * hơn bị bỏ qua. App chính chịu trách nhiệm tương phản.
+ */
+- (NSUInteger)hash __attribute__((swift_name("hash()")));
+
+/**
+ * Màu của trang, do app chính đưa vào (docs/host-api.md, mục "Màu"). Mỗi giá trị là màu đặc `0xRRGGBB`; byte cao
+ * hơn bị bỏ qua. App chính chịu trách nhiệm tương phản.
+ */
+- (NSString *)description __attribute__((swift_name("description()")));
+@property (readonly) int32_t accent __attribute__((swift_name("accent")));
+@property (readonly) int32_t background __attribute__((swift_name("background")));
+@property (readonly) int32_t container __attribute__((swift_name("container")));
+@property (readonly) int32_t error __attribute__((swift_name("error")));
+@property (readonly) int32_t gold __attribute__((swift_name("gold")));
+@property (readonly) int32_t inset __attribute__((swift_name("inset")));
+@property (readonly) int32_t muted __attribute__((swift_name("muted")));
+@property (readonly) int32_t onAccent __attribute__((swift_name("onAccent")));
+@property (readonly) int32_t onContainer __attribute__((swift_name("onContainer")));
+@property (readonly) int32_t outline __attribute__((swift_name("outline")));
+@property (readonly) int32_t surface __attribute__((swift_name("surface")));
+@property (readonly) int32_t text __attribute__((swift_name("text")));
 @end
 
 __attribute__((objc_subclassing_restricted))

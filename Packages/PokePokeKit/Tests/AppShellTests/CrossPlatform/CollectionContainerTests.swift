@@ -1,3 +1,4 @@
+import DesignSystem
 import FeatureExplore
 import Foundation
 import Localization
@@ -139,8 +140,8 @@ import UIKit
         #expect(container.makeCollectionScreen(make: { _, _, _, _ in emptyPage() }) == nil)
         container.httpClient = try makeBackendClient(FakeTransport())
         var built: [String] = []
-        let screen = container.makeCollectionScreen { _, language, themeId, _ in
-            built.append("\(language) \(themeId ?? "default")")
+        let screen = container.makeCollectionScreen { _, language, theme, _ in
+            built.append("\(language) \(theme == .standard ? "default" : "themed")")
             return emptyPage()
         }
         #expect(built.isEmpty)

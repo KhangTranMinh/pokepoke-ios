@@ -6,6 +6,8 @@ import UIKit
 public enum PokeColor {
     /// Icon credit: luôn màu vàng, không đổi theo giao diện hệ.
     static let goldHex = PokeTheme.Pair(light: 0xA87200, dark: 0xFFC72C)
+    /// Như `gold`, dạng hex: trang đa nền tảng cần số.
+    public static var goldPair: PokeTheme.Pair { goldHex }
     public static let gold = adaptive(goldHex)
     public static let secondary = adaptive(light: 0x3D5A80, dark: 0xA9C7F0)
     public static let tertiaryContainer = adaptive(light: 0xFFDEA6, dark: 0x5C4200)
@@ -48,7 +50,7 @@ private struct PokeProminentButton: ViewModifier {
 }
 
 extension UIColor {
-    /// `UIColor(hex: 0xB8401F)`; alpha mặc định 1. Public: FeatureDetails dùng cho màu type (I07).
+    /// `UIColor(hex: 0xBE1E37)`; alpha mặc định 1. Public: FeatureDetails dùng cho màu type (I07).
     public nonisolated convenience init(hex: UInt32, alpha: CGFloat = 1) {
         let c = PokeColor.components(hex: hex)
         self.init(red: c.red, green: c.green, blue: c.blue, alpha: alpha)

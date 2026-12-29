@@ -1,3 +1,4 @@
+import DesignSystem
 import FeatureExplore
 import Foundation
 import Localization
@@ -161,8 +162,8 @@ import UIKit
         #expect(container.makeRewardsScreen(startPath: "rewards", make: { _, _, _, _, _ in emptyPage() }) == nil)
         container.httpClient = try makeBackendClient(FakeTransport())
         var built: [String] = []
-        let screen = container.makeRewardsScreen(startPath: "rewards/cart") { _, language, startPath, themeId, _ in
-            built.append("\(language) \(startPath) \(themeId ?? "default")")
+        let screen = container.makeRewardsScreen(startPath: "rewards/cart") { _, language, startPath, theme, _ in
+            built.append("\(language) \(startPath) \(theme == .standard ? "default" : "themed")")
             return emptyPage()
         }
         #expect(built.isEmpty)

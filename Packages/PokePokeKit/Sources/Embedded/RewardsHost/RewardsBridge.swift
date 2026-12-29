@@ -11,6 +11,7 @@ import Types
 public final class RewardsBridge: NSObject, IosHostApi, Sendable {
     private struct State {
         var isClosed = false
+        var holdsExchange = false
         var tasks: [UUID: Task<Void, Never>] = [:]
     }
 
@@ -41,6 +42,7 @@ public final class RewardsBridge: NSObject, IosHostApi, Sendable {
             reply(.failure("Not allowed: \(method) \(path)"))
             return RewardsRequest(task: nil)
         }
+        if path == "v1/me/checkout" { state.withLock { $0.holdsExchange = true } }
         let request = HTTPRequest(allowed, path, body: body.map { Data($0.utf8) })
         let id = UUID()
         let task = state.withLock { state -> Task<Void, Never>? in
@@ -75,6 +77,13 @@ public final class RewardsBridge: NSObject, IosHostApi, Sendable {
             return .failure("Request failed")
         }
     }
+
+    /// Đã gửi đơn đổi quà và trang chưa sang màn nào khác: đang gửi, chưa rõ kết quả hay đang hiện thẻ nhận
+    /// được. Lúc này không được dựng lại trang.
+    var holdsExchange: Bool { state.withLock { $0.holdsExchange } }
+
+    /// Trang báo sang màn khác: lần đổi quà đã xong.
+    func exchangeLeft() { state.withLock { $0.holdsExchange = false } }
 
     /// Trang đóng: huỷ mọi request đang chạy, không nhận request mới.
     public func close() {

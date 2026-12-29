@@ -1,4 +1,5 @@
 import AppearanceDomain
+import DesignSystem
 import FeatureMe
 import Foundation
 import Navigation
@@ -42,13 +43,13 @@ private let plain = Appearance(selected: AppearanceSelection(themeId: "water"), 
         let container = try makeContainer(
             onboarded: true, loggedIn: true, featureFlags: flags(true), appearance: repository)
         container.httpClient = try makeBackendClient(FakeTransport())
-        var built: [String?] = []
-        let screen = container.makeRewardsScreen(startPath: "rewards") { _, _, _, themeId, _ in
-            built.append(themeId)
+        var built: [PokeTheme] = []
+        let screen = container.makeRewardsScreen(startPath: "rewards") { _, _, _, theme, _ in
+            built.append(theme)
             return EmbeddedPage(controller: UIViewController(), close: {})
         }
         _ = try #require(screen).make()
-        #expect(built == ["water"])
+        #expect(built == [PokeTheme(id: "water")])
     }
 
     @Test("signing out returns to the default and leaves the screen")

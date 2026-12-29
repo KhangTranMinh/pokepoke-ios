@@ -106,7 +106,7 @@
 
 - [x] **I18: Dọn cấu trúc file + asset + privacy manifest + swift-format.**
   - Đọc: plan.md §2 (module), §3 (luật tầng), §7, §10; scaffold.md (`project.yml`); contracts.md §1.3, §4.1, §6.1, §9, §11; debugtool.md §1.
-  - **I18.1 Asset catalog.** `App/Assets.xcassets`: `AccentColor` (= `PokeColor.primary`: light `#B8401F`, dark `#FFB5A0`) và 3 app icon `AppIcon-Dev`, `AppIcon-QA`, `AppIcon` (Prod) — 1024×1024 single-size, không alpha. Hình: Pokéball phẳng trên nền `primary`; Dev / QA có dải chéo góc dưới ghi `DEV` / `QA` để phân biệt khi cài cùng lúc. Sinh PNG bằng script Swift (CoreGraphics + ImageIO, không thư viện ngoài) `scripts/make-icons.swift`, commit cả script và PNG. Mỗi xcconfig đặt `ASSETCATALOG_COMPILER_APPICON_NAME`; `project.yml` thêm `App/Assets.xcassets` vào sources của target `PokePoke`. Kiểm: simulator hiện đúng icon từng bản; banner notification có icon.
+  - **I18.1 Asset catalog.** `App/Assets.xcassets`: `AccentColor` (= `PokeColor.primary`: light `#BE1E37`, dark `#FF8A80`) và 3 app icon `AppIcon-Dev`, `AppIcon-QA`, `AppIcon` (Prod) — 1024×1024 single-size, không alpha. Hình: Pokéball phẳng trên nền `primary`; Dev / QA có dải chéo góc dưới ghi `DEV` / `QA` để phân biệt khi cài cùng lúc. Sinh PNG bằng script Swift (CoreGraphics + ImageIO, không thư viện ngoài) `scripts/make-icons.swift`, commit cả script và PNG. Mỗi xcconfig đặt `ASSETCATALOG_COMPILER_APPICON_NAME`; `project.yml` thêm `App/Assets.xcassets` vào sources của target `PokePoke`. Kiểm: simulator hiện đúng icon từng bản; banner notification có icon.
   - **I18.2 Privacy manifest.** `App/PrivacyInfo.xcprivacy`: `NSPrivacyTracking = false`, không tracking domain; `NSPrivacyCollectedDataTypes`: email + user ID (liên kết với user, mục đích App Functionality, không tracking); `NSPrivacyAccessedAPITypes`: `NSPrivacyAccessedAPICategoryUserDefaults` lý do `CA92.1`. Rà code xem còn API "required reason" nào khác (file timestamp, system boot time, disk space…: debug tool `StorageInspector` đọc ngày sửa file → `NSPrivacyAccessedAPICategoryFileTimestamp` lý do `C617.1` nếu có). Thêm vào resources của target `PokePoke`. `plutil -lint` sạch.
   - **I18.3 Tách file nhiều kiểu** (mỗi file một kiểu chính; extension / kiểu private nhỏ đi kèm được giữ):
     - `Networking/HTTPClient.swift` → `HTTPTransport.swift` (`HTTPTransport`, `URLSessionTransport`), `HTTPRequest.swift` (`HTTPMethod`, `HTTPRequest`), `TokenRefreshResult.swift`, `HTTPClient.swift`, `JSONCoding.swift`, `ClientHeaders.swift`.
@@ -132,7 +132,7 @@
     - Prod: không có dải. Không có bản STG (iOS chỉ Dev / QA / Prod — decisions.md 2026-12-15).
   - **Làm:**
     - `scripts/make-icons.swift` xuất các lớp **nền trong suốt** 1024×1024: `ball.png` (dùng chung 3 bản), `band-dev.png`, `band-qa.png` (dải + chữ một lớp). Màu nền **không vẽ vào ảnh**, khai báo trong `icon.json`.
-    - Tạo `App/AppIcon.icon`, `App/AppIcon-Dev.icon`, `App/AppIcon-QA.icon` (thư mục `icon.json` + `Assets/`). Nền Light `#B8401F`; nền Dark `#5F1500` (Pokéball không đổi); Clear / Tinted để hệ thống tự dựng từ các lớp. **`icon.json` không có đặc tả công khai**: dựng theo file mẫu do Icon Composer (Xcode → Open Developer Tool → Icon Composer) tạo ra; script sinh luôn `icon.json` để chạy lại là đủ.
+    - Tạo `App/AppIcon.icon`, `App/AppIcon-Dev.icon`, `App/AppIcon-QA.icon` (thư mục `icon.json` + `Assets/`). Nền Light `#BE1E37`; nền Dark `#4A0808` (Pokéball không đổi); Clear / Tinted để hệ thống tự dựng từ các lớp. **`icon.json` không có đặc tả công khai**: dựng theo file mẫu do Icon Composer (Xcode → Open Developer Tool → Icon Composer) tạo ra; script sinh luôn `icon.json` để chạy lại là đủ.
     - Xoá 3 `.appiconset` cũ (giữ `AccentColor` trong `Assets.xcassets`). xcconfig giữ tên `AppIcon-Dev` / `AppIcon-QA` / `AppIcon`. Kiểm xcodegen đưa `.icon` vào target như một file (không phải thư mục nguồn) — cần thì khai `type`/`buildPhase: resources` trong `project.yml`; xác nhận app build ra có icon (`Assets.car` / `CFBundleIcons` trong Info.plist).
     - **Phương án dự phòng** (chỉ khi `.icon` không build được với xcodegen / Xcode 27): giữ `.appiconset`, mỗi bộ 3 ảnh `any` / `dark` / `tinted` (iOS 18 format, `appearances: luminosity`) cùng hình học ở trên; ghi lý do vào decisions.md.
     - Cập nhật scaffold.md (mục I18 → icon dạng `.icon`), README (cách sinh lại icon), decisions.md một dòng I19.
@@ -216,6 +216,7 @@ DoD chung như đầu file; thêm: cờ tắt thì app như trước phase này.
 - [x] **I48: nhãn công nghệ trên hai trang cho người test (Dev / QA); thư viện 0.5.0 và 0.3.0.**
 - [x] **I49: bỏ phần "chưa thanh toán xong / tiếp tục / kiểm tra lại"; chỉ còn dòng "đang xử lý" và thông báo thành công (backend B57).**
 - [x] **I50: thanh toán thành công và lỗi mua là alert gốc của hệ thống, không còn hàng trong trang.**
+- [x] **I51: màu mới cho giao diện mặc định và Fire; app đưa màu vào hai trang cross (rewards 0.6.0, collection 0.4.0).** Cùng việc với Android T76.
 
 ## Để sau
 

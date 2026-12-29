@@ -12,7 +12,7 @@ struct AppIconPreview: View {
         let theme = PokeTheme(id: iconId)
         // Mặc định: nền đỏ, nửa trên đỏ sẫm. Icon phụ: nền sáng, nửa trên đậm.
         let background = iconId == nil ? theme.primaryHex.light : theme.primaryHex.dark
-        let top: UInt32 = iconId == nil ? 0x7A2410 : theme.primaryHex.light
+        let top: UInt32 = iconId == nil ? 0x7A1020 : theme.primaryHex.light
         let ball = size * 0.66
         ZStack {
             VStack(spacing: 0) {

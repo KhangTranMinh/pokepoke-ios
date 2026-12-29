@@ -10,12 +10,12 @@ private func rgba(_ color: UIColor, style: UIUserInterfaceStyle = .light) -> (r:
     return (r, g, b, a)
 }
 
-@Test("hex 0xB8401F resolves to its RGB components with alpha 1")
+@Test("hex 0xBE1E37 resolves to its RGB components with alpha 1")
 func hexComponents() {
-    let c = rgba(UIColor(hex: 0xB8401F))
-    #expect(abs(c.r - 0xB8 / 255) < 0.001)
-    #expect(abs(c.g - 0x40 / 255) < 0.001)
-    #expect(abs(c.b - 0x1F / 255) < 0.001)
+    let c = rgba(UIColor(hex: 0xBE1E37))
+    #expect(abs(c.r - 0xBE / 255) < 0.001)
+    #expect(abs(c.g - 0x1E / 255) < 0.001)
+    #expect(abs(c.b - 0x37 / 255) < 0.001)
     #expect(c.a == 1)
 }
 
@@ -31,8 +31,8 @@ func hexExtremes() {
 func primaryLightDark() {
     let light = rgba(UIColor(PokeTheme.standard.primary), style: .light)
     let dark = rgba(UIColor(PokeTheme.standard.primary), style: .dark)
-    #expect(abs(light.r - 0xB8 / 255) < 0.001 && abs(light.g - 0x40 / 255) < 0.001 && abs(light.b - 0x1F / 255) < 0.001)
-    #expect(abs(dark.r - 0xFF / 255) < 0.001 && abs(dark.g - 0xB5 / 255) < 0.001 && abs(dark.b - 0xA0 / 255) < 0.001)
+    #expect(abs(light.r - 0xBE / 255) < 0.001 && abs(light.g - 0x1E / 255) < 0.001 && abs(light.b - 0x37 / 255) < 0.001)
+    #expect(abs(dark.r - 0xFF / 255) < 0.001 && abs(dark.g - 0x8A / 255) < 0.001 && abs(dark.b - 0x80 / 255) < 0.001)
 }
 
 @Test(
@@ -91,4 +91,15 @@ func themeFallback() {
     #expect(PokeTheme(id: "fire").kind == .fire)
     #expect(AvatarFrame(id: "neon") == nil)
     #expect(AvatarFrame(id: "gold") == .gold)
+}
+
+@Test("default and Fire stay apart, with the agreed accents")
+func defaultAndFire() {
+    let standard = PokeTheme.standard, fire = PokeTheme(kind: .fire)
+    #expect(standard.primaryHex == PokeTheme.Pair(light: 0xBE1E37, dark: 0xFF8A80))
+    #expect(standard.onPrimaryHex == PokeTheme.Pair(light: 0xFFFFFF, dark: 0x4A0808))
+    #expect(standard.primaryContainerHex == PokeTheme.Pair(light: 0xFFDADC, dark: 0x7F1420))
+    #expect(fire.primaryHex == PokeTheme.Pair(light: 0xB24700, dark: 0xFFA552))
+    #expect(fire.onPrimaryHex == PokeTheme.Pair(light: 0xFFFFFF, dark: 0x101216))
+    #expect(fire.primaryContainerHex == PokeTheme.Pair(light: 0xFFE4C7, dark: 0x5A2C00))
 }

@@ -1,3 +1,4 @@
+import DesignSystem
 import Networking
 
 /// Việc trang kho quà nhờ app làm (`HostCallbacks`, pokepoke-crossplatform/docs/host-api.md).
@@ -20,10 +21,10 @@ public struct RewardsPageActions: Sendable {
 }
 
 /// - startPath: "rewards" hoặc "rewards/cart".
-/// - themeId: giao diện đang hưởng (api.md §20); nil = mặc định.
+/// - theme: giao diện hệ đang hưởng (api.md §20); trang nhận màu từ nó.
 public typealias RewardsPageFactory =
     @MainActor (
-        _ client: HTTPClient, _ language: String, _ startPath: String, _ themeId: String?,
+        _ client: HTTPClient, _ language: String, _ startPath: String, _ theme: PokeTheme,
         _ actions: RewardsPageActions
     ) ->
     EmbeddedPage

@@ -1,4 +1,5 @@
 import AnalyticsDomain
+import DesignSystem
 import EmbeddedShared
 import Localization
 import Navigation
@@ -9,7 +10,7 @@ extension AppContainer {
     func makeCollectionScreen(make: @escaping CollectionPageFactory) -> EmbeddedPageScreen? {
         guard let client = httpClient else { return nil }
         return EmbeddedPageScreen(
-            make: { make(client, L10n.language, self.appearance.themeId, self.makeCollectionPageActions()) },
+            make: { make(client, L10n.language, PokeTheme(id: self.appearance.themeId), self.makeCollectionPageActions()) },
             closed: {})
     }
 

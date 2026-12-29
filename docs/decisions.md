@@ -252,3 +252,8 @@
 | 2026-12-29 | I50 | Bản lưu thanh toán chỉ bỏ khi user bấm OK ở alert thành công | App bị tắt trước khi báo được thì lần sau vẫn báo |
 | 2026-12-29 | I50 | Nhiều lần thành công chưa đọc xếp hàng, báo lần lượt | Không mất lần nào khi kết quả cũ tới lúc đang mua cái mới |
 | 2026-12-29 | I50 | Câu gói dùng tên cột "Tháng" / "Năm" ("Bạn đang dùng gói Năm." / "You are now on the Yearly plan.") | Đúng mẫu đã chốt, không thêm chuỗi tên gói |
+| 2026-12-29 | I51 | Fire light `primary` (và nửa trên icon Fire) là `#B24700`, không phải `#C24E00` như mẫu | `#C24E00` làm chữ trên thẻ có nền màu chỉ đạt 4,0–4,45:1 (đo ở Android) |
+| 2026-12-29 | I51 | Màu trung tính đưa vào hai trang cross là màu hệ thống iOS; `muted` và `error` dùng giá trị đậm / nhạt hơn màu hệ thống | Trang cross giống màn gốc quanh nó; `secondaryLabel`, `systemRed` không đủ 4,5:1 |
+| 2026-12-29 | I51 | Trang kho quà dựng lại controller CMP khi đổi giao diện hệ / sáng tối; đã gửi đơn thì đợi trang báo sang màn khác (không chỉ tới khi request xong) | CMP nhận màu một lần; request xong mà dựng lại ngay thì mất màn nhận thẻ, thông báo giá đổi hoặc nút Thử lại đúng mã |
+| 2026-12-29 | I51 | Không dựng lại trang kho quà khi app ở nền; báo màn lặp lại do dựng lại không chuyển tiếp cho app | iOS đổi sáng / tối qua lại để chụp ảnh đa nhiệm; không đếm `screen_viewed` hai lần |
+| 2026-12-29 | I51 | Icon Dev / QA đổi theo màu mới, giữ dải nhãn | Cùng một nguồn màu với icon prod |
