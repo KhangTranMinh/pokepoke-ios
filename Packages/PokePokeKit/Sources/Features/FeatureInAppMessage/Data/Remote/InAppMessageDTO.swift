@@ -1,7 +1,7 @@
 import Foundation
 import InAppMessageDomain
 
-/// api.md §21.1. Thiếu field, sai kiểu, template lạ → `model` nil (bỏ qua tin, không hỏng cả danh sách).
+/// docs backend. Thiếu field, sai kiểu, template lạ → `model` nil (bỏ qua tin, không hỏng cả danh sách).
 struct InAppMessageDTO: Decodable {
     let model: InAppMessage?
 

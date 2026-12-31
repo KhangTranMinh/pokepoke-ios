@@ -3,7 +3,7 @@ import Observation
 import Types
 import os
 
-/// Tin in-app của user đang đăng nhập (api.md §21.1, §21.2), sống cùng app. Tối đa một tin mỗi lần mở app; chỉ
+/// Tin in-app của user đang đăng nhập (docs backend), sống cùng app. Tối đa một tin mỗi lần mở app; chỉ
 /// hiện khi `canPresent`, chưa được thì giữ và thử lại mỗi giây. Trạng thái của tin gửi qua hàng chờ lưu theo user,
 /// không liên quan công tắc theo dõi hành vi.
 @MainActor @Observable

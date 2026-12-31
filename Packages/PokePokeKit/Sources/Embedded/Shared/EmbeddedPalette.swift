@@ -1,7 +1,7 @@
 import DesignSystem
 import UIKit
 
-/// 12 vai màu app đưa vào hai trang đa nền tảng (pokepoke-crossplatform, host-api.md "Màu"), `0xRRGGBB` đã giải
+/// 12 vai màu app đưa vào hai trang đa nền tảng (docs cross-platform), `0xRRGGBB` đã giải
 /// theo sáng / tối. Màu nhấn từ `PokeTheme`; màu trung tính là của màn native (nền nhóm của hệ thống) để trang khớp
 /// với màn xung quanh. Màu hệ thống không đủ tương phản thì dùng bản đậm / nhạt hơn.
 public struct EmbeddedPalette: Equatable, Sendable {

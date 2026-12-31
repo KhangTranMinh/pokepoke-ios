@@ -95,7 +95,7 @@ final class AppLifecycle {
         backgroundTasks.run { await events.flush() }
     }
 
-    /// Heartbeat (api.md §11.2): gọi khi app `.active` và khi user đổi (đăng nhập / đăng xuất).
+    /// Heartbeat (docs backend): gọi khi app `.active` và khi user đổi (đăng nhập / đăng xuất).
     /// Scheduler tự bỏ qua nếu cùng signature trong vòng 15 phút.
     func sendHeartbeatIfNeeded() async {
         let info = HeartbeatDeviceInfo(

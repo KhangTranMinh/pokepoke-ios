@@ -3,7 +3,7 @@ import Networking
 import PokePokeCollection
 import Types
 
-/// `CollectionHostApi` của trang Flutter (`pokepoke-crossplatform/docs/host-api.md`, "Trang Flutter") qua `HTTPClient`:
+/// `CollectionHostApi` của trang Flutter (docs cross-platform) qua `HTTPClient`:
 /// có Bearer, refresh, header như mọi request của app; trang chỉ nhận mã trạng thái và body, không bao giờ nhận token.
 ///
 /// Trang đóng thì thư viện huỷ `Task` đang gọi `send`, `HTTPClient` huỷ theo request.
@@ -15,7 +15,7 @@ public struct CollectionBridge: CollectionHostApi {
     }
 
     public func send(method: String, path: String, body: String?) async throws -> CollectionHostResponse {
-        // Đúng một đường dẫn (api.md §18.4): không query, không "/" đầu, không body.
+        // Đúng một đường dẫn (docs backend): không query, không "/" đầu, không body.
         guard method == HTTPMethod.get.rawValue, path == "v1/me/rewards", body == nil else {
             throw CollectionNotAllowedError()
         }

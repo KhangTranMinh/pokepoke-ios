@@ -3,7 +3,7 @@ import TestSupport
 import Testing
 import Types
 
-@Suite("Message preference (api.md §21.3)")
+@Suite("Message preference")
 @MainActor struct MessagePreferenceStoreTests {
     let repository = FakeInAppMessageRepository()
 

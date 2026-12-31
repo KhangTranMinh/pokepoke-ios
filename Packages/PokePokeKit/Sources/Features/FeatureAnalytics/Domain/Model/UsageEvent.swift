@@ -1,7 +1,7 @@
 import Foundation
 import Types
 
-/// Sự kiện client được gửi (api.md §15.3).
+/// Sự kiện client được gửi (docs backend).
 public enum UsageEventName: String, Sendable {
     case appOpened = "app_opened"
     case screenViewed = "screen_viewed"

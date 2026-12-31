@@ -1,4 +1,4 @@
-/// Khung avatar đóng gói trong app (api.md §20). Id server gửi mà không có ở đây → không khung.
+/// Khung avatar đóng gói trong app (docs backend). Id server gửi mà không có ở đây → không khung.
 public nonisolated enum AvatarFrame: String, CaseIterable, Sendable {
     case basic, gold
 

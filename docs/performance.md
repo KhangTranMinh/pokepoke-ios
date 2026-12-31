@@ -1,6 +1,6 @@
 # Đo tốc độ mở app và mở trang
 
-> Trạng thái: **kế hoạch** (2026-12-31), chưa code. Task: I54, I55 ([tasks.md](tasks.md)). Bên Android: `../pokepoke-android/docs/design/performance.md` (T78, T79).
+> Trạng thái: **kế hoạch** (2026-12-31), chưa code. Task: I54, I55 ([tasks.md](tasks.md)). App Android có kế hoạch đo tương ứng trong docs của app đó.
 
 ## 1. Câu hỏi cần trả lời
 

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Lý do thu tiền bị từ chối (api.md §19.2, §19.4). Mã lạ → `.other`.
+/// Lý do thu tiền bị từ chối (docs backend). Mã lạ → `.other`.
 public enum PaymentFailure: String, CaseIterable, Sendable {
     case cardDeclined = "card_declined"
     case insufficientFunds = "insufficient_funds"

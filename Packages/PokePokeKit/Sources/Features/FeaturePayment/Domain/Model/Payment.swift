@@ -1,6 +1,6 @@
 import Foundation
 
-/// Trạng thái thanh toán (api.md §19.2). Giá trị lạ → `.unknown`, coi như chưa có kết quả.
+/// Trạng thái thanh toán (docs backend). Giá trị lạ → `.unknown`, coi như chưa có kết quả.
 public enum PaymentStatus: String, Sendable {
     case pending, processing, succeeded, canceled, expired
     case unknown

@@ -1,7 +1,7 @@
 import Foundation
 import PokemonDomain
 
-// JSON của backend (api.md §2–§6). Tên field y hệt JSON. Field không dùng bỏ qua.
+// JSON của backend (docs backend). Tên field y hệt JSON. Field không dùng bỏ qua.
 
 /// `public`: `FavouriteData` / `QuizData` / `ChatbotData` đọc cùng JSON này.
 public struct PokemonItemDTO: Decodable, Sendable {

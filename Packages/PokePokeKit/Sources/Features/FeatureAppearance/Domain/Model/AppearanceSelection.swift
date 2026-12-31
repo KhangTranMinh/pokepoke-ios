@@ -1,4 +1,4 @@
-/// Bốn lựa chọn của user (api.md §20); nil = mặc định. Id là chuỗi của server, kể cả id app chưa có:
+/// Bốn lựa chọn của user (docs backend); nil = mặc định. Id là chuỗi của server, kể cả id app chưa có:
 /// giữ nguyên để khi lưu mục khác không làm mất.
 public struct AppearanceSelection: Equatable, Sendable, Codable {
     public var avatarPokemonId: Int?

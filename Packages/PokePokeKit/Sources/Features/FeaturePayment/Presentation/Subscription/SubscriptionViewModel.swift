@@ -4,7 +4,7 @@ import Observation
 import PaymentDomain
 import Types
 
-/// Màn gói subscription (api.md §19.3). Mua đi qua `PaymentStore` như nạp credit; hủy / nối lại / đổi gói gọi thẳng.
+/// Màn gói subscription (docs backend). Mua đi qua `PaymentStore` như nạp credit; hủy / nối lại / đổi gói gọi thẳng.
 @MainActor @Observable
 public final class SubscriptionViewModel {
     public enum Phase: Equatable {

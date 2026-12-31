@@ -12,7 +12,7 @@ import Types
     CreditStore(repository: repository, userId: { user.id })
 }
 
-@Suite("CreditStore (api.md §14.3)")
+@Suite("CreditStore")
 @MainActor struct CreditStoreTests {
     @Test("the balance comes from the server and is saved")
     func refresh() async {

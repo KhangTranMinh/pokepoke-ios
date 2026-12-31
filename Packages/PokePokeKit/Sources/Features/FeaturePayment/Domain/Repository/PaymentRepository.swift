@@ -1,6 +1,6 @@
 import Types
 
-/// Cửa hàng và thanh toán mô phỏng (api.md §19). Cần đăng nhập.
+/// Cửa hàng và thanh toán mô phỏng (docs backend). Cần đăng nhập.
 public protocol PaymentRepository: Sendable {
     /// GET v1/payments/products.
     func catalog() async throws(AppError) -> PaymentCatalog

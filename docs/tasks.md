@@ -2,7 +2,7 @@
 
 > Làm **tuần tự**, mỗi lần **một** task, theo quy trình trong `CLAUDE.md` (branch, đúng 1 commit, PR, user merge). Task gắn **(user)** do user làm; agent chỉ kiểm tra rồi dừng nếu thiếu.
 >
-> Trước khi làm một task, đọc: phần "Đọc" của task đó + [plan.md](plan.md) §3 (luật tầng) + §10 (checklist). Không đoán API: tài liệu ở đây là nguồn chuẩn; với API backend đọc `../pokepoke-backend/docs/api.md`.
+> Trước khi làm một task, đọc: phần "Đọc" của task đó + [plan.md](plan.md) §3 (luật tầng) + §10 (checklist). Không đoán API: tài liệu ở đây là nguồn chuẩn; với API backend đọc docs backend.
 >
 > **Code "(đã chạy thử)" trong docs: copy nguyên văn**, kể cả test. I01–I06 gần như chỉ là chép code mẫu theo đúng đường dẫn; từ I07 viết code mới theo cùng mẫu.
 >
@@ -33,12 +33,12 @@
   - Test: copy `DesignSystemTests/DesignSystemTests.swift` (Phụ lục A); thêm hex → thành phần màu, `prefersWhiteText` (≥ 4 màu type).
 
 - [x] **I04: Networking.**
-  - Đọc: contracts.md §4, §8.1, §8.3; plan.md §6; api.md đầu file + §7.
+  - Đọc: contracts.md §4, §8.1, §8.3; plan.md §6; docs backend.
   - Làm: `Networking/HTTPClient.swift`, `TestSupport/FakeTransport.swift`, `TestSupport/Recorders.swift` (copy).
   - Test: copy `NetworkingTests/HTTPClientTests.swift` (Phụ lục A); thêm: header `Accept`, `Content-Type` khi có body, query; không token → không `Authorization`; 401 không token / path `v1/heartbeat` → không gọi `onUnauthorized`; 429 có body → `.server(429, "rate_limited")`; body lỗi không phải JSON → `code nil`; ngày ISO có / không phần thập phân; `deviceName` cắt 64 ký tự.
 
 - [x] **I05: Domain + AppData (SwiftData).**
-  - Đọc: contracts.md §0, §5, §6, §8.2; plan.md §3 (luật 1, 6, 9), §7; api.md §2–§6.
+  - Đọc: contracts.md §0, §5, §6, §8.2; plan.md §3 (luật 1, 6, 9), §7; docs backend.
   - Làm: Domain — `PokemonModels.swift`, `AccountModels.swift`, `Repositories.swift`. AppState (target mới, `Package.swift` theo scaffold.md §3) — `FavouritesStore.swift`, `SessionStore.swift`. AppData — `DTO.swift`, `CacheModels.swift`, `CacheRecords.swift`, `PokemonCache.swift`, `PokemonRepositoryImpl.swift`, `FavouritesRepositoryImpl.swift`, `AuthRepositoryImpl.swift`. TestSupport — `Fakes.swift`. Fixture JSON (lệnh `curl` ở contracts.md §6.9); xóa `placeholder.json` và test đọc nó.
   - Test: copy `AppDataTests/PokemonRepositoryTests.swift`, `AccountRepositoryTests.swift` (contracts.md §6.9), `CacheRecordsTests.swift`, `AppStateTests/FavouritesStoreTests.swift`, `SessionStoreTests.swift` (Phụ lục A). Thêm: page offset 20 lưu đúng vị trí; detail 404 → `.notFound`; favourites `add` / `remove` cập nhật cache; `refreshAccount` khác `user_id` → `.notFound`; `SessionStore.start()` khi chưa đăng nhập không gọi repository.
   - Bẫy: luôn `do throws(AppError)` (contracts.md §0); `#Predicate` với `Optional` khó dùng → `position` là `Int`, `-1` = chưa biết (đã làm sẵn).
@@ -81,7 +81,7 @@
 
 - [x] **I13: Notification giả lập.** Đọc: navigation.md §3. Làm: protocol `NotificationPermission` trong AppShell (`func request() async`, `func isAuthorized() async -> Bool`; bản thật bọc `UNUserNotificationCenter`), xin quyền một lần theo navigation.md §3; `Tools/push/random-pokemon-{dev,qa,prod}.apns`; README mục "Thử notification". Test: chỉ hỏi một lần; không hỏi khi chưa xong onboarding; `openNotification` payload đúng / `type` lạ / id sai. Kiểm tay: cấp quyền → `simctl push` → bấm banner → Details (chưa đăng nhập → Login trước).
 
-- [x] **I14: Heartbeat.** Đọc: contracts.md §5.6, §6.8; api.md §11. Làm: `HeartbeatScheduler` (AppState), `HeartbeatRepositoryImpl` (AppData), `FakeHeartbeatRepository` (TestSupport), `AppContainer.heartbeat`. `RootView`: `.onChange(of: scenePhase)` → `.active` gọi trigger; `.onChange(of: container.session.session?.userId)` gọi trigger. `HeartbeatDeviceInfo`: `flavor = config.envName`, `appVersion`, `buildNumber`, `osVersion = UIDevice.current.systemVersion`, `deviceModel = ClientHeaders.deviceName(model: UIDevice.current.model)`, `locale = L10n.language`, `pushEnabled = await NotificationPermission.isAuthorized()`. (Đổi ngôn ngữ ở Settings → iOS khởi động lại app → `.active` gửi.) Test: contracts.md §5.6; repository (body đúng field, `platform = "ios"`, installation id ổn định, lastSent lưu / đọc). DoD thêm (user): mở app Dev → thấy thiết bị iOS ở `https://dev.pokepoke-khang.duckdns.org/admin/devices`.
+- [x] **I14: Heartbeat.** Đọc: contracts.md §5.6, §6.8; docs backend. Làm: `HeartbeatScheduler` (AppState), `HeartbeatRepositoryImpl` (AppData), `FakeHeartbeatRepository` (TestSupport), `AppContainer.heartbeat`. `RootView`: `.onChange(of: scenePhase)` → `.active` gọi trigger; `.onChange(of: container.session.session?.userId)` gọi trigger. `HeartbeatDeviceInfo`: `flavor = config.envName`, `appVersion`, `buildNumber`, `osVersion = UIDevice.current.systemVersion`, `deviceModel = ClientHeaders.deviceName(model: UIDevice.current.model)`, `locale = L10n.language`, `pushEnabled = await NotificationPermission.isAuthorized()`. (Đổi ngôn ngữ ở Settings → iOS khởi động lại app → `.active` gửi.) Test: contracts.md §5.6; repository (body đúng field, `platform = "ios"`, installation id ổn định, lastSent lưu / đọc). DoD thêm (user): mở app Dev → thấy thiết bị iOS ở `https://dev.pokepoke-khang.duckdns.org/admin/devices`.
 
 - [x] **I15: Debug tool (con bọ).**
   - Đọc: [debugtool.md](debugtool.md) (toàn bộ).
@@ -95,7 +95,7 @@
 > Backend (Dev / QA / Prod) đã chuyển sang Phase 1e: `POST v1/auth/google` trả `session` dạng mới (`accessToken` / `refreshToken`), không còn `token` / `expiresAt`. Bản iOS hiện tại **không đăng nhập được** với backend mới. Android đã làm (T30). Không cần tương thích dữ liệu của bản app cũ (Keychain cũ coi như chưa đăng nhập).
 
 - [x] **I17: Access token JWT + refresh token (tự refresh khi hết hạn).**
-  - Đọc: contracts.md §11 (đặc tả của task này, toàn bộ), §4.1, §5.5, §6.7, §9; plan.md §7; `../pokepoke-backend/docs/api.md` §2 (model `Session`), §4.6, §4.9, §4.10, §5 / §7 (`401 unauthorized` vs `401 token_expired`), §8; debugtool.md §4 (`NetworkLog.swift`).
+  - Đọc: contracts.md §11 (đặc tả của task này, toàn bộ), §4.1, §5.5, §6.7, §9; plan.md §7; docs backend; debugtool.md §4 (`NetworkLog.swift`).
   - Làm: đúng contracts.md §11 — `Networking` (`TokenRefreshResult`, `HTTPClient` thêm `refresh`, gửi lại request một lần); `AppData` (`SessionTokensDTO`, `TokenStore` giữ cặp token, `AuthRepositoryImpl` lưu 4 khóa token mới, `refreshTokens(expired:)` single-flight, logout gửi `refreshToken`); `AppShell` (`TokenRefreshRelay`, nối vào `AppContainer.live`); debug tool che `accessToken` / `refreshToken` / `idToken` trong body; cập nhật plan.md §7 (khóa Keychain).
   - Test: contracts.md §11.6 (HTTPClient, AuthRepositoryImpl, debug tool).
   - DoD thêm (user, bản Dev): đăng nhập Google được; mở con bọ → Network log thấy `POST /v1/auth/google` 200, body token bị che; chờ access token hết hạn (> 15 phút, để app ở nền rồi mở lại) → bấm tim một Pokémon → Network log thấy `401 token_expired` → `POST /v1/auth/refresh` 200 → request gửi lại 200, vẫn đăng nhập; tab Me → Sessions vẫn thấy thiết bị này; Đăng xuất → Network log thấy `POST /v1/auth/logout` 204 (body có `refreshToken` bị che), và trên máy Android / trang admin phiên iOS biến mất.
@@ -144,14 +144,14 @@
 
 ## Giai đoạn sau: cổng phiên bản app (backend B23)
 
-- [x] **I21: Phiên bản app tối thiểu (api.md §12).** Đọc: api.md §7, §8, §12; contracts.md §12. Mọi request gửi `X-App-Platform: ios` + `X-App-Version`; lúc mở app gọi `GET v1/app-config?platform=ios` (không chặn UI, lỗi bỏ qua); bản < `minVersion` hoặc bất kỳ `426 update_required` → màn "Vui lòng cập nhật" chặn toàn app (không đăng xuất, không xóa dữ liệu, không retry); bản < `latestVersion` → banner đóng được. Test: so version, header, 426, app-config lỗi, banner, UI test với backend giả.
+- [x] **I21: Phiên bản app tối thiểu (docs backend).** Đọc: docs backend; contracts.md §12. Mọi request gửi `X-App-Platform: ios` + `X-App-Version`; lúc mở app gọi `GET v1/app-config?platform=ios` (không chặn UI, lỗi bỏ qua); bản < `minVersion` hoặc bất kỳ `426 update_required` → màn "Vui lòng cập nhật" chặn toàn app (không đăng xuất, không xóa dữ liệu, không retry); bản < `latestVersion` → banner đóng được. Test: so version, header, 426, app-config lỗi, banner, UI test với backend giả.
 
 ## Phase 3: quiz, credit, chatbot, kho quà, thanh toán, tin in-app
 
-**Chạy song song với backend và Android, bắt đầu khi user yêu cầu.** Đọc trước mọi task: [phase3.md](phase3.md) và mục api.md ghi trong task (`../pokepoke-backend/docs/api.md`).
+**Chạy song song với backend và Android, bắt đầu khi user yêu cầu.** Đọc trước mọi task: [phase3.md](phase3.md) và phần tương ứng trong docs backend.
 
-- Một task bắt đầu được khi task backend trong ngoặc (`Bxx`) đã review xong (chưa cần merge / chạy trên dev): test bằng stub và JSON mẫu của api.md, **không** làm lớp mock trong app. Kiểm với API thật ở task cuối mỗi đợt.
-- Android gặp chỗ hợp đồng sai thì sửa api.md trước, iOS viết theo bản đã sửa.
+- Một task bắt đầu được khi task backend trong ngoặc (`Bxx`) đã review xong (chưa cần merge / chạy trên dev): test bằng stub và JSON mẫu của docs backend, **không** làm lớp mock trong app. Kiểm với API thật ở task cuối mỗi đợt.
+- Android gặp chỗ hợp đồng sai thì sửa docs backend trước, iOS viết theo bản đã sửa.
 - Máy dùng chung với Android: viết code song song được, nhưng **mỗi lúc chỉ một bên chạy check đầy đủ** (`make check-fast` / `make check` hoặc lệnh "Giống CI" của Android), để UI test không bị timeout.
 - Chạy `make check` đầy đủ ở task cuối mỗi đợt: I26, I27, I28, I29 (và I30 khi làm), I34, I35; thêm I25 vì gắn framework mới.
 
@@ -159,28 +159,28 @@ DoD chung như đầu file; thêm: cờ tắt thì app như trước phase này.
 
 ### Đợt 0: nền
 
-- [x] **I22: Tính năng bật/tắt.** *(Cần B25.)* Đọc: phase3.md §1, §2; api.md §13. Header `X-Installation-Id`, `FeatureFlagsStore`, `403 feature_disabled`, route sau cờ, ép cờ trong debug tool.
+- [x] **I22: Tính năng bật/tắt.** *(Cần B25.)* Đọc: phase3.md §1, §2; docs backend. Header `X-Installation-Id`, `FeatureFlagsStore`, `403 feature_disabled`, route sau cờ, ép cờ trong debug tool.
   Test: chưa có bản lưu → tắt hết; mất mạng dùng bản lưu; đăng nhập / đăng xuất tải lại; key lạ; không gọi lại trong 5 phút; cờ tắt khi đang ở trong màn; installation ID cũ không đổi.
-- [x] **I23: Credit trong màn Me.** *(Cần B26.)* Đọc: phase3.md §2; api.md §14. `CreditStore`, hàng trong tab Me, màn lịch sử phân trang, deeplink `me/credit`.
+- [x] **I23: Credit trong màn Me.** *(Cần B26.)* Đọc: phase3.md §2; docs backend. `CreditStore`, hàng trong tab Me, màn lịch sử phân trang, deeplink `me/credit`.
   Test: đủ trạng thái, phân trang, `isStale`, lý do lạ, đăng xuất xóa bản lưu, cờ tắt thì ẩn.
-- [x] **I24: Gửi sự kiện.** *(Cần B27.)* Đọc: phase3.md §2; api.md §15. `EventTracker`, hàng chờ SwiftData, `X-Session-Id`, công tắc trong tab Me, `PrivacyInfo.xcprivacy`.
-  Test: như T38 của Android (phiên mới, user cũ gửi không Bearer, hàng đầy, `400` xóa, `401` / `5xx` giữ, tắt công tắc xóa hàng chờ).
+- [x] **I24: Gửi sự kiện.** *(Cần B27.)* Đọc: phase3.md §2; docs backend. `EventTracker`, hàng chờ SwiftData, `X-Session-Id`, công tắc trong tab Me, `PrivacyInfo.xcprivacy`.
+  Test: phiên mới, user cũ gửi không Bearer, hàng đầy, `400` xóa, `401` / `5xx` giữ, tắt công tắc xóa hàng chờ.
 - [x] **I25: Nhúng thử màn CMP.** *(Cần C01 của `pokepoke-crossplatform`; chưa có thì bỏ qua, phải xong trước I29.)* Đọc: phase3.md §4. Ghi `decisions.md`: dung lượng app, thời gian build tăng bao nhiêu, cách gọi hàm bất đồng bộ giữa Swift 6 và Kotlin, cuộn và chữ có khác lạ không.
 - [ ] **I26: Kiểm tay đợt 0** theo "Nghiệm thu đợt 0" trong `docs/tasks.md` của repo Android, sửa chỗ lệch. *(Hoãn: làm sau, khi backend dev đã deploy xong; I26a trở đi không chờ.)*
 
 ### Đợt 1 đến 3
 
-- [x] **I26a: Tab Explore.** Đọc: phase3.md §3; api.md §22. `AppTab.explore`, `FeatureExplore`, deeplink `explore`. Test: chưa đăng nhập vẫn xem được; bấm thẻ → sheet Login → vào thẳng màn đích; đóng sheet ở lại Explore; ẩn thẻ / ẩn tab theo cờ; iPad.
-- [x] **I27: Quiz.** *(Cần B28, B29.)* Đọc: phase3.md §3; api.md §16. Test: đủ `Phase`; bấm nhanh hai nút chỉ gửi một; thử lại cùng lựa chọn; đếm ngược về 0; số dư cập nhật.
-- [x] **I28: Chatbot.** *(Cần B31.)* Đọc: phase3.md §3; api.md §17. Nút nổi, màn chat, đủ 7 loại bubble, hết credit. Test: giải mã từng bubble từ JSON của api.md; bubble lạ; thử lại giữ `messageId`; `context` gửi tiếp; đăng nhập xong vào thẳng chat.
-- [x] **I29: Kho quà (CMP).** *(Cần B33, I25, C02, C03.)* Đọc: phase3.md §4; api.md §18. Test: hủy request khi đóng; đường dẫn ngoài danh sách bị từ chối; mất phiên; số dư trong Me đổi sau khi đổi quà.
-- [x] **I30: Bộ sưu tập (Flutter), đợt 3b.** *(Cần B33, F01.)* Đọc: phase3.md §4; api.md §18.4. Ghi so sánh CMP và Flutter vào `decisions.md`.
+- [x] **I26a: Tab Explore.** Đọc: phase3.md §3; docs backend. `AppTab.explore`, `FeatureExplore`, deeplink `explore`. Test: chưa đăng nhập vẫn xem được; bấm thẻ → sheet Login → vào thẳng màn đích; đóng sheet ở lại Explore; ẩn thẻ / ẩn tab theo cờ; iPad.
+- [x] **I27: Quiz.** *(Cần B28, B29.)* Đọc: phase3.md §3; docs backend. Test: đủ `Phase`; bấm nhanh hai nút chỉ gửi một; thử lại cùng lựa chọn; đếm ngược về 0; số dư cập nhật.
+- [x] **I28: Chatbot.** *(Cần B31.)* Đọc: phase3.md §3; docs backend. Nút nổi, màn chat, đủ 7 loại bubble, hết credit. Test: giải mã từng bubble từ JSON của docs backend; bubble lạ; thử lại giữ `messageId`; `context` gửi tiếp; đăng nhập xong vào thẳng chat.
+- [x] **I29: Kho quà (CMP).** *(Cần B33, I25, C02, C03.)* Đọc: phase3.md §4; docs backend. Test: hủy request khi đóng; đường dẫn ngoài danh sách bị từ chối; mất phiên; số dư trong Me đổi sau khi đổi quà.
+- [x] **I30: Bộ sưu tập (Flutter), đợt 3b.** *(Cần B33, F01.)* Đọc: phase3.md §4; docs backend. Ghi so sánh CMP và Flutter vào `decisions.md`.
 
 ### Đợt 4: thanh toán và gói
 
 > Kể cả I30, I32–I35: đặt file theo plan.md §4.1 (cây từ I31e). Mọi thứ của một tính năng ở `Features/Feature<X>/{Domain,Data,Presentation}` (target `<X>Domain`, `<X>Data`, `Feature<X>`; thêm vào `features` trong `Package.swift`); feature khác chỉ dùng `<X>Domain`. `Business` chỉ cho Pokémon. I32 (subscription) → `FeaturePayment`; I33 / I34 (giao diện, icon) → `FeatureAppearance`; I35 (tin in-app) → `FeatureInAppMessage`; I30 → `FeatureCollection` + `Embedded/CollectionHost`, dùng lại `Embedded/Shared`. Mỗi file một kiểu chính, fake mới ở `TestSupport/Fakes/`. Màn mới được push = View tự giữ ViewModel + `make<X>ViewModel()` ở `AppContainer+ViewModels` + một nhánh trong `RootView.destination` (I31f); repository mới thêm vào `Repositories`.
 
-- [x] **I31: Nạp credit + lịch sử giao dịch.** *(Cần B35, B36.)* Đọc: phase3.md §5; api.md §19.1, §19.2, §19.4. Test: Done và vuốt xuống đều hỏi server; tự đóng trang khi có kết quả; app bị tắt giữa chừng; `processing`; bấm mua hai lần chỉ tạo một.
+- [x] **I31: Nạp credit + lịch sử giao dịch.** *(Cần B35, B36.)* Đọc: phase3.md §5; docs backend. Test: Done và vuốt xuống đều hỏi server; tự đóng trang khi có kết quả; app bị tắt giữa chừng; `processing`; bấm mua hai lần chỉ tạo một.
 - [x] **I31a: Sắp xếp lại cấu trúc file.** Thư mục theo tính năng ở `Domain` / `AppData`, mỗi file một kiểu chính, view con ở `Components/`, một fake một file; không đổi hành vi (plan.md §4.1).
 - [x] **I31b: Nhóm target Core / Common / Business / Features / App.** Đưa hiểu biết về app ra khỏi `Core` (`HTTPErrorRules`, target `AppCommon`), `AppData` chia `Remote` / `Local` / `Repository`, `Domain` chia `Model` / `Repository`; `make lint` kiểm luật nhóm; không đổi hành vi (plan.md §4.1).
 - [x] **I31c: Bỏ nhóm `Common`, tách `Core`, đưa dữ liệu riêng về feature.** Không đổi hành vi. Đọc: plan.md §4, §4.1; CLAUDE.md "Cấu trúc thư mục".
@@ -193,13 +193,13 @@ DoD chung như đầu file; thêm: cờ tắt thì app như trước phase này.
 - [x] **I31g: Đưa `AppShell` ra thẳng dưới `Sources/`.** Không đổi hành vi. Bỏ nhóm `App` (chỉ có một thư mục con, trùng tên App target ở gốc repo); test ở `Tests/AppShellTests`, chia thư mục như `AppShell`; thẻ trả lời của chatbot vào `Components/Bubbles/`; `make lint` kiểm cả thư mục test. Đọc: plan.md §4.1.
 - [x] **I31h: Gom phần nối trang đa nền tảng vào `AppShell/CrossPlatform/`.** Không đổi hành vi. `RewardsScreen` → `EmbeddedPageScreen` (`Embedded/Shared`) dùng chung cho mọi trang; I30 thêm `AppContainer+Collection.swift` cạnh `AppContainer+Rewards.swift`. Thêm `EmbeddedSharedTests`. Đọc: plan.md §4.1.
 - [x] **I31i: Tách nghĩa `Store` / `Shop`, bỏ chỗ khó hiểu.** Không đổi hành vi. Tính năng cửa hàng đặt tên `Shop` ở mọi chỗ (`ShopRepository`, `ShopCatalog`, `ShopTransaction`, `Route.shop`, chuỗi `shop_*`); `…Store` chỉ còn là object giữ trạng thái / nơi lưu dữ liệu. Bốn relay → `HTTPClientHandlers`; bỏ `AppClock`, bỏ đoạn xóa `default.store`; `makeContainer` ra file riêng. Đọc: CLAUDE.md (Store và Shop).
-- [x] **I32: Gói subscription.** *(Cần B37.)* Đọc: phase3.md §5; api.md §19.3. Test: đủ 4 trạng thái, hủy / nối lại / đổi gói, chế độ test, quyền lợi lạ.
-- [x] **I33: Avatar, khung, giao diện theo hệ.** *(Cần B38.)* Đọc: phase3.md §6; api.md §20. Test: `effective` khác `selected`; id lạ; tương phản mọi bộ màu; đăng xuất về mặc định.
+- [x] **I32: Gói subscription.** *(Cần B37.)* Đọc: phase3.md §5; docs backend. Test: đủ 4 trạng thái, hủy / nối lại / đổi gói, chế độ test, quyền lợi lạ.
+- [x] **I33: Avatar, khung, giao diện theo hệ.** *(Cần B38.)* Đọc: phase3.md §6; docs backend. Test: `effective` khác `selected`; id lạ; tương phản mọi bộ màu; đăng xuất về mặc định.
 - [x] **I34: Đổi icon app.** *(Cần B38.)* Đọc: phase3.md §6. Test: không gọi API khi icon không đổi; hết gói về mặc định; id lạ. Kiểm tay: 3 cấu hình, Dev / QA có dải nhãn trên mọi icon.
 
 ### Đợt 5: tin in-app
 
-- [x] **I35: Tin in-app + tùy chọn nhận tin.** *(Cần B41.)* Đọc: phase3.md §7; api.md §21.1–21.3. Test: màn cấm; 1 tin mỗi lần mở app; ảnh lỗi; hết hạn; tắt theo dõi vẫn gửi `shown`; gửi bù khi có mạng.
+- [x] **I35: Tin in-app + tùy chọn nhận tin.** *(Cần B41.)* Đọc: phase3.md §7; docs backend. Test: màn cấm; 1 tin mỗi lần mở app; ảnh lỗi; hết hạn; tắt theo dõi vẫn gửi `shown`; gửi bù khi có mạng.
 
 - [x] **I36: Icon thống nhất, dòng "mô phỏng" dưới tiêu đề, thẻ Explore gọn, bỏ cờ `cross_platform_demo`.** Đọc: screens.md §8, §16.
 - [x] **I37: Trang Credit gộp số dư, nạp và lịch sử; Me ba hàng; bỏ deeplink `store`; icon credit là Poké Ball vàng.** Đọc: screens.md §11, §16, navigation.md §2.
@@ -222,7 +222,7 @@ DoD chung như đầu file; thêm: cờ tắt thì app như trước phase này.
 
 > Kế hoạch 2026-12-31, **chưa bắt đầu code: chờ user nói làm.** Hai task độc lập nhau.
 
-- [ ] **I52: Mẫu JSON lấy từ hợp đồng chung.** *(Cần backend B58, B59.)* Đọc: `../pokepoke-backend/docs/contract.md`. Thư mục `contract/` (mẫu + `VERSION`), script chép và `--check`; thay `Fixtures/backend_*.json` và JSON hợp lệ viết trong test. Test: mọi mẫu của endpoint app gọi được giải mã bằng DTO thật và so giá trị; body gửi đi bằng mẫu request; mẫu không dùng phải nằm trong danh sách bỏ qua; đổi tên một field trong mẫu thì test đỏ.
+- [ ] **I52: Mẫu JSON lấy từ hợp đồng chung.** *(Cần backend làm xong phần hợp đồng chung.)* Đọc: docs backend. Thư mục `contract/` (mẫu + `VERSION`), script chép và `--check`; thay `Fixtures/backend_*.json` và JSON hợp lệ viết trong test. Test: mọi mẫu của endpoint app gọi được giải mã bằng DTO thật và so giá trị; body gửi đi bằng mẫu request; mẫu không dùng phải nằm trong danh sách bỏ qua; đổi tên một field trong mẫu thì test đỏ.
 - [ ] **I53: Widget "Pokémon hôm nay".** Đọc: [widget.md](widget.md). Extension WidgetKit, hai cỡ, bấm mở Details. Test: bảng ngày → id dùng chung với Android (T80); đủ 4 trạng thái; mục timeline hết hạn đúng 0 giờ, kể cả ngày đổi giờ mùa hè; đúng URL khi bấm. Thử tay trên simulator iPhone 17: hai cỡ, sáng / tối / tinted.
 
 ## Đo tốc độ

@@ -3,7 +3,7 @@ import Observation
 import Types
 import os
 
-/// Giao diện của user đang đăng nhập, sống cùng app (api.md §20). Vẽ theo `effective`; bản gần nhất lưu trên máy
+/// Giao diện của user đang đăng nhập, sống cùng app (docs backend). Vẽ theo `effective`; bản gần nhất lưu trên máy
 /// nên mở app lúc mất mạng vẫn đúng. Cờ `appearance` tắt → như chưa có gì.
 @MainActor @Observable
 public final class AppearanceStore {

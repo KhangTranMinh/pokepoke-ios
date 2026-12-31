@@ -14,7 +14,7 @@ private func makeStore(
     return AppUpdateStore(repository: repository, currentVersion: current)
 }
 
-@Suite("App version gate (api.md §12)")
+@Suite("App version gate")
 @MainActor struct AppUpdateStoreTests {
     @Test("below the minimum blocks the app")
     func belowMinimum() async {

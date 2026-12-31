@@ -29,7 +29,7 @@ public enum Route: Hashable, Sendable {
         }
     }
 
-    /// Cờ che màn này (api.md §13): mở được khi một trong các cờ bật; rỗng = luôn mở được.
+    /// Cờ che màn này (docs backend): mở được khi một trong các cờ bật; rỗng = luôn mở được.
     /// Route mới của Phase 3 khai cờ ở đây.
     public var features: [AppFeature] {
         switch self {

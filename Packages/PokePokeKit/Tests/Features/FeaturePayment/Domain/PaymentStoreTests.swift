@@ -82,7 +82,7 @@ private nonisolated final class RequestIds: Sendable {
     }
 }
 
-@Suite("Payments (api.md §19.2)")
+@Suite("Payments")
 @MainActor struct PaymentStoreTests {
     @Test("buying saves the pending payment and opens the checkout page")
     func buy() async {

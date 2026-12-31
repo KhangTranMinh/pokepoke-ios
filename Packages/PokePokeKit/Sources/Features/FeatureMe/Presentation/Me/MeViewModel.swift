@@ -47,7 +47,7 @@ public final class MeViewModel {
         languageName = L10n.string(L10n.language == "vi" ? "me_language_vi" : "me_language_en")
     }
 
-    /// Công tắc "Chia sẻ dữ liệu sử dụng" (api.md §15.5).
+    /// Công tắc "Chia sẻ dữ liệu sử dụng" (docs backend).
     public var sharesUsageData: Bool {
         get { events.isSharingEnabled }
         set { events.setSharing(newValue) }
@@ -63,7 +63,7 @@ public final class MeViewModel {
     public var creditBalance: Int? { showsBalance ? credit.balance : nil }
     public var isCreditStale: Bool { showsBalance && credit.isStale }
 
-    /// Mỗi lần mở màn Me (api.md §14.3). Số dư đang ẩn thì không gọi.
+    /// Mỗi lần mở màn Me (docs backend). Số dư đang ẩn thì không gọi.
     public func refreshCredit() async {
         guard showsBalance else { return }
         await credit.refresh()
@@ -96,7 +96,7 @@ public final class MeViewModel {
     public func openAppearance() { router.push(.appearance) }
     public func refreshAppearance() async { await appearance.refresh() }
 
-    /// Công tắc "Tin khuyến khích" (api.md §21.3): đã đăng nhập và cờ `inapp_message` bật.
+    /// Công tắc "Tin khuyến khích" (docs backend): đã đăng nhập và cờ `inapp_message` bật.
     public var showsPromotions: Bool { sessionStore.isLoggedIn && featureFlags.isEnabled(.inAppMessage) }
     /// nil = chưa biết.
     public var promotions: Bool? { messagePreference.promotions }

@@ -1,6 +1,6 @@
 import PaymentDomain
 
-/// Một gói trên màn gói và việc bấm vào làm được (bảng "Mua gói khi đang có gói", api.md §19.2).
+/// Một gói trên màn gói và việc bấm vào làm được (bảng "Mua gói khi đang có gói", docs backend).
 public struct PlanOffer: Equatable, Sendable, Identifiable {
     public enum Action: Equatable, Sendable {
         /// Chưa có gói: mua.

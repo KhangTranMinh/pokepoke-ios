@@ -4,7 +4,7 @@ import Testing
 
 @testable import EmbeddedShared
 
-@Suite("Colours handed to the cross-platform pages (host-api.md)")
+@Suite("Colours handed to the cross-platform pages (cross-platform docs)")
 struct EmbeddedPaletteTests {
     private func contrast(_ a: Int32, _ b: Int32) -> Double {
         EmbeddedPalette.contrast(UInt32(a), UInt32(b))

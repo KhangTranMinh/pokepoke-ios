@@ -24,9 +24,9 @@ private func paymentJSON(status: String = "pending", failure: String = "null", b
     """#
 }
 
-@Suite("Payment repository (api.md §19)")
+@Suite("Payment repository")
 struct PaymentRepositoryTests {
-    @Test("reads the credit packs from the api.md sample")
+    @Test("reads the credit packs from the backend docs sample")
     func catalog() async throws {
         let transport = FakeTransport()
         transport.on(

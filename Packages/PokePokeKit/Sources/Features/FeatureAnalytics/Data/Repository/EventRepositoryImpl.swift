@@ -6,7 +6,7 @@ import SwiftData
 import Types
 import os
 
-/// Sự kiện (api.md §15): hàng chờ ở SwiftData, công tắc ở UserDefaults.
+/// Sự kiện (docs backend): hàng chờ ở SwiftData, công tắc ở UserDefaults.
 public struct EventRepositoryImpl: EventRepository {
     static let maximumBatchCount = 30
     static let maximumBodyBytes = 16 * 1024

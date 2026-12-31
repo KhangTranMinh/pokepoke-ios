@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Bộ màu theo hệ (api.md §20, `themeId`). Bảng hex ở docs/screens.md (Android chép theo); màu nhấn trùng với
+/// Bộ màu theo hệ (docs backend, `themeId`). Bảng hex ở docs/screens.md (Android chép theo); màu nhấn trùng với
 /// trang kho quà / bộ sưu tập (pokepoke-crossplatform). Đưa xuống view qua `\.pokeTheme`.
 public nonisolated struct PokeTheme: Equatable, Sendable {
     public enum Kind: String, CaseIterable, Sendable {

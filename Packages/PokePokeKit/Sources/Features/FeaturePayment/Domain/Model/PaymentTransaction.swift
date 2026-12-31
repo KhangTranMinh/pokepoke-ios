@@ -1,6 +1,6 @@
 import Foundation
 
-/// Loại dòng lịch sử giao dịch (api.md §19.4). Giá trị lạ → `.other`.
+/// Loại dòng lịch sử giao dịch (docs backend). Giá trị lạ → `.other`.
 public enum TransactionKind: String, CaseIterable, Sendable {
     case topup
     case subscriptionPurchase = "subscription_purchase"

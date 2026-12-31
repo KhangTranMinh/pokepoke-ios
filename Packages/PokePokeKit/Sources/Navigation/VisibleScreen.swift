@@ -1,7 +1,7 @@
 import AnalyticsDomain
 import Types
 
-/// Màn đang hiện, để ghi `screen_viewed` (api.md §15.3). Đổi giá trị = một màn mới hiện ra:
+/// Màn đang hiện, để ghi `screen_viewed` (docs backend). Đổi giá trị = một màn mới hiện ra:
 /// cùng tên màn nhưng khác tab hoặc khác độ sâu vẫn là lần hiện khác.
 public struct VisibleScreen: Equatable, Sendable {
     public let screen: ScreenName
@@ -21,7 +21,7 @@ public struct VisibleScreen: Equatable, Sendable {
 }
 
 extension Router {
-    /// Màn đang trên cùng là quiz, kho quà hay nơi trả tiền: không chen tin in-app (api.md §21.2).
+    /// Màn đang trên cùng là quiz, kho quà hay nơi trả tiền: không chen tin in-app (docs backend).
     public var blocksInAppMessage: Bool {
         switch path(selectedTab).last {
         case .quiz, .rewards, .rewardsCart, .credit, .subscription: true

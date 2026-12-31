@@ -1,6 +1,6 @@
 import AppearanceDomain
 
-/// Body của PUT: field nào cũng phải có mặt, mặc định là `null` (api.md §20.2). `Encodable` tự sinh bỏ field nil.
+/// Body của PUT: field nào cũng phải có mặt, mặc định là `null` (docs backend). `Encodable` tự sinh bỏ field nil.
 struct AppearanceRequestDTO: Encodable {
     let selection: AppearanceSelection
 

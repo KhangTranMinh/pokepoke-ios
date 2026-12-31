@@ -12,7 +12,7 @@ private func message(link: String? = "quiz") -> InAppMessage {
     InAppMessage(id: "1", title: "t", body: "b", buttonText: "Go", link: link, expiresAt: .distantFuture)
 }
 
-@Suite("In-app wiring (api.md §21)")
+@Suite("In-app wiring")
 @MainActor struct InAppMessageWiringTests {
     private func container(
         _ repository: FakeInAppMessageRepository, flag: Bool = true, onboarded: Bool = true,

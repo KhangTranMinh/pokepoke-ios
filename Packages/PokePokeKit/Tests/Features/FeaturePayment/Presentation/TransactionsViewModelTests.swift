@@ -27,7 +27,7 @@ private func page(_ ids: [String], next: String? = nil) -> TransactionPage {
     TransactionPage(items: ids.map { item($0) }, nextCursor: next)
 }
 
-@Suite("Transaction history (api.md §19.4)")
+@Suite("Transaction history")
 @MainActor struct TransactionsViewModelTests {
     let repository = FakePaymentRepository()
     let session = makeSession()

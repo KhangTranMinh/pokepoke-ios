@@ -4,7 +4,7 @@ import Observation
 import PaymentDomain
 import Types
 
-/// Phần nạp của trang Credit (api.md §19). Giao dịch nằm ở `PaymentStore` để không mất khi rời trang.
+/// Phần nạp của trang Credit (docs backend). Giao dịch nằm ở `PaymentStore` để không mất khi rời trang.
 @MainActor @Observable
 public final class TopUpViewModel {
     public enum Phase: Equatable {

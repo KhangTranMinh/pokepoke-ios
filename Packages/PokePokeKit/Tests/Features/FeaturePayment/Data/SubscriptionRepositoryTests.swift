@@ -24,7 +24,7 @@ private func subscriptionJSON(status: String = "active", grace: String = "null",
     """#
 }
 
-@Suite("Subscription repository (api.md §19.1, §19.3)")
+@Suite("Subscription repository")
 struct SubscriptionRepositoryTests {
     @Test("reads plans and benefits; unknown plans, unknown keys and odd shapes are dropped")
     func catalog() async throws {

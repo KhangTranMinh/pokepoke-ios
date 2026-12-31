@@ -1,6 +1,6 @@
 import XCTest
 
-/// Cổng phiên bản (api.md §12) với backend giả.
+/// Cổng phiên bản (docs backend) với backend giả.
 final class AppUpdateUITests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 

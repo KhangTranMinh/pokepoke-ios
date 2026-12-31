@@ -7,7 +7,7 @@ import Types
 
 @testable import AppShell
 
-@Suite("Container version gate (api.md §12)")
+@Suite("Container version gate")
 @MainActor struct ContainerUpdateTests {
     @Test("startup check compares app-config with the running version")
     func startup() async throws {

@@ -16,5 +16,5 @@ DEBUGTOOL_CONDITION = DEBUGTOOL
 
 // App icon (I18.1): scripts/make-icons.swift.
 ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-QA
-// Icon phụ (I34, api.md §20): app đổi giữa icon chính và các icon này.
+// Icon phụ (I34, docs backend): app đổi giữa icon chính và các icon này.
 ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = AppIcon-QA-Fire AppIcon-QA-Water AppIcon-QA-Electric AppIcon-QA-Dragon

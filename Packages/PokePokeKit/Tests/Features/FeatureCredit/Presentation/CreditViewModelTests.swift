@@ -5,7 +5,7 @@ import Testing
 
 @testable import FeatureCredit
 
-@Suite("Credit page (api.md §14)")
+@Suite("Credit page")
 @MainActor struct CreditViewModelTests {
     let repository = FakeCreditRepository()
 

@@ -1,6 +1,6 @@
 import Types
 
-/// Quiz (api.md §16). Cần đăng nhập và cờ `quiz`.
+/// Quiz (docs backend). Cần đăng nhập và cờ `quiz`.
 public protocol QuizRepository: Sendable {
     /// GET v1/quizzes/random: quiz làm dở đứng trước.
     func random() async throws(AppError) -> QuizBatch

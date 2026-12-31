@@ -1,6 +1,6 @@
 import Foundation
 
-/// Lý do của một dòng lịch sử credit (api.md §14.2). Giá trị lạ → `.other`.
+/// Lý do của một dòng lịch sử credit (docs backend). Giá trị lạ → `.other`.
 public enum CreditReason: String, CaseIterable, Sendable {
     case welcome
     case adminAdjust = "admin_adjust"

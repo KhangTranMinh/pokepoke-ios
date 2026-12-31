@@ -1,6 +1,6 @@
 # Debug tool (con bọ) — task I15
 
-> Tương đương `:debugtool` của Android (`../pokepoke-android/docs/design/screens.md` §8), rút gọn cho simulator. **Toàn bộ code dưới đây đã chạy thử** trên Xcode 27.3: build 6 cấu hình, 9 unit test + 3 UI test xanh, `make check` xanh, kiểm binary Prod không còn symbol nào của debug tool. Copy nguyên văn.
+> Tương đương debug tool của Android, rút gọn cho simulator. **Toàn bộ code dưới đây đã chạy thử** trên Xcode 27.3: build 6 cấu hình, 9 unit test + 3 UI test xanh, `make check` xanh, kiểm binary Prod không còn symbol nào của debug tool. Copy nguyên văn.
 
 ## 0. Có gì
 

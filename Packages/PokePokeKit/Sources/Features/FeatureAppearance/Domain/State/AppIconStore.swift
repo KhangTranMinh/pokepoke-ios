@@ -1,4 +1,4 @@
-/// Giữ icon của app theo `effective.iconId` (api.md §20). iOS hiện thông báo mỗi lần đổi, nên chỉ gọi hệ thống khi
+/// Giữ icon của app theo `effective.iconId` (docs backend). iOS hiện thông báo mỗi lần đổi, nên chỉ gọi hệ thống khi
 /// icon cần khác icon đang đặt, app đang active, và quyền lợi đã được server xác nhận trong lần chạy này
 /// (hoặc đã đăng xuất). Đổi lỗi: không thử lại cho tới khi app xuống nền rồi mở lại, hoặc user chọn lại.
 @MainActor public final class AppIconStore {

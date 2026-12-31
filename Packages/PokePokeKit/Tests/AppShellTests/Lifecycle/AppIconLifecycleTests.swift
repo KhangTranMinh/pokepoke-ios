@@ -7,7 +7,7 @@ import Types
 
 private let chosen = Appearance(selected: .init(iconId: "water"), effective: .init(iconId: "water"))
 
-@Suite("App icon wiring (api.md §20)")
+@Suite("App icon wiring")
 @MainActor struct AppIconLifecycleTests {
     private func container(_ switcher: FakeAppIconSwitcher, isOn: Bool = true, loggedIn: Bool = true) throws -> AppContainer {
         let repository = FakeAppearanceRepository()

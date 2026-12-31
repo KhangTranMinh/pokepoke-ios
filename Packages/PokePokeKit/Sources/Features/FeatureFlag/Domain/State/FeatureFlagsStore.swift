@@ -3,7 +3,7 @@ import Observation
 import Types
 import os
 
-/// Cờ tính năng (api.md §13), dùng chung toàn app. Vẽ từ bản đã lưu; chưa có bản nào thì mọi tính năng tắt.
+/// Cờ tính năng (docs backend), dùng chung toàn app. Vẽ từ bản đã lưu; chưa có bản nào thì mọi tính năng tắt.
 @MainActor @Observable
 public final class FeatureFlagsStore {
     public static let minimumInterval: TimeInterval = 5 * 60
@@ -64,7 +64,7 @@ public final class FeatureFlagsStore {
         return task
     }
 
-    /// Một API trả `403 feature_disabled` (api.md §13.3): tắt cờ đó ngay rồi tải lại.
+    /// Một API trả `403 feature_disabled` (docs backend): tắt cờ đó ngay rồi tải lại.
     public func disable(key: String?) {
         if let key, AppFeature(rawValue: key) != nil {
             values[key] = false

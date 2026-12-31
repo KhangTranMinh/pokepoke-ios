@@ -1,7 +1,7 @@
 import Foundation
 import PokemonDomain
 
-/// Bubble của chatbot (api.md §17.3). Loại lạ hoặc thiếu field → `unknown` (hiện `fallbackText`).
+/// Bubble của chatbot (docs backend). Loại lạ hoặc thiếu field → `unknown` (hiện `fallbackText`).
 public enum ChatbotBubble: Equatable, Sendable {
     case text(String)
     case image(pokemonId: Int, url: URL, fallback: String)

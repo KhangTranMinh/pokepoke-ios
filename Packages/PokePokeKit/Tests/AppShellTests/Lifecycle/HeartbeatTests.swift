@@ -7,7 +7,7 @@ import Types
 
 @testable import AppShell
 
-@Suite("Heartbeat (api.md §11)")
+@Suite("Heartbeat")
 @MainActor struct ContainerHeartbeatTests {
     @Test("sends device info, locale and push permission with the signed-in user")
     func sendsInfo() async throws {

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Cấu hình phiên bản của server cho iOS (GET v1/app-config, api.md §12.1).
+/// Cấu hình phiên bản của server cho iOS (GET v1/app-config, docs backend).
 public struct AppUpdateInfo: Equatable, Sendable {
     public let minVersion: String  // "0.0.0" khi chưa cấu hình
     public let latestVersion: String?

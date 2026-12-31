@@ -6,7 +6,7 @@ public struct EmbeddedPage {
     public let controller: UIViewController
     public let close: @MainActor () -> Void
 
-    /// Giao diện hệ đang hưởng (api.md §20), gọi mỗi khi SwiftUI cập nhật.
+    /// Giao diện hệ đang hưởng (docs backend), gọi mỗi khi SwiftUI cập nhật.
     public let apply: @MainActor (PokeTheme) -> Void
 
     public init(

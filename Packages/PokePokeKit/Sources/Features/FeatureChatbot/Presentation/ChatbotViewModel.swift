@@ -17,7 +17,7 @@ public struct ChatbotMessage: Identifiable, Equatable, Sendable {
     public let content: Content
 }
 
-/// Chatbot (api.md §17). Hội thoại chỉ nằm trong object này; server quyết câu trả lời, giá và số dư.
+/// Chatbot (docs backend). Hội thoại chỉ nằm trong object này; server quyết câu trả lời, giá và số dư.
 @MainActor @Observable
 public final class ChatbotViewModel {
     public enum Phase: Equatable {

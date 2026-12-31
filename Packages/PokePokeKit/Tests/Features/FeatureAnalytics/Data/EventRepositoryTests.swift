@@ -41,9 +41,9 @@ private func makeEventRepository(
     EventRepositoryImpl(client: client, store: store, container: try container ?? AnalyticsDatabase.makeContainer(inMemory: true))
 }
 
-@Suite("Event repository (api.md §15)")
+@Suite("Event repository")
 struct EventRepositoryTests {
-    @Test("the body matches api.md and never carries the user id")
+    @Test("the body matches the backend docs and never carries the user id")
     func body() async throws {
         let transport = FakeTransport()
         transport.on("POST v1/events", .json(status: 200, body: #"{ "accepted": 2, "duplicates": 0, "rejected": [] }"#))

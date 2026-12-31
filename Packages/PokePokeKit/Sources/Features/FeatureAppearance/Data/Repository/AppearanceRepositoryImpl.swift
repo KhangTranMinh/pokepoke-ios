@@ -4,7 +4,7 @@ import Networking
 import Storage
 import Types
 
-/// api.md §20. Bản gần nhất lưu ở UserDefaults dạng JSON.
+/// docs backend. Bản gần nhất lưu ở UserDefaults dạng JSON.
 public struct AppearanceRepositoryImpl: AppearanceRepository {
     static let savedKey = "appearance.saved"
     private static let path = "v1/me/appearance"

@@ -1,6 +1,6 @@
 import Types
 
-/// Cờ tính năng (api.md §13). Giá trị là `[key: bật]` đúng như server trả; key lạ giữ nguyên, app bỏ qua.
+/// Cờ tính năng (docs backend). Giá trị là `[key: bật]` đúng như server trả; key lạ giữ nguyên, app bỏ qua.
 public protocol FeatureFlagsRepository: Sendable {
     /// GET v1/features (có Bearer nếu đã đăng nhập). Không tự lưu: store quyết định có dùng kết quả không.
     func fetch() async throws(AppError) -> [String: Bool]

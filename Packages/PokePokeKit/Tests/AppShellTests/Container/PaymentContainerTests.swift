@@ -16,7 +16,7 @@ private let succeeded = Payment(
 
 @MainActor private final class Flag { var isOn = false }
 
-@Suite("Container payments (api.md §19)")
+@Suite("Container payments")
 @MainActor struct ContainerPaymentTests {
     private func flags(_ topup: Bool) -> FakeFeatureFlagsRepository {
         FakeFeatureFlagsRepository(cached: ["topup": topup, "credit_balance": true])

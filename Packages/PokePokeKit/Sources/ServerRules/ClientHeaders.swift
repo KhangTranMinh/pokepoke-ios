@@ -1,9 +1,9 @@
 import Foundation
 
 public enum ClientHeaders {
-    /// Header chung mọi request (api.md đầu file, §12.2). `language`: "en" | "vi"; `appVersion`: CFBundleShortVersionString;
+    /// Header chung mọi request (docs backend). `language`: "en" | "vi"; `appVersion`: CFBundleShortVersionString;
     /// `installationId`: cùng giá trị với heartbeat (§11).
-    /// `sessionId`: phiên sử dụng (§15.2); nil (user tắt chia sẻ dữ liệu) → không có `X-Session-Id`.
+    /// `sessionId`: phiên sử dụng (docs backend); nil (user tắt chia sẻ dữ liệu) → không có `X-Session-Id`.
     public static func make(
         language: String, deviceName: String, appVersion: String, installationId: String, sessionId: String? = nil
     ) -> [String: String] {

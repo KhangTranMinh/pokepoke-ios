@@ -5,7 +5,7 @@ import Types
 
 @testable import AppShell
 
-@Suite("Container credit (api.md §14)")
+@Suite("Container credit")
 @MainActor struct ContainerCreditTests {
     @Test("flag off: Me has no credit row and nothing is requested")
     func flagOff() async throws {

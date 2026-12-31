@@ -1,4 +1,4 @@
-/// Payload notification Pokémon ngẫu nhiên (api.md §10.3, các field ngoài "aps").
+/// Payload notification Pokémon ngẫu nhiên (docs backend, các field ngoài "aps").
 public enum RandomPokemonPush {
     /// type phải là "random_pokemon", pokemonId là chuỗi số nguyên dương; còn lại → nil (bỏ qua).
     /// Nhận `[String: String]` đã lọc từ userInfo (AppDelegate lọc trước để giá trị Sendable).
