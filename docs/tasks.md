@@ -218,6 +218,13 @@ DoD chung như đầu file; thêm: cờ tắt thì app như trước phase này.
 - [x] **I50: thanh toán thành công và lỗi mua là alert gốc của hệ thống, không còn hàng trong trang.**
 - [x] **I51: màu mới cho giao diện mặc định và Fire; app đưa màu vào hai trang cross (rewards 0.6.0, collection 0.4.0).** Cùng việc với Android T76.
 
+## Hợp đồng API và widget
+
+> Kế hoạch 2026-12-31, **chưa bắt đầu code: chờ user nói làm.** Hai task độc lập nhau.
+
+- [ ] **I52: Mẫu JSON lấy từ hợp đồng chung.** *(Cần backend B58, B59.)* Đọc: `../pokepoke-backend/docs/contract.md`. Thư mục `contract/` (mẫu + `VERSION`), script chép và `--check`; thay `Fixtures/backend_*.json` và JSON hợp lệ viết trong test. Test: mọi mẫu của endpoint app gọi được giải mã bằng DTO thật và so giá trị; body gửi đi bằng mẫu request; mẫu không dùng phải nằm trong danh sách bỏ qua; đổi tên một field trong mẫu thì test đỏ.
+- [ ] **I53: Widget "Pokémon hôm nay".** Đọc: [widget.md](widget.md). Extension WidgetKit, hai cỡ, bấm mở Details. Test: bảng ngày → id dùng chung với Android (T80); đủ 4 trạng thái; mục timeline hết hạn đúng 0 giờ, kể cả ngày đổi giờ mùa hè; đúng URL khi bấm. Thử tay trên simulator iPhone 17: hai cỡ, sáng / tối / tinted.
+
 ## Để sau
 
 - **Chưa build được cho máy thật:** `PokePokeRewards.xcframework` chỉ có slice `ios-arm64-simulator`. Sửa: build lại ở `pokepoke-crossplatform` kèm `iosArm64` rồi chép sang. User đã quyết để sau; simulator phải chạy được.
