@@ -257,3 +257,4 @@
 | 2026-12-29 | I51 | Trang kho quà dựng lại controller CMP khi đổi giao diện hệ / sáng tối; đã gửi đơn thì đợi trang báo sang màn khác (không chỉ tới khi request xong) | CMP nhận màu một lần; request xong mà dựng lại ngay thì mất màn nhận thẻ, thông báo giá đổi hoặc nút Thử lại đúng mã |
 | 2026-12-29 | I51 | Không dựng lại trang kho quà khi app ở nền; báo màn lặp lại do dựng lại không chuyển tiếp cho app | iOS đổi sáng / tối qua lại để chụp ảnh đa nhiệm; không đếm `screen_viewed` hai lần |
 | 2026-12-29 | I51 | Icon Dev / QA đổi theo màu mới, giữ dải nhãn | Cùng một nguồn màu với icon prod |
+| 2026-12-31 | I55 | So tốc độ CMP / Flutter / native chỉ kết luận từ máy thật | Slice simulator của Flutter là bản debug (JIT), không đại diện cho bản phát hành |
