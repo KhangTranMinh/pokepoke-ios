@@ -225,6 +225,13 @@ DoD chung như đầu file; thêm: cờ tắt thì app như trước phase này.
 - [ ] **I52: Mẫu JSON lấy từ hợp đồng chung.** *(Cần backend B58, B59.)* Đọc: `../pokepoke-backend/docs/contract.md`. Thư mục `contract/` (mẫu + `VERSION`), script chép và `--check`; thay `Fixtures/backend_*.json` và JSON hợp lệ viết trong test. Test: mọi mẫu của endpoint app gọi được giải mã bằng DTO thật và so giá trị; body gửi đi bằng mẫu request; mẫu không dùng phải nằm trong danh sách bỏ qua; đổi tên một field trong mẫu thì test đỏ.
 - [ ] **I53: Widget "Pokémon hôm nay".** Đọc: [widget.md](widget.md). Extension WidgetKit, hai cỡ, bấm mở Details. Test: bảng ngày → id dùng chung với Android (T80); đủ 4 trạng thái; mục timeline hết hạn đúng 0 giờ, kể cả ngày đổi giờ mùa hè; đúng URL khi bấm. Thử tay trên simulator iPhone 17: hai cỡ, sáng / tối / tinted.
 
+## Đo tốc độ
+
+> Kế hoạch 2026-12-31, **chưa bắt đầu code: chờ user nói làm.** Đi cùng Android T78, T79. Không phụ thuộc I52, I53.
+
+- [ ] **I54: Đo mở app và cuộn Home.** Đọc: [performance.md](performance.md). Target và scheme đo riêng (QA Release), `make perf`, signpost tới khi Home có danh sách. Xong khi: chạy được trên simulator iPhone 17, bảng số ghi vào performance.md §5 (ghi rõ là simulator), `make check` không chạy phần đo.
+- [ ] **I55: Đo mở trang quiz / CMP / Flutter.** *(Sau I54. Cần iPhone thật, slice máy thật của `PokePokeRewards` ở mục "Để sau", ký app, user đăng nhập tay và bật cờ trên qa.)* Đọc: performance.md §3–§4. Việc đầu tiên: tìm sự kiện "đã vẽ khung đầu" của CMP và Flutter. Xong khi: có bảng số trên máy thật và kết luận trang nào chậm, chậm ở bước nào.
+
 ## Để sau
 
 - **Chưa build được cho máy thật:** `PokePokeRewards.xcframework` chỉ có slice `ios-arm64-simulator`. Sửa: build lại ở `pokepoke-crossplatform` kèm `iosArm64` rồi chép sang. User đã quyết để sau; simulator phải chạy được.
