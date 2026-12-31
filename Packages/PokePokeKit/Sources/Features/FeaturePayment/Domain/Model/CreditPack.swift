@@ -1,6 +1,6 @@
 import Foundation
 
-/// Gói nạp credit (api.md §19.1). Tên gói do client dịch.
+/// Gói nạp credit (docs backend). Tên gói do client dịch.
 public struct CreditPack: Equatable, Sendable, Identifiable {
     public let id: String
     public let credits: Int

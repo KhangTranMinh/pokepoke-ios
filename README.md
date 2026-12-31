@@ -109,6 +109,7 @@ Cũng thử được bằng Notification tester của con bọ (Dev / QA): hẹn
 
 ## Tài liệu
 
+- **[Tích hợp backend và trang cross-platform](docs/integration.md)**: đọc khi gọi API mới hoặc cập nhật trang nhúng
 - [Yêu cầu](docs/requirements.md) · [Kế hoạch kỹ thuật](docs/plan.md) · [Khung project](docs/scaffold.md) · [Contracts](docs/contracts.md) · [Điều hướng](docs/navigation.md) · [Màn hình](docs/screens.md) · [Debug tool](docs/debugtool.md) · [Đo tốc độ](docs/performance.md) · [Task](docs/tasks.md) · [Quyết định](docs/decisions.md)
-- Hợp đồng API: `../pokepoke-backend/docs/api.md` (nguồn chuẩn).
+- Hợp đồng API: docs của repo `pokepoke-backend` (nguồn chuẩn).
 - Quy ước làm việc với git / agent: [CLAUDE.md](CLAUDE.md).

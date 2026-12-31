@@ -4,7 +4,7 @@ import PokePokeRewards
 import Synchronization
 import Types
 
-/// Cầu nối HostApi của trang CMP (`pokepoke-crossplatform/docs/host-api.md`, mục iOS) qua `HTTPClient`:
+/// Cầu nối HostApi của trang CMP (docs cross-platform) qua `HTTPClient`:
 /// có Bearer, refresh, header như mọi request của app; trang chỉ nhận mã trạng thái và body.
 ///
 /// Gọi được từ mọi luồng. Request chạy và `completion` được gọi trên MainActor, mỗi `send` đúng một lần.
@@ -23,7 +23,7 @@ public final class RewardsBridge: NSObject, IosHostApi, Sendable {
     }
 
     public func send(method: String, path: String, body: String?, completion: HostCompletion) -> any HostRequest {
-        // HostCompletion là object Kotlin, gọi được từ mọi luồng (host-api.md) nhưng không khai Sendable.
+        // HostCompletion là object Kotlin, gọi được từ mọi luồng (docs cross-platform) nhưng không khai Sendable.
         nonisolated(unsafe) let completion = completion
         return start(method: method, path: path, body: body) { reply in
             switch reply {
@@ -98,7 +98,7 @@ public final class RewardsBridge: NSObject, IosHostApi, Sendable {
         state.withLock { $0.tasks[id] = nil }
     }
 
-    /// Chỉ các đường dẫn của api.md §18, `v1/me/credit`, `v1/features`, đúng method; không query, không "/" đầu.
+    /// Chỉ các đường dẫn của docs backend, `v1/me/credit`, `v1/features`, đúng method; không query, không "/" đầu.
     static func allowedMethod(_ method: String, path: String) -> HTTPMethod? {
         guard let method = HTTPMethod(rawValue: method) else { return nil }
         let isAllowed =

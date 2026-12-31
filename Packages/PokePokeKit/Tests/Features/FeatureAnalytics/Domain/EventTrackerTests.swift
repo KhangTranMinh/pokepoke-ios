@@ -51,7 +51,7 @@ private func stored(_ id: String, session: String = "old-session", user: String?
         screen: .home)
 }
 
-@Suite("Event tracker (api.md §15)")
+@Suite("Event tracker")
 @MainActor struct EventTrackerTests {
     @Test("launch starts a session with app_opened; seq counts up and the header carries the session id")
     func launch() async throws {

@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import Types
 
-/// Công tắc "tin khuyến khích" của user đang đăng nhập (api.md §21.3): đổi ngay, lỗi thì trả về như cũ.
+/// Công tắc "tin khuyến khích" của user đang đăng nhập (docs backend): đổi ngay, lỗi thì trả về như cũ.
 @MainActor @Observable
 public final class MessagePreferenceStore {
     /// nil = chưa biết.

@@ -3,7 +3,7 @@ import CreditDomain
 import Observation
 import Types
 
-/// Lịch sử credit, phân trang theo cursor (api.md §14).
+/// Lịch sử credit, phân trang theo cursor (docs backend).
 @MainActor @Observable
 public final class CreditHistoryViewModel {
     public enum Phase: Equatable {

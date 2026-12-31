@@ -15,7 +15,7 @@ import Types
     container.links.open(try #require(URL(string: "pokepoke-dev://chatbot")))
 }
 
-@Suite("Container chatbot (api.md §17, §22)")
+@Suite("Container chatbot")
 @MainActor struct ContainerChatbotTests {
     @Test("the chatbot deeplink opens the screen in the Home tab")
     func deeplink() throws {

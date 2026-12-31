@@ -2,7 +2,7 @@ import Observation
 import Types
 import os
 
-/// Số dư credit của user đang đăng nhập (api.md §14.3), dùng chung toàn app. Không bao giờ tự cộng trừ.
+/// Số dư credit của user đang đăng nhập (docs backend), dùng chung toàn app. Không bao giờ tự cộng trừ.
 @MainActor @Observable
 public final class CreditStore {
     /// Lấy trước khi gửi một request có trả `creditBalance`: đổi user trong lúc chờ thì kết quả bị bỏ.
@@ -55,7 +55,7 @@ public final class CreditStore {
 
     public func ticket() -> Ticket { Ticket(user: userGeneration) }
 
-    /// Response của tính năng khác có `creditBalance` (api.md §14.3): dùng luôn.
+    /// Response của tính năng khác có `creditBalance` (docs backend): dùng luôn.
     public func update(balance: Int, ticket: Ticket) {
         guard ticket.user == userGeneration, userId != nil else { return }
         revision += 1

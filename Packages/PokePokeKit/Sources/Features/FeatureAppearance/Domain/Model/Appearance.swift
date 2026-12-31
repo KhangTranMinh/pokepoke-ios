@@ -1,6 +1,6 @@
 import Foundation
 
-/// `GET v1/me/appearance` (api.md §20.1).
+/// `GET v1/me/appearance` (docs backend).
 public struct Appearance: Equatable, Sendable, Codable {
     /// Đã lưu. Chỉ dùng khi gửi lên server.
     public let selected: AppearanceSelection

@@ -14,7 +14,7 @@ private let trackingOn = ["event_tracking": true]
     func run(_ operation: @escaping @MainActor () async -> Void) { tasks.append(Task { await operation() }) }
 }
 
-@Suite("Container events (api.md §15)")
+@Suite("Container events")
 @MainActor struct ContainerEventTests {
     private func queue(_ container: AppContainer, _ events: FakeEventRepository) async -> [UsageEvent] {
         await container.events.settle()

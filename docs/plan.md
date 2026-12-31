@@ -1,6 +1,6 @@
 # Poke Poke iOS — Kế hoạch kỹ thuật
 
-> Đọc cùng: [scaffold.md](scaffold.md) (file khung đã chạy thử), [contracts.md](contracts.md) (kiểu / protocol Swift), [navigation.md](navigation.md) (Router, deeplink, notification), [screens.md](screens.md) (từng màn hình), [tasks.md](tasks.md) (thứ tự làm). Thứ tự ưu tiên khi mâu thuẫn: backend `api.md` > `contracts.md` > `navigation.md` > `screens.md` > `plan.md` > `requirements.md` > tài liệu Android.
+> Đọc cùng: [scaffold.md](scaffold.md) (file khung đã chạy thử), [contracts.md](contracts.md) (kiểu / protocol Swift), [navigation.md](navigation.md) (Router, deeplink, notification), [screens.md](screens.md) (từng màn hình), [tasks.md](tasks.md) (thứ tự làm). Thứ tự ưu tiên khi mâu thuẫn: docs backend > `contracts.md` > `navigation.md` > `screens.md` > `plan.md` > `requirements.md` > tài liệu Android.
 
 ## 1. Công cụ (đã kiểm trên máy user 2026-12-15)
 
@@ -201,7 +201,7 @@ App/DebugTool/                ← (App target) DebugTool.swift + Bug/ Menu/ Netw
 
 ## 6. Mạng
 
-- Mọi request đi qua `HTTPClient` với header sau (api.md đầu file; `Accept` / `Authorization` / `Content-Type` do client đặt, còn lại do `ClientHeaders` của `ServerRules`; định dạng lỗi và `426` / `403` / `token_expired` do `HTTPErrorRules.server`):
+- Mọi request đi qua `HTTPClient` với header sau (docs backend; `Accept` / `Authorization` / `Content-Type` do client đặt, còn lại do `ClientHeaders` của `ServerRules`; định dạng lỗi và `426` / `403` / `token_expired` do `HTTPErrorRules.server`):
   - `Accept: application/json`; `Accept-Language`: ngôn ngữ app đang hiển thị (`en` / `vi`, đọc mỗi request).
   - `X-Device-Name`: simulator → `"<SIMULATOR_DEVICE_NAME> (Simulator)"` (biến môi trường có sẵn trong simulator, vd. `iPhone 17 (Simulator)`); máy thật → `UIDevice.current.model`. Chỉ ký tự ASCII in được, tối đa 64 ký tự, rỗng → `"iPhone"`.
   - `Authorization: Bearer <token>` khi có session.
@@ -230,12 +230,12 @@ Kết quả nghiệp vụ dùng giá trị, không dùng lỗi, khi có nhánh r
 | Session (cặp token, hạn, user) | Keychain (`KeychainStore(service: "<bundleId>.auth")`) | `access_token`, `access_token_expires_at`, `refresh_token`, `refresh_token_expires_at`, `user_id`, `email`, `display_name`, `logged_in_at` (từ I17; trước đó `token`, `expires_at`) | logout, 401, **lần chạy đầu sau khi cài** (Keychain còn sau khi gỡ app — xem dưới) |
 | Onboarding xong | UserDefaults | `onboarding.completed` = `"true"` | — |
 | Đã hỏi quyền notification | UserDefaults | `notification.permission_asked` = `"true"` | — |
-| Heartbeat | UserDefaults | `heartbeat.installation_id`, `heartbeat.last_sent_at` (epoch giây), `heartbeat.last_sent_signature` | gỡ app (UserDefaults mất theo app → id mới, đúng api.md §11.1) |
+| Heartbeat | UserDefaults | `heartbeat.installation_id`, `heartbeat.last_sent_at` (epoch giây), `heartbeat.last_sent_signature` | gỡ app (UserDefaults mất theo app → id mới, đúng docs backend) |
 | Đánh dấu đã cài | UserDefaults | `app.installed` | — |
 | Cache Pokémon | SwiftData (`Application Support/pokemon.store`), bảng `CachedPokemon`, `CacheValue` | summary, vị trí trong list, detail (JSON), tổng số | schema đổi (tự xóa tạo lại) |
 | Cache favourite | SwiftData, bảng `CachedFavourite` | danh sách favourite | logout, 401 |
 | Công tắc chia sẻ dữ liệu sử dụng | UserDefaults | `analytics.sharing_disabled` | — |
-| Hàng chờ sự kiện (tối đa 500) | SwiftData, bảng `CachedEvent` | api.md §15 | gửi xong, tắt công tắc, cờ `event_tracking` tắt |
+| Hàng chờ sự kiện (tối đa 500) | SwiftData, bảng `CachedEvent` | docs backend | gửi xong, tắt công tắc, cờ `event_tracking` tắt |
 | Debug tool | UserDefaults | `debugtool.bug_side`, `debugtool.bug_fraction` | — |
 
 - **Keychain sống qua gỡ / cài lại app** (khác Android). `AppContainer.live` khi khởi động: nếu UserDefaults chưa có `app.installed` → xóa toàn bộ Keychain service auth, rồi ghi `app.installed = "true"`.

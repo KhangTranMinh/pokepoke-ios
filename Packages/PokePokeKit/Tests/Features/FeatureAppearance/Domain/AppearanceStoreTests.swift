@@ -36,7 +36,7 @@ private let themed = Appearance(selected: chosen, effective: chosen)
     }
 }
 
-@Suite("Appearance store (api.md §20)")
+@Suite("Appearance store")
 @MainActor struct AppearanceStoreTests {
     @Test("draws from effective, never from selected")
     func effective() async {

@@ -8,7 +8,7 @@ import Types
 @testable import FlagData
 @testable import HeartbeatData
 
-/// Mẫu ở api.md §13.1.
+/// Mẫu ở docs backend.
 private let sample = """
     { "features": { "credit_balance": true, "event_tracking": true, "quiz": false,
       "chatbot": false, "rewards": false, "collection": false, "topup": false, "subscription": false,

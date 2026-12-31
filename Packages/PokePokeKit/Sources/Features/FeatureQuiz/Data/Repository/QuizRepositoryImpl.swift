@@ -3,7 +3,7 @@ import Networking
 import QuizDomain
 import Types
 
-/// Quiz (api.md §16). Không lưu gì trên máy.
+/// Quiz (docs backend). Không lưu gì trên máy.
 public struct QuizRepositoryImpl: QuizRepository {
     static let batchSize = 10
 

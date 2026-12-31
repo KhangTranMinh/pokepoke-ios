@@ -1,7 +1,7 @@
 import DesignSystem
 import Networking
 
-/// Việc trang kho quà nhờ app làm (`HostCallbacks`, pokepoke-crossplatform/docs/host-api.md).
+/// Việc trang kho quà nhờ app làm (`HostCallbacks`, docs cross-platform).
 public struct RewardsPageActions: Sendable {
     public let close: @MainActor @Sendable () -> Void
     public let openTopup: @MainActor @Sendable () -> Void
@@ -21,7 +21,7 @@ public struct RewardsPageActions: Sendable {
 }
 
 /// - startPath: "rewards" hoặc "rewards/cart".
-/// - theme: giao diện hệ đang hưởng (api.md §20); trang nhận màu từ nó.
+/// - theme: giao diện hệ đang hưởng (docs backend); trang nhận màu từ nó.
 public typealias RewardsPageFactory =
     @MainActor (
         _ client: HTTPClient, _ language: String, _ startPath: String, _ theme: PokeTheme,

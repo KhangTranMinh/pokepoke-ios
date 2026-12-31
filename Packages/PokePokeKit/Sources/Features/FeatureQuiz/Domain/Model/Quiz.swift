@@ -1,6 +1,6 @@
 import Foundation
 
-/// Quiz "Pokémon nào đây?" (api.md §16). Response không chứa đáp án cho tới khi quiz xong.
+/// Quiz "Pokémon nào đây?" (docs backend). Response không chứa đáp án cho tới khi quiz xong.
 public struct Quiz: Equatable, Sendable, Identifiable {
     public let id: Int
     /// Ảnh bóng đen; tên file là chuỗi ngẫu nhiên.

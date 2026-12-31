@@ -3,7 +3,7 @@ import Observation
 import PaymentDomain
 import Types
 
-/// Một phần của lịch sử giao dịch (`filter`), phân trang theo cursor (api.md §19.4).
+/// Một phần của lịch sử giao dịch (`filter`), phân trang theo cursor (docs backend).
 @MainActor @Observable
 public final class TransactionsViewModel {
     public enum Phase: Equatable {

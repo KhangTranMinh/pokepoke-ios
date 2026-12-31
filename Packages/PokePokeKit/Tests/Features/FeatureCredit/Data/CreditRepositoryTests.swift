@@ -15,9 +15,9 @@ private func makeRepository(_ transport: FakeTransport, store: InMemoryKeyValueS
     return CreditRepositoryImpl(client: client, store: store)
 }
 
-@Suite("Credit repository (api.md §14)")
+@Suite("Credit repository")
 struct CreditRepositoryTests {
-    @Test("reads the balance from the api.md sample")
+    @Test("reads the balance from the backend docs sample")
     func balance() async throws {
         let transport = FakeTransport()
         transport.on(

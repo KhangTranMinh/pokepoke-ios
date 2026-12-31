@@ -25,9 +25,9 @@ private func errorBody(_ code: String, extra: String = "") -> String {
     #"{"error":{"code":"\#(code)","message":"m"\#(extra)}}"#
 }
 
-@Suite("Quiz repository (api.md §16)")
+@Suite("Quiz repository")
 struct QuizRepositoryTests {
-    @Test("reads the list from the api.md sample")
+    @Test("reads the list from the backend docs sample")
     func list() async throws {
         let transport = FakeTransport()
         transport.on(

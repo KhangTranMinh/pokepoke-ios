@@ -13,7 +13,7 @@ import Types
         favourites: FavouritesStore(repository: FakeFavouritesRepository()))
 }
 
-@Suite("Credit history (api.md §14)")
+@Suite("Credit history")
 @MainActor struct CreditHistoryViewModelTests {
     let repository = FakeCreditRepository()
     let session = makeSession()

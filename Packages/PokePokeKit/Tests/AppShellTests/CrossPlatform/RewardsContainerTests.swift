@@ -28,7 +28,7 @@ import UIKit
     container.links.open(try #require(URL(string: "pokepoke-dev://\(path)")))
 }
 
-@Suite("Container rewards shop (api.md §18, §22)")
+@Suite("Container rewards shop")
 @MainActor struct ContainerRewardsTests {
     @Test("the rewards card sits after quiz and follows its flag")
     func card() throws {

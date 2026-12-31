@@ -2,7 +2,7 @@ import CreditDomain
 import FlagDomain
 import Observation
 
-/// Trang Credit: số dư (api.md §14). Phần nạp và trang lịch sử có ViewModel riêng.
+/// Trang Credit: số dư (docs backend). Phần nạp và trang lịch sử có ViewModel riêng.
 @MainActor @Observable
 public final class CreditViewModel {
     private let credit: CreditStore

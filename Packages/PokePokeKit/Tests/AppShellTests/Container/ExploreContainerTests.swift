@@ -20,7 +20,7 @@ private let card = ExploreCard(id: "quiz", route: .credit, systemImage: "questio
     container.links.open(try #require(URL(string: "pokepoke-dev://explore")))
 }
 
-@Suite("Container Explore tab (api.md §22)")
+@Suite("Container Explore tab")
 @MainActor struct ContainerExploreTests {
     @Test("the explore deeplink opens the tab without login", arguments: [true, false])
     func deeplink(loggedIn: Bool) throws {

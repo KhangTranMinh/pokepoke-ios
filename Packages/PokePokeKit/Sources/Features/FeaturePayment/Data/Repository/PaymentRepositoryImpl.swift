@@ -4,7 +4,7 @@ import PaymentDomain
 import Storage
 import Types
 
-/// Cửa hàng, thanh toán, lịch sử giao dịch (api.md §19). Chỉ lưu thanh toán đang chờ, ở UserDefaults dạng JSON.
+/// Cửa hàng, thanh toán, lịch sử giao dịch (docs backend). Chỉ lưu thanh toán đang chờ, ở UserDefaults dạng JSON.
 public struct PaymentRepositoryImpl: PaymentRepository {
     static let pageSize = 20
     static let pendingKey = "payment.pending"

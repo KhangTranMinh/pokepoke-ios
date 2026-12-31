@@ -58,7 +58,7 @@ private final class Clock: Sendable {
     }
 }
 
-@Suite("In-app message store (api.md §21)")
+@Suite("In-app message store")
 @MainActor struct InAppMessageStoreTests {
     @Test("shows the first message, reports it and shows no second one until the next app open")
     func onePerOpen() async {

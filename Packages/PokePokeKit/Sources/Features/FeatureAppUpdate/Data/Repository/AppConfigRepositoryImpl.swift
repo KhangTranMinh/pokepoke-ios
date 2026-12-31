@@ -3,7 +3,7 @@ import Foundation
 import Networking
 import Types
 
-/// Phiên bản tối thiểu / mới nhất (api.md §12.1). Không cache: hỏi lại mỗi lần mở app.
+/// Phiên bản tối thiểu / mới nhất (docs backend). Không cache: hỏi lại mỗi lần mở app.
 public struct AppConfigRepositoryImpl: AppConfigRepository {
 
     private let client: HTTPClient

@@ -3,7 +3,7 @@ import Observation
 import Types
 import os
 
-/// Theo dõi hành vi (api.md §15): phiên sử dụng, `seq`, hàng chờ và việc gửi. Không ghi log nội dung sự kiện.
+/// Theo dõi hành vi (docs backend): phiên sử dụng, `seq`, hàng chờ và việc gửi. Không ghi log nội dung sự kiện.
 @MainActor @Observable
 public final class EventTracker {
     /// Theo cờ `event_tracking`.
@@ -160,7 +160,7 @@ public final class EventTracker {
             let pending = await repository.pending().filter { !handled.contains($0.id) }
             guard isSharingEnabled, availability() == .on, let oldest = pending.first else { return }
             let userId = currentUserId()
-            // Kèm Bearer: của user đang đăng nhập, hoặc chưa có user của phiên hiện tại (api.md §15.5).
+            // Kèm Bearer: của user đang đăng nhập, hoặc chưa có user của phiên hiện tại (docs backend).
             func usesToken(_ event: UsageEvent) -> Bool {
                 guard let userId else { return false }
                 return event.userId == userId || (event.userId == nil && event.sessionId == sessionId)

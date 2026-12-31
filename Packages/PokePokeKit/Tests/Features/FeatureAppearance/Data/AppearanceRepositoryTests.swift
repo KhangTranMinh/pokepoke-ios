@@ -16,7 +16,7 @@ private func makeRepository(_ transport: FakeTransport, store: InMemoryKeyValueS
     return AppearanceRepositoryImpl(client: client, store: store)
 }
 
-/// Mẫu api.md §20.1, thêm id lạ và bỏ phần được hưởng.
+/// Mẫu docs backend, thêm id lạ và bỏ phần được hưởng.
 private let sample = #"""
     { "selected": { "avatarPokemonId": 25, "frameId": "rainbow", "themeId": "fire", "iconId": "water" },
       "effective": { "avatarPokemonId": 25, "frameId": null, "themeId": null, "iconId": null },
@@ -27,7 +27,7 @@ private let sample = #"""
         "icons": [ { "id": "fire", "requiredPlan": "monthly" } ] } }
     """#
 
-@Suite("Appearance repository (api.md §20)")
+@Suite("Appearance repository")
 struct AppearanceRepositoryTests {
     @Test("reads selected and effective separately and keeps unknown ids")
     func read() async throws {

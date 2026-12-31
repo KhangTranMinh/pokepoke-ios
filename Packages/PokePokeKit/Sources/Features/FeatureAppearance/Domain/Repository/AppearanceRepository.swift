@@ -1,6 +1,6 @@
 import Types
 
-/// Avatar, khung, giao diện, icon của user đang đăng nhập (api.md §20).
+/// Avatar, khung, giao diện, icon của user đang đăng nhập (docs backend).
 public protocol AppearanceRepository: Sendable {
     /// GET v1/me/appearance.
     func appearance() async throws(AppError) -> Appearance

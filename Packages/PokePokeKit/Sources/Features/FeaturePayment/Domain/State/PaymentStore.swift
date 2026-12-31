@@ -4,7 +4,7 @@ import Observation
 import Types
 import os
 
-/// Thanh toán của user đang đăng nhập (api.md §19.2), sống cùng app: trang thanh toán không gọi lại app nên
+/// Thanh toán của user đang đăng nhập (docs backend), sống cùng app: trang thanh toán không gọi lại app nên
 /// app tự hỏi server (mỗi 3 giây khi trang mở, khi đóng trang, khi mở lại app).
 @MainActor @Observable
 public final class PaymentStore {

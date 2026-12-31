@@ -3,7 +3,7 @@ import Observation
 import Types
 import os
 
-/// Cổng phiên bản (api.md §12), dùng chung toàn app. Đã `required` thì giữ nguyên tới khi mở lại app.
+/// Cổng phiên bản (docs backend), dùng chung toàn app. Đã `required` thì giữ nguyên tới khi mở lại app.
 @MainActor @Observable
 public final class AppUpdateStore {
     public enum Status: Equatable, Sendable { case upToDate, available, required }

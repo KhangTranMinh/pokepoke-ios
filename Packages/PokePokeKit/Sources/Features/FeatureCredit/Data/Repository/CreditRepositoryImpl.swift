@@ -4,7 +4,7 @@ import Networking
 import Storage
 import Types
 
-/// Credit (api.md §14). Số dư gần nhất lưu ở UserDefaults dạng JSON, kèm userId của chủ.
+/// Credit (docs backend). Số dư gần nhất lưu ở UserDefaults dạng JSON, kèm userId của chủ.
 public struct CreditRepositoryImpl: CreditRepository {
     static let pageSize = 20
     static let savedKey = "credit.balance"

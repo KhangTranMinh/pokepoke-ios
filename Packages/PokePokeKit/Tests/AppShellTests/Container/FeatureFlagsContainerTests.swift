@@ -5,7 +5,7 @@ import Types
 
 @testable import AppShell
 
-@Suite("Container feature flags (api.md §13)")
+@Suite("Container feature flags")
 @MainActor struct ContainerFeatureFlagsTests {
     @Test("login and logout reload the flags")
     func userChange() async throws {

@@ -1,6 +1,6 @@
 import Types
 
-/// Credit (api.md §14). Số dư luôn là của server; bản lưu chỉ để hiện khi mất mạng.
+/// Credit (docs backend). Số dư luôn là của server; bản lưu chỉ để hiện khi mất mạng.
 public protocol CreditRepository: Sendable {
     /// GET v1/me/credit → số dư.
     func balance() async throws(AppError) -> Int

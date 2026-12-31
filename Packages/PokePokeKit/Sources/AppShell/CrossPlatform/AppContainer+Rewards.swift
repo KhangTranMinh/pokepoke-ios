@@ -42,7 +42,7 @@ extension AppContainer {
             })
     }
 
-    /// Trang vừa bị gỡ. Đơn đổi quà có thể đã gửi mà chưa kịp báo số dư: tải lại (host-api.md).
+    /// Trang vừa bị gỡ. Đơn đổi quà có thể đã gửi mà chưa kịp báo số dư: tải lại (docs cross-platform).
     func rewardsPageClosed() async {
         guard featureFlags.isEnabled(.creditBalance) else { return }
         await credit.refresh()

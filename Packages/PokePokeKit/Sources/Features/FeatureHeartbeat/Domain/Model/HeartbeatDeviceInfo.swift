@@ -1,6 +1,6 @@
 import Foundation
 
-/// Thông tin gửi heartbeat (api.md §11.1), AppShell đọc mỗi lần gửi.
+/// Thông tin gửi heartbeat (docs backend), AppShell đọc mỗi lần gửi.
 public struct HeartbeatDeviceInfo: Equatable, Sendable {
     public let flavor: String  // ENV_NAME
     public let appVersion: String

@@ -16,7 +16,7 @@ private func makeRepository(_ transport: FakeTransport, store: InMemoryKeyValueS
     return InAppMessageRepositoryImpl(client: client, store: store)
 }
 
-/// Mẫu api.md §21.1 + tin template lạ, thiếu field, ảnh không phải https, phần tử không phải object.
+/// Mẫu docs backend + tin template lạ, thiếu field, ảnh không phải https, phần tử không phải object.
 private let sample = #"""
     { "items": [
       { "id": "0194a0b1-3c5d-7a10-8b1e-2f3a4b5c6d7e", "category": "promotion", "template": "popup",
@@ -30,7 +30,7 @@ private let sample = #"""
     ] }
     """#
 
-@Suite("In-app repository (api.md §21)")
+@Suite("In-app repository")
 struct InAppMessageRepositoryTests {
     @Test("unknown templates and missing fields are ignored, the rest stays")
     func decoding() async throws {
@@ -65,7 +65,7 @@ struct InAppMessageRepositoryTests {
         #expect(repository.history(userId: "u2") == InAppMessageHistory())
     }
 
-    @Test("only the links of api.md §22 become URLs")
+    @Test("only the links in the backend docs become URLs")
     func links() {
         for path in ["quiz", "rewards/cart", "me/subscription", "me/credit", "pokemon/25"] {
             #expect(InAppMessageLink.url(path, scheme: "pokepoke-dev")?.absoluteString == "pokepoke-dev://\(path)")

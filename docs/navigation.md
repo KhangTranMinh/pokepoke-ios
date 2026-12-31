@@ -67,7 +67,7 @@ Không có push thật (cần tài khoản Apple trả phí). App chỉ: (1) xin
 - **Xin quyền** (I13, AppShell): `RootView` `.task(id: container.settings.onboardingCompleted)`: đã xong onboarding và `!settings.notificationPermissionAsked` → `NotificationPermission.request()` (protocol trong AppShell bọc `UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])`, fake trong test) → `settings.notificationPermissionAsked = true` dù đồng ý hay từ chối. Không giải thích trước, không hỏi lại.
 - **Bấm notification**: `AppDelegate` (contracts.md §10.1) lọc `userInfo` thành `[String: String]` → `container.links.openNotification(fields)` → `RandomPokemonPush.pokemonId` (type phải `random_pokemon`, id nguyên dương; sai → bỏ qua) → `open("<scheme>://pokemon/<id>")` → bảng §2 (chưa đăng nhập → Login trước).
 - `UNUserNotificationCenter.current().delegate = self` đặt trong `application(_:didFinishLaunchingWithOptions:)` để bấm notification khi app đã tắt vẫn tới được.
-- Payload: `scripts/push/random-pokemon-dev.apns` (và `-qa`, `-prod` đổi `Simulator Target Bundle` + URL ảnh). Field ngoài `aps` giống `data` của backend (api.md §10.3). Text `aps.alert` cố định tiếng Anh:
+- Payload: `scripts/push/random-pokemon-dev.apns` (và `-qa`, `-prod` đổi `Simulator Target Bundle` + URL ảnh). Field ngoài `aps` giống `data` của backend (docs backend). Text `aps.alert` cố định tiếng Anh:
 
 ```json
 {

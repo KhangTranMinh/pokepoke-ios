@@ -46,7 +46,7 @@ import Foundation
 public enum AppError: Error, Equatable, Sendable {
     case noConnection                          // mất mạng hoặc timeout
     case notFound                              // HTTP 404, hoặc không có dữ liệu (kể cả cache)
-    case server(status: Int, code: String?)    // HTTP không 2xx khác 404; code = "error.code" của body (api.md §7)
+    case server(status: Int, code: String?)    // HTTP không 2xx khác 404; code = "error.code" của body (docs backend)
     case invalidData                           // JSON / dữ liệu server không đọc được
     case storage                               // SwiftData / Keychain lỗi
     case cancelled                             // Task bị huỷ (vd. rời màn khi đang tải) — UI bỏ qua, không hiện lỗi
@@ -646,7 +646,7 @@ public enum JSONCoding {
 }
 
 public enum ClientHeaders {
-    /// Accept-Language + X-Device-Name (api.md đầu file). `language`: "en" | "vi".
+    /// Accept-Language + X-Device-Name (docs backend). `language`: "en" | "vi".
     public static func make(language: String, deviceName: String) -> [String: String] {
         ["Accept-Language": language, "X-Device-Name": deviceName]
     }
@@ -825,7 +825,7 @@ public struct FavouritePokemon: Equatable, Sendable {
     public init(pokemon: PokemonSummary, addedAt: Date) { self.pokemon = pokemon; self.addedAt = addedAt }
 }
 
-/// Thông tin gửi heartbeat (api.md §11.1), AppShell đọc mỗi lần gửi.
+/// Thông tin gửi heartbeat (docs backend), AppShell đọc mỗi lần gửi.
 public struct HeartbeatDeviceInfo: Equatable, Sendable {
     public let flavor: String          // ENV_NAME
     public let appVersion: String
@@ -1109,7 +1109,7 @@ Logic `trigger`: `signature = "\(userId ?? "null")|\(info.locale)|\(info.pushEna
 import Domain
 import Foundation
 
-// JSON của backend (api.md §2–§6). Tên field y hệt JSON. Field không dùng bỏ qua.
+// JSON của backend (docs backend). Tên field y hệt JSON. Field không dùng bỏ qua.
 
 struct PokemonItemDTO: Decodable, Sendable {
     let id: Int
@@ -1706,7 +1706,7 @@ public final class AuthRepositoryImpl: AuthRepository {
 
 `public struct HeartbeatRepositoryImpl: HeartbeatRepository`, init `(client: HTTPClient, store: any KeyValueStore)`:
 - `installationId()`: đọc `heartbeat.installation_id`; thiếu → `UUID().uuidString.lowercased()` rồi lưu.
-- `send(info, installationId)`: `POST v1/heartbeat`, body JSON (encode bằng `JSONCoding.encoder` trong `appErrorOf`) `struct HeartbeatBody: Encodable { installationId, platform = "ios", flavor, appVersion, buildNumber, osVersion, deviceModel, locale, pushEnabled }` (api.md §11.1), 204.
+- `send(info, installationId)`: `POST v1/heartbeat`, body JSON (encode bằng `JSONCoding.encoder` trong `appErrorOf`) `struct HeartbeatBody: Encodable { installationId, platform = "ios", flavor, appVersion, buildNumber, osVersion, deviceModel, locale, pushEnabled }` (docs backend), 204.
 - `lastSent()` / `saveLastSent`: `heartbeat.last_sent_at` (epoch giây, `Double` dạng chuỗi) + `heartbeat.last_sent_signature`; thiếu một trong hai → nil.
 
 ### 6.9. Test AppData (mẫu đã chạy thử)
@@ -2033,7 +2033,7 @@ public enum DeepLinkParser {
     public static func pokemonURL(id: Int, scheme: String) -> URL? { URL(string: "\(scheme)://pokemon/\(id)") }
 }
 
-/// Payload notification Pokémon ngẫu nhiên (api.md §10.3, các field ngoài "aps").
+/// Payload notification Pokémon ngẫu nhiên (docs backend, các field ngoài "aps").
 public enum RandomPokemonPush {
     /// type phải là "random_pokemon", pokemonId là chuỗi số nguyên dương; còn lại → nil (bỏ qua).
     /// Nhận `[String: String]` đã lọc từ userInfo (AppDelegate lọc trước để giá trị Sendable).
@@ -2692,13 +2692,13 @@ final class HomeFlowUITests: XCTestCase {
 
 ## 11. Access token JWT + refresh token (đặc tả, I17)
 
-Hợp đồng: `../pokepoke-backend/docs/api.md` §2 (`Session`), §4.9, §4.10, §8. Tóm tắt:
+Hợp đồng: docs backend. Tóm tắt:
 - `session` trong `LoginResult` và trong `200` của refresh: `{ accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt }`. Access token (JWT, coi là chuỗi mờ) sống 15 phút, gửi qua `Authorization: Bearer`. Refresh token chỉ gửi tới `v1/auth/refresh` và `v1/auth/logout`, **không bao giờ** đi qua Bearer.
 - Request có Bearer nhận `401` với `error.code == "token_expired"` → refresh **một lần** rồi gửi lại; `401 unauthorized` (hoặc code khác) → đăng xuất cục bộ như hiện tại.
 - `POST v1/auth/refresh {refreshToken}` → `200 { session }` với **refresh token mới** (ghi đè cả hai token). `401` → đăng xuất cục bộ. Lỗi khác (mạng, `429`, `5xx`) → **không** đăng xuất; request ban đầu báo lỗi đó.
 - **Một luồng refresh tại một thời điểm**: nhiều request cùng gặp `token_expired` chờ chung một lần refresh. Gửi lại refresh token cũ quá 60 giây sau khi đã xoay → server xóa phiên.
 - Logout: `POST v1/auth/logout {refreshToken}`, không Bearer, luôn `204`; client vẫn xóa cục bộ dù lỗi (giữ `SessionStore.logout` như cũ).
-- Không refresh chủ động trước khi hết hạn (api.md §8 ghi là tùy chọn): một lần 401 mỗi 15 phút là chấp nhận được, ít code hơn. Lưu `*_expires_at` để dùng sau.
+- Không refresh chủ động trước khi hết hạn (docs backend ghi là tùy chọn): một lần 401 mỗi 15 phút là chấp nhận được, ít code hơn. Lưu `*_expires_at` để dùng sau.
 
 ### 11.1. `Networking/HTTPClient.swift` (đổi)
 
@@ -2777,7 +2777,7 @@ Body request / response hiển thị trong Network log: giá trị của các fi
   - Request `sendsToken: false` nhận `401 token_expired` → không refresh, không `onUnauthorized`.
   - `v1/heartbeat` `401 token_expired` + `.loggedOut` → không `onUnauthorized`.
 - `AppDataTests/AuthRepositoryTests` (FakeTransport + `InMemorySecureStore`):
-  - Login: decode `session` mới, Keychain có đủ 4 khóa token + user, `TokenStore.current` = access token; fixture JSON đúng api.md §2.
+  - Login: decode `session` mới, Keychain có đủ 4 khóa token + user, `TokenStore.current` = access token; fixture JSON đúng docs backend.
   - `storedSession()` thiếu `refresh_token` → `nil`.
   - Refresh thành công: body gửi đi `{"refreshToken": ...}`, không có header `Authorization`; ghi đè cả hai token trong Keychain và `TokenStore`.
   - Hai lời gọi `refreshTokens` chồng nhau → đúng **một** `POST v1/auth/refresh`, cả hai nhận cùng `.refreshed`.
@@ -2790,7 +2790,7 @@ Body request / response hiển thị trong Network log: giá trị của các fi
 
 ## 12. Cổng phiên bản app (đặc tả, I21)
 
-Hợp đồng server: api.md §12. Khác với code mẫu các mục trên:
+Hợp đồng server: docs backend. Khác với code mẫu các mục trên:
 
 | Chỗ | Nội dung |
 |---|---|
@@ -2810,7 +2810,7 @@ UI test: `UITestNetworkStub` nhận thêm `-uitest-update-required` / `-uitest-u
 
 ## 13. Tính năng bật/tắt (đặc tả, I22)
 
-Hợp đồng server: api.md §13. Khác với code mẫu các mục trên:
+Hợp đồng server: docs backend. Khác với code mẫu các mục trên:
 
 | Chỗ | Nội dung |
 |---|---|
@@ -2826,7 +2826,7 @@ Hợp đồng server: api.md §13. Khác với code mẫu các mục trên:
 
 ## 14. Credit (đặc tả, I23)
 
-Hợp đồng server: api.md §14.
+Hợp đồng server: docs backend.
 
 | Chỗ | Nội dung |
 |---|---|
@@ -2840,11 +2840,11 @@ Hợp đồng server: api.md §14.
 
 ## 15. Sự kiện (đặc tả, I24)
 
-Hợp đồng server: api.md §15.
+Hợp đồng server: docs backend.
 
 | Chỗ | Nội dung |
 |---|---|
-| `Core` | `AppScreen` (`rawValue` = `screen` của api.md §15.3); `UsageSessionID` (hộp `Mutex` chứa id phiên, `EventTracker` ghi, header đọc) |
+| `Core` | `AppScreen` (`rawValue` = `screen` của docs backend); `UsageSessionID` (hộp `Mutex` chứa id phiên, `EventTracker` ghi, header đọc) |
 | `Domain` | `UsageEvent`, `UsageEventName`; `EventRepository`: `add(_:capacity:)`, `pending()`, `delete(ids:)`, `clear()`, `batch(from:)`, `send(_:authorized:)`, `isSharingDisabled()` / `setSharingDisabled(_:)` |
 | `AppData` | `@Model CachedEvent` (cùng store SwiftData với cache), `@ModelActor EventCache`, `EventRepositoryImpl`: `POST v1/events`, tối đa 30 sự kiện và 16 KB; `authorized: false` = `sendsToken: false`; UserDefaults `analytics.sharing_disabled` |
 | `AppCommon/ClientHeaders.make` | thêm `sessionId` → `X-Session-Id`; nil thì không có header. `POST v1/auth/google` mang cả `X-Installation-Id` và `X-Session-Id` như mọi request |
@@ -2869,7 +2869,7 @@ Thêm một lối vào (I27, I29): `Route` mới (`requiresLogin`, `feature`, t�
 
 ## 17. Quiz (đặc tả, I27)
 
-Hợp đồng server: api.md §16.
+Hợp đồng server: docs backend.
 
 | Chỗ | Nội dung |
 |---|---|
@@ -2883,7 +2883,7 @@ Hợp đồng server: api.md §16.
 
 ## 18. Chatbot (đặc tả, I28)
 
-Hợp đồng server: api.md §17.
+Hợp đồng server: docs backend.
 
 | Chỗ | Nội dung |
 |---|---|
@@ -2897,7 +2897,7 @@ Hợp đồng server: api.md §17.
 
 ## 19. Nạp credit và lịch sử giao dịch (đặc tả, I31)
 
-Hợp đồng server: api.md §19.1, §19.2, §19.4.
+Hợp đồng server: docs backend.
 
 | Chỗ | Nội dung |
 |---|---|

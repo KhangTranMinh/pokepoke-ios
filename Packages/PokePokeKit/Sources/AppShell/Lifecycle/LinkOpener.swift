@@ -32,7 +32,7 @@ public final class LinkOpener {
         guard let id = RandomPokemonPush.pokemonId(from: fields),
             let url = DeepLinkParser.pokemonURL(id: id, scheme: config.deeplinkScheme)
         else { return }
-        events.pushOpened(topic: "random-pokemon-\(config.envName)")  // api.md §10.1
+        events.pushOpened(topic: "random-pokemon-\(config.envName)")  // docs backend
         open(url)
     }
 }

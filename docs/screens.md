@@ -30,7 +30,7 @@ Packages/PokePokeKit/Tests/Features/Feature<X>Tests/<Screen>ViewModelTests.swift
 - `RootView` theo navigation.md §5. Tab: Home (`home_tab`, `house`), Explore (`explore_tab`, `sparkles`, chỉ khi có thẻ, §8), Favourite (`favourite_tab`, `heart`), Me (`me_tab`, `person`); `accessibilityIdentifier` `tab_home`, `tab_explore`, `tab_favourite`, `tab_me`; `.tint(PokeColor.primary)` trên `TabView` (I06).
 - Launch screen: `UILaunchScreen` rỗng — không splash riêng.
 
-### 1.1. Cổng phiên bản (I21, api.md §12)
+### 1.1. Cổng phiên bản (I21, docs backend)
 
 - **Bắt buộc cập nhật** (bản < `minVersion` hoặc có `426 update_required`): màn chiếm toàn app (tab, sheet, cover đều bị gỡ), không đóng được: icon, "Vui lòng cập nhật", mô tả; nút "Cập nhật" mở `updateUrl`, không có URL thì không có nút. Session và dữ liệu giữ nguyên.
 - **Có bản mới** (bản < `latestVersion`): dải phía trên tab: chữ, nút "Cập nhật" (nếu có URL), nút ✕ đóng tới lần mở app sau.
@@ -845,7 +845,7 @@ Tab `.explore`, `.navigationTitle(explore_title)`, `NavigationStack` (iPhone và
 
 ## 10. Chatbot — `FeatureChatbot` (I28)
 
-Hợp đồng: api.md §17. `Route.chatbot`, title `chatbot_title`; câu trả lời của bot chỉ có tiếng Việt.
+Hợp đồng: docs backend. `Route.chatbot`, title `chatbot_title`; câu trả lời của bot chỉ có tiếng Việt.
 
 **Nút nổi** (`ChatbotButton`, id `chatbot_button`): góc dưới phải màn gốc của mỗi tab, trên thanh tab. Hiện khi cờ `chatbot` bật, tab đang ở gốc, bàn phím đóng (kể cả chưa đăng nhập: bấm → Login → vào thẳng chatbot). Danh sách chừa chỗ cuối để nút không che.
 
@@ -867,7 +867,7 @@ Hợp đồng: api.md §17. `Route.chatbot`, title `chatbot_title`; câu trả l
 
 ## 11. Trang Credit, gói và lịch sử — `FeatureCredit`, `FeaturePayment` (I31, I32, I37, I44)
 
-Hợp đồng: api.md §19.
+Hợp đồng: docs backend.
 
 **Tab Me** (đã đăng nhập), ba hàng riêng:
 
@@ -886,7 +886,7 @@ Hợp đồng: api.md §19.
 
 Kéo xuống tải lại số dư và phần nạp. Nạp xong: số dư tự làm mới. Phần nạp thuộc `FeaturePayment` (`TopUpSections`), `AppShell` ghép vào trang của `FeatureCredit` (`CreditPage`).
 
-**Không nhắc thanh toán bỏ dở** (I49): user có tối đa một thanh toán đang mở (api.md §19.2), đóng trang thì thôi, nó tự hết hạn.
+**Không nhắc thanh toán bỏ dở** (I49): user có tối đa một thanh toán đang mở (docs backend), đóng trang thì thôi, nó tự hết hạn.
 
 | Sau khi đóng trang / lúc hỏi lại | Hiện (cả trang Credit và màn gói) |
 |---|---|
@@ -935,11 +935,11 @@ Test: `PaymentStoreTests`, `TopUpViewModelTests`, `CreditViewModelTests`, `Credi
 
 ## 12. Kho quà — trang CMP (I29)
 
-Trang của `pokepoke-crossplatform` (`cmp/`, hợp đồng `docs/host-api.md`); app chỉ dựng khung và cầu nối. `Route.rewards` (kho) và `.rewardsCart` (giỏ) trong tab Explore. Từ thư viện 0.6.0 (I51) giao diện theo [`pokepoke-crossplatform/docs/design.md`](https://github.com/KhangTranMinh/pokepoke-crossplatform/blob/main/docs/design.md).
+Trang của `pokepoke-crossplatform` (hợp đồng: docs cross-platform); app chỉ dựng khung và cầu nối. `Route.rewards` (kho) và `.rewardsCart` (giỏ) trong tab Explore. Từ thư viện 0.6.0 (I51) giao diện theo docs cross-platform.
 
 - **Khung**: push trong stack của tab (không `fullScreenCover`), ẩn thanh điều hướng và thanh tab, trang phủ cả safe area và tự chừa. Trang tự vẽ thanh trên (chevron ở mọi màn, vì app đẩy trang vào stack; không có ✕) và thanh dưới; app không thêm thanh hay nút đóng nào. Vuốt để quay lại bị tắt (sẽ gỡ cả trang từ màn trong, kể cả khi đơn đang gửi).
 - **Nhãn công nghệ** (I48): trang tự vẽ nhãn "CMP <version>" / "Flutter <version>" cho người test; app không vẽ gì. `showBadge` bật ở Dev / QA, tắt ở Prod (`App/CrossPlatform/PageBadge.swift`, `#if DEBUGTOOL`), áp dụng cho cả §15.
-- **Cầu nối** (`RewardsBridge`): chỉ đúng cặp method + đường dẫn của api.md §18, `GET v1/me/credit`, `GET v1/features`; gọi qua `HTTPClient` (Bearer, refresh, header); trang nhận nguyên mã và body. Trang bị gỡ khỏi stack → hủy request.
+- **Cầu nối** (`RewardsBridge`): chỉ đúng cặp method + đường dẫn của docs backend, `GET v1/me/credit`, `GET v1/features`; gọi qua `HTTPClient` (Bearer, refresh, header); trang nhận nguyên mã và body. Trang bị gỡ khỏi stack → hủy request.
 - **Callback**: `onClose` → gỡ route; `onOpenTopup` → push `.store` đè lên trang (Back về trang, trang tự tải lại), cờ `topup` tắt → ở lại và báo "tạm dừng"; `onCreditChanged` → `CreditStore`; `onScreenViewed` (`rewards`, `cart`) → `screen_viewed` (route không tự ghi).
 - **Đóng trang** → tải lại số dư (cờ `credit_balance` bật): đơn có thể đã gửi mà trang chưa kịp báo.
 - **App chặn**: `403 feature_disabled` / cờ tắt → Home + alert; mất phiên khi trang đang hiện → gỡ trang, mở sheet Login; bắt buộc cập nhật → cả cây view bị thay.
@@ -948,12 +948,12 @@ Trang của `pokepoke-crossplatform` (`cmp/`, hợp đồng `docs/host-api.md`);
 
 ## 13. Avatar, khung, giao diện theo hệ — `FeatureAppearance` (I33)
 
-Hợp đồng: api.md §20. Cờ `appearance`; tắt thì app như trước (không gọi API, giao diện mặc định).
+Hợp đồng: docs backend. Cờ `appearance`; tắt thì app như trước (không gọi API, giao diện mặc định).
 
 - **`AppearanceStore`** (`AppearanceDomain`): vẽ theo `effective`, không theo `selected`; lưu bản gần nhất kèm userId (mở app mất mạng vẫn vẽ đúng); đăng xuất / đổi user → mặc định ngay, câu trả lời tới muộn bị bỏ. Đọc lại khi: mở app, vào foreground, đổi user, cờ đổi, mở tab Me / màn này, màn gói tải lại hoặc đổi gói, thanh toán mua gói có kết quả.
 - **Tab Me** (đã đăng nhập): hàng tài khoản hiện avatar + khung (chưa chọn: chữ cái đầu); hàng "Avatar & giao diện" → `Route.appearance` (cần đăng nhập, cờ `appearance`; không có deeplink).
 - **Màn chọn**: avatar + tên; "Chọn avatar" (sheet: lưới Pokémon phân trang, tìm, "Dùng chữ cái đầu"); khung; giao diện; icon app (I34). Bấm là lưu ngay (`PUT` đủ bốn field, chỉ đổi một). Mục khóa ghi "Cần gói tháng / năm", bấm → màn gói (cờ `subscription` tắt thì không bấm được). Đã lưu mà hết gói: "Dùng lại khi có gói". `403 plan_required` → hộp thoại "Cần gói …" + "Xem gói". Id app không có: không liệt kê, vẽ mặc định, giữ nguyên khi lưu.
-- **Màu của hai trang cross** (I51, `pokepoke-crossplatform/docs/host-api.md` mục "Màu"): app đưa 12 vai `0xRRGGBB` (`EmbeddedPalette`, một mapping cho cả hai trang), đổi ngay khi giao diện hệ hoặc sáng / tối đổi. `accent`, `onAccent`, `container` = bảng dưới; `gold` = `PokeColor.gold`; màu trung tính là của app iOS: `background` `systemGroupedBackground`, `surface` / `inset` = secondary / tertiary grouped, `text` = `onContainer` = `label`, `outline` = `opaqueSeparator`, `muted` `#636366` / `#AEAEB2` (`secondaryLabel` không đủ 4,5:1), `error` `#D70015` / `#FF6961`.
+- **Màu của hai trang cross** (I51, docs cross-platform): app đưa 12 vai `0xRRGGBB` (`EmbeddedPalette`, một mapping cho cả hai trang), đổi ngay khi giao diện hệ hoặc sáng / tối đổi. `accent`, `onAccent`, `container` = bảng dưới; `gold` = `PokeColor.gold`; màu trung tính là của app iOS: `background` `systemGroupedBackground`, `surface` / `inset` = secondary / tertiary grouped, `text` = `onContainer` = `label`, `outline` = `opaqueSeparator`, `muted` `#636366` / `#AEAEB2` (`secondaryLabel` không đủ 4,5:1), `error` `#D70015` / `#FF6961`.
 
 ### Bảng màu (Android chép nguyên)
 
@@ -995,20 +995,20 @@ Test: `AppearanceStoreTests`, `AppearanceViewModelTests`, `AvatarPickerViewModel
 
 ## 14. Tin in-app + tin khuyến khích — `FeatureInAppMessage` (I35)
 
-Hợp đồng: api.md §21.1–§21.3 (§21.4 push theo user chỉ Android). Cờ `inapp_message`.
+Hợp đồng: docs backend (push theo user chỉ Android). Cờ `inapp_message`.
 
 - **`InAppMessageStore`**: tải khi vào foreground, sau đăng nhập, khi cờ đổi, và khi response bất kỳ có `X-InApp-Pending: 1` (tối đa 1 lần / 10 giây; đã hiện tin trong lần mở này thì bỏ qua header). Header đọc ở `ServerRules` (`HTTPErrorRules.onResponse`) → `HTTPClientHandlers.inAppMessagePending`.
 - **Một tin mỗi lần mở app** (lần mở = từ lúc app vào foreground tới lúc xuống nền). Không hiện khi: cập nhật bắt buộc, onboarding, Login, quiz, kho quà, trang Credit / gói, trang thanh toán hoặc đang tạo giao dịch, hay có bất kỳ sheet / cover / alert / dialog nào (`PresentationProbe`). Chưa được thì giữ tin, thử lại mỗi giây. Đang hiện mà sang màn cấm (deeplink) thì gỡ, không báo thêm.
 - **Trạng thái tin**: `shown` / `clicked` / `dismissed` ghi vào hàng chờ theo user (UserDefaults) rồi gửi; không phụ thuộc công tắc chia sẻ dữ liệu. Lỗi tạm thời → gửi bù lần sau; `404` / `400` → bỏ. Id đã hiện không hiện lại.
 - **Màn**: `popup` = thẻ giữa trên nền mờ; `banner` = thẻ trên cùng, không chặn màn dưới. Tiêu đề, nút đóng (`inappmessage_close`), ảnh (tải xong mới hiện, tối đa 5 giây, lỗi thì không ảnh), nội dung, nút (`inappmessage_button`). Chữ lớn thì cuộn.
-- **Nút**: gửi `clicked`, đóng, mở link như deeplink (cùng luật đăng nhập, cờ). Chỉ các đường dẫn api.md §22 (`InAppMessageLink`); ngoài danh sách hoặc null → chỉ đóng.
+- **Nút**: gửi `clicked`, đóng, mở link như deeplink (cùng luật đăng nhập, cờ). Chỉ các đường dẫn docs backend (`InAppMessageLink`); ngoài danh sách hoặc null → chỉ đóng.
 - **Tab Me**: công tắc "Tin khuyến khích" (đã đăng nhập và cờ `inapp_message` bật); đổi ngay, lỗi thì trả về và hiện alert. Công tắc này áp dụng cho cả tin in-app lẫn push khuyến khích.
 - Test: `InAppMessageStoreTests`, `MessagePreferenceStoreTests`, `InAppMessageRepositoryTests`, `InAppMessageWiringTests`.
 
 
 ## 15. Bộ sưu tập — trang Flutter (I30)
 
-Trang của `pokepoke-crossplatform` (`flutter/collection`, hợp đồng `docs/host-api.md` mục "Trang Flutter"; API api.md §18.4); app chỉ dựng khung và cầu nối. `Route.collection` trong tab Explore. Từ package 0.4.0 (I51) giao diện theo [`pokepoke-crossplatform/docs/design.md`](https://github.com/KhangTranMinh/pokepoke-crossplatform/blob/main/docs/design.md). Vào từ thẻ Explore (sau thẻ kho quà) hoặc deeplink `collection`; cờ `collection`, cần đăng nhập.
+Trang của `pokepoke-crossplatform` (hợp đồng: docs cross-platform; API: docs backend); app chỉ dựng khung và cầu nối. `Route.collection` trong tab Explore. Từ package 0.4.0 (I51) giao diện theo docs cross-platform. Vào từ thẻ Explore (sau thẻ kho quà) hoặc deeplink `collection`; cờ `collection`, cần đăng nhập.
 
 - **Khung**: như §12 (push, ẩn thanh điều hướng và thanh tab, tắt vuốt để quay lại; nút đóng / quay lại là của trang).
 - **Cầu nối** (`CollectionBridge`): đúng một lời gọi `GET v1/me/rewards` qua `HTTPClient`, không query, không body; lời gọi khác → lỗi, không gửi gì. Trang không nhận token.

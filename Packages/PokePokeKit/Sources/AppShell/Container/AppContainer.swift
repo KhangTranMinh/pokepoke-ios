@@ -179,7 +179,7 @@ public final class AppContainer {
                 let lostOnPage = router?.isEmbeddedPageShown == true
                 router?.signedOut()
                 if lostOnPage { router?.presentLogin() }
-                events.startSession()  // sau đăng xuất là phiên sử dụng mới (api.md §15.2)
+                events.startSession()  // sau đăng xuất là phiên sử dụng mới (docs backend)
             }
             flags.reload()
         }

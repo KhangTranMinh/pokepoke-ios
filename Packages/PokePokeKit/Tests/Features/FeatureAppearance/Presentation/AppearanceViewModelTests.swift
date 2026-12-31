@@ -74,7 +74,7 @@ private func monthly(_ status: Subscription.Status = .active) -> Subscription {
     }
 }
 
-@Suite("Appearance screen (api.md §20)")
+@Suite("Appearance screen")
 @MainActor struct AppearanceViewModelTests {
     @Test("unknown ids are not listed; locks follow the plan")
     func choices() async {

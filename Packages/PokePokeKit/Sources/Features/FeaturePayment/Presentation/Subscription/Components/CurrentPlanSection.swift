@@ -2,7 +2,7 @@ import Localization
 import PaymentDomain
 import SwiftUI
 
-/// Gói hiện tại, gọn (api.md §19.3): tên · thẻ + nút nhỏ, dưới là ngày theo trạng thái.
+/// Gói hiện tại, gọn (docs backend): tên · thẻ + nút nhỏ, dưới là ngày theo trạng thái.
 struct CurrentPlanSection: View {
     let subscription: Subscription?
     let isWorking: Bool

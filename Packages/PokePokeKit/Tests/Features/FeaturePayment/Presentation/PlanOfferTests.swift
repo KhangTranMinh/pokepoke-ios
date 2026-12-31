@@ -12,7 +12,7 @@ private func subscription(_ status: Subscription.Status, plan: String, next: Str
 
 private typealias Action = PlanOffer.Action
 
-@Suite("Plan offers (api.md §19.2 table)")
+@Suite("Plan offers")
 @MainActor struct PlanOfferTests {
     private func actions(_ subscription: Subscription?) -> [PlanOffer.Action] {
         PlanOffer.offers(

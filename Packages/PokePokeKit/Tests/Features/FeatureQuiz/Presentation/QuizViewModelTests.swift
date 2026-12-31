@@ -82,7 +82,7 @@ private func answer(
     }
 }
 
-@Suite("Quiz (api.md §16)")
+@Suite("Quiz")
 @MainActor struct QuizViewModelTests {
     @Test("loading, then the first quiz with its locked options")
     func firstQuiz() async {

@@ -3,7 +3,7 @@ import Foundation
 import Networking
 import Types
 
-/// Chatbot (api.md §17). Không lưu gì trên máy.
+/// Chatbot (docs backend). Không lưu gì trên máy.
 public struct ChatbotRepositoryImpl: ChatbotRepository {
 
     private let client: HTTPClient

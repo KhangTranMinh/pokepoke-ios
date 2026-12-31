@@ -62,7 +62,7 @@ private func payment(_ status: PaymentStatus) -> Payment {
     }
 }
 
-@Suite("Subscription screen (api.md §19.3)")
+@Suite("Subscription screen")
 @MainActor struct SubscriptionViewModelTests {
     @Test(
         "loads plans, benefits and each of the four states",

@@ -52,7 +52,7 @@ public struct RootView: View {
                 }
             }
         }
-        // Tin in-app (api.md §21) đè lên màn đang xem; store chỉ đưa ra khi không có sheet / alert nào.
+        // Tin in-app (docs backend) đè lên màn đang xem; store chỉ đưa ra khi không có sheet / alert nào.
         .overlay {
             if let presented = container.inAppMessage.presented {
                 InAppMessageView(
@@ -63,7 +63,7 @@ public struct RootView: View {
         }
         // Thanh toán thành công / lỗi mua: alert trên mọi màn, chờ sheet đóng hẳn (PaymentAlertPresenter).
         .paymentAlerts(container.paymentAlerts)
-        // Giao diện theo hệ (api.md §20): đổi là vẽ lại ngay, kể cả sheet / cover.
+        // Giao diện theo hệ (docs backend): đổi là vẽ lại ngay, kể cả sheet / cover.
         .environment(\.pokeTheme, theme)
         // Một nơi duy nhất ghi screen_viewed: route trên cùng của tab đang chọn (kèm onboarding, sheet Login).
         .onChange(of: visibleScreen, initial: true) { _, screen in

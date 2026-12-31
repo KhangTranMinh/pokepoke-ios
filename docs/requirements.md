@@ -2,7 +2,7 @@
 
 ## 1. Tổng quan
 
-App iOS hiển thị thông tin Pokémon, **cùng tính năng và hành vi** với app Android (`../pokepoke-android/docs/requirements.md`), dữ liệu từ backend `pokepoke-backend` (hợp đồng: `../pokepoke-backend/docs/api.md`). Viết bằng **SwiftUI**.
+App iOS hiển thị thông tin Pokémon, **cùng tính năng và hành vi** với app Android, dữ liệu từ backend `pokepoke-backend` (hợp đồng: docs backend). Viết bằng **SwiftUI**.
 
 **Ràng buộc: chỉ chạy trên iOS Simulator**, không có tài khoản Apple Developer trả phí (chỉ cần Xcode trên Mac, không cần Apple ID để chạy simulator).
 
@@ -11,7 +11,7 @@ App iOS hiển thị thông tin Pokémon, **cùng tính năng và hành vi** v�
 | Tính năng (giống Android) | Simulator, không tài khoản trả phí | Ghi chú |
 |---|---|---|
 | Onboarding lần đầu | ✅ | |
-| Đăng nhập Google → session backend | ✅ | GoogleSignIn-iOS 10.1.0; cần iOS OAuth client (bundle ID) trong Google Cloud, miễn phí (task I10). `serverClientID` = Web client ID nên ID token có `aud` = Web client ID, backend không đổi (api.md §8) |
+| Đăng nhập Google → session backend | ✅ | GoogleSignIn-iOS 10.1.0; cần iOS OAuth client (bundle ID) trong Google Cloud, miễn phí (task I10). `serverClientID` = Web client ID nên ID token có `aud` = Web client ID, backend không đổi (docs backend) |
 | Tab Home: danh sách phân trang 20, tìm kiếm gần đúng | ✅ | |
 | Details: thông tin, ảnh, kỹ năng, chỉ số, tiến hóa, nút favourite | ✅ | |
 | Tab Favourite: đồng bộ server + cache offline (SwiftData) | ✅ | Vuốt để xoá |
@@ -20,7 +20,7 @@ App iOS hiển thị thông tin Pokémon, **cùng tính năng và hành vi** v�
 | Deeplink custom scheme (`pokepoke-dev://pokemon/25`...) | ✅ | Mở bằng `xcrun simctl openurl booted <uri>` |
 | Link https (universal link) | ❌ | Cần Associated Domains → tài khoản trả phí. Android cũng chưa verify được |
 | Push Pokémon ngẫu nhiên thật (FCM) | ❌ | FCM trên iOS cần APNs key → tài khoản trả phí. **Thay bằng**: hiển thị + bấm notification từ payload giả (`xcrun simctl push`), mở đúng Details |
-| Heartbeat gửi backend (api.md §11) | ✅ | `platform` = `ios` |
+| Heartbeat gửi backend (docs backend) | ✅ | `platform` = `ios` |
 | Crash reporting (Crashlytics) | ⏸ | Để sau |
 | Cài máy thật / phát hành (TestFlight, App Distribution) | ❌ | Apple ID miễn phí cài máy thật được nhưng hết hạn 7 ngày; ngoài phạm vi |
 

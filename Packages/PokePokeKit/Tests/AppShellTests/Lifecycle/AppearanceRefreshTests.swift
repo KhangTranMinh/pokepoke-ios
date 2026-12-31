@@ -16,7 +16,7 @@ private let themed = Appearance(
     selected: AppearanceSelection(themeId: "water"), effective: AppearanceSelection(themeId: "water"))
 private let plain = Appearance(selected: AppearanceSelection(themeId: "water"), effective: AppearanceSelection())
 
-@Suite("Appearance wiring (api.md §20)")
+@Suite("Appearance wiring")
 @MainActor struct AppearanceRefreshTests {
     private func flags(_ appearance: Bool) -> FakeFeatureFlagsRepository {
         FakeFeatureFlagsRepository(cached: ["appearance": appearance, "subscription": true])

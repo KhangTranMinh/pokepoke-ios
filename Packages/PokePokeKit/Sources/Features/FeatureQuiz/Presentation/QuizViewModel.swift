@@ -8,7 +8,7 @@ import QuizDomain
 import Types
 import os
 
-/// Quiz (api.md §16): tải một đợt rồi làm lần lượt. Server quyết đúng / sai, lượt và số dư.
+/// Quiz (docs backend): tải một đợt rồi làm lần lượt. Server quyết đúng / sai, lượt và số dư.
 @MainActor @Observable
 public final class QuizViewModel {
     public enum Phase: Equatable {

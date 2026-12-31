@@ -18,7 +18,7 @@ private let catalog = PaymentCatalog(creditPacks: [CreditPack(id: "credit_100", 
         favourites: FavouritesStore(repository: FakeFavouritesRepository()))
 }
 
-@Suite("Top-up part of the Credit page (api.md §19.1)")
+@Suite("Top-up part of the Credit page")
 @MainActor struct TopUpViewModelTests {
     let repository = FakePaymentRepository()
     let creditRepository = FakeCreditRepository()

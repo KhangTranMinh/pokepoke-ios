@@ -1,6 +1,6 @@
 import Foundation
 
-/// Một dòng quyền lợi (api.md §19.1). `0` = không có, `-1` = tất cả.
+/// Một dòng quyền lợi (docs backend). `0` = không có, `-1` = tất cả.
 public struct PlanBenefit: Equatable, Sendable, Identifiable {
     /// `key` lạ không có case → tầng Data bỏ dòng đó.
     public enum Key: String, Sendable {

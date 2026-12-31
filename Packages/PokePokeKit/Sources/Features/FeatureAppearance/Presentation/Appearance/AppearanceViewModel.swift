@@ -9,7 +9,7 @@ import PaymentDomain
 import PokemonDomain
 import Types
 
-/// Màn chọn avatar, khung, giao diện (api.md §20). Bấm một mục là lưu ngay.
+/// Màn chọn avatar, khung, giao diện (docs backend). Bấm một mục là lưu ngay.
 @MainActor @Observable
 public final class AppearanceViewModel {
     public enum Phase: Equatable {

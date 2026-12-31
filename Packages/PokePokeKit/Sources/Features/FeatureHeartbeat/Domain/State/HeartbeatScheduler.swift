@@ -2,7 +2,7 @@ import Foundation
 import Types
 import os
 
-/// Quyết định khi nào gửi heartbeat (api.md §11.2): cùng signature trong vòng 15 phút thì bỏ qua;
+/// Quyết định khi nào gửi heartbeat (docs backend): cùng signature trong vòng 15 phút thì bỏ qua;
 /// đổi user / ngôn ngữ / quyền notification thì gửi ngay. Đang gửi thì bỏ qua (không xếp hàng).
 @MainActor @Observable  // không cần quan sát, nhưng giữ @MainActor cho đơn giản
 public final class HeartbeatScheduler {

@@ -4,7 +4,7 @@ import Networking
 import Storage
 import Types
 
-/// api.md §21. Lịch sử theo user ở UserDefaults dạng JSON.
+/// docs backend. Lịch sử theo user ở UserDefaults dạng JSON.
 public struct InAppMessageRepositoryImpl: InAppMessageRepository {
     private static let messagesPath = "v1/me/inapp-messages"
     private static let preferencesPath = "v1/me/message-preferences"

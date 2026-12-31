@@ -34,9 +34,9 @@ private func send(_ body: String, status: Int = 200) async throws -> ChatbotRepl
 
 private let stats = #"[ { "name": "hp", "baseValue": 35 }, { "name": "special-attack", "baseValue": 50 } ]"#
 
-@Suite("Chatbot repository (api.md §17)")
+@Suite("Chatbot repository")
 struct ChatbotRepositoryTests {
-    @Test("reads the intro from the api.md sample")
+    @Test("reads the intro from the backend docs sample")
     func intro() async throws {
         let transport = FakeTransport()
         transport.on(
@@ -55,7 +55,7 @@ struct ChatbotRepositoryTests {
         #expect(intro.creditBalance == 20)
     }
 
-    @Test("the api.md answer: text + evolution chain, context and balance")
+    @Test("the backend docs answer: text + evolution chain, context and balance")
     func evolution() async throws {
         let result = try await send(
             reply(
@@ -81,7 +81,7 @@ struct ChatbotRepositoryTests {
         #expect(root.evolvesTo.first?.condition?.trigger == .levelUp)
     }
 
-    @Test("image, card, list, stats and compare bubbles (api.md §17.3)")
+    @Test("image, card, list, stats and compare bubbles")
     func otherTypes() async throws {
         let side =
             #"{ "pokemon": \#(item(25, "pikachu")), "stats": \#(stats), "total": 85, "heightDecimeters": 4, "weightHectograms": 60 }"#

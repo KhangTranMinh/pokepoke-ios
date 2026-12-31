@@ -40,7 +40,7 @@ private func appearance(effective iconId: String?, selected: String? = "dragon")
     }
 }
 
-@Suite("App icon follows effective.iconId (api.md §20)")
+@Suite("App icon follows effective.iconId")
 @MainActor struct AppIconStoreTests {
     @Test("sets the effective icon once; an unchanged icon makes no call")
     func once() async {

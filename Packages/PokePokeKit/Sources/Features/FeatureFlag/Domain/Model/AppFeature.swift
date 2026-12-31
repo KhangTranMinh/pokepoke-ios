@@ -1,4 +1,4 @@
-/// Tính năng bật / tắt từ server (api.md §13). `rawValue` là key trong `GET v1/features`.
+/// Tính năng bật / tắt từ server (docs backend). `rawValue` là key trong `GET v1/features`.
 public enum AppFeature: String, CaseIterable, Sendable {
     case creditBalance = "credit_balance"
     case eventTracking = "event_tracking"

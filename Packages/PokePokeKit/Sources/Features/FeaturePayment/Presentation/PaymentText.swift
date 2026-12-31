@@ -45,7 +45,7 @@ func planPriceText(_ plan: SubscriptionPlan) -> String {
     return L10n.string(key, priceText(plan.priceVnd))
 }
 
-/// Chỉ ngày; kỳ test dài vài phút → thêm giờ đủ giây (api.md §19.3).
+/// Chỉ ngày; kỳ test dài vài phút → thêm giờ đủ giây (docs backend).
 func subscriptionDateText(_ date: Date, testMode: Bool) -> String {
     date.formatted(
         Date.FormatStyle(date: .abbreviated, time: testMode ? .standard : .omitted).locale(appLocale))

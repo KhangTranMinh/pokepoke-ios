@@ -1,6 +1,6 @@
 import Types
 
-/// Hàng chờ sự kiện trên máy và `POST v1/events` (api.md §15).
+/// Hàng chờ sự kiện trên máy và `POST v1/events` (docs backend).
 public protocol EventRepository: Sendable {
     /// Thêm vào cuối hàng; quá `capacity` thì bỏ cái cũ nhất. Lỗi lưu chỉ ghi log.
     func add(_ event: UsageEvent, capacity: Int) async

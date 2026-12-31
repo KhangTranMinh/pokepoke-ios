@@ -9,6 +9,6 @@ public struct PurchaseFailure: Equatable, Sendable {
     public init(requestId: String, productId: String, error: AppError, credits: Int? = nil) {
         self.requestId = requestId; self.productId = productId; self.error = error; self.credits = credits
     }
-    /// Đã có gói này (api.md §19.2): gửi lại cũng vẫn 409.
+    /// Đã có gói này (docs backend): gửi lại cũng vẫn 409.
     public var canRetry: Bool { error != .server(status: 409, code: "subscription_exists") }
 }

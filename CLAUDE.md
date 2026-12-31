@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-App iOS (SwiftUI) của Poke Poke. Tài liệu: [`docs/`](docs/). App Android: `../pokepoke-android` (repo `KhangTranMinh/pokepoke-android`), backend: `../pokepoke-backend` (repo `KhangTranMinh/pokepoke-backend`, hợp đồng API ở `docs/api.md`).
+App iOS (SwiftUI) của Poke Poke. Tài liệu: [`docs/`](docs/). App Android: `../pokepoke-android` (repo `KhangTranMinh/pokepoke-android`), backend: `../pokepoke-backend` (repo `KhangTranMinh/pokepoke-backend`, hợp đồng API nằm trong docs của repo đó, ở đây gọi chung là "docs backend").
 
 ## Git / GitHub authentication (BẮT BUỘC)
 
@@ -23,7 +23,7 @@ App iOS (SwiftUI) của Poke Poke. Tài liệu: [`docs/`](docs/). App Android: `
 1. `docs/tasks.md` → task đầu tiên chưa tick. **Chỉ làm task đó.**
 2. Mục "Đọc" của task (đường dẫn tới `docs/plan.md`, `scaffold.md`, `contracts.md`, `navigation.md`, `screens.md`, `debugtool.md`).
 3. `docs/plan.md` §3 (luật layer) và §10 (checklist trước commit) — mọi task.
-4. API backend: `../pokepoke-backend/docs/api.md`. App Android (`../pokepoke-android`) **không cần đọc**: hành vi đã chép đủ vào `docs/screens.md`; chỉ mở khi docs iOS thật sự thiếu, và ghi phần đã bổ sung vào `decisions.md`.
+4. API backend: docs của repo `../pokepoke-backend` (gọi chung là "docs backend"). App Android (`../pokepoke-android`) **không cần đọc**: hành vi đã chép đủ vào `docs/screens.md`; chỉ mở khi docs iOS thật sự thiếu, và ghi phần đã bổ sung vào `decisions.md`.
 
 Code đánh dấu **"(đã chạy thử)"** trong docs đã compile + test xanh trên Xcode 27.3: copy nguyên văn, đừng "cải tiến". Phần đặc tả (bảng) thì viết theo đúng tên / chữ ký.
 
@@ -42,7 +42,7 @@ Code đánh dấu **"(đã chạy thử)"** trong docs đã compile + test xanh 
   - UI test mới: chờ bằng `appears(timeout:)`, không dùng thẳng `waitForExistence`, không `sleep`. Logic kiểm được bằng unit test thì không viết UI test.
 - **Mỗi task = đúng 1 commit**: dòng đầu `Ixx: <tóm tắt>` (2 chữ số); body liệt kê ý chính + quyết định; cuối có `Co-Authored-By` theo harness. Lỗi của task trước phát hiện khi làm task sau: sửa trong commit hiện tại, ghi `Fix Iyy: <mô tả>`. Branch chưa merge cần sửa: `git commit --fixup=<commit>` → `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash main` → `git push --force-with-lease`.
 - Không commit `PokePoke.xcodeproj`, `build/`, `configs/credentials/`.
-- Tài liệu (ưu tiên khi mâu thuẫn): backend `api.md` > `docs/contracts.md` > `docs/navigation.md` > `docs/screens.md` > `docs/plan.md` > `docs/requirements.md` > tài liệu Android. Chỗ chưa rõ: chọn phương án đơn giản nhất, nhất quán với docs, ghi `docs/decisions.md`. **Không dừng lại để hỏi.**
+- Tài liệu (ưu tiên khi mâu thuẫn): docs backend > `docs/contracts.md` > `docs/navigation.md` > `docs/screens.md` > `docs/plan.md` > `docs/requirements.md` > tài liệu Android. Chỗ chưa rõ: chọn phương án đơn giản nhất, nhất quán với docs, ghi `docs/decisions.md`. **Không dừng lại để hỏi.**
 - Bị kẹt cùng một lỗi > 3 lần: xem bảng lỗi `docs/scaffold.md` §9 và mục "Bẫy Swift 6" bên dưới; vẫn kẹt thì chọn cách đơn giản hơn, ghi `decisions.md` + body PR. Không tắt test / xóa luật để cho xanh.
 - API Apple / GoogleSignIn không chắc: đọc header trong Xcode SDK (`xcrun --show-sdk-path --sdk iphonesimulator`) hoặc source package đã tải trong `build/DerivedData/SourcePackages/checkouts/`, không đoán.
 

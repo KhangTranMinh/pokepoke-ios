@@ -4,7 +4,7 @@ import Networking
 import Storage
 import Types
 
-/// Heartbeat (api.md §11). Installation id + lần gửi cuối lưu ở UserDefaults (plan.md §7): gỡ app → id mới.
+/// Heartbeat (docs backend). Installation id + lần gửi cuối lưu ở UserDefaults (plan.md §7): gỡ app → id mới.
 public struct HeartbeatRepositoryImpl: HeartbeatRepository {
     enum Key {
         static let installationId = "heartbeat.installation_id"
@@ -45,7 +45,7 @@ public struct HeartbeatRepositoryImpl: HeartbeatRepository {
                     buildNumber: info.buildNumber, osVersion: info.osVersion, deviceModel: info.deviceModel,
                     locale: info.locale, pushEnabled: info.pushEnabled))
         }
-        // 401 của heartbeat không đăng xuất (api.md §11).
+        // 401 của heartbeat không đăng xuất (docs backend).
         try await client.send(HTTPRequest(.post, "v1/heartbeat", body: body, reportsUnauthorized: false))
     }
 

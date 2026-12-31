@@ -16,7 +16,7 @@ import Types
     container.links.open(try #require(URL(string: "pokepoke-dev://quiz")))
 }
 
-@Suite("Container quiz (api.md §16, §22)")
+@Suite("Container quiz")
 @MainActor struct ContainerQuizTests {
     @Test("the quiz card appears with the flag and opens the quiz")
     func card() throws {

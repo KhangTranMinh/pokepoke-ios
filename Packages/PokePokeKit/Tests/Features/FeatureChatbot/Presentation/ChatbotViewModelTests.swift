@@ -86,7 +86,7 @@ private nonisolated final class IDs: Sendable {
     }
 }
 
-@Suite("Chatbot (api.md §17)")
+@Suite("Chatbot")
 @MainActor struct ChatbotViewModelTests {
     @Test("the intro gives the greeting, suggestions, price and balance, loaded once")
     func start() async {
